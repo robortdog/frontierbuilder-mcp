@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.robortdog/frontierbuilder-radar",
+  "title": "Frontier Builder Radar",
+  "description": "Check AI tools before choosing one: reported pitfalls, pricing, sources and workaround ideas.",
+  "websiteUrl": "https://frontierbuilder.ai",
+  "repository": {
+    "url": "https://github.com/robortdog/frontierbuilder-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.frontierbuilder.ai/mcp"
+    }
+  ]
+}

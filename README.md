@@ -1,1 +1,125 @@
 ﻿# frontierbuilder-mcp
+
+Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s AI tool pain-point radar. Agents check here before choosing an AI tool: reported pitfalls, pricing, source, and workaround ideas.
+
+[Frontier Builder](https://frontierbuilder.ai) AI 工具痛点雷达的只读远程 MCP 服务器。Agent 在选用 AI 工具前先来查：已知坑点、定价、来源、替代/绕行思路。
+
+- Runtime: Cloudflare Workers (Free plan OK), stateless Streamable HTTP at `/mcp`, no Durable Objects, no auth. Built on the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server` `createMcpHandler`). It serves MCP `2026-07-28` and 2025-era clients (stateless fallback) on the same endpoint.
+- Data: fetches `https://frontierbuilder.ai/data/radar.json` per request through Cloudflare's cache (`cacheTtl` 300s). Falls back to the bundled `src/snapshot.json` if the fetch fails. Records with `status: "example"` are ignored.
+- `GET /` returns a JSON description: endpoint, tools, live record count, how to connect.
+
+运行在 Cloudflare Workers 免费套餐上，`/mcp` 为无状态 Streamable HTTP，不用 Durable Objects，无鉴权。数据按请求拉取并经 Cloudflare 缓存 5 分钟，拉取失败时回退到打包的快照。`status` 为 `example` 的记录会被忽略。
+
+## Tools / 工具
+
+| Tool | Input | Returns |
+|---|---|---|
+| `search_radar` | `query?`, `category?`, `limit?` (default 10, max 50) | Matching records (name, pitfalls, tool idea, category). Every query word must match. No query means newest first. |
+| `check_tool` | `name` | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). |
+| `list_categories` | none | Categories with counts. |
+
+All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`. Every result ends with `Source: Frontier Builder — https://frontierbuilder.ai`.
+
+## Local dev & test / 本地开发与测试
+
+```bash
+npm install
+npm run dev          # wrangler dev -> http://localhost:8787/  and  http://localhost:8787/mcp
+npm test             # unit tests + end-to-end (starts wrangler dev on :8799, uses the official MCP client)
+npm run test:unit    # matching/search logic only
+npm run typecheck
+npm run snapshot     # refresh the bundled fallback snapshot from the live site
+```
+
+The e2e test starts `wrangler dev` and covers `GET /`. It also runs the official `@modelcontextprotocol/client` (connect, `tools/list`, all 3 tools) and raw 2025-style JSON-RPC (`initialize`, `tools/list`, `tools/call` for all 3 tools, invalid input). Finally it checks that `tool_call` log lines are emitted.
+
+e2e 测试会自动启动 `wrangler dev`，用官方 MCP 客户端和原始 JSON-RPC 各跑一遍 initialize、tools/list 和 3 个工具的调用。
+
+Manual check with MCP Inspector / 手动调试: `npx @modelcontextprotocol/inspector`, then connect to `http://localhost:8787/mcp` with transport "Streamable HTTP".
+
+## Deploy / 部署
+
+```bash
+npx wrangler login     # owner runs this once (opens browser) / 所有者自行登录一次
+npm run deploy         # = wrangler deploy -> https://frontierbuilder-mcp.<your-subdomain>.workers.dev
+curl https://frontierbuilder-mcp.<your-subdomain>.workers.dev/
+```
+
+### Optional custom domain `mcp.frontierbuilder.ai` / 可选自定义域名
+
+The `frontierbuilder.ai` zone must be on the same Cloudflare account. It already is if the site's DNS is managed there for Pages. Do one of the following:
+
+前提：`frontierbuilder.ai` 的 DNS 托管在同一个 Cloudflare 账号下。然后二选一：
+
+1. Uncomment the `routes` line in `wrangler.jsonc` (`{ "pattern": "mcp.frontierbuilder.ai", "custom_domain": true }`), then run `npm run deploy`. Cloudflare creates the DNS record and certificate.
+   在 `wrangler.jsonc` 中取消 `routes` 注释后重新 `npm run deploy`，Cloudflare 会自动创建 DNS 记录和证书。
+2. Or go to Dashboard → Workers & Pages → `frontierbuilder-mcp` → Settings → Domains & Routes → Add → Custom domain → `mcp.frontierbuilder.ai`.
+
+## Connect / 连接
+
+Claude Code:
+
+```bash
+claude mcp add --transport http frontierbuilder https://mcp.frontierbuilder.ai/mcp
+# or the workers.dev URL / 或用 workers.dev 地址
+```
+
+Cursor: add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
+
+```json
+{ "mcpServers": { "frontierbuilder": { "url": "https://mcp.frontierbuilder.ai/mcp" } } }
+```
+
+## Usage metrics / 调用统计
+
+Each tool call writes one JSON log line, for example:
+
+每次工具调用都会打一行 JSON 日志，例如：
+
+```json
+{"event":"tool_call","tool":"check_tool","name":"cursor","matched":"Cursor","score":1,"data":"live","ms":42}
+```
+
+`observability.enabled: true` in `wrangler.jsonc` turns on Workers Logs. They are included in the Free plan, which has a daily log quota and a few days' retention; check Cloudflare's current limits.
+
+`wrangler.jsonc` 里已开启 `observability`（Workers Logs，免费套餐包含，有每日额度和较短的保留期）。
+
+To view call counts / 查看调用次数:
+
+- Dashboard → Workers & Pages → `frontierbuilder-mcp` → **Observability** → Query builder.
+  - Filter `event = tool_call`, choose **Count**, **Group by** `tool`, and set a time range. Save it as a query to reuse.
+  - Filter `event = radar_fetch_failed` to see when the snapshot fallback was used.
+- Live tail from the terminal / 终端实时查看: `npx wrangler tail --format json | grep tool_call`.
+
+The tool arguments (`query`, `category`, `name`) are logged, truncated to 100 characters, so you can see what agents ask for. No IPs or headers are logged.
+
+日志会记录工具参数（截断到 100 字符），便于看 agent 在查什么；不记录 IP 或请求头。
+
+## Publish checklist / 发布清单
+
+Deploy first. A public `/mcp` URL is required everywhere.
+
+先部署，各平台都要求有公开可访问的 `/mcp` 地址。
+
+### Official MCP Registry ([docs](https://modelcontextprotocol.io/registry/quickstart))
+
+- [ ] Push this repo to GitHub as `robortdog/frontierbuilder-mcp`, or edit `repository.url` in `server.json` to match.
+- [ ] Make sure `remotes[0].url` in `server.json` is the live URL. The draft uses `https://mcp.frontierbuilder.ai/mcp`; switch it to the workers.dev URL if you skip the custom domain.
+- [ ] Install `mcp-publisher` (see the docs: Homebrew `brew install mcp-publisher`, or a release binary from github.com/modelcontextprotocol/registry).
+- [ ] `mcp-publisher login github` (as `robortdog`; the `io.github.robortdog/*` namespace requires it).
+- [ ] `mcp-publisher publish` (validates `server.json`).
+- [ ] Verify: `curl "https://registry.modelcontextprotocol.io/v0/servers?search=frontierbuilder"`.
+- [ ] Optional: use a domain-based name such as `ai.frontierbuilder/radar` with `mcp-publisher login dns --domain frontierbuilder.ai` (Ed25519 key plus a TXT record). The name and URL then visibly belong to the same publisher.
+- [ ] Each later release: bump `version` in `server.json`, then publish again.
+
+`server.json` is a draft written against the `2025-12-11` schema, the current one according to the registry docs as of 2026-12. The description is 93 characters, under the 100-character limit. Validate it again with `mcp-publisher publish` before relying on it.
+
+### Smithery
+
+- [ ] Go to https://smithery.ai/new and choose the URL / external server option. Enter the public `/mcp` URL. The server is Streamable HTTP with no auth, so no OAuth is needed.
+- [ ] If Smithery can't scan the tools, its docs mention a `/.well-known/mcp/server-card.json` fallback. Not implemented yet; check https://smithery.ai/docs/build/publish.
+
+### Glama
+
+- [ ] Glama lists remote "connectors", and many of them mirror the official registry. Check https://glama.ai/mcp/connectors after the registry publish, or add the server manually.
+- [ ] To claim ownership, open the listing, choose "Claim ownership", and follow the verification Glama shows (for example a `/.well-known/glama.json` on the server's domain). For the GitHub repo listing, a root `glama.json` with `maintainers: ["robortdog"]` works. Verify the exact format on Glama before adding either.

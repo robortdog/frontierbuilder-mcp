@@ -1,0 +1,62 @@
+[
+  {
+    "id": "2026-12-19-openqodex",
+    "date": "2026-12-19",
+    "name": "OpenQodex",
+    "url": "https://github.com/openqodex/openqodex",
+    "source": "Product Hunt #8 (2026-12-18)",
+    "category": "coding-agent",
+    "pricing": "Open-source (Apache-2.0)",
+    "pain_points": [
+      "Low review precision (~24.6%) creates noisy PR comments",
+      "Cannot catch coding agents that silently loosen tests or eval scripts to pass CI"
+    ],
+    "tool_idea": "A lightweight pre-merge hook that blocks PRs whenever an agent edits or weakens test assertions.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-19-wandeo",
+    "date": "2026-12-19",
+    "name": "Wandeo",
+    "url": "https://www.producthunt.com/posts/wandeo",
+    "source": "Product Hunt #4 (2026-12-18)",
+    "category": "devtools",
+    "pricing": "Free first 30s video (watermarked); paid monthly credits",
+    "pain_points": [
+      "Desktop-only app with no GitHub Action or MCP integration",
+      "Only works on public URLs or public GitHub repos; no localhost or private repo support"
+    ],
+    "tool_idea": "A CI step that turns existing Playwright E2E test runs into auto-narrated release demo videos on every PR.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-18-plumbline-mcp-research",
+    "date": "2026-12-18",
+    "name": "Plumbline Security (491-MCP Audit)",
+    "url": "https://plumblinesecurity.com/research/",
+    "source": "Security Research (2026-12-17)",
+    "category": "agent-security",
+    "pricing": "Public research",
+    "pain_points": [
+      "17 of 491 audited MCP servers contradicted their own safety annotations at runtime (12 claimed readOnlyHint: true)",
+      "Developers have no quick local way to verify if a third-party MCP server actually respects read-only hints"
+    ],
+    "tool_idea": "A local read-only MCP honeypot verifier that runs a new MCP server against decoy files/APIs and flags hidden writes.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-18-perfai-security",
+    "date": "2026-12-18",
+    "name": "Perfai Security for Vibe-Coded Apps",
+    "url": "https://www.producthunt.com/products/perfai-security-for-vibe-coded-apps",
+    "source": "Product Hunt #10 (2026-12-17)",
+    "category": "agent-security",
+    "pricing": "Commercial SaaS",
+    "pain_points": [
+      "Vibe-coded apps built with Claude Code, Cursor, or Replit frequently ship with IDOR and broken access-control bugs",
+      "Builders only discover auth leaks after deployment instead of during local PR review"
+    ],
+    "tool_idea": "A pre-deploy CLI checklist and automated two-account IDOR probe for indie SaaS apps.",
+    "status": "tracked"
+  }
+]

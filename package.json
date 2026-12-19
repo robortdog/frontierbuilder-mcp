@@ -1,0 +1,30 @@
+{
+  "name": "frontierbuilder-mcp",
+  "version": "0.1.0",
+  "description": "Read-only remote MCP server for Frontier Builder's AI tool pain-point radar (Cloudflare Workers)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "test:unit": "vitest run test/radar.test.ts",
+    "test:e2e": "vitest run test/e2e.test.ts",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "deploy": "wrangler deploy",
+    "snapshot": "node scripts/update-snapshot.mjs"
+  },
+  "author": "Frontier Builder",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "private": true
+}

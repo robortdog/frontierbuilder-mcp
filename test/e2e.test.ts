@@ -1,0 +1,167 @@
+// End-to-end: start `wrangler dev` locally and talk to /mcp with the official
+// MCP TypeScript client, plus raw 2025-style JSON-RPC (initialize -> tools/list
+// -> tools/call), which is what most deployed clients still send today.
+import { spawn, execSync, type ChildProcess } from "node:child_process";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+
+const PORT = 8799;
+const BASE = `http://127.0.0.1:${PORT}`;
+const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
+const TOOLS = ["check_tool", "list_categories", "search_radar"];
+
+let proc: ChildProcess | undefined;
+let logs = "";
+
+async function waitForServer(timeoutMs = 90_000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const r = await fetch(`${BASE}/`);
+      if (r.ok) return;
+    } catch {
+      /* not up yet */
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`wrangler dev did not start in ${timeoutMs}ms. Output:\n${logs}`);
+}
+
+beforeAll(async () => {
+  proc = spawn(`npx wrangler dev --port ${PORT} --ip 127.0.0.1`, {
+    shell: true,
+    env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" },
+  });
+  proc.stdout?.on("data", (d: Buffer) => (logs += d));
+  proc.stderr?.on("data", (d: Buffer) => (logs += d));
+  await waitForServer();
+}, 120_000);
+
+afterAll(() => {
+  if (!proc?.pid) return;
+  if (process.platform === "win32") {
+    try {
+      execSync(`taskkill /pid ${proc.pid} /T /F`, { stdio: "ignore" });
+    } catch {
+      /* already gone */
+    }
+  } else {
+    proc.kill("SIGTERM");
+  }
+});
+
+const textOf = (res: any): string =>
+  (res.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
+
+describe("GET /", () => {
+  it("describes the server", async () => {
+    const r = await fetch(`${BASE}/`);
+    const body: any = await r.json();
+    expect(body.mcp_endpoint).toBe(`${BASE}/mcp`);
+    expect(body.tools.map((t: any) => t.name).sort()).toEqual(TOOLS);
+    expect(body.attribution).toBe(ATTRIBUTION);
+    expect(body.data.records).toBeGreaterThan(0);
+  });
+});
+
+describe("official MCP client over Streamable HTTP", () => {
+  let client: Client;
+
+  beforeAll(async () => {
+    client = new Client({ name: "frontierbuilder-e2e", version: "0.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`)));
+  });
+  afterAll(async () => {
+    await client?.close();
+  });
+
+  it("lists the three read-only tools", async () => {
+    const { tools } = await client.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(TOOLS);
+    for (const t of tools) {
+      expect(t.description).toBeTruthy();
+      expect(t.inputSchema.type).toBe("object");
+      expect(t.annotations?.readOnlyHint).toBe(true);
+      expect(t.annotations?.openWorldHint).toBe(false);
+    }
+  });
+
+  it("calls list_categories, search_radar and check_tool", async () => {
+    const cats = textOf(await client.callTool({ name: "list_categories", arguments: {} }));
+    expect(cats).toMatch(/categories, \d+ tracked records/);
+    expect(cats).toContain(ATTRIBUTION);
+
+    const search = textOf(await client.callTool({ name: "search_radar", arguments: { limit: 2 } }));
+    expect(search).toContain("Found 2 records");
+    expect(search).toContain(ATTRIBUTION);
+    const firstName = /^## (.+)$/m.exec(search)?.[1];
+    expect(firstName).toBeTruthy();
+
+    const check = textOf(await client.callTool({ name: "check_tool", arguments: { name: firstName! } }));
+    expect(check).toMatch(/^Verdict:/);
+    expect(check).toContain(`## ${firstName}`);
+    expect(check).toContain(ATTRIBUTION);
+
+    const missing = textOf(
+      await client.callTool({ name: "check_tool", arguments: { name: "zzqx nonexistent tool" } }),
+    );
+    expect(missing).toContain("not tracked yet");
+    expect(missing).toContain("template=submit-tool.yml");
+  });
+});
+
+describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
+  async function rpc(id: number, method: string, params: unknown = {}) {
+    const r = await fetch(`${BASE}/mcp`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": "2025-06-18",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+    });
+    expect(r.status).toBe(200);
+    const raw = await r.text();
+    // Response may be plain JSON or a single SSE `data:` event.
+    const json = raw.trimStart().startsWith("{")
+      ? raw
+      : raw.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5)).join("");
+    return JSON.parse(json);
+  }
+
+  it("works end to end", async () => {
+    const init = await rpc(1, "initialize", {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "raw-e2e", version: "0.0.0" },
+    });
+    expect(init.result.serverInfo.name).toBe("frontierbuilder");
+    expect(init.result.capabilities.tools).toBeDefined();
+
+    const list = await rpc(2, "tools/list");
+    expect(list.result.tools.map((t: any) => t.name).sort()).toEqual(TOOLS);
+
+    for (const [i, [name, args]] of ([
+      ["list_categories", {}],
+      ["search_radar", { query: "agent" }],
+      ["check_tool", { name: "definitely-not-a-real-tool-xyz" }],
+    ] as const).entries()) {
+      const res = await rpc(10 + i, "tools/call", { name, arguments: args });
+      expect(res.result.isError ?? false).toBe(false);
+      expect(textOf(res.result)).toContain(ATTRIBUTION);
+    }
+  });
+
+  it("rejects invalid input with a tool error", async () => {
+    const res = await rpc(20, "tools/call", { name: "search_radar", arguments: { limit: 500 } });
+    const isErr = res.error !== undefined || res.result?.isError === true;
+    expect(isErr).toBe(true);
+  });
+});
+
+describe("usage logging", () => {
+  it("emits structured tool_call log lines", () => {
+    expect(logs).toMatch(/"event":"tool_call","tool":"check_tool"/);
+  });
+});
