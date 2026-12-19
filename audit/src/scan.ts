@@ -10,7 +10,7 @@ import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { countTokens as o200k } from "gpt-tokenizer/encoding/o200k_base";
-import { analyzeTools, type TokenCounter } from "./checks.ts";
+import { analyzeTools, type McpTool, type TokenCounter } from "./checks.ts";
 import { probe } from "./probe.ts";
 import { fetchRegistry, selectTargets, normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
 import { buildSummary, flagsFor, type ServerRecord } from "./report.ts";
@@ -69,6 +69,14 @@ function interleaveByHost<T extends { url: string }>(items: T[]): T[] {
   return out;
 }
 
+/** Raw tools/list results, kept out of git, so results can be re-scored offline (--rescore). */
+let toolsCachePath = "";
+
+function applyMetrics(rec: ServerRecord, tools: McpTool[]) {
+  rec.metrics = analyzeTools(tools, { countTokens, tokenizerName: TOKENIZER_NAME });
+  rec.flags = flagsFor(rec.metrics);
+}
+
 async function scanTarget(t: Target, isReference = false): Promise<ServerRecord> {
   const base = {
     name: t.name, registryId: t.registryId, version: t.version, url: t.url, transport: t.transport,
@@ -82,8 +90,8 @@ async function scanTarget(t: Target, isReference = false): Promise<ServerRecord>
     pages: p.pages, flags: [],
   };
   if (p.status === "ok" && p.tools) {
-    rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });
-    rec.flags = flagsFor(rec.metrics);
+    applyMetrics(rec, p.tools);
+    if (toolsCachePath) await appendFile(toolsCachePath, JSON.stringify({ url: t.url, tools: p.tools }) + "\n");
   }
   return rec;
 }
@@ -122,6 +130,7 @@ async function main() {
   // Checkpointing: each record is appended to records.jsonl; a rerun skips done URLs.
   await mkdir(outDir, { recursive: true });
   const jsonl = join(outDir, "records.jsonl");
+  toolsCachePath = join("audit", ".cache", `tools-${date}.jsonl`);
   const progressPath = join(outDir, "progress.json");
   const records: ServerRecord[] = [];
   if (existsSync(jsonl)) {
@@ -140,7 +149,8 @@ async function main() {
     if (buf.length) { const b = buf; buf = []; await appendFile(jsonl, b.join("")); }
     await writeFile(progressPath, JSON.stringify({ elapsedSec: elapsed(), done: records.length, total: todo.length }));
   };
-  await hostPool(pending, CONCURRENCY, async (t) => {
+  const rescore = process.argv.includes("--rescore");
+  if (!rescore) await hostPool(pending, CONCURRENCY, async (t) => {
     const r = await scanTarget(t);
     records.push(r);
     buf.push(JSON.stringify(r) + "\n");
@@ -151,13 +161,30 @@ async function main() {
       log(`probed ${records.length}/${todo.length} (ok ${c("ok")}, auth ${c("auth_required")}, unreachable ${c("unreachable")}, error ${c("error")})`);
     }
   });
-  await flush();
+  if (!rescore) await flush();
+
+  // Re-score every reachable server from the raw tool cache so the final output
+  // always reflects the current rules in checks.ts.
+  if (existsSync(toolsCachePath)) {
+    const cache = new Map<string, McpTool[]>();
+    for (const line of (await readFile(toolsCachePath, "utf8")).split("\n")) {
+      if (!line.trim()) continue;
+      try { const x = JSON.parse(line); cache.set(normalizeUrl(x.url), x.tools); } catch {}
+    }
+    let n = 0;
+    for (const r of records) {
+      const tools = r.status === "ok" ? cache.get(normalizeUrl(r.url)) : undefined;
+      if (tools) { applyMetrics(r, tools); n++; }
+    }
+    log(`re-scored ${n} reachable servers from ${toolsCachePath}`);
+  }
 
   const refTarget = targets.find((t) => normalizeUrl(t.url) === normalizeUrl(REFERENCE_URL));
   const ref = await scanTarget(
     refTarget ? { ...refTarget } : { name: "Frontier Builder Radar", registryId: "io.github.robortdog/frontierbuilder-radar", version: "-", url: REFERENCE_URL, transport: "streamable-http", templated: false, declaresAuthHeader: false, alsoListedAs: [] },
     true,
   );
+  toolsCachePath = "";
   records.push(ref);
 
   const runtimeSec = elapsed();

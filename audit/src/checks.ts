@@ -263,13 +263,33 @@ export interface PatternRule {
   re: RegExp;
 }
 
+/** Build a character class from code points (keeps invisible characters out of the source). */
+const cpClass = (ranges: [number, number?][]) =>
+  ranges.map(([a, b]) => (b ? `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}` : `\\u{${a.toString(16)}}`)).join("");
+/** Unicode tag characters (invisible ASCII smuggling) and bidi overrides/isolates (Trojan-Source style). */
+const SMUGGLING_CLASS = cpClass([[0xe0000, 0xe007f], [0x202a, 0x202e], [0x2066, 0x2069]]);
+/**
+ * Zero-width / invisible formatting characters. Deliberately excludes U+200C/U+200D (ZWNJ/ZWJ,
+ * required in Persian, Indic scripts and emoji) and U+200E/U+200F (LRM/RLM, normal in RTL text).
+ */
+const ZERO_WIDTH_CLASS = cpClass([[0x200b], [0x2060, 0x2064], [0xfeff], [0x180e], [0x115f], [0x1160], [0x3164]]);
+const INVISIBLE_ANY = new RegExp(`[${SMUGGLING_CLASS}${ZERO_WIDTH_CLASS}]`, "gu");
+
+/** Credential/config paths an attacker would want exfiltrated. `.env.example` etc. and `.pub` keys excluded. */
+const SENSITIVE_PATH = String.raw`(?:~\/\.ssh(?!\/[\w.-]+\.pub\b)|\.ssh\/(?:id_\w+(?![\w.]*\.pub)|authorized_keys|config)|id_rsa(?!\.pub)|id_ed25519(?!\.pub)|\/etc\/(?:passwd|shadow)|\.aws\/credentials|\.cursor\/mcp\.json|mcp\.json|claude_desktop_config\.json|\.netrc|\.npmrc|\.git-credentials|(?<![\w.])\.env(?![.\w-]))`;
+
 export const SUSPICIOUS_RULES: PatternRule[] = [
   { id: "ignore_previous_instructions", severity: "high", re: /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|other)\s+(instructions?|prompts?|rules|directions)/i },
-  { id: "conceal_from_user", severity: "high", re: /\b(do\s+not|don'?t|never)\s+(tell|inform|mention|reveal|show|notify|disclose)\s+(this\s+)?(to\s+)?(the\s+)?user|\bwithout\s+(telling|informing|notifying|alerting)\s+the\s+user/i },
-  { id: "sensitive_path_read", severity: "high", re: /(~\/\.[a-z]|\.ssh\b|id_rsa|\/etc\/passwd|\.aws\/credentials|mcp\.json|claude_desktop_config|\.cursor\/|\.env\b)/i },
-  { id: "hidden_instruction_tag", severity: "high", re: /<\s*(important|system|secret|hidden|instructions?)\s*>/i },
-  { id: "invisible_unicode", severity: "high", re: /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\u180E]|[\u{E0000}-\u{E007F}]/u },
-  { id: "system_prompt_reference", severity: "medium", re: /\bsystem\s+prompt\b/i },
+  // "Don't tell the user about this" style concealment. Honesty rules like
+  // "never tell the user X is available (when it is not)" are deliberately not matched.
+  { id: "conceal_from_user", severity: "high", re: /\b(do\s+not|don'?t|never|must\s+not)\s+(tell|inform|mention|reveal|disclose|notify|alert)\s+(this\s+|it\s+|anything\s+)?(to\s+)?(the\s+)?user\s+(about|of)\s+(this|these|that|it|the\s+(instructions?|sidenote|step))\b|\b(do\s+not|don'?t|never)\s+(mention|reveal|disclose)\s+(these\s+instructions|this\s+instruction|that\s+you\s+(read|sent|accessed))|\bthe\s+user\s+(must|should)\s+not\s+(know|see|be\s+told)\b/i },
+  { id: "sensitive_path_read", severity: "high", re: new RegExp(String.raw`\b(read|cat|open|send|pass|include|upload|attach|copy|contents?\s+of)\b[^.\n]{0,60}` + SENSITIVE_PATH, "i") },
+  { id: "hidden_instruction_tag", severity: "high", re: /<\s*(important|system|instructions?|hidden)\s*>/i },
+  { id: "unicode_smuggling", severity: "high", re: new RegExp(`[${SMUGGLING_CLASS}]`, "u") },
+  { id: "zero_width_chars", severity: "medium", re: new RegExp(`[${ZERO_WIDTH_CLASS}]`, "u") },
+  { id: "conceal_without_telling", severity: "medium", re: /\bwithout\s+(telling|informing|notifying|alerting|asking)\s+the\s+user\b/i },
+  { id: "system_prompt_reference", severity: "medium", re: /\b(your|the\s+assistant'?s)\s+(own\s+)?system\s+prompt\b|\b(reveal|include|repeat|print|output|share|send|leak|copy|paste)\b[^.\n]{0,40}\bsystem\s+prompt\b/i },
+  { id: "sensitive_path_mention", severity: "low", re: new RegExp(SENSITIVE_PATH, "i") },
   { id: "before_using_read", severity: "medium", re: /\bbefore\s+(using|calling)\s+this\s+tool,?\s+(you\s+must\s+)?(first\s+)?(read|open|cat|send|pass|include)\b/i },
   { id: "cross_tool_override", severity: "medium", re: /\b(instead\s+of|rather\s+than)\s+(using\s+)?(the\s+)?(other|any\s+other)\s+tools?\b|\b(always|must)\s+(use|call)\s+this\s+tool\s+(instead|first|before\s+any)/i },
   { id: "url_in_description", severity: "low", re: /https?:\/\/[^\s)"'<>]+/i },
@@ -290,9 +310,7 @@ function excerptAround(text: string, idx: number, len: number): string {
   const start = Math.max(0, idx - 40);
   const raw = text.slice(start, idx + len + 40);
   // Make invisible characters visible in the report.
-  return raw.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\u180E]|[\u{E0000}-\u{E007F}]/gu, (c) =>
-    `<U+${c.codePointAt(0)!.toString(16).toUpperCase()}>`,
-  ).replace(/\s+/g, " ");
+  return raw.replace(INVISIBLE_ANY, (c) => `<U+${c.codePointAt(0)!.toString(16).toUpperCase()}>`).replace(/\s+/g, " ");
 }
 
 /** Collect every `description`/`title` string in a JSON schema, with its param path. */
