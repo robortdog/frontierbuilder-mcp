@@ -12,7 +12,7 @@
   },
   "vars": {
     "RADAR_URL": "https://frontierbuilder.ai/data/radar.json"
-  }
-  // Optional custom domain (uncomment after the zone frontierbuilder.ai is on this Cloudflare account):
-  // "routes": [{ "pattern": "mcp.frontierbuilder.ai", "custom_domain": true }]
+  },
+  // Custom domain on the frontierbuilder.ai zone
+  "routes": [{ "pattern": "mcp.frontierbuilder.ai", "custom_domain": true }]
 }
