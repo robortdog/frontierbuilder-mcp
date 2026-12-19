@@ -11,7 +11,8 @@
     "deploy": "wrangler deploy",
     "snapshot": "node scripts/update-snapshot.mjs",
     "test:audit": "vitest run audit/test",
-    "audit": "tsx audit/src/scan.ts"
+    "audit": "tsx audit/src/scan.ts",
+    "audit:summary": "tsx audit/src/scan.ts --summarize"
   },
   "author": "Frontier Builder",
   "license": "MIT",

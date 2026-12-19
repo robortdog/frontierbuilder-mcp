@@ -96,12 +96,86 @@ async function scanTarget(t: Target, isReference = false): Promise<ServerRecord>
   return rec;
 }
 
+/** Deterministic PRNG (mulberry32) for the fixed-seed sample. */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const SAMPLE_SIZE = 1000;
+export const SAMPLE_SEED = 20261219;
+
+/** Fixed-seed random sample of probe-able (non-templated) targets, independent of registry order. */
+function sampleTargets(targets: Target[], n = SAMPLE_SIZE, seed = SAMPLE_SEED): Target[] {
+  const pool = targets.filter((t) => !t.templated).sort((a, b) => normalizeUrl(a.url).localeCompare(normalizeUrl(b.url)));
+  const rnd = mulberry32(seed);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+
+const refKey = (r: { url: string; isReference?: boolean }) => (r.isReference ? "ref:" : "") + normalizeUrl(r.url);
+
+async function readJsonl<T>(path: string): Promise<T[]> {
+  if (!existsSync(path)) return [];
+  const out: T[] = [];
+  // A crash can leave a truncated last line; skip anything that doesn't parse.
+  for (const line of (await readFile(path, "utf8")).split("\n")) if (line.trim()) { try { out.push(JSON.parse(line)); } catch {} }
+  return out;
+}
+
+interface RunCtx {
+  date: string;
+  outDir: string;
+  registryTotal: number;
+  withRemotes: number;
+  targetCount: number;
+  log: (s: string) => void;
+}
+
+/** Re-score from the raw tool cache, then write results.json + summary.md for the given records. */
+async function writeReport(ctx: RunCtx, dir: string, records: ServerRecord[], extra: Record<string, unknown> = {}) {
+  const cachePath = join("audit", ".cache", `tools-${ctx.date}.jsonl`);
+  const cache = new Map<string, McpTool[]>();
+  for (const x of await readJsonl<{ url: string; tools: McpTool[] }>(cachePath)) cache.set(normalizeUrl(x.url), x.tools);
+  for (const r of records) {
+    const tools = r.status === "ok" ? cache.get(normalizeUrl(r.url)) : undefined;
+    if (tools) applyMetrics(r, tools);
+  }
+  const progressPath = join(ctx.outDir, "progress.json");
+  const runtimeSec = existsSync(progressPath) ? (JSON.parse(await readFile(progressPath, "utf8")).elapsedSec as number) : 0;
+  const probed = records.filter((r) => !r.isReference).length;
+  const meta = {
+    date: ctx.date, runtimeSec, tokenizer: TOKENIZER_NAME, registryTotal: ctx.registryTotal, withRemotes: ctx.withRemotes,
+    uniqueUrls: ctx.targetCount, probed, complete: probed >= ctx.targetCount,
+    userAgent: "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)", ...extra,
+  };
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, "results.json"), JSON.stringify({ meta, servers: records }));
+  let md = buildSummary({ date: ctx.date, runtimeSec, tokenizerName: TOKENIZER_NAME, registryTotal: ctx.registryTotal, withRemotes: ctx.withRemotes, records });
+  const scope = extra.scope as string | undefined;
+  const note = scope
+    ? `> Scope: ${scope}. ${probed} of ${ctx.targetCount} unique remote URLs.\n`
+    : meta.complete ? "" : `> **Partial results**: ${probed} of ${ctx.targetCount} unique remote URLs probed so far (scan still in progress or interrupted).\n`;
+  if (note) md = md.replace(/\n\n/, `\n\n${note}\n`);
+  await writeFile(join(dir, "summary.md"), md);
+  ctx.log(`wrote ${dir} (${probed} servers)`);
+}
+
 async function main() {
   const t0 = Date.now();
-  const date = arg("date") ?? new Date().toISOString().slice(0, 10);
+  // A run keeps its start date across resumes (even past midnight) via audit/.cache/current-run;
+  // pass --new to start a fresh dated run, or --date to pick one explicitly.
+  const currentRun = join("audit", ".cache", "current-run");
+  const date = arg("date")
+    ?? (!process.argv.includes("--new") && existsSync(currentRun) ? (await readFile(currentRun, "utf8")).trim() : new Date().toISOString().slice(0, 10));
+  if (!arg("url") && !arg("out")) { await mkdir(join("audit", ".cache"), { recursive: true }); await writeFile(currentRun, date); }
   const outDir = join(arg("out") ?? "audit/results", date);
   const limit = arg("limit") ? Number(arg("limit")) : undefined;
-  const log = (s: string) => process.stderr.write(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}\n`);
+  const log = (s: string) => process.stderr.write(`[${new Date().toISOString().slice(11, 19)} +${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}\n`);
 
   const single = arg("url");
   if (single) {
@@ -122,79 +196,73 @@ async function main() {
     await mkdir(join("audit", ".cache"), { recursive: true });
     await writeFile(cachePath, JSON.stringify(entries));
   }
-  const { withRemotes, targets, latest } = selectTargets(entries);
-  log(`registry: ${latest.length} latest servers, ${withRemotes} with remotes, ${targets.length} unique URLs`);
-  const todo = interleaveByHost(limit ? targets.slice(0, limit) : targets);
-  log(`unique hosts: ${new Set(todo.map((t) => hostOf(t.url))).size}`);
+  const sel = selectTargets(entries);
+  const targets = limit ? sel.targets.slice(0, limit) : sel.targets;
+  log(`registry: ${sel.latest.length} latest servers, ${sel.withRemotes} with remotes, ${sel.targets.length} unique URLs`);
+  const ctx: RunCtx = { date, outDir, registryTotal: sel.latest.length, withRemotes: sel.withRemotes, targetCount: targets.length, log };
 
-  // Checkpointing: each record is appended to records.jsonl; a rerun skips done URLs.
   await mkdir(outDir, { recursive: true });
+  await mkdir(join("audit", ".cache"), { recursive: true });
   const jsonl = join(outDir, "records.jsonl");
-  toolsCachePath = join("audit", ".cache", `tools-${date}.jsonl`);
   const progressPath = join(outDir, "progress.json");
-  const records: ServerRecord[] = [];
-  if (existsSync(jsonl)) {
-    for (const line of (await readFile(jsonl, "utf8")).split("\n")) if (line.trim()) { try { records.push(JSON.parse(line)); } catch {} }
+  const sample = sampleTargets(targets, Math.min(SAMPLE_SIZE, targets.length));
+  const sampleKeys = new Set(sample.map((t) => normalizeUrl(t.url)));
+  const sampleDir = join(outDir, `sample-${sampleKeys.size}`);
+  const sampleScope = `fixed-seed random sample (seed ${SAMPLE_SEED}) of ${sampleKeys.size} unique remote URLs`;
+
+  const records = await readJsonl<ServerRecord>(jsonl);
+  const sampleRecords = () => records.filter((r) => !r.isReference && sampleKeys.has(normalizeUrl(r.url)));
+  const withRef = (rs: ServerRecord[]) => [...rs, ...records.filter((r) => r.isReference)];
+
+  // `--summarize`: regenerate reports from whatever is on disk, no network.
+  if (process.argv.includes("--summarize")) {
+    await writeReport(ctx, outDir, records);
+    if (sampleRecords().length) await writeReport(ctx, sampleDir, withRef(sampleRecords()), { scope: sampleScope, sampleSeed: SAMPLE_SEED });
+    return;
   }
+
+  const done = new Set(records.map(refKey));
   const prior = existsSync(progressPath) ? (JSON.parse(await readFile(progressPath, "utf8")).elapsedSec as number) : 0;
-  const doneUrls = new Set(records.map((r) => normalizeUrl(r.url)));
-  const pending = todo.filter((t) => !doneUrls.has(normalizeUrl(t.url)));
-  log(`resume: ${records.length} done, ${pending.length} pending`);
   const sessionStart = Date.now();
   const elapsed = () => prior + (Date.now() - sessionStart) / 1000;
+  const saveProgress = () => writeFile(progressPath, JSON.stringify({ elapsedSec: elapsed(), done: records.filter((r) => !r.isReference).length, total: targets.length }));
 
-  let done = 0;
-  let buf: string[] = [];
-  const flush = async () => {
-    if (buf.length) { const b = buf; buf = []; await appendFile(jsonl, b.join("")); }
-    await writeFile(progressPath, JSON.stringify({ elapsedSec: elapsed(), done: records.length, total: todo.length }));
-  };
-  const rescore = process.argv.includes("--rescore");
-  if (!rescore) await hostPool(pending, CONCURRENCY, async (t) => {
-    const r = await scanTarget(t);
+  // Order: (1) our reference server, (2) the fixed-seed sample, (3) everything else, interleaved by host.
+  type Job = Target & { isReference?: boolean };
+  const refTarget = sel.targets.find((t) => normalizeUrl(t.url) === normalizeUrl(REFERENCE_URL));
+  const ref: Job = { ...(refTarget ?? { name: "Frontier Builder Radar", registryId: "io.github.robortdog/frontierbuilder-radar", version: "-", url: REFERENCE_URL, transport: "streamable-http" as const, templated: false, declaresAuthHeader: false, alsoListedAs: [] }), isReference: true };
+  const rest = interleaveByHost(targets.filter((t) => !sampleKeys.has(normalizeUrl(t.url))));
+  const queue: Job[] = [ref, ...sample, ...rest].filter((t) => !done.has(refKey(t)));
+  log(`resume: ${records.length} records on disk, ${queue.length} pending (sample pending: ${sample.filter((t) => !done.has(refKey(t))).length})`);
+
+  const toolsCache = join("audit", ".cache", `tools-${date}.jsonl`);
+  toolsCachePath = toolsCache;
+  let sampleWritten = sampleRecords().length >= sampleKeys.size && existsSync(join(sampleDir, "summary.md"));
+  let n = 0;
+  let lastSummary = Date.now();
+  await hostPool(queue, CONCURRENCY, async (t) => {
+    const r = await scanTarget(t, !!t.isReference);
+    // Append each result immediately so an interruption loses at most in-flight probes.
+    await appendFile(jsonl, JSON.stringify(r) + "\n");
     records.push(r);
-    buf.push(JSON.stringify(r) + "\n");
-    done++;
-    if (done % 100 === 0 || done === pending.length) {
-      await flush();
-      const c = (s: string) => records.filter((x) => x.status === s).length;
-      log(`probed ${records.length}/${todo.length} (ok ${c("ok")}, auth ${c("auth_required")}, unreachable ${c("unreachable")}, error ${c("error")})`);
+    n++;
+    if (n % 25 === 0) await saveProgress();
+    if (!sampleWritten && sampleRecords().length >= sampleKeys.size) {
+      sampleWritten = true;
+      await saveProgress();
+      await writeReport(ctx, sampleDir, withRef(sampleRecords()), { scope: sampleScope, sampleSeed: SAMPLE_SEED });
     }
+    if (n % 500 === 0) {
+      const c = (s: string) => records.filter((x) => x.status === s && !x.isReference).length;
+      log(`probed ${records.length - 1}/${targets.length} (ok ${c("ok")}, auth ${c("auth_required")}, unreachable ${c("unreachable")}, error ${c("error")}, skipped ${c("skipped")})`);
+    }
+    // Refresh the partial full-scan summary every 30 min.
+    if (Date.now() - lastSummary > 30 * 60_000) { lastSummary = Date.now(); await saveProgress(); await writeReport(ctx, outDir, records); }
   });
-  if (!rescore) await flush();
-
-  // Re-score every reachable server from the raw tool cache so the final output
-  // always reflects the current rules in checks.ts.
-  if (existsSync(toolsCachePath)) {
-    const cache = new Map<string, McpTool[]>();
-    for (const line of (await readFile(toolsCachePath, "utf8")).split("\n")) {
-      if (!line.trim()) continue;
-      try { const x = JSON.parse(line); cache.set(normalizeUrl(x.url), x.tools); } catch {}
-    }
-    let n = 0;
-    for (const r of records) {
-      const tools = r.status === "ok" ? cache.get(normalizeUrl(r.url)) : undefined;
-      if (tools) { applyMetrics(r, tools); n++; }
-    }
-    log(`re-scored ${n} reachable servers from ${toolsCachePath}`);
-  }
-
-  const refTarget = targets.find((t) => normalizeUrl(t.url) === normalizeUrl(REFERENCE_URL));
-  const ref = await scanTarget(
-    refTarget ? { ...refTarget } : { name: "Frontier Builder Radar", registryId: "io.github.robortdog/frontierbuilder-radar", version: "-", url: REFERENCE_URL, transport: "streamable-http", templated: false, declaresAuthHeader: false, alsoListedAs: [] },
-    true,
-  );
-  toolsCachePath = "";
-  records.push(ref);
-
-  const runtimeSec = elapsed();
-  const meta = {
-    date, runtimeSec, tokenizer: TOKENIZER_NAME, registryTotal: latest.length, withRemotes, probed: todo.length,
-    limit: limit ?? null, userAgent: "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)",
-  };
-  await writeFile(join(outDir, "results.json"), JSON.stringify({ meta, servers: records }));
-  await writeFile(join(outDir, "summary.md"), buildSummary({ date, runtimeSec, tokenizerName: TOKENIZER_NAME, registryTotal: latest.length, withRemotes, records }));
-  log(`wrote ${outDir} in ${(runtimeSec / 60).toFixed(1)} min`);
+  await saveProgress();
+  if (!sampleWritten) await writeReport(ctx, sampleDir, withRef(sampleRecords()), { scope: sampleScope, sampleSeed: SAMPLE_SEED });
+  await writeReport(ctx, outDir, records);
+  log(`scan complete in ${(elapsed() / 60).toFixed(1)} min`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

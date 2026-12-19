@@ -9,6 +9,19 @@ npx tsx audit/src/scan.ts --url https://mcp.frontierbuilder.ai/mcp   # one serve
 npm run test:audit
 ```
 
+## Resumable runs
+
+- Every server result is appended to `audit/results/<date>/records.jsonl` as soon as it finishes; raw
+  `tools/list` payloads go to `audit/.cache/tools-<date>.jsonl` (gitignored) so reports can be re-scored offline.
+- Order: our own `mcp.frontierbuilder.ai` first, then a fixed-seed random sample of 1000 unique URLs
+  (seed `20261219`), then everything else interleaved by host. At most one in-flight probe per host.
+- When the sample is complete, `audit/results/<date>/sample-1000/{results.json,summary.md}` is written.
+  The full `summary.md` is refreshed every 30 min and at the end.
+- **Resume**: just run `npm run audit` again. It reuses the run date stored in `audit/.cache/current-run`
+  (also across midnight) and the cached registry listing, and skips URLs already in `records.jsonl`.
+  `--new` starts a fresh dated run.
+- **Regenerate reports from disk at any time** (no network): `npm run audit:summary`.
+
 ## What it sends
 
 Per server, only `initialize`, `notifications/initialized` and `tools/list` (following `nextCursor`, max 50 pages).
