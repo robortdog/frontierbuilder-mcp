@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-19-orca",
+    "date": "2026-12-19",
+    "name": "Orca (stablyai/orca)",
+    "url": "https://github.com/stablyai/orca",
+    "source": "GitHub (~195k stars) & i10X security report (2026-12-15)",
+    "category": "coding-agent",
+    "pricing": "Open-source (MIT); bring your own agent subscriptions (Claude Code, Codex, Grok CLI, etc.)",
+    "pain_points": [
+      "New Orca Bots inherit 'Full access' chat permission by default, executing shell commands and file edits without confirmation",
+      "Unsafe default for bots reading untrusted external text (Slack, Linear, GitHub Issues, email), exposing repos to prompt injection unless manually switched to 'Ask for approval'"
+    ],
+    "tool_idea": "A local config auditor CLI that scans multi-agent orchestrator setups (Orca, MCP clients) and flags full-access or auto-approve defaults before connecting external channels.",
+    "status": "tracked"
+  },
+  {
     "id": "2026-12-19-openqodex",
     "date": "2026-12-19",
     "name": "OpenQodex",
