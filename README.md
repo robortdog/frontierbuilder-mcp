@@ -15,7 +15,7 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 | Tool | Input | Returns |
 |---|---|---|
 | `search_radar` | `query?`, `category?`, `limit?` (default 10, max 50) | Matching records (name, pitfalls, tool idea, category). Every query word must match. No query means newest first. |
-| `check_tool` | `name` | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). |
+| `check_tool` | `name` (required, e.g. `{"name": "Cursor"}`) | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). A missing or empty `name` returns an error that says what to pass. |
 | `list_categories` | none | Categories with counts. |
 
 All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`. Every result ends with `Source: Frontier Builder — https://frontierbuilder.ai`.

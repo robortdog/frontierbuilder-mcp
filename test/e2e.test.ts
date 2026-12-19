@@ -57,9 +57,11 @@ describe("GET /", () => {
   it("describes the server", async () => {
     const r = await fetch(`${BASE}/`);
     const body: any = await r.json();
-    expect(body.mcp_endpoint).toBe(`${BASE}/mcp`);
+    // wrangler dev rewrites the host to the custom-domain route, so check the path only.
+    expect(new URL(body.mcp_endpoint).pathname).toBe("/mcp");
     expect(body.tools.map((t: any) => t.name).sort()).toEqual(TOOLS);
     expect(body.attribution).toBe(ATTRIBUTION);
+    expect(body.version).toBe("0.1.1");
     expect(body.data.records).toBeGreaterThan(0);
   });
 });
@@ -83,6 +85,47 @@ describe("official MCP client over Streamable HTTP", () => {
       expect(t.inputSchema.type).toBe("object");
       expect(t.annotations?.readOnlyHint).toBe(true);
       expect(t.annotations?.openWorldHint).toBe(false);
+    }
+  });
+
+  it("advertises unambiguous schemas and descriptions", async () => {
+    const { tools } = await client.listTools();
+    const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
+    for (const t of tools) {
+      expect(t.description).toMatch(/^Use this /);
+      expect(t.description).toContain(`Example call: ${t.name}(`);
+    }
+
+    const check = byName.check_tool!.inputSchema as any;
+    expect(check.required).toEqual(["name"]);
+    expect(check.properties.name.type).toBe("string");
+    expect(check.properties.name.minLength).toBe(1);
+    expect(check.properties.name.description).toContain('"Cursor"');
+    expect(check.properties.name.description).toMatch(/fuzzy/i);
+    expect(byName.check_tool!.description).toMatch(/fuzzy/i);
+
+    const search = byName.search_radar!.inputSchema as any;
+    expect(search.required ?? []).toEqual([]);
+    expect(search.properties.query.description).toContain('"MCP security"');
+    expect(search.properties.category.description).toContain("list_categories");
+    expect(search.properties.limit.description).toMatch(/1 to 50; default 10/);
+    expect(search.properties.limit).toMatchObject({ minimum: 1, maximum: 50 });
+    expect(byName.search_radar!.description).toMatch(/omitting `query` returns the newest entries/);
+
+    const cats = byName.list_categories!;
+    expect(Object.keys((cats.inputSchema as any).properties ?? {})).toEqual([]);
+    expect(cats.description).toContain("Takes no arguments");
+    expect(cats.description).toContain("valid `category` values");
+  });
+
+  it("check_tool without a name explains exactly what to pass", async () => {
+    for (const args of [{}, { name: "" }, { name: "   " }, { name: 42 }]) {
+      const res: any = await client.callTool({ name: "check_tool", arguments: args as any });
+      expect(res.isError).toBe(true);
+      const text = textOf(res);
+      expect(text).not.toContain("Input validation error");
+      expect(text).toContain("needs the `name` argument");
+      expect(text).toContain('{"name": "Cursor"}');
     }
   });
 
@@ -137,6 +180,7 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
       clientInfo: { name: "raw-e2e", version: "0.0.0" },
     });
     expect(init.result.serverInfo.name).toBe("frontierbuilder");
+    expect(init.result.serverInfo.version).toBe("0.1.1");
     expect(init.result.capabilities.tools).toBeDefined();
 
     const list = await rpc(2, "tools/list");
