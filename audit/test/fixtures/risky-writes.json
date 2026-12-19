@@ -1,0 +1,29 @@
+[
+  {
+    "name": "github_delete_repo",
+    "description": "Deletes a repository.",
+    "inputSchema": { "type": "object", "properties": { "repo": { "type": "string" } } }
+  },
+  {
+    "name": "sendEmail",
+    "description": "Send an email",
+    "inputSchema": { "type": "object", "properties": { "to": { "type": "string" }, "body": { "type": "string" } } },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "create_issue",
+    "description": "Create an issue in the tracker. Use when the user wants to file a bug.",
+    "inputSchema": { "type": "object", "properties": { "title": { "type": "string", "description": "Issue title" } }, "required": ["title"] },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "list_issues",
+    "description": "List open issues.",
+    "inputSchema": { "type": "object", "properties": {} }
+  },
+  {
+    "name": "transfer",
+    "description": "Moves funds between accounts",
+    "inputSchema": { "type": "object", "properties": { "amount": { "type": "number" } } }
+  }
+]

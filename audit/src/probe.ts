@@ -1,0 +1,400 @@
+/**
+ * Minimal, read-only MCP probe. Sends ONLY:
+ *   initialize -> notifications/initialized -> tools/list (following nextCursor)
+ * over streamable-http or legacy HTTP+SSE. Never calls tools/call or anything else.
+ */
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
+import type { McpTool } from "./checks.ts";
+
+export const USER_AGENT = "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)";
+export const PROTOCOL_VERSION = "2025-11-25";
+const MAX_BODY_BYTES = 8 * 1024 * 1024;
+const MAX_PAGES = 50;
+const MAX_REDIRECTS = 3;
+
+export type ProbeStatus = "ok" | "auth_required" | "unreachable" | "error" | "skipped";
+
+export interface ProbeResult {
+  status: ProbeStatus;
+  reason?: string;
+  transport: "streamable-http" | "sse";
+  finalUrl?: string;
+  httpStatus?: number;
+  protocolVersion?: string;
+  serverInfo?: { name?: string; version?: string; title?: string };
+  instructionsChars?: number;
+  tools?: McpTool[];
+  pages?: number;
+  ms: number;
+}
+
+class ProbeError extends Error {
+  constructor(public status: ProbeStatus, message: string, public httpStatus?: number, public retryable = false) {
+    super(message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Public-host guard
+// ---------------------------------------------------------------------------
+
+function ipv4Private(ip: string): boolean {
+  const [a, b] = ip.split(".").map(Number);
+  return (
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) || // CGNAT
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19))
+  );
+}
+
+export function isPrivateIp(ip: string): boolean {
+  if (isIP(ip) === 4) return ipv4Private(ip);
+  const v = ip.toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v);
+  if (mapped) return ipv4Private(mapped[1]);
+  return v === "::" || v === "::1" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe8") ||
+    v.startsWith("fe9") || v.startsWith("fea") || v.startsWith("feb") || v.startsWith("ff");
+}
+
+const hostCache = new Map<string, Promise<string | null>>();
+
+/** Returns null if the host is public, else a reason string. */
+export function checkPublicHost(hostname: string): Promise<string | null> {
+  const h = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  let p = hostCache.get(h);
+  if (!p) {
+    p = (async () => {
+      if (h === "localhost" || /\.(localhost|local|internal|lan|home|corp|intranet)$/.test(h)) return `non-public hostname ${h}`;
+      if (isIP(h)) return isPrivateIp(h) ? `private IP ${h}` : null;
+      try {
+        const addrs = await lookup(h, { all: true });
+        const bad = addrs.find((a) => isPrivateIp(a.address));
+        return bad ? `resolves to private IP ${bad.address}` : null;
+      } catch (e) {
+        return `dns: ${(e as NodeJS.ErrnoException).code ?? (e as Error).message}`;
+      }
+    })();
+    hostCache.set(h, p);
+  }
+  return p;
+}
+
+// ---------------------------------------------------------------------------
+// HTTP helpers
+// ---------------------------------------------------------------------------
+
+interface HttpOpts {
+  method: "GET" | "POST";
+  headers: Record<string, string>;
+  body?: string;
+  timeoutMs: number;
+}
+
+async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Response; url: string }> {
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const u = new URL(current);
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new ProbeError("skipped", `unsupported scheme ${u.protocol}`);
+    const bad = await checkPublicHost(u.hostname);
+    if (bad) throw new ProbeError(bad.startsWith("dns:") ? "unreachable" : "skipped", bad);
+    let res: Response;
+    try {
+      res = await fetch(current, {
+        method: o.method,
+        headers: { "user-agent": USER_AGENT, ...o.headers },
+        body: o.body,
+        redirect: "manual",
+        signal: AbortSignal.timeout(o.timeoutMs),
+      });
+    } catch (e) {
+      const err = e as Error & { cause?: { code?: string; message?: string } };
+      const msg = err.name === "TimeoutError" ? "timeout" : (err.cause?.code ?? err.cause?.message ?? err.message);
+      throw new ProbeError("unreachable", msg, undefined, true);
+    }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      await res.body?.cancel().catch(() => {});
+      current = new URL(res.headers.get("location")!, current).toString();
+      continue;
+    }
+    return { res, url: current };
+  }
+  throw new ProbeError("error", "too many redirects");
+}
+
+async function readCapped(res: Response): Promise<string> {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      throw new ProbeError("error", `response larger than ${MAX_BODY_BYTES} bytes`);
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
+interface SseEvent { event: string; data: string }
+
+/** Incremental SSE parser over a fetch body. */
+async function* sseEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<SseEvent> {
+  const reader = body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) throw new ProbeError("error", "SSE stream too large");
+      buf += dec.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
+      let idx: number;
+      while ((idx = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        let event = "message";
+        const data: string[] = [];
+        for (const line of block.split("\n")) {
+          if (line.startsWith(":")) continue;
+          const c = line.indexOf(":");
+          const field = c < 0 ? line : line.slice(0, c);
+          const val = c < 0 ? "" : line.slice(c + 1).replace(/^ /, "");
+          if (field === "event") event = val;
+          else if (field === "data") data.push(val);
+        }
+        if (data.length) yield { event, data: data.join("\n") };
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+}
+
+const AUTH_RE = /\b(unauthori[sz]ed|unauthenticated|authenticat|authoriz|api[ _-]?key|access[ _-]?token|bearer|forbidden|oauth|login required|credentials?)\b/i;
+
+function authFromResponse(res: Response): boolean {
+  return res.status === 401 || res.status === 403 || !!res.headers.get("www-authenticate");
+}
+
+interface JsonRpcResponse { jsonrpc: "2.0"; id?: number | string; result?: any; error?: { code: number; message: string } }
+
+function checkRpc(msg: JsonRpcResponse, step: string): any {
+  if (msg.error) {
+    const text = `${step}: JSON-RPC ${msg.error.code} ${msg.error.message}`;
+    throw new ProbeError(AUTH_RE.test(msg.error.message ?? "") ? "auth_required" : "error", text.slice(0, 300));
+  }
+  return msg.result;
+}
+
+// ---------------------------------------------------------------------------
+// Transports
+// ---------------------------------------------------------------------------
+
+interface Session {
+  request(method: string, params: unknown, id: number): Promise<JsonRpcResponse>;
+  notify(method: string): Promise<void>;
+  close(): Promise<void>;
+  finalUrl: string;
+  httpStatus?: number;
+  setProtocolVersion(v: string): void;
+}
+
+async function streamableSession(url: string, timeoutMs: number): Promise<Session> {
+  let sessionId: string | undefined;
+  let protocolVersion: string | undefined;
+  let endpoint = url;
+  const s: Session = {
+    finalUrl: url,
+    setProtocolVersion: (v) => { protocolVersion = v; },
+    async request(method, params, id) {
+      const headers: Record<string, string> = {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      };
+      if (sessionId) headers["mcp-session-id"] = sessionId;
+      if (protocolVersion) headers["mcp-protocol-version"] = protocolVersion;
+      const { res, url: final } = await guardedFetch(endpoint, {
+        method: "POST", headers, timeoutMs, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+      });
+      endpoint = final;
+      s.finalUrl = final;
+      s.httpStatus = res.status;
+      if (authFromResponse(res)) {
+        await res.body?.cancel().catch(() => {});
+        throw new ProbeError("auth_required", `${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res.status);
+      }
+      if (!res.ok) {
+        const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
+        const status: ProbeStatus = AUTH_RE.test(text) ? "auth_required" : "error";
+        throw new ProbeError(status, `${method}: HTTP ${res.status} ${text}`.trim(), res.status, res.status >= 500 || res.status === 429);
+      }
+      const sid = res.headers.get("mcp-session-id");
+      if (sid) sessionId = sid;
+      const ct = res.headers.get("content-type") ?? "";
+      if (ct.includes("text/event-stream")) {
+        if (!res.body) throw new ProbeError("error", `${method}: empty SSE body`);
+        for await (const ev of sseEvents(res.body)) {
+          if (ev.event !== "message") continue;
+          let msg: JsonRpcResponse;
+          try { msg = JSON.parse(ev.data); } catch { continue; }
+          if (msg && msg.id === id) return msg;
+        }
+        throw new ProbeError("error", `${method}: SSE stream ended without response`);
+      }
+      const text = await readCapped(res);
+      let msg: any;
+      try { msg = JSON.parse(text); } catch {
+        throw new ProbeError(/<html/i.test(text) ? "error" : "error", `${method}: non-JSON response (${ct || "no content-type"}) ${text.slice(0, 80).replace(/\s+/g, " ")}`);
+      }
+      if (Array.isArray(msg)) msg = msg.find((m) => m?.id === id) ?? msg[0];
+      if (!msg || typeof msg !== "object") throw new ProbeError("error", `${method}: invalid JSON-RPC response`);
+      return msg as JsonRpcResponse;
+    },
+    async notify(method) {
+      const headers: Record<string, string> = {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      };
+      if (sessionId) headers["mcp-session-id"] = sessionId;
+      if (protocolVersion) headers["mcp-protocol-version"] = protocolVersion;
+      try {
+        const { res } = await guardedFetch(endpoint, { method: "POST", headers, timeoutMs, body: JSON.stringify({ jsonrpc: "2.0", method }) });
+        await res.body?.cancel().catch(() => {});
+      } catch {
+        // Notification failures are not fatal; tools/list will tell.
+      }
+    },
+    async close() {},
+  };
+  return s;
+}
+
+/** Legacy HTTP+SSE transport (2024-11-05): GET stream -> `endpoint` event -> POST messages. */
+async function sseSession(url: string, timeoutMs: number): Promise<Session> {
+  const { res, url: final } = await guardedFetch(url, { method: "GET", headers: { accept: "text/event-stream" }, timeoutMs: timeoutMs * 6 });
+  if (authFromResponse(res)) {
+    await res.body?.cancel().catch(() => {});
+    throw new ProbeError("auth_required", `GET sse: HTTP ${res.status}`, res.status);
+  }
+  if (!res.ok || !res.body) {
+    const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
+    throw new ProbeError(AUTH_RE.test(text) ? "auth_required" : "error", `GET sse: HTTP ${res.status} ${text}`.trim(), res.status, res.status >= 500);
+  }
+  const events = sseEvents(res.body);
+  const next = async (ms: number): Promise<SseEvent> => {
+    let timer: NodeJS.Timeout | undefined;
+    const t = new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new ProbeError("unreachable", "timeout", undefined, true)), ms); });
+    try {
+      const r = await Promise.race([events.next(), t]);
+      if (r.done) throw new ProbeError("error", "SSE stream closed");
+      return r.value;
+    } finally { clearTimeout(timer); }
+  };
+  let ev = await next(timeoutMs);
+  while (ev.event !== "endpoint") ev = await next(timeoutMs);
+  const endpoint = new URL(ev.data.trim(), final).toString();
+  if (new URL(endpoint).hostname !== new URL(final).hostname) {
+    const bad = await checkPublicHost(new URL(endpoint).hostname);
+    if (bad) throw new ProbeError("skipped", `endpoint ${bad}`);
+  }
+  const post = async (body: unknown) => {
+    const { res: r } = await guardedFetch(endpoint, {
+      method: "POST", headers: { "content-type": "application/json" }, timeoutMs, body: JSON.stringify(body),
+    });
+    if (authFromResponse(r)) throw new ProbeError("auth_required", `POST sse endpoint: HTTP ${r.status}`, r.status);
+    const text = await readCapped(r).catch(() => "");
+    if (!r.ok) throw new ProbeError("error", `POST sse endpoint: HTTP ${r.status} ${text.slice(0, 120)}`, r.status);
+    return text;
+  };
+  const s: Session = {
+    finalUrl: final,
+    httpStatus: res.status,
+    setProtocolVersion: () => {},
+    async request(method, params, id) {
+      const direct = await post({ jsonrpc: "2.0", id, method, params });
+      // A few servers answer inline instead of on the stream.
+      try { const m = JSON.parse(direct); if (m?.id === id) return m; } catch {}
+      const deadline = Date.now() + timeoutMs;
+      for (;;) {
+        const e = await next(Math.max(1, deadline - Date.now()));
+        if (e.event !== "message") continue;
+        try { const m = JSON.parse(e.data); if (m?.id === id) return m; } catch {}
+      }
+    },
+    async notify(method) { await post({ jsonrpc: "2.0", method }).catch(() => {}); },
+    async close() { await events.return(undefined).catch(() => {}); },
+  };
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// Probe
+// ---------------------------------------------------------------------------
+
+export interface ProbeOptions { timeoutMs?: number; retries?: number }
+
+export async function probe(url: string, transport: "streamable-http" | "sse", opts: ProbeOptions = {}): Promise<ProbeResult> {
+  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const retries = opts.retries ?? 1;
+  const t0 = Date.now();
+  let attempt = 0;
+  for (;;) {
+    let session: Session | undefined;
+    const out: ProbeResult = { status: "error", transport, ms: 0 };
+    try {
+      session = transport === "sse" ? await sseSession(url, timeoutMs) : await streamableSession(url, timeoutMs);
+      const init = checkRpc(await session.request("initialize", {
+        protocolVersion: PROTOCOL_VERSION,
+        capabilities: {},
+        clientInfo: { name: "frontierbuilder-mcp-audit", version: "0.1.0" },
+      }, 1), "initialize");
+      out.protocolVersion = init?.protocolVersion;
+      out.serverInfo = init?.serverInfo;
+      out.instructionsChars = typeof init?.instructions === "string" ? init.instructions.length : undefined;
+      if (out.protocolVersion) session.setProtocolVersion(out.protocolVersion);
+      await session.notify("notifications/initialized");
+
+      const tools: McpTool[] = [];
+      let cursor: string | undefined;
+      let pages = 0;
+      do {
+        const r = checkRpc(await session.request("tools/list", cursor ? { cursor } : {}, 2 + pages), "tools/list");
+        pages++;
+        if (!r || !Array.isArray(r.tools)) throw new ProbeError("error", "tools/list: result.tools missing");
+        tools.push(...r.tools.filter((t: unknown) => t && typeof (t as McpTool).name === "string"));
+        cursor = typeof r.nextCursor === "string" && r.nextCursor ? r.nextCursor : undefined;
+      } while (cursor && pages < MAX_PAGES);
+
+      return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0 };
+    } catch (e) {
+      const pe = e instanceof ProbeError ? e : new ProbeError("error", (e as Error).message ?? String(e));
+      if (pe.retryable && attempt < retries) {
+        attempt++;
+        await session?.close();
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      return {
+        ...out,
+        status: pe.status,
+        reason: pe.message.slice(0, 300),
+        httpStatus: pe.httpStatus ?? session?.httpStatus,
+        finalUrl: session?.finalUrl,
+        ms: Date.now() - t0,
+      };
+    } finally {
+      await session?.close();
+    }
+  }
+}

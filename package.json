@@ -7,9 +7,11 @@
     "test": "vitest run",
     "test:unit": "vitest run test/radar.test.ts",
     "test:e2e": "vitest run test/e2e.test.ts",
-    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p audit",
     "deploy": "wrangler deploy",
-    "snapshot": "node scripts/update-snapshot.mjs"
+    "snapshot": "node scripts/update-snapshot.mjs",
+    "test:audit": "vitest run audit/test",
+    "audit": "tsx audit/src/scan.ts"
   },
   "author": "Frontier Builder",
   "license": "MIT",
@@ -22,6 +24,8 @@
     "@cloudflare/workers-types": "^5.20261217.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
+    "gpt-tokenizer": "^4.1.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"

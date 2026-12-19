@@ -1,0 +1,25 @@
+[
+  {
+    "name": "search_docs",
+    "description": "Search the product documentation. Use this when the user asks how a feature works; returns the top matching pages with titles and URLs.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": { "type": "string", "description": "Free-text query, e.g. \"rate limits\"." },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5, "description": "Max results." }
+      },
+      "required": ["query"]
+    },
+    "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+  },
+  {
+    "name": "get_page",
+    "description": "Fetch one documentation page by its slug. Use after search_docs to read the full page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "slug": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Page slug, e.g. \"getting-started\"." } },
+      "required": ["slug"]
+    },
+    "annotations": { "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false }
+  }
+]

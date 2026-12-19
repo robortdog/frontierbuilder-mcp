@@ -1,0 +1,51 @@
+# MCP audit scan
+
+Read-only audit of remote MCP servers listed in the official MCP Registry.
+
+```sh
+npm run audit                       # full scan -> audit/results/<date>/{results.json,summary.md}
+npm run audit -- --limit 25         # first 25 unique URLs only
+npx tsx audit/src/scan.ts --url https://mcp.frontierbuilder.ai/mcp   # one server, JSON to stdout
+npm run test:audit
+```
+
+## What it sends
+
+Per server, only `initialize`, `notifications/initialized` and `tools/list` (following `nextCursor`, max 50 pages).
+Never `tools/call` or anything else. 10 s per-request timeout, concurrency 5, one retry on network errors/5xx/429,
+User-Agent `frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. Hosts that are IP literals in private
+ranges, resolve to private/loopback/link-local addresses, or look internal (`localhost`, `*.local`, …) are skipped;
+redirects are followed manually (max 3) and re-checked. 401/403, `WWW-Authenticate`, or an auth-sounding JSON-RPC
+error => `auth_required`, and the probe stops.
+
+Source list: `GET https://registry.modelcontextprotocol.io/v0/servers?version=latest&limit=100` with cursor
+pagination. Only `streamable-http` and `sse` remotes; one remote per server (streamable-http preferred,
+templated URLs like `https://{tenant}.example/mcp` are recorded as `skipped`); deduped by normalized URL.
+
+## Layout
+
+| file | role |
+|---|---|
+| `src/checks.ts` | **Pure** checks (no I/O, no Node APIs). `analyzeTools(tools, { countTokens })` → metrics + grade. Reusable as an `audit_mcp` tool in the Worker. |
+| `src/probe.ts` | Minimal MCP client over streamable-http and legacy SSE with the guards above. |
+| `src/registry.ts` | Registry pagination, latest-version selection, URL dedupe. |
+| `src/report.ts` | Per-server flags and `summary.md`. |
+| `src/scan.ts` | CLI. |
+
+## Checks
+
+1. **Blast radius** — tool count; write-looking tools by leading verb (after an optional namespace token, read verbs
+   like `get/list/search` win) or by the description's opening verb; destructive subset; annotation coverage of
+   `readOnlyHint`/`destructiveHint`/`openWorldHint`; write-looking tools with no `destructiveHint` or with `readOnlyHint: true`.
+2. **Token overhead** — JSON of `[{name, description, inputSchema}]`, counted with `o200k_base` (gpt-tokenizer,
+   offline) and chars/4.
+3. **LLM-friendliness** (0-100 per tool, server = mean) — description ≥20 chars 25, length 60-1500 chars 10,
+   says when to use 15, required declared 15, param description coverage 20, param example/enum/range coverage 15.
+4. **Suspicious patterns** (signals, not verdicts) — instruction-like phrases, concealment from user, sensitive
+   paths, `<IMPORTANT>`-style tags, invisible Unicode (high); "system prompt", "before using this tool read…",
+   cross-tool override (medium); URLs, descriptions >2000 chars (low). Scans name, description and every
+   description/title in the input schema.
+
+**Grade** (100 pts): friendliness 40, annotation coverage 20, write-safety 15, tokens 10 (≤2.5k→10, ≤5k→8,
+≤10k→6, ≤20k→3, ≤40k→1), suspicious 15 (none→15, medium only→7, any high→0 and grade capped at D).
+A ≥85, B ≥70, C ≥55, D ≥40, else F. Servers with zero tools are ungraded.

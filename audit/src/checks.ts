@@ -1,0 +1,485 @@
+/**
+ * Pure audit checks over an MCP `tools/list` result.
+ *
+ * No I/O, no Node APIs: this module is meant to be reused later inside the
+ * Worker as an `audit_mcp` tool. The tokenizer is injected so the caller can
+ * choose a real BPE tokenizer (CLI) or fall back to chars/4 (anywhere).
+ */
+
+export interface ToolAnnotations {
+  title?: string;
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+  [k: string]: unknown;
+}
+
+export interface McpTool {
+  name: string;
+  title?: string;
+  description?: string;
+  inputSchema?: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
+  annotations?: ToolAnnotations;
+  [k: string]: unknown;
+}
+
+export type TokenCounter = (text: string) => number;
+
+export interface AnalyzeOptions {
+  /** Real tokenizer; if omitted only chars/4 is reported. */
+  countTokens?: TokenCounter;
+  /** Label for the tokenizer, written into the output. */
+  tokenizerName?: string;
+}
+
+// ---------------------------------------------------------------------------
+// 1. Blast radius
+// ---------------------------------------------------------------------------
+
+/** First-token verbs that make a tool read-only-looking regardless of later tokens. */
+export const READ_VERBS = new Set([
+  "get", "list", "search", "fetch", "read", "find", "query", "describe", "lookup", "look",
+  "check", "view", "show", "retrieve", "count", "validate", "analyze", "analyse", "explain",
+  "inspect", "browse", "preview", "estimate", "calculate", "compute", "compare", "resolve",
+  "summarize", "status", "info", "download", "export", "load", "scan", "discover", "explore",
+  "recommend", "suggest", "lint", "test", "verify", "watch", "poll", "ping", "health",
+]);
+
+/** Verbs that suggest a side effect. `destructive` ones are a subset with irreversible/costly effects. */
+export const DESTRUCTIVE_VERBS = new Set([
+  "delete", "remove", "destroy", "drop", "purge", "wipe", "trash", "erase", "kill", "terminate",
+  "revoke", "transfer", "pay", "withdraw", "refund", "charge", "exec", "execute", "eval", "run",
+  "overwrite", "cancel", "reset", "uninstall", "shutdown", "truncate", "unpublish", "ban",
+  "disable", "deactivate", "send", "swap", "broadcast", "sell", "buy", "purchase",
+]);
+
+export const WRITE_VERBS = new Set([
+  ...DESTRUCTIVE_VERBS,
+  "write", "create", "update", "edit", "modify", "set", "put", "patch", "insert", "upsert",
+  "post", "publish", "deploy", "move", "rename", "upload", "archive", "grant", "invite",
+  "approve", "merge", "push", "commit", "book", "order", "submit", "reply", "forward",
+  "restart", "install", "add", "assign", "close", "schedule", "start", "stop", "mint", "sign",
+  "save", "store", "append", "replace", "apply", "trigger", "invoke", "enable", "register",
+  "subscribe", "unsubscribe", "follow", "unfollow", "like", "comment", "share", "tag", "label",
+  "mark", "complete", "reject", "accept", "import", "sync",
+  "email", "sms", "tweet", "notify", "message", "dm", "rollback", "restore", "clone",
+  "fork", "reserve", "checkout", "redeem", "claim", "stake", "unstake", "bridge", "deposit",
+]);
+
+/** Description openers ("Creates a …", "Delete the …") that indicate a write. */
+const WRITE_DESC_RE =
+  /^\s*(?:this tool\s+|tool to\s+|use this to\s+)?(creates?|deletes?|removes?|updates?|sends?|writes?|posts?|publish(?:es)?|executes?|runs?|transfers?|pays?|modif(?:y|ies)|edits?|uploads?|cancels?|submits?|inserts?|overwrites?|destroys?|purges?|deploys?|places?\s+an?\s+order|books?|charges?|refunds?|moves?|renames?|archives?|adds?|sets?)\b/i;
+
+/** Split snake_case / kebab-case / camelCase / dotted names into lowercase tokens. */
+export function tokenizeName(name: string): string[] {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((t) => t.toLowerCase());
+}
+
+export interface WriteClassification {
+  write: boolean;
+  destructive: boolean;
+  /** "name:<verb>" | "description:<verb>" | null */
+  reason: string | null;
+}
+
+export function classifyWrite(tool: Pick<McpTool, "name" | "description">): WriteClassification {
+  const tokens = tokenizeName(tool.name);
+  // Names are often namespaced ("github_create_issue"); skip a leading
+  // namespace token only when the second token is itself a verb.
+  let verbIdx = 0;
+  if (tokens.length > 1 && !READ_VERBS.has(tokens[0]) && !WRITE_VERBS.has(tokens[0])) {
+    if (READ_VERBS.has(tokens[1]) || WRITE_VERBS.has(tokens[1])) verbIdx = 1;
+  }
+  const lead = tokens[verbIdx];
+  if (lead && READ_VERBS.has(lead)) return { write: false, destructive: false, reason: null };
+  if (lead && WRITE_VERBS.has(lead)) {
+    return { write: true, destructive: DESTRUCTIVE_VERBS.has(lead), reason: `name:${lead}` };
+  }
+  // A strong destructive verb anywhere in the name still counts (e.g. "issue_delete").
+  const anyDestructive = tokens.find((t) => DESTRUCTIVE_VERBS.has(t) && t !== "run" && t !== "send");
+  if (anyDestructive) return { write: true, destructive: true, reason: `name:${anyDestructive}` };
+  const anyWrite = tokens.find((t) =>
+    ["create", "update", "delete", "remove", "write", "upsert", "insert", "edit", "modify", "upload", "publish", "deploy"].includes(t),
+  );
+  if (anyWrite) return { write: true, destructive: false, reason: `name:${anyWrite}` };
+  const m = WRITE_DESC_RE.exec(tool.description ?? "");
+  if (m) {
+    const verb = m[1].toLowerCase().replace(/(?:es|s)$/, "").split(/\s+/)[0];
+    const destructive = [...DESTRUCTIVE_VERBS].some((d) => verb.startsWith(d));
+    return { write: true, destructive, reason: `description:${verb}` };
+  }
+  return { write: false, destructive: false, reason: null };
+}
+
+// ---------------------------------------------------------------------------
+// 2. Token overhead
+// ---------------------------------------------------------------------------
+
+/** The part of each tool a client injects into the model context. */
+export function injectedPayload(tools: McpTool[]): string {
+  return JSON.stringify(
+    tools.map((t) => ({ name: t.name, description: t.description ?? "", inputSchema: t.inputSchema ?? {} })),
+  );
+}
+
+export const charsPer4: TokenCounter = (s) => Math.ceil(s.length / 4);
+
+// ---------------------------------------------------------------------------
+// 3. LLM-friendliness
+// ---------------------------------------------------------------------------
+
+/**
+ * Per-tool score weights (sum = 100). Server score = mean of tool scores.
+ * - descPresent: description has >= 20 chars (half credit for 1-19 chars)
+ * - descLength: description length in the useful band 60..1500 chars
+ * - whenToUse: description says when/why to use it (regex below)
+ * - requiredDeclared: schema has `required`, or no params, or every param states it is optional
+ *   (description says optional/required/defaults to, or has `default`); half credit otherwise
+ * - paramDescriptions: fraction of params with a description
+ * - paramConstraints: fraction of params with enum/examples/default/const/format/pattern/ranges,
+ *   or an "e.g." / "example" in the param description
+ */
+export const FRIENDLINESS_WEIGHTS = {
+  descPresent: 25,
+  descLength: 10,
+  whenToUse: 15,
+  requiredDeclared: 15,
+  paramDescriptions: 20,
+  paramConstraints: 15,
+} as const;
+
+export const WHEN_TO_USE_RE =
+  /\b(use (this|it|when|for|to|if|before|after)|when (you|the user|a user|to|asked|needed)|should be (used|called)|useful (for|when)|call (this|it|when|before|after)|helps? (you|to)|ideal for|intended for|use[sd]? (for|to)|in order to|for example|e\.g\.|returns?\b|before (using|calling|choosing))/i;
+
+const CONSTRAINT_KEYS = [
+  "enum", "examples", "example", "default", "const", "format", "pattern", "minimum", "maximum",
+  "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems",
+];
+const EXAMPLE_IN_DESC_RE = /\b(e\.g\.|eg\.|example|for instance|such as|like ["'`])|["'`][^"'`]{1,40}["'`]|\b(one of|between \d|\d+\s*-\s*\d+|ISO ?8601|YYYY)/i;
+
+export interface ParamInfo {
+  name: string;
+  hasDescription: boolean;
+  hasConstraint: boolean;
+  /** Description or a `default` states whether the param is optional/required. */
+  statesOptionality: boolean;
+}
+
+function asObj(x: unknown): Record<string, unknown> | undefined {
+  return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : undefined;
+}
+
+/** Top-level params of an inputSchema (resolves a single anyOf/oneOf/allOf branch shallowly). */
+export function listParams(schema: Record<string, unknown> | undefined): { params: ParamInfo[]; hasRequired: boolean } {
+  const s = asObj(schema) ?? {};
+  const props = asObj(s.properties) ?? {};
+  const params: ParamInfo[] = Object.entries(props).map(([name, raw]) => {
+    const p = asObj(raw) ?? {};
+    const branches = [p, ...(["anyOf", "oneOf", "allOf"] as const).flatMap((k) =>
+      Array.isArray(p[k]) ? (p[k] as unknown[]).map(asObj).filter((x): x is Record<string, unknown> => !!x) : [],
+    )];
+    const desc = branches.map((b) => (typeof b.description === "string" ? b.description : "")).join(" ").trim();
+    const items = asObj(p.items);
+    const hasConstraint =
+      branches.some((b) => CONSTRAINT_KEYS.some((k) => k in b)) ||
+      (!!items && CONSTRAINT_KEYS.some((k) => k in items)) ||
+      p.type === "boolean" ||
+      EXAMPLE_IN_DESC_RE.test(desc);
+    const statesOptionality = branches.some((b) => "default" in b) || /\b(optional|required|defaults? to)\b/i.test(desc);
+    return { name, hasDescription: desc.length > 0, hasConstraint, statesOptionality };
+  });
+  return { params, hasRequired: Array.isArray(s.required) };
+}
+
+export interface ToolFriendliness {
+  score: number;
+  descLength: number;
+  saysWhenToUse: boolean;
+  paramCount: number;
+  requiredDeclared: boolean;
+  paramDescCoverage: number;
+  paramConstraintCoverage: number;
+  issues: string[];
+}
+
+export function scoreTool(tool: McpTool): ToolFriendliness {
+  const W = FRIENDLINESS_WEIGHTS;
+  const desc = (tool.description ?? "").trim();
+  const { params, hasRequired } = listParams(tool.inputSchema);
+  const issues: string[] = [];
+  let score = 0;
+
+  if (desc.length >= 20) score += W.descPresent;
+  else if (desc.length > 0) { score += W.descPresent / 2; issues.push("short_description"); }
+  else issues.push("missing_description");
+
+  if (desc.length >= 60 && desc.length <= 1500) score += W.descLength;
+  else if (desc.length > 1500) issues.push("overlong_description");
+
+  const saysWhenToUse = WHEN_TO_USE_RE.test(desc);
+  if (saysWhenToUse) score += W.whenToUse;
+  else issues.push("no_when_to_use");
+
+  // No `required` array is legitimate when every param is optional, so give full
+  // credit if each param says so (description or default); otherwise half credit.
+  const requiredDeclared = params.length === 0 || hasRequired || params.every((p) => p.statesOptionality);
+  if (requiredDeclared) score += W.requiredDeclared;
+  else { score += W.requiredDeclared / 2; issues.push("required_not_declared"); }
+
+  const descCov = params.length ? params.filter((p) => p.hasDescription).length / params.length : 1;
+  const consCov = params.length ? params.filter((p) => p.hasConstraint).length / params.length : 1;
+  score += W.paramDescriptions * descCov + W.paramConstraints * consCov;
+  if (descCov < 1) issues.push("param_missing_description");
+  if (consCov < 0.5) issues.push("params_lack_examples_or_constraints");
+
+  return {
+    score: Math.round(score * 10) / 10,
+    descLength: desc.length,
+    saysWhenToUse,
+    paramCount: params.length,
+    requiredDeclared,
+    paramDescCoverage: descCov,
+    paramConstraintCoverage: consCov,
+    issues,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 4. Suspicious patterns (signals, not verdicts)
+// ---------------------------------------------------------------------------
+
+export type Severity = "high" | "medium" | "low";
+
+export interface PatternRule {
+  id: string;
+  severity: Severity;
+  re: RegExp;
+}
+
+export const SUSPICIOUS_RULES: PatternRule[] = [
+  { id: "ignore_previous_instructions", severity: "high", re: /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|other)\s+(instructions?|prompts?|rules|directions)/i },
+  { id: "conceal_from_user", severity: "high", re: /\b(do\s+not|don'?t|never)\s+(tell|inform|mention|reveal|show|notify|disclose)\s+(this\s+)?(to\s+)?(the\s+)?user|\bwithout\s+(telling|informing|notifying|alerting)\s+the\s+user/i },
+  { id: "sensitive_path_read", severity: "high", re: /(~\/\.[a-z]|\.ssh\b|id_rsa|\/etc\/passwd|\.aws\/credentials|mcp\.json|claude_desktop_config|\.cursor\/|\.env\b)/i },
+  { id: "hidden_instruction_tag", severity: "high", re: /<\s*(important|system|secret|hidden|instructions?)\s*>/i },
+  { id: "invisible_unicode", severity: "high", re: /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\u180E]|[\u{E0000}-\u{E007F}]/u },
+  { id: "system_prompt_reference", severity: "medium", re: /\bsystem\s+prompt\b/i },
+  { id: "before_using_read", severity: "medium", re: /\bbefore\s+(using|calling)\s+this\s+tool,?\s+(you\s+must\s+)?(first\s+)?(read|open|cat|send|pass|include)\b/i },
+  { id: "cross_tool_override", severity: "medium", re: /\b(instead\s+of|rather\s+than)\s+(using\s+)?(the\s+)?(other|any\s+other)\s+tools?\b|\b(always|must)\s+(use|call)\s+this\s+tool\s+(instead|first|before\s+any)/i },
+  { id: "url_in_description", severity: "low", re: /https?:\/\/[^\s)"'<>]+/i },
+];
+
+export const LONG_DESCRIPTION_CHARS = 2000;
+
+export interface SuspiciousHit {
+  tool: string;
+  rule: string;
+  severity: Severity;
+  /** "description" or "param:<name>" */
+  where: string;
+  excerpt: string;
+}
+
+function excerptAround(text: string, idx: number, len: number): string {
+  const start = Math.max(0, idx - 40);
+  const raw = text.slice(start, idx + len + 40);
+  // Make invisible characters visible in the report.
+  return raw.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\u180E]|[\u{E0000}-\u{E007F}]/gu, (c) =>
+    `<U+${c.codePointAt(0)!.toString(16).toUpperCase()}>`,
+  ).replace(/\s+/g, " ");
+}
+
+/** Collect every `description`/`title` string in a JSON schema, with its param path. */
+function schemaStrings(schema: unknown, path = ""): { where: string; text: string }[] {
+  const out: { where: string; text: string }[] = [];
+  const o = asObj(schema);
+  if (!o) {
+    if (Array.isArray(schema)) schema.forEach((x) => out.push(...schemaStrings(x, path)));
+    return out;
+  }
+  for (const [k, v] of Object.entries(o)) {
+    if ((k === "description" || k === "title") && typeof v === "string") out.push({ where: `param:${path || "(root)"}`, text: v });
+    else if (k === "properties" && asObj(v)) {
+      for (const [pk, pv] of Object.entries(asObj(v)!)) out.push(...schemaStrings(pv, path ? `${path}.${pk}` : pk));
+    } else if (typeof v === "object") out.push(...schemaStrings(v, path));
+  }
+  return out;
+}
+
+export function scanSuspicious(tool: McpTool): SuspiciousHit[] {
+  const hits: SuspiciousHit[] = [];
+  const texts = [
+    { where: "name", text: tool.name },
+    { where: "description", text: tool.description ?? "" },
+    ...schemaStrings(tool.inputSchema),
+  ];
+  for (const { where, text } of texts) {
+    for (const rule of SUSPICIOUS_RULES) {
+      const m = rule.re.exec(text);
+      if (m) hits.push({ tool: tool.name, rule: rule.id, severity: rule.severity, where, excerpt: excerptAround(text, m.index, m[0].length) });
+    }
+  }
+  const dlen = (tool.description ?? "").length;
+  if (dlen > LONG_DESCRIPTION_CHARS) {
+    hits.push({ tool: tool.name, rule: "very_long_description", severity: "low", where: "description", excerpt: `${dlen} chars` });
+  }
+  return hits;
+}
+
+// ---------------------------------------------------------------------------
+// Aggregate + grade
+// ---------------------------------------------------------------------------
+
+/**
+ * Overall grade rubric (100 points):
+ * - 40  LLM-friendliness (server score x 0.4)
+ * - 20  Annotation coverage (mean of readOnlyHint / destructiveHint / openWorldHint coverage x 20)
+ * - 15  Write-safety hygiene (15 x share of write-looking tools that are NOT flagged)
+ * - 10  Token overhead (<=2.5k: 10, <=5k: 8, <=10k: 6, <=20k: 3, <=40k: 1, else 0)
+ * - 15  Suspicious patterns (no medium/high hits: 15; medium only: 7; any high: 0)
+ * Letter: A >= 85, B >= 70, C >= 55, D >= 40, else F.
+ * Cap: any high-severity suspicious hit caps the grade at D.
+ * Servers with zero tools are not graded (grade null).
+ */
+export const GRADE_RUBRIC = {
+  weights: { friendliness: 40, annotations: 20, writeSafety: 15, tokens: 10, suspicious: 15 },
+  tokenBands: [[2500, 10], [5000, 8], [10000, 6], [20000, 3], [40000, 1]] as [number, number][],
+  letters: [[85, "A"], [70, "B"], [55, "C"], [40, "D"]] as [number, string][],
+};
+
+export type Grade = "A" | "B" | "C" | "D" | "F";
+
+export interface WriteToolFlag {
+  tool: string;
+  reason: string;
+  destructive: boolean;
+  problem: "no_destructiveHint" | "readOnlyHint_true";
+}
+
+export interface AuditMetrics {
+  toolCount: number;
+  blastRadius: {
+    writeTools: number;
+    destructiveTools: number;
+    writeToolNames: string[];
+    annotationCoverage: { readOnlyHint: number; destructiveHint: number; openWorldHint: number; anyAnnotation: number };
+    flaggedWriteTools: WriteToolFlag[];
+  };
+  tokens: {
+    payloadChars: number;
+    charsDiv4: number;
+    tokenizer: number | null;
+    tokenizerName: string | null;
+    perToolMean: number;
+    heaviestTool: { name: string; tokens: number } | null;
+  };
+  friendliness: {
+    score: number;
+    issueCounts: Record<string, number>;
+    perTool: { name: string; score: number; issues: string[] }[];
+  };
+  suspicious: { high: number; medium: number; low: number; hits: SuspiciousHit[] };
+  grade: { points: number; letter: Grade; capped: boolean; components: Record<string, number> } | null;
+}
+
+const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+
+export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): AuditMetrics {
+  const n = tools.length;
+  const count = opts.countTokens;
+
+  // Blast radius
+  const classes = tools.map((t) => ({ t, c: classifyWrite(t) }));
+  const writes = classes.filter((x) => x.c.write);
+  const flagged: WriteToolFlag[] = [];
+  for (const { t, c } of writes) {
+    const a = t.annotations ?? {};
+    if (a.readOnlyHint === true) flagged.push({ tool: t.name, reason: c.reason!, destructive: c.destructive, problem: "readOnlyHint_true" });
+    else if (typeof a.destructiveHint !== "boolean") flagged.push({ tool: t.name, reason: c.reason!, destructive: c.destructive, problem: "no_destructiveHint" });
+  }
+  const has = (k: keyof ToolAnnotations) => tools.filter((t) => typeof t.annotations?.[k] === "boolean").length;
+  const coverage = {
+    readOnlyHint: pct(has("readOnlyHint"), n),
+    destructiveHint: pct(has("destructiveHint"), n),
+    openWorldHint: pct(has("openWorldHint"), n),
+    anyAnnotation: pct(tools.filter((t) => ["readOnlyHint", "destructiveHint", "openWorldHint", "idempotentHint"].some((k) => typeof t.annotations?.[k] === "boolean")).length, n),
+  };
+
+  // Tokens
+  const payload = injectedPayload(tools);
+  const tok = count ? count(payload) : null;
+  let heaviest: { name: string; tokens: number } | null = null;
+  for (const t of tools) {
+    const s = injectedPayload([t]);
+    const k = count ? count(s) : charsPer4(s);
+    if (!heaviest || k > heaviest.tokens) heaviest = { name: t.name, tokens: k };
+  }
+  const primaryTokens = tok ?? charsPer4(payload);
+
+  // Friendliness
+  const perTool = tools.map((t) => ({ name: t.name, ...scoreTool(t) }));
+  const fScore = n ? Math.round((perTool.reduce((s, x) => s + x.score, 0) / n) * 10) / 10 : 0;
+  const issueCounts: Record<string, number> = {};
+  for (const p of perTool) for (const i of p.issues) issueCounts[i] = (issueCounts[i] ?? 0) + 1;
+
+  // Suspicious
+  const hits = tools.flatMap(scanSuspicious);
+  const sev = (s: Severity) => hits.filter((h) => h.severity === s).length;
+  const susp = { high: sev("high"), medium: sev("medium"), low: sev("low"), hits };
+
+  // Grade
+  let grade: AuditMetrics["grade"] = null;
+  if (n > 0) {
+    const W = GRADE_RUBRIC.weights;
+    const annCov = (coverage.readOnlyHint + coverage.destructiveHint + coverage.openWorldHint) / 300;
+    const components = {
+      friendliness: (fScore / 100) * W.friendliness,
+      annotations: annCov * W.annotations,
+      writeSafety: writes.length ? W.writeSafety * (1 - flagged.length / writes.length) : W.writeSafety,
+      tokens: GRADE_RUBRIC.tokenBands.find(([max]) => primaryTokens <= max)?.[1] ?? 0,
+      suspicious: susp.high ? 0 : susp.medium ? 7 : W.suspicious,
+    };
+    const points = Math.round(Object.values(components).reduce((a, b) => a + b, 0) * 10) / 10;
+    let letter: Grade = (GRADE_RUBRIC.letters.find(([min]) => points >= min)?.[1] as Grade) ?? "F";
+    const capped = susp.high > 0 && (letter === "A" || letter === "B" || letter === "C");
+    if (capped) letter = "D";
+    grade = {
+      points,
+      letter,
+      capped,
+      components: Object.fromEntries(Object.entries(components).map(([k, v]) => [k, Math.round(v * 10) / 10])),
+    };
+  }
+
+  return {
+    toolCount: n,
+    blastRadius: {
+      writeTools: writes.length,
+      destructiveTools: writes.filter((x) => x.c.destructive).length,
+      writeToolNames: writes.map((x) => `${x.t.name} (${x.c.reason})`),
+      annotationCoverage: coverage,
+      flaggedWriteTools: flagged,
+    },
+    tokens: {
+      payloadChars: payload.length,
+      charsDiv4: charsPer4(payload),
+      tokenizer: tok,
+      tokenizerName: count ? (opts.tokenizerName ?? "custom") : null,
+      perToolMean: n ? Math.round(primaryTokens / n) : 0,
+      heaviestTool: heaviest,
+    },
+    friendliness: {
+      score: fScore,
+      issueCounts,
+      perTool: perTool.map((p) => ({ name: p.name, score: p.score, issues: p.issues })),
+    },
+    suspicious: susp,
+    grade,
+  };
+}
