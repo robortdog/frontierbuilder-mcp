@@ -6,3 +6,6 @@ audit/.cache/
 audit/tmp-results/
 audit/results/*/records.jsonl
 audit/results/*/progress.json
+# Partial full-scan outputs (only sample-*/ is published)
+audit/results/*/results.json
+audit/results/*/summary.md

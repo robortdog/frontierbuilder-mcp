@@ -95,6 +95,23 @@ The tool arguments (`query`, `category`, `name`) are logged, truncated to 100 ch
 
 日志会记录工具参数（截断到 100 字符），便于看 agent 在查什么；不记录 IP 或请求头。
 
+## MCP audit scanner / MCP 审计扫描器
+
+[`audit/`](audit/) is a separate CLI that audits **other** public MCP servers. It is not part of the Worker bundle and is never deployed.
+
+[`audit/`](audit/) 是独立的命令行工具，用来审计**其他**公开 MCP 服务器；不属于 Worker，也不会被部署。
+
+```bash
+npx tsx audit/src/scan.ts --url https://mcp.frontierbuilder.ai/mcp   # audit one server, JSON to stdout
+npm run audit                  # scan remote servers from the official MCP Registry (resumable)
+npm run audit:summary          # rebuild summary.md from results on disk, no network
+npm run test:audit             # unit tests for the checks
+```
+
+- **Read-only.** Each server receives only `initialize`, `notifications/initialized` and `tools/list`, never `tools/call`. 10 s timeout, at most 1 retry, 5 servers in parallel and at most 1 per host, public hosts only, User-Agent `frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. A 401/403 or OAuth challenge is recorded as `auth_required` and the probe stops.
+- **Checks:** blast radius and annotation coverage, token overhead of the tool list, LLM-friendliness of descriptions, and suspicious patterns (signals, not verdicts), combined into an A–F grade. The checks are a pure module ([`audit/src/checks.ts`](audit/src/checks.ts)), so they can later back an `audit_mcp` tool. Rubric and details: [`audit/README.md`](audit/README.md).
+- **Published results:** [`audit/results/2026-12-19/sample-1000/`](audit/results/2026-12-19/sample-1000/) holds a fixed-seed random sample of 1,000 registry servers (`summary.md`, plus per-server metrics in `results.json`; raw tool lists are not included).
+
 ## Publish checklist / 发布清单
 
 Deploy first. A public `/mcp` URL is required everywhere.
