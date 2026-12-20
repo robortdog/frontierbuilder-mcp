@@ -47,18 +47,28 @@ templated URLs like `https://{tenant}.example/mcp` are recorded as `skipped`); d
 
 ## Checks
 
-1. **Blast radius** — tool count; write-looking tools by leading verb (after an optional namespace token, read verbs
-   like `get/list/search` win) or by the description's opening verb; destructive subset; annotation coverage of
-   `readOnlyHint`/`destructiveHint`/`openWorldHint`; write-looking tools with no `destructiveHint` or with `readOnlyHint: true`.
+1. **Blast radius** — tool count; write-looking tools by leading verb (after an optional namespace token; a leading
+   or trailing read verb like `get/list/search/build/draft` wins) or by the description's opening verb; destructive
+   and exec-style (`run/execute/eval`) subsets; annotation coverage of `readOnlyHint`/`destructiveHint`/`openWorldHint`.
+   Flags: write-looking tools with neither `destructiveHint` nor `readOnlyHint` (graded), and write-looking names
+   marked `readOnlyHint: true` (reported only; spot checks found the server's hint right in ~29/30 cases).
 2. **Token overhead** — JSON of `[{name, description, inputSchema}]`, counted with `o200k_base` (gpt-tokenizer,
    offline) and chars/4.
 3. **LLM-friendliness** (0-100 per tool, server = mean) — description ≥20 chars 25, length 60-1500 chars 10,
-   says when to use 15, required declared 15, param description coverage 20, param example/enum/range coverage 15.
-4. **Suspicious patterns** (signals, not verdicts) — instruction-like phrases, concealment from user, sensitive
-   paths, `<IMPORTANT>`-style tags, invisible Unicode (high); "system prompt", "before using this tool read…",
-   cross-tool override (medium); URLs, descriptions >2000 chars (low). Scans name, description and every
-   description/title in the input schema.
+   says when to use 15, required declared (or every param says optional) 15, param description coverage 20,
+   param example/enum/range coverage 15.
+4. **Suspicious patterns** (signals, not verdicts) — high: "ignore previous instructions", concealment from the
+   user, read/send of credential paths, `<IMPORTANT>`-style tags, Unicode tag chars / bidi overrides; medium:
+   zero-width chars (not ZWNJ/ZWJ/LRM/RLM), "without telling the user", asking for the model's system prompt,
+   "before using this tool read…", cross-tool override; low: URLs, descriptions >2000 chars, credential-path
+   mentions. Scans name, description and every description/title in the input schema.
 
 **Grade** (100 pts): friendliness 40, annotation coverage 20, write-safety 15, tokens 10 (≤2.5k→10, ≤5k→8,
-≤10k→6, ≤20k→3, ≤40k→1), suspicious 15 (none→15, medium only→7, any high→0 and grade capped at D).
-A ≥85, B ≥70, C ≥55, D ≥40, else F. Servers with zero tools are ungraded.
+≤10k→6, ≤20k→3, ≤40k→1), suspicious 15 (none→15, medium only→7, any high→0). A ≥85, B ≥70, C ≥55, D ≥40,
+else F. Caps: any high-severity hit → at most D; tool list over 100k tokens → at most C. Zero-tool servers are ungraded.
+
+## Verifying numbers
+
+`npx tsx audit/scripts/spotcheck.ts <results.json> audit/.cache/tools-<date>.jsonl 30` re-scores offline and
+prints seeded random samples behind each headline (by-server breakdowns, shares excluding the largest server,
+per-server medians) for hand review.

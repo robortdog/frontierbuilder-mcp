@@ -69,6 +69,17 @@ function interleaveByHost<T extends { url: string }>(items: T[]): T[] {
   return out;
 }
 
+/**
+ * Concurrent fs.appendFile calls can interleave on large payloads (a 10 MB tools/list
+ * got split by another server's line). Funnel all appends through one promise chain.
+ */
+let appendChain: Promise<unknown> = Promise.resolve();
+function appendSerial(path: string, data: string): Promise<void> {
+  const next = appendChain.then(() => appendFile(path, data));
+  appendChain = next.catch(() => {});
+  return next;
+}
+
 /** Raw tools/list results, kept out of git, so results can be re-scored offline (--rescore). */
 let toolsCachePath = "";
 
@@ -91,7 +102,7 @@ async function scanTarget(t: Target, isReference = false): Promise<ServerRecord>
   };
   if (p.status === "ok" && p.tools) {
     applyMetrics(rec, p.tools);
-    if (toolsCachePath) await appendFile(toolsCachePath, JSON.stringify({ url: t.url, tools: p.tools }) + "\n");
+    if (toolsCachePath) await appendSerial(toolsCachePath, JSON.stringify({ url: t.url, tools: p.tools }) + "\n");
   }
   return rec;
 }
@@ -243,7 +254,7 @@ async function main() {
   await hostPool(queue, CONCURRENCY, async (t) => {
     const r = await scanTarget(t, !!t.isReference);
     // Append each result immediately so an interruption loses at most in-flight probes.
-    await appendFile(jsonl, JSON.stringify(r) + "\n");
+    await appendSerial(jsonl, JSON.stringify(r) + "\n");
     records.push(r);
     n++;
     if (n % 25 === 0) await saveProgress();

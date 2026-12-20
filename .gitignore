@@ -4,3 +4,5 @@ node_modules/
 dist/
 audit/.cache/
 audit/tmp-results/
+audit/results/*/records.jsonl
+audit/results/*/progress.json

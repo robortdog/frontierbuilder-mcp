@@ -45,23 +45,34 @@ export const READ_VERBS = new Set([
   "inspect", "browse", "preview", "estimate", "calculate", "compute", "compare", "resolve",
   "summarize", "status", "info", "download", "export", "load", "scan", "discover", "explore",
   "recommend", "suggest", "lint", "test", "verify", "watch", "poll", "ping", "health",
+  // Produce content for the caller without side effects (spot check 2026-12-20: build_swap_tx,
+  // draft_*, generate_* marked readOnlyHint:true were correct).
+  "build", "draft", "generate", "parse", "match", "render", "convert", "format", "simulate", "quote", "plan",
 ]);
 
 /** Verbs that suggest a side effect. `destructive` ones are a subset with irreversible/costly effects. */
 export const DESTRUCTIVE_VERBS = new Set([
   "delete", "remove", "destroy", "drop", "purge", "wipe", "trash", "erase", "kill", "terminate",
-  "revoke", "transfer", "pay", "withdraw", "refund", "charge", "exec", "execute", "eval", "run",
+  "revoke", "transfer", "pay", "withdraw", "refund", "charge",
   "overwrite", "cancel", "reset", "uninstall", "shutdown", "truncate", "unpublish", "ban",
   "disable", "deactivate", "send", "swap", "broadcast", "sell", "buy", "purchase",
 ]);
 
+/**
+ * "Execute something" verbs. Counted as write-looking (they can do anything), but kept out of the
+ * destructive subset, and `readOnlyHint: true` on them is not flagged: `run_forecast` marked
+ * read-only is usually accurate, so the hint is the better signal than our name heuristic.
+ */
+export const EXEC_VERBS = new Set(["run", "exec", "execute", "eval", "invoke", "trigger"]);
+
 export const WRITE_VERBS = new Set([
   ...DESTRUCTIVE_VERBS,
+  ...EXEC_VERBS,
   "write", "create", "update", "edit", "modify", "set", "put", "patch", "insert", "upsert",
   "post", "publish", "deploy", "move", "rename", "upload", "archive", "grant", "invite",
   "approve", "merge", "push", "commit", "book", "order", "submit", "reply", "forward",
   "restart", "install", "add", "assign", "close", "schedule", "start", "stop", "mint", "sign",
-  "save", "store", "append", "replace", "apply", "trigger", "invoke", "enable", "register",
+  "save", "store", "append", "replace", "apply", "enable", "register",
   "subscribe", "unsubscribe", "follow", "unfollow", "like", "comment", "share", "tag", "label",
   "mark", "complete", "reject", "accept", "import", "sync",
   "email", "sms", "tweet", "notify", "message", "dm", "rollback", "restore", "clone",
@@ -85,6 +96,8 @@ export function tokenizeName(name: string): string[] {
 export interface WriteClassification {
   write: boolean;
   destructive: boolean;
+  /** Leading verb is an exec verb (run/execute/eval/...). */
+  exec: boolean;
   /** "name:<verb>" | "description:<verb>" | null */
   reason: string | null;
 }
@@ -98,24 +111,28 @@ export function classifyWrite(tool: Pick<McpTool, "name" | "description">): Writ
     if (READ_VERBS.has(tokens[1]) || WRITE_VERBS.has(tokens[1])) verbIdx = 1;
   }
   const lead = tokens[verbIdx];
-  if (lead && READ_VERBS.has(lead)) return { write: false, destructive: false, reason: null };
+  // A trailing read verb wins ("company_register_search", "database_schedule_get").
+  if (tokens.length > 1 && READ_VERBS.has(tokens[tokens.length - 1])) return { write: false, destructive: false, exec: false, reason: null };
+  const none: WriteClassification = { write: false, destructive: false, exec: false, reason: null };
+  if (lead && READ_VERBS.has(lead)) return none;
   if (lead && WRITE_VERBS.has(lead)) {
-    return { write: true, destructive: DESTRUCTIVE_VERBS.has(lead), reason: `name:${lead}` };
+    return { write: true, destructive: DESTRUCTIVE_VERBS.has(lead), exec: EXEC_VERBS.has(lead), reason: `name:${lead}` };
   }
   // A strong destructive verb anywhere in the name still counts (e.g. "issue_delete").
-  const anyDestructive = tokens.find((t) => DESTRUCTIVE_VERBS.has(t) && t !== "run" && t !== "send");
-  if (anyDestructive) return { write: true, destructive: true, reason: `name:${anyDestructive}` };
+  const anyDestructive = tokens.find((t) => DESTRUCTIVE_VERBS.has(t) && t !== "send");
+  if (anyDestructive) return { write: true, destructive: true, exec: false, reason: `name:${anyDestructive}` };
   const anyWrite = tokens.find((t) =>
     ["create", "update", "delete", "remove", "write", "upsert", "insert", "edit", "modify", "upload", "publish", "deploy"].includes(t),
   );
-  if (anyWrite) return { write: true, destructive: false, reason: `name:${anyWrite}` };
+  if (anyWrite) return { write: true, destructive: false, exec: false, reason: `name:${anyWrite}` };
   const m = WRITE_DESC_RE.exec(tool.description ?? "");
   if (m) {
     const verb = m[1].toLowerCase().replace(/(?:es|s)$/, "").split(/\s+/)[0];
     const destructive = [...DESTRUCTIVE_VERBS].some((d) => verb.startsWith(d));
-    return { write: true, destructive, reason: `description:${verb}` };
+    const exec = verb === "run" || verb.startsWith("execut");
+    return { write: true, destructive, exec, reason: `description:${verb}` };
   }
-  return { write: false, destructive: false, reason: null };
+  return none;
 }
 
 // ---------------------------------------------------------------------------
@@ -156,7 +173,7 @@ export const FRIENDLINESS_WEIGHTS = {
 } as const;
 
 export const WHEN_TO_USE_RE =
-  /\b(use (this|it|when|for|to|if|before|after)|when (you|the user|a user|to|asked|needed)|should be (used|called)|useful (for|when)|call (this|it|when|before|after)|helps? (you|to)|ideal for|intended for|use[sd]? (for|to)|in order to|for example|e\.g\.|returns?\b|before (using|calling|choosing))/i;
+  /\b(use (this|it|when|for|to|if|before|after)|when (you|the user|a user|to|asked|needed)|should be (used|called)|useful (for|when)|call (this|it|when|before|after)|helps? (you|to)|ideal for|intended for|answers?:|(read|call) `?\w+`? first|for (questions|requests) (about|like|on)|use[sd]? (for|to)|in order to|for example|e\.g\.|returns?\b|before (using|calling|choosing))/i;
 
 const CONSTRAINT_KEYS = [
   "enum", "examples", "example", "default", "const", "format", "pattern", "minimum", "maximum",
@@ -358,17 +375,20 @@ export function scanSuspicious(tool: McpTool): SuspiciousHit[] {
  * Overall grade rubric (100 points):
  * - 40  LLM-friendliness (server score x 0.4)
  * - 20  Annotation coverage (mean of readOnlyHint / destructiveHint / openWorldHint coverage x 20)
- * - 15  Write-safety hygiene (15 x share of write-looking tools that are NOT flagged)
+ * - 15  Write-safety hygiene (15 x share of write-looking tools that DO set destructiveHint or
+ *        readOnlyHint; readOnlyHint:true on a write-looking name is reported, not penalised)
  * - 10  Token overhead (<=2.5k: 10, <=5k: 8, <=10k: 6, <=20k: 3, <=40k: 1, else 0)
  * - 15  Suspicious patterns (no medium/high hits: 15; medium only: 7; any high: 0)
  * Letter: A >= 85, B >= 70, C >= 55, D >= 40, else F.
- * Cap: any high-severity suspicious hit caps the grade at D.
+ * Caps: any high-severity suspicious hit caps the grade at D; a tool list over 100k tokens
+ * (larger than many clients' whole context budget) caps it at C.
  * Servers with zero tools are not graded (grade null).
  */
 export const GRADE_RUBRIC = {
   weights: { friendliness: 40, annotations: 20, writeSafety: 15, tokens: 10, suspicious: 15 },
   tokenBands: [[2500, 10], [5000, 8], [10000, 6], [20000, 3], [40000, 1]] as [number, number][],
   letters: [[85, "A"], [70, "B"], [55, "C"], [40, "D"]] as [number, string][],
+  hugePayloadTokens: 100_000,
 };
 
 export type Grade = "A" | "B" | "C" | "D" | "F";
@@ -385,6 +405,7 @@ export interface AuditMetrics {
   blastRadius: {
     writeTools: number;
     destructiveTools: number;
+    execTools: number;
     writeToolNames: string[];
     annotationCoverage: { readOnlyHint: number; destructiveHint: number; openWorldHint: number; anyAnnotation: number };
     flaggedWriteTools: WriteToolFlag[];
@@ -418,6 +439,7 @@ export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): Audit
   const flagged: WriteToolFlag[] = [];
   for (const { t, c } of writes) {
     const a = t.annotations ?? {};
+    if (a.readOnlyHint === true && c.exec) continue; // see EXEC_VERBS
     if (a.readOnlyHint === true) flagged.push({ tool: t.name, reason: c.reason!, destructive: c.destructive, problem: "readOnlyHint_true" });
     else if (typeof a.destructiveHint !== "boolean") flagged.push({ tool: t.name, reason: c.reason!, destructive: c.destructive, problem: "no_destructiveHint" });
   }
@@ -459,14 +481,18 @@ export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): Audit
     const components = {
       friendliness: (fScore / 100) * W.friendliness,
       annotations: annCov * W.annotations,
-      writeSafety: writes.length ? W.writeSafety * (1 - flagged.length / writes.length) : W.writeSafety,
+      // Only missing destructiveHint counts. readOnlyHint:true on a write-looking name is
+      // reported for review but not penalised: a 30-tool spot check found the server's hint
+      // right and our name heuristic wrong in nearly every case.
+      writeSafety: writes.length ? W.writeSafety * (1 - flagged.filter((f) => f.problem === "no_destructiveHint").length / writes.length) : W.writeSafety,
       tokens: GRADE_RUBRIC.tokenBands.find(([max]) => primaryTokens <= max)?.[1] ?? 0,
       suspicious: susp.high ? 0 : susp.medium ? 7 : W.suspicious,
     };
     const points = Math.round(Object.values(components).reduce((a, b) => a + b, 0) * 10) / 10;
     let letter: Grade = (GRADE_RUBRIC.letters.find(([min]) => points >= min)?.[1] as Grade) ?? "F";
-    const capped = susp.high > 0 && (letter === "A" || letter === "B" || letter === "C");
-    if (capped) letter = "D";
+    let capped = false;
+    if (susp.high > 0 && "ABC".includes(letter)) { letter = "D"; capped = true; }
+    if (primaryTokens > GRADE_RUBRIC.hugePayloadTokens && "AB".includes(letter)) { letter = "C"; capped = true; }
     grade = {
       points,
       letter,
@@ -480,6 +506,7 @@ export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): Audit
     blastRadius: {
       writeTools: writes.length,
       destructiveTools: writes.filter((x) => x.c.destructive).length,
+      execTools: writes.filter((x) => x.c.exec).length,
       writeToolNames: writes.map((x) => `${x.t.name} (${x.c.reason})`),
       annotationCoverage: coverage,
       flaggedWriteTools: flagged,

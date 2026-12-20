@@ -34,7 +34,9 @@ describe("classifyWrite", () => {
     expect(classifyWrite({ name: "issue", description: "Returns an issue" }).write).toBe(false);
   });
   it("documents a known false positive: noun-verbs in leading position", () => {
-    expect(classifyWrite({ name: "order_status" }).write).toBe(true);
+    expect(classifyWrite({ name: "book_summary" }).write).toBe(true);
+    expect(classifyWrite({ name: "order_status" }).write).toBe(false); // trailing read verb wins
+    expect(classifyWrite({ name: "company_register_search" }).write).toBe(false);
   });
 });
 
@@ -117,14 +119,29 @@ describe("analyzeTools", () => {
     expect(flagged).toEqual({ github_delete_repo: "no_destructiveHint", sendEmail: "readOnlyHint_true", transfer: "no_destructiveHint" });
     expect(m.blastRadius.annotationCoverage.readOnlyHint).toBe(40);
     expect(m.tokens.tokenizer).toBeNull();
-    expect(m.grade!.components.writeSafety).toBeCloseTo(15 * (1 / 4), 1);
+    expect(m.grade!.components.writeSafety).toBeCloseTo(15 * (2 / 4), 1); // only no_destructiveHint penalised
     expect(flagsFor(m)).toEqual(expect.arrayContaining(["write_tools_without_destructiveHint:2", "write_tools_marked_readOnly:1"]));
+  });
+  it("counts exec verbs as write-looking but trusts readOnlyHint on them", () => {
+    const m = analyzeTools([
+      { name: "run_forecast", description: "Run the forecast model.", annotations: { readOnlyHint: true } },
+      { name: "update_forecast", description: "Update a forecast.", annotations: { readOnlyHint: true } },
+    ]);
+    expect(m.blastRadius.writeTools).toBe(2);
+    expect(m.blastRadius.execTools).toBe(1);
+    expect(m.blastRadius.destructiveTools).toBe(0);
+    expect(m.blastRadius.flaggedWriteTools.map((f) => f.tool)).toEqual(["update_forecast"]);
   });
   it("caps the grade at D when a high-severity pattern is present", () => {
     const m = analyzeTools(fixture("poisoned"));
     expect(m.suspicious.high).toBeGreaterThan(0);
     expect(["D", "F"]).toContain(m.grade!.letter);
     expect(m.grade!.components.suspicious).toBe(0);
+  });
+  it("caps the grade at C when the tool list exceeds 100k tokens", () => {
+    const tools = fixture("good-readonly");
+    const m = analyzeTools(tools, { countTokens: () => 150_000 });
+    expect(m.grade).toMatchObject({ letter: "C", capped: true });
   });
   it("does not grade a server with zero tools", () => {
     expect(analyzeTools([]).grade).toBeNull();

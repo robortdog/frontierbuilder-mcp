@@ -111,17 +111,34 @@ export function buildSummary(inp: SummaryInput): string {
   const allTools = withTools.reduce((s, m) => s + m.toolCount, 0);
   const toolsWith = (k: "readOnlyHint" | "destructiveHint" | "openWorldHint" | "anyAnnotation") =>
     Math.round(withTools.reduce((s, m) => s + (m.blastRadius.annotationCoverage[k] / 100) * m.toolCount, 0));
-  L.push("| hint | servers with ≥1 tool annotated | tools annotated (of " + allTools + ") |", "|---|---:|---:|");
+  const big = [...withTools].sort((a, b) => b.toolCount - a.toolCount)[0];
+  const others = withTools.filter((m) => m !== big);
+  const otherTools = others.reduce((s, m) => s + m.toolCount, 0);
+  const toolsWithR = (k: "readOnlyHint" | "destructiveHint" | "openWorldHint" | "anyAnnotation") =>
+    Math.round(others.reduce((s, m) => s + (m.blastRadius.annotationCoverage[k] / 100) * m.toolCount, 0));
+  L.push("| hint | servers with ≥1 tool annotated | tools annotated (of " + allTools + ") | tools annotated, excl. largest server (of " + otherTools + ") |", "|---|---:|---:|---:|");
   for (const k of ["readOnlyHint", "destructiveHint", "openWorldHint", "anyAnnotation"] as const) {
     const sv = withTools.filter((m) => m.blastRadius.annotationCoverage[k] > 0).length;
-    L.push(`| ${k} | ${sv} (${r1((sv / (withTools.length || 1)) * 100)}%) | ${toolsWith(k)} (${r1((toolsWith(k) / (allTools || 1)) * 100)}%) |`);
+    L.push(`| ${k} | ${sv} (${r1((sv / (withTools.length || 1)) * 100)}%) | ${toolsWith(k)} (${r1((toolsWith(k) / (allTools || 1)) * 100)}%) | ${toolsWithR(k)} (${r1((toolsWithR(k) / (otherTools || 1)) * 100)}%) |`);
   }
+  // One catalog server can hold most of the sample's tools, so tool-level shares are also
+  // reported without the largest server, and as a per-server median.
+  const largest = [...withTools].sort((a, b) => b.toolCount - a.toolCount)[0];
+  const largestId = ok.find((r) => r.metrics === largest)?.registryId ?? "";
+  const rest = withTools.filter((m) => m !== largest);
+  const restTools = rest.reduce((s, m) => s + m.toolCount, 0);
+  const share = (n: number, d: number) => `${r1((n / (d || 1)) * 100)}%`;
+  L.push("", `Largest server \`${largestId}\` has ${largest?.toolCount ?? 0} of ${allTools} tools (${share(largest?.toolCount ?? 0, allTools)}); figures marked "excl. largest" leave it out.`);
   const wt = withTools.reduce((s, m) => s + m.blastRadius.writeTools, 0);
   const dt = withTools.reduce((s, m) => s + m.blastRadius.destructiveTools, 0);
   const fl = withTools.reduce((s, m) => s + m.blastRadius.flaggedWriteTools.length, 0);
   const flRo = withTools.reduce((s, m) => s + m.blastRadius.flaggedWriteTools.filter((x) => x.problem === "readOnlyHint_true").length, 0);
-  L.push("", `- Write-looking tools: ${wt} of ${allTools} (${r1((wt / (allTools || 1)) * 100)}%), of which destructive-looking: ${dt}.`);
-  L.push(`- Write-looking tools without \`destructiveHint\`: ${fl - flRo} (${r1(((fl - flRo) / (wt || 1)) * 100)}% of write-looking); marked \`readOnlyHint: true\` anyway: ${flRo}.`);
+  const et = withTools.reduce((s, m) => s + m.blastRadius.execTools, 0);
+  const wtR = rest.reduce((s, m) => s + m.blastRadius.writeTools, 0);
+  const flR = rest.reduce((s, m) => s + m.blastRadius.flaggedWriteTools.filter((x) => x.problem === "no_destructiveHint").length, 0);
+  L.push("", `- Write-looking tools: ${wt} of ${allTools} (${share(wt, allTools)}), of which destructive-looking ${dt}, exec-style (run/execute/eval) ${et}. Excl. largest: ${wtR} of ${restTools} (${share(wtR, restTools)}).`);
+  L.push(`- Write-looking tools without \`destructiveHint\` (and not marked read-only): ${fl - flRo} on ${withTools.filter((m) => m.blastRadius.flaggedWriteTools.some((x) => x.problem === "no_destructiveHint")).length} servers; excl. largest ${flR} (${share(flR, wtR)} of write-looking).`);
+  L.push(`- Write-looking names marked \`readOnlyHint: true\`: ${flRo}. Reported for review only: a 30-tool spot check found the server's hint right in nearly all cases (link builders, drafts, unsigned transactions).`);
   L.push(`- Servers exposing ≥1 write-looking tool: ${withTools.filter((m) => m.blastRadius.writeTools).length} of ${withTools.length}.`, "");
 
   L.push("## Most common issues", "");
@@ -131,8 +148,13 @@ export function buildSummary(inp: SummaryInput): string {
   for (const [k, v] of Object.entries(flagCount).sort((a, b) => b[1] - a[1])) L.push(`- \`${k}\`: ${v}`);
   const issue: Record<string, number> = {};
   for (const m of okM) for (const [k, v] of Object.entries(m.friendliness.issueCounts)) issue[k] = (issue[k] ?? 0) + v;
-  L.push("", `Tool-level friendliness issues (tools affected, of ${allTools}):`, "");
-  for (const [k, v] of Object.entries(issue).sort((a, b) => b[1] - a[1])) L.push(`- \`${k}\`: ${v} (${r1((v / (allTools || 1)) * 100)}%)`);
+  L.push("", `Tool-level friendliness issues (all ${allTools} tools · excl. largest server · median share per server):`, "");
+  const issueR: Record<string, number> = {};
+  for (const m of rest) for (const [k, v] of Object.entries(m.friendliness.issueCounts)) issueR[k] = (issueR[k] ?? 0) + v;
+  for (const [k, v] of Object.entries(issue).sort((a, b) => b[1] - a[1])) {
+    const med = quant(withTools.map((m) => ((m.friendliness.issueCounts[k] ?? 0) / m.toolCount) * 100), 0.5);
+    L.push(`- \`${k}\`: ${v} (${share(v, allTools)}) · ${issueR[k] ?? 0} (${share(issueR[k] ?? 0, restTools)}) · median ${r1(med)}%`);
+  }
   L.push("");
 
   L.push("## Suspicious patterns (signals for human review, not verdicts)", "");
@@ -156,7 +178,7 @@ export function buildSummary(inp: SummaryInput): string {
   L.push("## Failure reasons (top 15)", "");
   const reasons: Record<string, number> = {};
   for (const r of recs.filter((x) => x.status !== "ok")) {
-    const k = `${r.status}: ${(r.reason ?? "").replace(/https?:\/\/\S+/g, "<url>").replace(/\d{3,}/g, "N").slice(0, 70)}`;
+    const k = `${r.status}: ${(r.reason ?? "").replace(/https?:\/\/\S+/g, "<url>").replace(/\d{4,}/g, "N").slice(0, 70)}`;
     reasons[k] = (reasons[k] ?? 0) + 1;
   }
   for (const [k, v] of Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 15)) L.push(`- ${v} × ${esc(k)}`);
@@ -165,8 +187,8 @@ export function buildSummary(inp: SummaryInput): string {
   L.push("## Rubrics", "");
   L.push("LLM-friendliness (per tool, 0-100; server = mean): " + Object.entries(FRIENDLINESS_WEIGHTS).map(([k, v]) => `${k} ${v}`).join(", ") + ". See `audit/src/checks.ts` for exact definitions.", "");
   L.push("Overall grade (100 pts): " + Object.entries(GRADE_RUBRIC.weights).map(([k, v]) => `${k} ${v}`).join(", ") +
-    `. Token bands: ${GRADE_RUBRIC.tokenBands.map(([t, p]) => `≤${t}→${p}`).join(", ")}, else 0. Suspicious: none(med/high)→15, medium only→7, any high→0 and grade capped at D. Letters: A≥85, B≥70, C≥55, D≥40, else F.`, "");
-  L.push("Write-looking detection is a name/description verb heuristic (leading verb after an optional namespace token; read verbs like get/list/search win). It over-counts nouns that are also verbs (e.g. `order_status`) and misses tools with generic names.", "");
+    `. Token bands: ${GRADE_RUBRIC.tokenBands.map(([t, p]) => `≤${t}→${p}`).join(", ")}, else 0. Suspicious: none(med/high)→15, medium only→7, any high→0 and grade capped at D. Tool list over ${GRADE_RUBRIC.hugePayloadTokens} tokens caps the grade at C. Letters: A≥85, B≥70, C≥55, D≥40, else F.`, "");
+  L.push("Write-looking detection is a name/description verb heuristic (leading verb after an optional namespace token; read verbs like get/list/search win). It over-counts nouns that are also verbs (e.g. `book_summary`) and misses tools with generic names.", "");
   return L.join("\n");
 }
 
