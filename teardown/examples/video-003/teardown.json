@@ -1,0 +1,277 @@
+{
+  "file": "video-003.mp4",
+  "video": {
+    "duration": 84.407,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "has_audio": true
+  },
+  "language": "zh",
+  "hook": {
+    "window": [
+      0.0,
+      3.0
+    ],
+    "spoken": "一个 MCP 还没干活,就先吃掉 244 万 token。",
+    "first_spoken_line": "一个 MCP 还没干活,就先吃掉 244 万 token。",
+    "first_speech_at": 0.0,
+    "cuts_in_window": 0,
+    "on_screen_text": [
+      "FIELD TEST #003",
+      "token",
+      "一个MCP·还没干活",
+      "就先吃掉244万",
+      "frontierbuilder.ai",
+      "2.439.534",
+      "2.440,000"
+    ],
+    "frames_at": [
+      0.0,
+      1.5,
+      2.72,
+      3.0
+    ]
+  },
+  "beats": [
+    {
+      "index": 1,
+      "start": 0.0,
+      "end": 5.44,
+      "cuts_inside": 0,
+      "text": "一个 MCP 还没干活,就先吃掉 244 万 token。",
+      "on_screen_text": [
+        "FIELD TEST #003",
+        "token",
+        "一个MCP·还没干活",
+        "就先吃掉244万",
+        "frontierbuilder.ai",
+        "2.439.534",
+        "2.440,000"
+      ],
+      "frame_at": 2.72
+    },
+    {
+      "index": 2,
+      "start": 5.44,
+      "end": 13.3,
+      "cuts_inside": 1,
+      "text": "我平时在 Cloud Code 里挂了一堆 MCP,一直想知道,每挂一个,上下文要先被吃掉多少。",
+      "on_screen_text": [
+        "FIELD TEST",
+        "#003",
+        "每挂一个MCP",
+        "上下文先被吃掉多少？",
+        "io.github.acme/weather",
+        "ai.smithery/notion",
+        "com.stripe/mcp",
+        "dev.vercel/deploy",
+        "io.qonav/tools",
+        "ai.linear/mcp",
+        "我平时在ClaudeCode里挂了一堆MCP,",
+        "一直想知道：每挂一个，上下文要先被吃掉",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 9.37
+    },
+    {
+      "index": 3,
+      "start": 13.3,
+      "end": 20.48,
+      "cuts_inside": 1,
+      "text": "没人给答案,我就写了个脚本,从官方 MCP 注册表随机抽了一千个,挨个连上去测。",
+      "on_screen_text": [
+        "FIELD TEST #003",
+        "随机抽样",
+        "个公开MCP",
+        "[eee7] com.atlassian/jira",
+        "timeout → skip",
+        "[0008]io.github.x/fs",
+        "[ee09] net.cloudflare/workers 20e OKtools/list",
+        "[001e] com.github/mcp",
+        "401 auth+skip",
+        "[0011] ai.exa/search",
+        "200 OKtools/list",
+        "[0012]io.supabase/db",
+        "[0013]com.figma/dev",
+        "[e014] org.brave/search",
+        "[0015] ai.perplexity/ask",
+        "[0016]io.sentry/mcp",
+        "[0017] io.github.acme/weather 20e OK tools/list",
+        "[eei8]ai.smithery/notion",
+        "没人给答案，我就写了个脚本，从官方MCP",
+        "注册表随机抽了1000个，个连上去测。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 16.89
+    },
+    {
+      "index": 4,
+      "start": 20.48,
+      "end": 31.74,
+      "cuts_inside": 1,
+      "text": "只读,不调用任何工具,要登录的直接跳过。结果第一刀,只有不到六成能直接连上,三成多以上来,就要你授权。",
+      "on_screen_text": [
+        "FIELD TEST",
+        "#003",
+        "能连上58.9%",
+        "要授权32%",
+        "结果第一刀：只有不到六成能直接连上，三",
+        "成多一上来就要你授权。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 26.11
+    },
+    {
+      "index": 5,
+      "start": 31.74,
+      "end": 42.06,
+      "cuts_inside": 1,
+      "text": "一个MCP的工具说明,中位数大约1500token,最重的那一成超过7400,挂上20个3万token就没了。",
+      "on_screen_text": [
+        "FIELD TEST",
+        "#003",
+        "1.517",
+        "7,427",
+        "最重10%",
+        "挂20个",
+        "一个MCP的工具说明，中位数大约1500",
+        "最重的那一成，超过7400。挂上二",
+        "token;量",
+        "十个，三万token就没了。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 36.9
+    },
+    {
+      "index": 6,
+      "start": 42.06,
+      "end": 51.82,
+      "cuts_inside": 1,
+      "text": "最离谱的一个,暴露了17000多个工具,加起来约244万token。现在主流模型的上下文,根本装不下。",
+      "on_screen_text": [
+        "FIELD TEST #003",
+        "17.116",
+        "个工具·一个服务器",
+        "200K上下文",
+        "~244万token，装不下",
+        "最离谱的一个，暴露了一万七千多个工具",
+        "加起来约244万token。现在主流模型的上",
+        "下文，根本装不下。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 46.94
+    },
+    {
+      "index": 7,
+      "start": 51.82,
+      "end": 64.88,
+      "cuts_inside": 0,
+      "text": "还有,57%的工具从来不告诉AI什么时候该用它,AI只能靠猜。24%的服务器,连这个工具会不会删你数据,都没标。",
+      "on_screen_text": [
+        "FIELD TEST",
+        "#003",
+        "的工具没写",
+        "「何时该用」",
+        "tool: query_orders",
+        "description:",
+        "“查询订单”",
+        "什么时候用？",
+        "还有，57%的工具，从来不告诉AI什么时",
+        "候该用它。AI只能靠猜。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 58.35
+    },
+    {
+      "index": 8,
+      "start": 64.88,
+      "end": 79.2,
+      "cuts_inside": 1,
+      "text": "能连上的我都打了分,大部分还行,但D和F加起来,也有50多个。所以,只怪你真用的,挂之前看看它有多重,会删改数据的工具自己多留个心。",
+      "on_screen_text": [
+        "FIELD TEST #003",
+        "三条建议",
+        "所以：只挂你真用的；挂之前看看它有多重",
+        "；会删改数据的工具，自己多留个心。",
+        "frontierbuilder.ai"
+      ],
+      "frame_at": 72.04
+    },
+    {
+      "index": 9,
+      "start": 79.2,
+      "end": 84.41,
+      "cuts_inside": 0,
+      "text": "你挂了哪些 MCP 评论区告诉我,我拿脚本帮你测。",
+      "on_screen_text": [
+        "FIELD TEST",
+        "#003",
+        "评论区告诉我",
+        "我拿脚本帮你测口",
+        "说点什么.",
+        "完整报告·开源脚本",
+        "frontierbuilder.ai",
+        "你挂了哪些MCP？让"
+      ],
+      "frame_at": 81.81
+    }
+  ],
+  "cta": {
+    "keyword_matches": [
+      {
+        "start": 79.2,
+        "end": 83.54,
+        "text": "你挂了哪些 MCP 评论区告诉我,我拿脚本帮你测。",
+        "in_final_quarter": true
+      }
+    ],
+    "closing_line": "你挂了哪些 MCP 评论区告诉我,我拿脚本帮你测。",
+    "closing_on_screen_text": [
+      "FIELD TEST",
+      "#003",
+      "评论区告诉我",
+      "我拿脚本帮你测口",
+      "说点什么.",
+      "完整报告·开源脚本",
+      "frontierbuilder.ai",
+      "你挂了哪些MCP？让"
+    ],
+    "likely_cta": {
+      "start": 79.2,
+      "end": 83.54,
+      "text": "你挂了哪些 MCP 评论区告诉我,我拿脚本帮你测。",
+      "in_final_quarter": true
+    }
+  },
+  "pacing": {
+    "duration_seconds": 84.407,
+    "scene_cuts": 7,
+    "cut_timestamps": [
+      5.48,
+      13.3,
+      20.32,
+      31.53,
+      41.79,
+      51.1,
+      78.85
+    ],
+    "cuts_per_10s": 0.83,
+    "avg_shot_seconds": 10.55,
+    "longest_shot_seconds": 27.75,
+    "speech_unit": "chars",
+    "speech_units_total": 310,
+    "words_per_minute": 220.4,
+    "words_per_minute_while_speaking": 283.7,
+    "speech_coverage": 0.777,
+    "note": "Chinese has no word boundaries; 'words_per_minute' counts CJK characters (+ Latin words). Typical Mandarin narration is ~200-300 chars/min."
+  },
+  "transcript_meta": {
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "elapsed_seconds": 51.3
+  },
+  "ocr": "rapidocr-onnxruntime",
+  "scene_threshold": 0.1
+}

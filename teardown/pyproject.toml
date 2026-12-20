@@ -1,0 +1,20 @@
+[project]
+name = "teardown-mcp"
+version = "0.1.0"
+description = "Local viral-video teardown MCP server: faster-whisper transcript, ffmpeg keyframes, structured hook/beats/CTA/pacing outline."
+requires-python = ">=3.10"
+dependencies = [
+  "mcp>=2.0",
+  "faster-whisper>=1.1",
+  "rapidocr-onnxruntime>=1.2",
+]
+
+[project.scripts]
+teardown-mcp = "teardown_mcp.server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["teardown_mcp"]
