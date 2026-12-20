@@ -10,7 +10,7 @@ script) took **~45 minutes of wall-clock agent time and $0**. That figure leaves
 20-minute ASR benchmark run for this article. Everything that makes Blort a *business*
 (content sourcing, library, tracking, hosted UX) is not in it, and that is most of the product.
 
-- Date: 2026-12-20, 21:30 → 22:20 (local time, UTC+8)
+- Date: 2026-12-20, 21:30 → 22:16 (local time, UTC+8; pushed at 22:16)
 - Builder: Claude Code (Opus 5.5) as a single dispatched worker, no human edits
 - Machine: Windows 11 laptop, RTX 4060 Laptop 8 GB (unused: everything ran on CPU), Python 3.13.1, ffmpeg 8.1.1 already installed
 - Test video: `video-003.mp4`, Frontier Builder's own 84.4 s 1080×1920 video, Mandarin narration, motion-graphics slides, burned-in subtitles
