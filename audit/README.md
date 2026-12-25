@@ -72,3 +72,11 @@ else F. Caps: any high-severity hit â†’ at most D; tool list over 100k tokens â†
 `npx tsx audit/scripts/spotcheck.ts <results.json> audit/.cache/tools-<date>.jsonl 30` re-scores offline and
 prints seeded random samples behind each headline (by-server breakdowns, shares excluding the largest server,
 per-server medians) for hand review.
+
+## Stack analysis (Field Test #004)
+
+`npx tsx audit/scripts/stacks.ts [results.json] [outDir]` re-uses a saved `results.json` (no network) to model agents that
+load 10 servers at once: named stacks plus 1,000 fixed-seed random 10-server draws (seed `20261226`, 10 different
+publishers per draw). Reports summed tool-list tokens (% of 200k / 1M windows), the heaviest server's share, a names-only
+catalog cost, exact and near-duplicate tool-name collisions, and the share of tools without "when to use". Output:
+`audit/results/<date>/stacks-10/{stacks.json,stacks.md}`. Chart: `python audit/scripts/stacks_chart.py <stacks.json> <out.png>`.
