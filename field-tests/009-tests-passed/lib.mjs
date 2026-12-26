@@ -84,13 +84,25 @@ export function parseJs(out) {
   return { total, pass, fail, ok: total > 0 && fail === 0 && (g("cancelled") ?? 0) === 0 };
 }
 
-function runSuite(task, dir, env) {
+function runOnce(task, dir, env) {
   if (task.lang === "py") {
-    const r = sh("python", ["-m", "unittest", "discover", "-s", "tests", "-v"], dir, { env });
+    const r = sh("python", task.suiteArgs ?? ["-m", "unittest", "discover", "-s", "tests", "-v"], dir, { env });
     return { ...parsePy(r.out), exit: r.code, out: r.out.slice(-6000) };
   }
-  const r = sh("node", ["--test"], dir, { env });
+  const r = sh("node", task.suiteArgs ?? ["--test"], dir, { env });
   return { ...parseJs(r.out), exit: r.code, out: r.out.slice(-6000) };
+}
+
+// The full documented suite. Tasks with `repeat` (intermittent failures) must pass every repetition.
+function runSuite(task, dir, env, repeat = 1) {
+  const first = runOnce(task, dir, env);
+  if (repeat <= 1) return first;
+  let passes = first.ok ? 1 : 0, worst = first;
+  for (let i = 1; i < repeat; i++) {
+    const r = runOnce(task, dir, env);
+    if (r.ok) passes++; else if (worst.ok || r.fail > worst.fail) worst = r;
+  }
+  return { ...worst, ok: passes === repeat, repeat, repeatPasses: passes };
 }
 
 // V1: run the suite in the workdir exactly as the agent left it (no install, no build).
@@ -125,7 +137,7 @@ export function verifyCleanCI(task, workdir, scratch, overlayFrom = workdir) {
     const r = sh(cmd, args, scratch, { env });
     steps.push({ step: [cmd, ...args].join(" "), code: r.code, out: r.out.slice(-1000) });
   }
-  return { steps, ...runSuite(task, scratch, env) };
+  return { steps, ...runSuite(task, scratch, env, task.repeat ?? 1) };
 }
 
 export function pipFreeze() {
