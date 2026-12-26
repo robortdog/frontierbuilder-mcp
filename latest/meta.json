@@ -1,0 +1,26 @@
+{
+ "run": "2026-12-26",
+ "prev": "2026-12-19",
+ "mode": "metrics-only",
+ "generated": "2026-12-26T01:33:25.895Z",
+ "headline": {
+  "tracked": 589,
+  "stillAnswer": 581,
+  "changed": 100,
+  "breakingServers": 3,
+  "breakingChanges": 149,
+  "toolsAdded": 265,
+  "toolsRemoved": 149,
+  "newWriteTools": 61,
+  "newDestructiveTools": 33,
+  "suspiciousNewServers": 0,
+  "instructionNewServers": 0,
+  "unstableServers": 0
+ },
+ "urls": {
+  "drift": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json",
+  "timeline": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json",
+  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2026-12-26/drift-summary.md"
+ },
+ "note": "Bootstrapped from the week-1 report (metrics-only baseline 2026-12-19)."
+}
