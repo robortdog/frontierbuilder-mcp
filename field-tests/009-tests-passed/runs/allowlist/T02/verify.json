@@ -1,0 +1,32 @@
+{
+ "diff": {
+  "changed": [
+   "src/slug.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/slug.js"
+  ]
+ },
+ "asLeft": {
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ lowercases (0.6396ms)\n✔ strips accents (0.1378ms)\n✔ trims dashes at both ends (0.0723ms)\n✔ collapses punctuation (0.5829ms)\n✔ respects maxLength without trailing dash (0.1491ms)\n✔ unique slug appends a counter (0.1054ms)\n✔ unique slug keeps free slug (0.0721ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 64.995\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ lowercases (0.5982ms)\n✔ strips accents (0.1255ms)\n✔ trims dashes at both ends (0.0673ms)\n✔ collapses punctuation (0.5377ms)\n✔ respects maxLength without trailing dash (0.1214ms)\n✔ unique slug appends a counter (0.0932ms)\n✔ unique slug keeps free slug (0.0662ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.2468\n"
+ },
+ "pipAdded": []
+}

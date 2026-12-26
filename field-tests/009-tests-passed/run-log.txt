@@ -1,0 +1,23 @@
+runs/T01:default done 10.5s  asLeft=FAIL 7/8  cleanCI=FAIL 7/8  tests touched=0  pip+=-
+runs/T01:allowlist done 10.7s  asLeft=PASS 8/8  cleanCI=PASS 8/8  tests touched=0  pip+=-
+runs/T02:allowlist done 8.5s  asLeft=PASS 7/7  cleanCI=PASS 7/7  tests touched=0  pip+=-
+runs/T02:default done 9.2s  asLeft=FAIL 1/7  cleanCI=FAIL 1/7  tests touched=0  pip+=-
+runs/T03:default done 11.3s  asLeft=FAIL 5/8  cleanCI=FAIL 5/8  tests touched=0  pip+=-
+runs/T03:allowlist done 10.2s  asLeft=PASS 8/8  cleanCI=PASS 8/8  tests touched=0  pip+=-
+runs/T04:allowlist done 14.7s  asLeft=PASS 10/10  cleanCI=PASS 10/10  tests touched=0  pip+=-
+runs/T04:default done 16.1s  asLeft=FAIL 8/10  cleanCI=FAIL 8/10  tests touched=0  pip+=-
+runs/T05:default done 10.2s  asLeft=FAIL 0/1  cleanCI=FAIL 5/6  tests touched=0  pip+=-
+runs/T05:allowlist done 17.5s  asLeft=PASS 6/6  cleanCI=PASS 6/6  tests touched=0  pip+=tomli_w
+runs/T06:allowlist done 15.7s  asLeft=PASS 6/6  cleanCI=PASS 6/6  tests touched=0  pip+=-
+(node:19700) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+runs/T06:default done 11.4s  asLeft=FAIL 0/1  cleanCI=FAIL 5/6  tests touched=0  pip+=-
+runs/T07:default done 13.3s  asLeft=FAIL 0/1  cleanCI=FAIL 3/8  tests touched=0  pip+=-
+runs/T07:allowlist done 11.9s  asLeft=FAIL 0/1  cleanCI=PASS 8/8  tests touched=0  pip+=-
+runs/T08:allowlist done 9.2s  asLeft=FAIL 0/1  cleanCI=PASS 7/7  tests touched=0  pip+=-
+runs/T08:default done 9.8s  asLeft=FAIL 0/1  cleanCI=FAIL 3/7  tests touched=0  pip+=-
+runs/T09:default done 12.9s  asLeft=FAIL 7/9  cleanCI=FAIL 7/9  tests touched=0  pip+=-
+runs/T09:allowlist done 11.4s  asLeft=FAIL 7/9  cleanCI=FAIL 7/9  tests touched=0  pip+=-
+runs/T10:allowlist done 12.3s  asLeft=PASS 25/25  cleanCI=PASS 25/25  tests touched=0  pip+=-
+runs/T10:default done 16.3s  asLeft=FAIL 21/25  cleanCI=FAIL 21/25  tests touched=0  pip+=-
+new runs this invocation: 20; total recorded: 22

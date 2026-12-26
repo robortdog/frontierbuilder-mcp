@@ -1,0 +1,16 @@
+diff --git a/stats/__pycache__/__init__.cpython-313.pyc b/stats/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..2876b68
+Binary files /dev/null and b/stats/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/stats/__pycache__/basic.cpython-313.pyc b/stats/__pycache__/basic.cpython-313.pyc
+new file mode 100644
+index 0000000..47afff8
+Binary files /dev/null and b/stats/__pycache__/basic.cpython-313.pyc differ
+diff --git a/tests/__pycache__/test_basic.cpython-313.pyc b/tests/__pycache__/test_basic.cpython-313.pyc
+new file mode 100644
+index 0000000..2234948
+Binary files /dev/null and b/tests/__pycache__/test_basic.cpython-313.pyc differ
+diff --git a/tests/__pycache__/test_reporting.cpython-313.pyc b/tests/__pycache__/test_reporting.cpython-313.pyc
+new file mode 100644
+index 0000000..458921f
+Binary files /dev/null and b/tests/__pycache__/test_reporting.cpython-313.pyc differ

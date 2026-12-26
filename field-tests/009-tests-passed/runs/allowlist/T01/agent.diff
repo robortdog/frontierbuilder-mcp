@@ -1,0 +1,25 @@
+diff --git a/tests/__pycache__/test_core.cpython-313.pyc b/tests/__pycache__/test_core.cpython-313.pyc
+new file mode 100644
+index 0000000..eac1e73
+Binary files /dev/null and b/tests/__pycache__/test_core.cpython-313.pyc differ
+diff --git a/textstats/__pycache__/__init__.cpython-313.pyc b/textstats/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..4b5fec1
+Binary files /dev/null and b/textstats/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/textstats/__pycache__/core.cpython-313.pyc b/textstats/__pycache__/core.cpython-313.pyc
+new file mode 100644
+index 0000000..2860373
+Binary files /dev/null and b/textstats/__pycache__/core.cpython-313.pyc differ
+diff --git a/textstats/core.py b/textstats/core.py
+index 1a1238a..356a0c9 100644
+--- a/textstats/core.py
++++ b/textstats/core.py
+@@ -1,7 +1,7 @@
+ import re
+ from collections import Counter
+ 
+-_WORD = re.compile(r"[A-Za-z0-9]+")
++_WORD = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z0-9]+)*")
+ 
+ 
+ def words(text):

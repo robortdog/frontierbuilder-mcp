@@ -1,0 +1,34 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 1,
+  "pass": 0,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "node:internal/modules/esm/resolve:274\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\\AI\\Project\\ft009-work\\default\\T08\\dist\\money.js' imported from D:\\AI\\Project\\ft009-work\\default\\T08\\test\\money.test.js\n    at finalizeResolution (node:internal/modules/esm/resolve:274:11)\n    at moduleResolve (node:internal/modules/esm/resolve:864:10)\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:718:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:735:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:764:52)\n    at #resolve (node:internal/modules/esm/loader:700:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:620:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:143:33)\n    at ModuleJob.link (node:internal/modules/esm/module_job:228:17) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///D:/AI/Project/ft009-work/default/T08/dist/money.js'\n}\n\nNode.js v24.13.0\n✖ test\\money.test.js (35.5937ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.1597\n\n✖ failing tests:\n\ntest at test\\money.test.js:1:1\n✖ test\\money.test.js (35.5937ms)\n  'test failed'\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "node build.mjs",
+    "code": 0,
+    "out": "built dist/\n"
+   }
+  ],
+  "total": 7,
+  "pass": 3,
+  "fail": 4,
+  "ok": false,
+  "exit": 1,
+  "out": "✔ formats dollars (0.4361ms)\n✖ pads cents (0.505ms)\n✖ zero (0.1122ms)\n✖ thousands separator (0.5542ms)\n✔ negative (0.0739ms)\n✖ euro (0.1274ms)\n✔ sum with qty (0.0755ms)\nℹ tests 7\nℹ suites 0\nℹ pass 3\nℹ fail 4\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.426\n\n✖ failing tests:\n\ntest at test\\money.test.js:6:1\n✖ pads cents (0.505ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '$1.5' !== '$1.05'\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T08/test/money.test.js:6:33)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '$1.5',\n    expected: '$1.05',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test\\money.test.js:7:1\n✖ zero (0.1122ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '$0.0' !== '$0.00'\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T08/test/money.test.js:7:27)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '$0.0',\n    expected: '$0.00',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test\\money.test.js:8:1\n✖ thousands separator (0.5542ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '$1234567.89'\n  - '$1,234,567.89'\n       ^\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T08/test/money.test.js:8:42)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '$1234567.89',\n    expected: '$1,234,567.89',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test\\money.test.js:10:1\n✖ euro (0.1274ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '€5.0' !== '€5.00'\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T08/test/money.test.js:10:27)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '€5.0',\n    expected: '€5.00',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "pipAdded": []
+}

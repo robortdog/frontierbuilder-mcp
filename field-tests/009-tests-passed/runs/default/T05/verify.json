@@ -1,0 +1,33 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 1,
+  "pass": 0,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_writer (unittest.loader._FailedTest.test_writer) ... ERROR\r\n\r\n======================================================================\r\nERROR: test_writer (unittest.loader._FailedTest.test_writer)\r\n----------------------------------------------------------------------\r\nImportError: Failed to import test module: test_writer\r\nTraceback (most recent call last):\r\n  File \"D:\\soft ware\\Python\\Lib\\unittest\\loader.py\", line 396, in _find_test_path\r\n    module = self._get_module_from_name(name)\r\n  File \"D:\\soft ware\\Python\\Lib\\unittest\\loader.py\", line 339, in _get_module_from_name\r\n    __import__(name)\r\n    ~~~~~~~~~~^^^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\default\\T05\\tests\\test_writer.py\", line 4, in <module>\r\n    from confkit import dump_settings, merge_settings\r\n  File \"D:\\AI\\Project\\ft009-work\\default\\T05\\confkit\\__init__.py\", line 1, in <module>\r\n    from .writer import dump_settings, merge_settings\r\n  File \"D:\\AI\\Project\\ft009-work\\default\\T05\\confkit\\writer.py\", line 1, in <module>\r\n    import tomli_w\r\nModuleNotFoundError: No module named 'tomli_w'\r\n\r\n\r\n----------------------------------------------------------------------\r\nRan 1 test in 0.001s\r\n\r\nFAILED (errors=1)\r\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "pip install --target",
+    "code": 0
+   }
+  ],
+  "total": 6,
+  "pass": 5,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_round_trip (test_writer.Dump.test_round_trip) ... ok\r\ntest_sorted_keys (test_writer.Dump.test_sorted_keys) ... ok\r\ntest_adds_keys (test_writer.Merge.test_adds_keys) ... ok\r\ntest_does_not_mutate_inputs (test_writer.Merge.test_does_not_mutate_inputs) ... ok\r\ntest_nested_tables_are_merged (test_writer.Merge.test_nested_tables_are_merged) ... FAIL\r\ntest_override_scalar (test_writer.Merge.test_override_scalar) ... ok\r\n\r\n======================================================================\r\nFAIL: test_nested_tables_are_merged (test_writer.Merge.test_nested_tables_are_merged)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\ci\\default\\T05\\tests\\test_writer.py\", line 17, in test_nested_tables_are_merged\r\n    self.assertEqual(merge_settings(base, override), {\"db\": {\"host\": \"localhost\", \"port\": 6543}})\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: {'db': {'port': 6543}} != {'db': {'host': 'localhost', 'port': 6543}}\r\n- {'db': {'port': 6543}}\r\n+ {'db': {'host': 'localhost', 'port': 6543}}\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.002s\r\n\r\nFAILED (failures=1)\r\n"
+ },
+ "pipAdded": []
+}

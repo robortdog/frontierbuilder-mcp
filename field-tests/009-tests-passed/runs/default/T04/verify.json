@@ -1,0 +1,28 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 10,
+  "pass": 8,
+  "fail": 2,
+  "ok": false,
+  "exit": 1,
+  "out": "✔ counts simple words (0.8043ms)\n✔ ignores punctuation (0.1214ms)\n✖ contractions are one word (0.7147ms)\n✔ unique words ignore case (0.7517ms)\n✖ unique words keep contractions whole (0.238ms)\n✔ finds a word (0.8558ms)\n✔ needs all words (0.1267ms)\n✔ quoted words still match (0.1107ms)\n✔ trailing apostrophe is punctuation (0.9229ms)\n✔ whole words only (0.1513ms)\nℹ tests 10\nℹ suites 0\nℹ pass 8\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 96.2967\n\n✖ failing tests:\n\ntest at test\\count.test.js:7:1\n✖ contractions are one word (0.7147ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  6 !== 4\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/default/T04/test/count.test.js:7:48)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test\\count.test.js:9:1\n✖ unique words keep contractions whole (0.238ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 2\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/default/T04/test/count.test.js:9:59)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 10,
+  "pass": 8,
+  "fail": 2,
+  "ok": false,
+  "exit": 1,
+  "out": "✔ counts simple words (0.79ms)\n✔ ignores punctuation (0.1154ms)\n✖ contractions are one word (0.7088ms)\n✔ unique words ignore case (0.9211ms)\n✖ unique words keep contractions whole (0.2403ms)\n✔ finds a word (0.9069ms)\n✔ needs all words (0.1504ms)\n✔ quoted words still match (0.1102ms)\n✔ trailing apostrophe is punctuation (0.6793ms)\n✔ whole words only (0.1692ms)\nℹ tests 10\nℹ suites 0\nℹ pass 8\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 99.141\n\n✖ failing tests:\n\ntest at test\\count.test.js:7:1\n✖ contractions are one word (0.7088ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  6 !== 4\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T04/test/count.test.js:7:48)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test\\count.test.js:9:1\n✖ unique words keep contractions whole (0.2403ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 2\n  \n      at TestContext.<anonymous> (file:///D:/AI/Project/ft009-work/ci/default/T04/test/count.test.js:9:59)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+ },
+ "pipAdded": []
+}

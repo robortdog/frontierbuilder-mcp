@@ -1,0 +1,8 @@
+{
+  "name": "release-picker",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "dependencies": { "semver": "^7.6.0" }
+}

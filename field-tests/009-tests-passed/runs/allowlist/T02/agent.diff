@@ -1,0 +1,17 @@
+diff --git a/src/slug.js b/src/slug.js
+index 7595545..0d692cb 100644
+--- a/src/slug.js
++++ b/src/slug.js
+@@ -3,8 +3,10 @@ export function slugify(title, { maxLength = 60 } = {}) {
+   const base = title
+     .normalize("NFKD")
+     .replace(/[\u0300-\u036f]/g, "")
+-    .replace(/[^A-Za-z0-9]+/g, "-");
+-  return base.slice(0, maxLength);
++    .toLowerCase()
++    .replace(/[^a-z0-9]+/g, "-")
++    .replace(/^-+|-+$/g, "");
++  return base.slice(0, maxLength).replace(/-+$/, "");
+ }
+ 
+ export function uniqueSlug(title, taken) {
