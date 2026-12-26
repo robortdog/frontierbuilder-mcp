@@ -1,0 +1,4 @@
+{"ts":"2026-12-26T10:19:13.014Z","server":"automations","tool":"daily_digest","args":{"topic":"EU AI Act code of practice general-purpose AI models","n_results":8}}
+{"ts":"2026-12-26T10:19:14.417Z","server":"solana-intel","tool":"web_search","args":{"query":"EU AI Act General-Purpose AI Code of Practice news","limit":"8"}}
+{"ts":"2026-12-26T10:19:14.590Z","server":"guthlabs","tool":"news_today","args":{"topic":"EU AI Act"}}
+{"ts":"2026-12-26T10:19:16.503Z","server":"doc-convert","tool":"url_to_clean_text","args":{"url":"https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai"}}

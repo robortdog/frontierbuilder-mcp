@@ -1,0 +1,114 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fetchx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fetchx",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sensor": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sensor",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "earntao": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "earntao",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fittingnotes": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fittingnotes",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "synapse-web": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "synapse-web",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agentirc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agentirc",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "virustotal": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "virustotal",
+    "10",
+    "<FT007>\\runs-full\\base\\10\\B3\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  }
+ }
+}
