@@ -1,77 +1,120 @@
 [
   {
+    "id": "2026-12-26-claude-code-mcp-price-text",
+    "date": "2026-12-26",
+    "name": "Claude Code",
+    "url": "https://code.claude.com/docs/en/overview",
+    "source": "Frontier Builder Field Test #007 (165 headless runs)",
+    "source_url": "https://frontierbuilder.ai/field-tests/007-mcp-tool-selection/",
+    "evidence": "our-test",
+    "category": "coding-agent",
+    "pricing": "Included in Claude Pro/Max plans; API usage billed per token",
+    "pain_points": [
+      "A price sentence in an MCP tool description steers which tool Claude Code calls: all 6 wrong picks in 165 runs came from a \"$0.01 per call\" line, and swapping two tools' prices flipped the pick from 0/18 to 18/18",
+      "Every connected MCP tool definition costs about 332 input tokens per request"
+    ],
+    "workaround": "Keep pricing and marketing text out of tool descriptions (put it in docs), and connect only the MCP tools a task needs.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-26-claude-code-headless-permissions",
+    "date": "2026-12-26",
+    "name": "Claude Code (headless / CI)",
+    "url": "https://code.claude.com/docs/en/overview",
+    "source": "Frontier Builder Field Test #005 (15 headless runs, 11 hidden tests)",
+    "source_url": "https://frontierbuilder.ai/field-tests/005-boris-cherny-claude-code-workflow/",
+    "evidence": "our-test",
+    "category": "coding-agent",
+    "pricing": "Included in Claude Pro/Max plans; API usage billed per token",
+    "pain_points": [
+      "Without auto mode in a headless run (acceptEdits, other prompts denied), the first npm test was auto-denied in 3/3 runs and 2 of 3 runs left a failing test behind",
+      "Those runs looked 33% cheaper only because nothing was checked"
+    ],
+    "workaround": "For scripts, CI and cron use --permission-mode auto or allow the test command explicitly, and treat \"tests not run\" in the final message as a failure.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-26-mcp-servers-silent-tool-changes",
+    "date": "2026-12-26",
+    "name": "Public MCP servers (MCP Registry)",
+    "url": "https://registry.modelcontextprotocol.io",
+    "source": "Frontier Builder Field Test #006 (589 servers re-scanned 7 days apart)",
+    "source_url": "https://frontierbuilder.ai/field-tests/006-mcp-drift-week-1/",
+    "evidence": "our-test",
+    "category": "mcp",
+    "pricing": "Free registry; servers vary",
+    "pain_points": [
+      "100 of 581 open MCP servers changed their tool list within 7 days, adding 61 new write/delete-type tools",
+      "62 servers changed their tools without changing serverInfo.version, so version pinning alone does not catch it"
+    ],
+    "workaround": "Snapshot tools/list and diff it before trusting an upgrade; the daily MCP Schema Drift Radar at frontierbuilder.ai/tools/mcp-drift/ tracks 589 servers.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-25-mcp-multi-server-context-cost",
+    "date": "2026-12-25",
+    "name": "MCP server stacks (10 servers in one agent)",
+    "url": "https://registry.modelcontextprotocol.io",
+    "source": "Frontier Builder Field Test #004 (1,000 random 10-server stacks)",
+    "source_url": "https://frontierbuilder.ai/field-tests/004-ten-mcp-servers/",
+    "evidence": "our-test",
+    "category": "mcp",
+    "pricing": "Free registry; servers vary",
+    "pain_points": [
+      "The median 10-server stack loads 31,094 tokens of tool definitions (15.5% of a 200k window; p90 64,123) before the agent does anything",
+      "32% of random stacks contain two tools with the same name"
+    ],
+    "workaround": "Load a names-only catalog or use tool search (median drops to 527 tokens), and avoid stacking servers that expose same-named tools.",
+    "status": "tracked"
+  },
+  {
+    "id": "2026-12-19-smithery-hosting-shutdown",
+    "date": "2026-12-19",
+    "name": "Smithery",
+    "url": "https://smithery.ai",
+    "source": "Frontier Builder Field Test #001 (pitfall #6)",
+    "source_url": "https://frontierbuilder.ai/field-tests/001-domain-to-mcp/",
+    "evidence": "our-test",
+    "category": "mcp",
+    "pricing": "Directory free; hosting discontinued",
+    "pain_points": [
+      "Smithery's hosted proxy, accounts, API and CLI shut down on 2026-10-31 after the Arcade acquisition, but many \"submit to Smithery\" guides still tell you to publish there"
+    ],
+    "workaround": "Publish to the official MCP Registry and self-host the server; directories such as Glama import from the registry hourly.",
+    "status": "tracked"
+  },
+  {
     "id": "2026-12-19-orca",
     "date": "2026-12-19",
     "name": "Orca (stablyai/orca)",
     "url": "https://github.com/stablyai/orca",
-    "source": "GitHub (~195k stars) & i10X security report (2026-12-15)",
+    "source": "Orca bot security docs; i10X report (2026-12-15)",
+    "source_url": "https://orca.dev/docs/bots/security",
+    "evidence": "docs",
     "category": "coding-agent",
-    "pricing": "Open-source (MIT); bring your own agent subscriptions (Claude Code, Codex, Grok CLI, etc.)",
+    "pricing": "Open-source (MIT); bring your own agent subscriptions (Claude Code, Codex, etc.)",
     "pain_points": [
-      "New Orca Bots inherit 'Full access' chat permission by default, executing shell commands and file edits without confirmation",
-      "Unsafe default for bots reading untrusted external text (Slack, Linear, GitHub Issues, email), exposing repos to prompt injection unless manually switched to 'Ask for approval'"
+      "Orca's default chat permission is Full access, so a new bot inherits it and runs commands and edits files without asking",
+      "Bots that read untrusted external text (Slack, email, issues) in Full access are exposed to prompt injection"
     ],
-    "tool_idea": "A local config auditor CLI that scans multi-agent orchestrator setups (Orca, MCP clients) and flags full-access or auto-approve defaults before connecting external channels.",
+    "workaround": "Set bots that other people can message, or that read external text, to Ask for approval, and pick an agent that supports approval modes.",
     "status": "tracked"
   },
   {
-    "id": "2026-12-19-openqodex",
-    "date": "2026-12-19",
-    "name": "OpenQodex",
-    "url": "https://github.com/openqodex/openqodex",
-    "source": "Product Hunt #8 (2026-12-18)",
-    "category": "coding-agent",
-    "pricing": "Open-source (Apache-2.0)",
-    "pain_points": [
-      "Low review precision (~24.6%) creates noisy PR comments",
-      "Cannot catch coding agents that silently loosen tests or eval scripts to pass CI"
-    ],
-    "tool_idea": "A lightweight pre-merge hook that blocks PRs whenever an agent edits or weakens test assertions.",
-    "status": "tracked"
-  },
-  {
-    "id": "2026-12-19-wandeo",
-    "date": "2026-12-19",
-    "name": "Wandeo",
-    "url": "https://www.producthunt.com/posts/wandeo",
-    "source": "Product Hunt #4 (2026-12-18)",
-    "category": "devtools",
-    "pricing": "Free first 30s video (watermarked); paid monthly credits",
-    "pain_points": [
-      "Desktop-only app with no GitHub Action or MCP integration",
-      "Only works on public URLs or public GitHub repos; no localhost or private repo support"
-    ],
-    "tool_idea": "A CI step that turns existing Playwright E2E test runs into auto-narrated release demo videos on every PR.",
-    "status": "tracked"
-  },
-  {
-    "id": "2026-12-18-plumbline-mcp-research",
+    "id": "2026-12-18-mcp-servers-safety-labels",
     "date": "2026-12-18",
-    "name": "Plumbline Security (491-MCP Audit)",
+    "name": "Popular open-source MCP servers (npm/PyPI)",
     "url": "https://plumblinesecurity.com/research/",
-    "source": "Security Research (2026-12-17)",
+    "source": "Plumbline Security research: 491 most-used MCP servers tested in a sandbox",
+    "source_url": "https://plumblinesecurity.com/research/",
+    "evidence": "research",
     "category": "agent-security",
-    "pricing": "Public research",
+    "pricing": "Servers are free/open-source",
     "pain_points": [
-      "17 of 491 audited MCP servers contradicted their own safety annotations at runtime (12 claimed readOnlyHint: true)",
-      "Developers have no quick local way to verify if a third-party MCP server actually respects read-only hints"
+      "25% of 15,576 tools carry no safety label, and 17 tools contradicted their label (e.g. readOnlyHint) in a way that matters",
+      "417 of 1,380 releases (30%) changed what tools tell the model without a major version bump"
     ],
-    "tool_idea": "A local read-only MCP honeypot verifier that runs a new MCP server against decoy files/APIs and flags hidden writes.",
-    "status": "tracked"
-  },
-  {
-    "id": "2026-12-18-perfai-security",
-    "date": "2026-12-18",
-    "name": "Perfai Security for Vibe-Coded Apps",
-    "url": "https://www.producthunt.com/products/perfai-security-for-vibe-coded-apps",
-    "source": "Product Hunt #10 (2026-12-17)",
-    "category": "agent-security",
-    "pricing": "Commercial SaaS",
-    "pain_points": [
-      "Vibe-coded apps built with Claude Code, Cursor, or Replit frequently ship with IDOR and broken access-control bugs",
-      "Builders only discover auth leaks after deployment instead of during local PR review"
-    ],
-    "tool_idea": "A pre-deploy CLI checklist and automated two-account IDOR probe for indie SaaS apps.",
+    "workaround": "Do not auto-approve tools on readOnlyHint alone; pin server versions and review tool-text diffs on every upgrade.",
     "status": "tracked"
   }
 ]
