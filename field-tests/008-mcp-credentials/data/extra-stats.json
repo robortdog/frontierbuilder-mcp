@@ -1,0 +1,27 @@
+{
+  "latest": 106893,
+  "walletKeyServers": 599,
+  "walletKeyRemoteHeader": 8,
+  "walletKeyEnv": 593,
+  "walletKeyExamples": [],
+  "stripe": {
+    "mentionStripe": 311,
+    "declares": 41,
+    "asksStripeSecretKey": 10,
+    "mentionsRestricted": 2,
+    "mentionsSkLive": 2,
+    "oauthOrAgentKey": 2,
+    "names": {
+      "Authorization": 14,
+      "STRIPE_SECRET_KEY": 9,
+      "x-payment-token": 4,
+      "STRIPE_API_KEY": 3,
+      "X-API-Key": 2,
+      "X-AgentCache-Provider-Auth": 1,
+      "ALTER_AGENT_API_KEY": 1,
+      "VAULTPDF_SESSION": 1,
+      "TOPOLIFT_API_KEY": 1,
+      "ANTHROPIC_API_KEY": 1
+    }
+  }
+}

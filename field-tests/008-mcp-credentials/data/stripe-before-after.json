@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-26",
+  "after": {
+    "source": "https://docs.stripe.com/mcp",
+    "quote_cutoff": "Starting 11 January 2027, Stripe MCP will no longer accept full-access secret keys or non-agent restricted API keys.",
+    "quote_migrate": "Migrate to an agent API key or reconnect with OAuth before that date. Requests using an unsupported key receive a `401` response with an OAuth discovery challenge.",
+    "quote_methods": ["OAuth: Use OAuth when a client accesses Stripe on behalf of your Stripe user account.", "Agent API keys: Use an agent API key when an AI application needs independent, persistent access to Stripe."],
+    "quote_least_privilege": "For autonomous clients that can't use OAuth, create an agent API key with only the permissions the client needs.",
+    "quote_approvals_keys_page": "agent-tagged keys are automatically subject to approval rules, which require a designated reviewer to approve sensitive actions before they take effect. (https://docs.stripe.com/keys)",
+    "quote_oauth_refresh": "OAuth refresh tokens expire after 14 days.",
+    "config_agent_key_claude_code": "\"headers\": { \"Authorization\": \"Bearer ${AGENT_API_KEY}\" }  (set the variable in the shell; do not pass the key on the command line)",
+    "per_call_or_spend_limits": "none found on docs.stripe.com/mcp or docs.stripe.com/keys; approvals cover payouts and refunds by default"
+  },
+  "probe_2026_12_26": {
+    "url": "https://mcp.stripe.com",
+    "status": 401,
+    "wwwAuthenticate": "Bearer resource_metadata=\"https://mcp.stripe.com/.well-known/oauth-protected-resource\"",
+    "body_error_code": "missing_api_key",
+    "authorization_servers": ["https://access.stripe.com/mcp"],
+    "scopes_supported": ["mcp"],
+    "dynamic_client_registration": true
+  },
+  "registry_entry": { "name": "com.stripe/mcp", "version": "0.2.4", "remote": "https://mcp.stripe.com", "declared_headers": "none" },
+  "before": {
+    "source": "npm @stripe/mcp README (registry.npmjs.org, latest 0.3.4, published 2026-11-04)",
+    "quote_command": "npx -y @stripe/mcp --api-key=YOUR_STRIPE_SECRET_KEY",
+    "quote_replace": "Make sure to replace `YOUR_STRIPE_SECRET_KEY` with your actual Stripe secret key. Alternatively, you could set the STRIPE_SECRET_KEY in your environment variables.",
+    "quote_rak": "Tool permissions are controlled by your Restricted API Key (RAK).",
+    "quote_claude_desktop_args": "\"args\": [\"-y\", \"@stripe/mcp\", \"--api-key=STRIPE_SECRET_KEY\"]",
+    "quote_deprecated": "The `@stripe/mcp` package is no longer maintained and will receive no further updates, including security fixes.",
+    "npm_downloads_2026_12_19_to_2026_12_25": 21835
+  }
+}
