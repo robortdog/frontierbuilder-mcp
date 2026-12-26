@@ -305,3 +305,19 @@ export function diffAgainstMetrics(bm: AuditMetrics, after: McpTool[], opts: Ana
   d.likelyUnchanged = !d.changedAnything;
   return d;
 }
+
+// ---------------------------------------------------------------------------
+// Snapshots and hashing (daily radar)
+// ---------------------------------------------------------------------------
+
+/** The parts of a tool that a snapshot keeps. */
+export function snapshotTool(t: McpTool): McpTool {
+  const o: Record<string, unknown> = { name: t.name };
+  for (const k of ["title", "description", "inputSchema", "outputSchema", "annotations"] as const) if (t[k] !== undefined) o[k] = t[k];
+  return o as McpTool;
+}
+
+/** Canonical JSON of a tool list: snapshot fields only, tools sorted by name, object keys sorted. Order-insensitive. */
+export function canonicalTools(tools: McpTool[]): string {
+  return stable([...tools].map(snapshotTool).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)));
+}

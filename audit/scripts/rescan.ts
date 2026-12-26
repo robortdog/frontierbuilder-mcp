@@ -25,6 +25,7 @@ import { probe } from "../src/probe.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import { flagsFor, type ServerRecord } from "../src/report.ts";
 import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
+import { snapshotTool } from "../src/drift.ts";
 
 const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
 const countTokens: TokenCounter = (s) => {
@@ -33,11 +34,6 @@ const countTokens: TokenCounter = (s) => {
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const positional = process.argv.slice(2).filter((a) => !a.startsWith("--") && a !== arg("date") && a !== arg("label"));
 
-export function snapshotTool(t: McpTool) {
-  const o: Record<string, unknown> = { name: t.name };
-  for (const k of ["title", "description", "inputSchema", "outputSchema", "annotations"] as const) if (t[k] !== undefined) o[k] = t[k];
-  return o;
-}
 
 async function main() {
   const baselinePath = positional[0] ?? "audit/results/2026-12-19/sample-1000/results.json";
