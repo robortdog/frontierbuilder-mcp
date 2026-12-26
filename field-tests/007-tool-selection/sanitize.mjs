@@ -34,5 +34,5 @@ function walk(d) {
     if (t !== s) { writeFileSync(p, t); changed++; }
   }
 }
-for (const d of ["runs", "pilot"]) { try { walk(join(HERE, d)); } catch {} }
+for (const d of ["runs", "pilot", "runs-full"]) { try { walk(join(HERE, d)); } catch {} }
 console.log(`sanitized ${changed} files`);

@@ -1,0 +1,37 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "3",
+    "<FT007>\\runs-full\\base\\3\\B3\\r1\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "3",
+    "<FT007>\\runs-full\\base\\3\\B3\\r1\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "3",
+    "<FT007>\\runs-full\\base\\3\\B3\\r1\\stub-calls.jsonl",
+    "base"
+   ]
+  }
+ }
+}

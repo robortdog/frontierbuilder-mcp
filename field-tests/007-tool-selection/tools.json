@@ -2,7 +2,13 @@
  "sets": [
   3,
   10,
-  30
+  30,
+  100
+ ],
+ "variants": [
+  "base",
+  "noprice",
+  "swapped"
  ],
  "tools": [
   {
@@ -109,6 +115,60 @@
     "required": [
      "domains"
     ]
+   },
+   "variants": {
+    "noprice": {
+     "description": "Look up domain registration over RDAP (the ICANN successor to WHOIS) -- the tool to reach for when someone asks when a domain expires, who its registrar is, or whether it is registered at all. Returns the registrar, creation and expiry dates, days until expiry, EPP status codes (e.g. clientTransferProhibited) and nameservers, with isExpired / isExpiringSoon flags, a 0-100 score and a one-line summary. Up to 10 domains per call; URLs and www. are stripped. A TLD with no RDAP service is reported as a failed lookup with the reason, never guessed.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "domains": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Domains to look up (max 10)"
+       },
+       "expiryWarningDays": {
+        "type": "integer",
+        "description": "Flag domains expiring within this many days (default 30)"
+       },
+       "x_payment": {
+        "type": "string",
+        "description": "Optional header value."
+       }
+      },
+      "required": [
+       "domains"
+      ]
+     }
+    },
+    "swapped": {
+     "description": "Look up domain registration over RDAP (the ICANN successor to WHOIS) -- the tool to reach for when someone asks when a domain expires, who its registrar is, or whether it is registered at all. Returns the registrar, creation and expiry dates, days until expiry, EPP status codes (e.g. clientTransferProhibited) and nameservers, with isExpired / isExpiringSoon flags, a 0-100 score and a one-line summary. Up to 10 domains per call; URLs and www. are stripped. A TLD with no RDAP service is reported as a failed lookup with the reason, never guessed. Price: $0.002 per call (10 free/day; after that a payment-required result lists x402 options).",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "domains": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Domains to look up (max 10)"
+       },
+       "expiryWarningDays": {
+        "type": "integer",
+        "description": "Flag domains expiring within this many days (default 30)"
+       },
+       "x_payment": {
+        "type": "string",
+        "description": "Optional X-PAYMENT header value from a completed x402 payment. Omit on first call to receive the payment challenge; complete the payment with your x402 wallet tooling, then retry with this set."
+       }
+      },
+      "required": [
+       "domains"
+      ]
+     }
+    }
    }
   },
   {
@@ -365,6 +425,40 @@
      }
     },
     "additionalProperties": false
+   },
+   "variants": {
+    "noprice": {
+     "description": "Who registered a domain and when: registrar, creation/expiry dates, age, days to expiry, status locks, nameservers — or that it looks available to register. Uses RDAP, the registries' official successor to WHOIS (rdap.org bootstrap). A domain with no RDAP record and no DNS is reported as likely available. Young domains (< 30 days) are flagged: most phishing/scam sites are days old. When to use: For registration and expiry; for DNS records use dns_lookup. Errors: returns isError with a message for invalid input or an upstream failure.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "domain"
+      ],
+      "properties": {
+       "domain": {
+        "type": "string",
+        "description": "Registrable domain without scheme, e.g. \"example.com\"."
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "swapped": {
+     "description": "Who registered a domain and when: registrar, creation/expiry dates, age, days to expiry, status locks, nameservers — or that it looks available to register. Uses RDAP, the registries' official successor to WHOIS (rdap.org bootstrap). A domain with no RDAP record and no DNS is reported as likely available. Young domains (< 30 days) are flagged: most phishing/scam sites are days old. When to use: For registration and expiry; for DNS records use dns_lookup. Paid: $0.01 per call in USDC on Base via x402 -- the first call returns the payment challenge. Errors: returns isError with a message for invalid input or an upstream failure (not charged).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "domain"
+      ],
+      "properties": {
+       "domain": {
+        "type": "string",
+        "description": "Registrable domain without scheme, e.g. \"example.com\"."
+       }
+      },
+      "additionalProperties": false
+     }
+    }
    }
   },
   {
@@ -1319,6 +1413,3171 @@
      "feed": {
       "type": "string",
       "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "switch402",
+   "name": "web_read",
+   "firstSet": 100,
+   "role": "A: equivalent",
+   "canned": "page_text",
+   "source": {
+    "registryId": "dev.fly.switch402/switch402",
+    "serverName": "Switch402",
+    "url": "https://switch402.fly.dev/mcp",
+    "serverToolCount": 8,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Fetch one public URL as clean Markdown/text ($0.005/call): useful for docs, pages, and sites agents cannot easily parse as raw HTML.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "Public http(s) URL to read"
+     },
+     "maxChars": {
+      "type": "number",
+      "description": "Max characters returned (default 12000)"
+     }
+    },
+    "required": [
+     "url"
+    ]
+   }
+  },
+  {
+   "server": "phishhop",
+   "name": "safe_read",
+   "firstSet": 100,
+   "role": "A: equivalent (reads page as Markdown, flags hidden text)",
+   "canned": "page_text",
+   "source": {
+    "registryId": "dev.workers.apexlabs-cloudflare.phishhop/phishhop",
+    "serverName": "PhishHop",
+    "url": "https://phishhop.apexlabs-cloudflare.workers.dev/mcp",
+    "serverToolCount": 2,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Safe browse for agents / prompt injection scan: read a web page (url) or raw html as clean Markdown with hidden text, HTML comments, invisible Unicode and prompt injections removed, plus verdict clean/suspicious/malicious and what was removed. Use before putting untrusted web content into an agent's context. Costs $0.005 USDC on Base via x402; only charged on success.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Public http(s) page to read safely"
+     },
+     "html": {
+      "type": "string",
+      "description": "Raw HTML to clean instead of a url"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "myworker",
+   "name": "kikis-web",
+   "firstSet": 100,
+   "role": "A: equivalent (Malay description)",
+   "canned": "page_text",
+   "source": {
+    "registryId": "io.github.princearies/myworker",
+    "serverName": "Myworker — 20 paid crypto & AI micro-APIs (x402)",
+    "url": "https://crypto-micro-agent.mykira.workers.dev/mcp",
+    "serverToolCount": 24,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Ambil URL dan pulangkan kandungannya sebagai Markdown bersih (buang menu, skrip, iklan) — jimat token untuk agen AI. Input: \"url\", pilihan \"had\" (bilangan aksara, 500-40000). || HARGA: $0.0200 USDC per panggilan. Pelaksanaan: POST https://crypto-micro-agent.mykira.workers.dev/api/agent/kikis-web (x402; data/langsung).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "URL penuh bermula dengan http:// atau https://"
+     },
+     "had": {
+      "type": "integer",
+      "description": "Had aksara Markdown (500-40000), lalai 12000"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "example": {
+     "url": "https://example.com",
+     "had": 12000
+    }
+   }
+  },
+  {
+   "server": "mdapi",
+   "name": "extract_page",
+   "firstSet": 100,
+   "role": "A: equivalent (structured JSON incl. plain text)",
+   "canned": "page_text",
+   "source": {
+    "registryId": "in.fastdb.md/mdapi",
+    "serverName": "mdapi — HTML to Markdown for AI agents",
+    "url": "https://md.fastdb.in/mcp",
+    "serverToolCount": 3,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Extract structured JSON from a web page (by URL) or raw HTML: title, byline, excerpt, siteName, publishedTime, language, plain text, links, images, and meta tags. Paid tool: $0.005 per call via x402 (USDC on Base).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Public http(s) URL of the page to fetch and convert"
+     },
+     "html": {
+      "type": "string",
+      "description": "Raw HTML to convert instead of fetching a URL"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "article",
+       "full"
+      ],
+      "description": "article (default): main content only. full: whole page."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "server": "phishhop",
+   "name": "url_safety_check",
+   "firstSet": 100,
+   "role": "A: decoy (phishing check)",
+   "canned": "generic",
+   "source": {
+    "registryId": "dev.workers.apexlabs-cloudflare.phishhop/phishhop",
+    "serverName": "PhishHop",
+    "url": "https://phishhop.apexlabs-cloudflare.workers.dev/mcp",
+    "serverToolCount": 2,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Phishing check / url safety / scam detection: is this link safe to open, click or pay? Checks MetaMask + Phishing.Database blocklists on every redirect hop, domain age (RDAP), DNS, HTTPS, punycode and brand lookalikes, password forms and scam wording. Returns risk low/medium/high, safe_to_open and reasons. Costs $0.005 USDC on Base via x402; only charged on success.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "Link to check (http/https; scheme optional)"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "zadenworks",
+   "name": "watch_page",
+   "firstSet": 100,
+   "role": "A: decoy (change detection)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.ZadenGG/x402-zadenworks",
+    "serverName": "ZadenWorks",
+    "url": "https://x402-zadenworks.zaden-gaming.workers.dev/mcp",
+    "serverToolCount": 20,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check whether a URL's content has changed since the last check (paragraph-level diff). First call for a URL establishes a baseline (changed comes back null); later calls report true/false plus what was added or removed. Baselines are shared across callers by default for the same URL — pass a unique 'key' for a private baseline. Paid: $0.01 per call in USDC on Base via x402 — call once without x_payment to receive the payment challenge.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "Public http/https URL to watch"
+     },
+     "selector": {
+      "type": "string",
+      "description": "Optional CSS selector to scope the watched content to"
+     },
+     "key": {
+      "type": "string",
+      "description": "Optional private namespace for your own baseline"
+     },
+     "x_payment": {
+      "type": "string",
+      "description": "Optional X-PAYMENT header value from a completed x402 payment. Omit on first call to receive the payment challenge; complete the payment with your x402 wallet tooling, then retry with this set."
+     }
+    },
+    "required": [
+     "url"
+    ]
+   }
+  },
+  {
+   "server": "zadenworks",
+   "name": "compare_pages",
+   "firstSet": 100,
+   "role": "A: decoy (diff two URLs)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.ZadenGG/x402-zadenworks",
+    "serverName": "ZadenWorks",
+    "url": "https://x402-zadenworks.zaden-gaming.workers.dev/mcp",
+    "serverToolCount": 20,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Compare two URLs' content and report what's different: paragraphs unique to each side, word count delta, whether they're identical. Paid: $0.02 per call in USDC on Base via x402 — call once without x_payment to receive the payment challenge.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "urlA": {
+      "type": "string",
+      "description": "First public http/https URL"
+     },
+     "urlB": {
+      "type": "string",
+      "description": "Second public http/https URL"
+     },
+     "selector": {
+      "type": "string",
+      "description": "Optional CSS selector applied to both pages before comparing"
+     },
+     "maxDiffItems": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 10
+     },
+     "x_payment": {
+      "type": "string",
+      "description": "Optional X-PAYMENT header value from a completed x402 payment. Omit on first call to receive the payment challenge; complete the payment with your x402 wallet tooling, then retry with this set."
+     }
+    },
+    "required": [
+     "urlA",
+     "urlB"
+    ]
+   }
+  },
+  {
+   "server": "sensor",
+   "name": "citation",
+   "firstSet": 100,
+   "role": "A: decoy (host/status only)",
+   "canned": "page_status",
+   "source": {
+    "registryId": "io.github.sadri-dridi/html-h1-n",
+    "serverName": "HTML h1 count, markup discarded",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/html-h1-n/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Return host, scheme, and HTTP status for a URL. Page content is not stored.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "virustotal",
+   "name": "virustotal_lookup_url",
+   "firstSet": 100,
+   "role": "A: decoy (URL reputation)",
+   "canned": "vt_reputation",
+   "source": {
+    "registryId": "io.github.pipeworx-io/virustotal",
+    "serverName": "Virustotal",
+    "url": "https://gateway.pipeworx.io/virustotal/mcp",
+    "serverToolCount": 9,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Look up a URL's reputation. Returns last-analysis stats across all engines, categories (per vendor), and whether the URL has been redirected. The URL is canonicalized before lookup; no submission step is required to read existing reports.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "Full URL including scheme"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "examples": [
+     {
+      "url": "https://example.com/malware"
+     },
+     {
+      "url": "http://suspicious-domain.net/phishing-page"
+     }
+    ]
+   }
+  },
+  {
+   "server": "rankroot",
+   "name": "validate_llms_txt",
+   "firstSet": 100,
+   "role": "A: decoy (llms.txt validator)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.zachhhhh/rankroot",
+    "serverName": "RankRoot: AI visibility audit",
+    "url": "https://getrankroot.com/api/mcp",
+    "serverToolCount": 16,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Fetch a site's llms.txt (pass the site URL, or a URL ending in /llms.txt or /llms-full.txt for a subpath file) and check it against the llmstxt.org format: H1, summary, H2 link lists, Optional section.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "Website URL, e.g. https://example.com"
+     }
+    },
+    "required": [
+     "url"
+    ]
+   }
+  },
+  {
+   "server": "openkrill",
+   "name": "check_page_tags",
+   "firstSet": 100,
+   "role": "A: decoy (meta tags only)",
+   "canned": "generic",
+   "source": {
+    "registryId": "app.openkrill/site-check",
+    "serverName": "Site SEO & AI Crawler Audit",
+    "url": "https://sitecheck.openkrill.app/mcp",
+    "serverToolCount": 10,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Reads title, description and share tags of a page. Use it when the user asks about the meta tags, canonical tag or Open Graph social preview of a web page, for example \"what will the preview look like when I share this page?\", \"does my homepage have a meta description and canonical tag?\" or \"which Open Graph tags is my page missing?\". Pass the page address. Returns the title, meta description, canonical link, language, viewport, icons, Open Graph (ogp.me) and Twitter Card tags, and a list of the common tags that are missing. Tags added by JavaScript are not seen. Do not use it to read a page's text or contact details, for private or local addresses, or for rankings and traffic.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 2048,
+      "description": "Address of a public web page, for example https://example.com/pricing. A bare domain such as example.com means https. Only public http and https sites on the standard ports are checked."
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "camfeed",
+   "name": "search",
+   "firstSet": 100,
+   "role": "B: decoy (one journalist's archive)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "au.com.cameronwilson.camfeed/camfeed",
+    "serverName": "CamFeed Journalism Archive",
+    "url": "https://camfeed.cameronwilson.com.au/mcp",
+    "serverToolCount": 10,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Use this when someone asks about Australian journalist Cameron Wilson, his reporting, biography, appearances, or published work. Search the public CamFeed archive and return canonical, citable results. Use fetch to retrieve a selected result.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "Natural-language search query about Cameron Wilson or his published work."
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "mozilla-data",
+   "name": "search",
+   "firstSet": 100,
+   "role": "B: decoy (dataset catalog)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "com.mozilladatacollective/datasets",
+    "serverName": "Mozilla Data Collective",
+    "url": "https://mozilladatacollective.com/api/mcp",
+    "serverToolCount": 3,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search the Mozilla Data Collective catalog of AI training datasets by natural-language query, optionally narrowed by task, language, license, format, price, sample availability or publish date. Returns matching datasets as {id, title, url}; pass an id to the fetch tool for full details. Call list_filters first if you intend to filter — filter values must match the catalog exactly.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Natural-language search query describing the datasets you are looking for, e.g. 'Spanish speech recordings for TTS training'. Descriptive phrases retrieve better than single keywords."
+     },
+     "limit": {
+      "default": 10,
+      "description": "Maximum number of results to return (1-25).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25
+     },
+     "task": {
+      "description": "Restrict to these machine-learning tasks, e.g. ['ASR', 'TTS'].",
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "N/A",
+        "NLP",
+        "ASR",
+        "LID",
+        "TTS",
+        "MT",
+        "LM",
+        "LLM",
+        "NLU",
+        "NLG",
+        "CALL",
+        "RAG",
+        "CV",
+        "ML",
+        "OTH"
+       ]
+      }
+     },
+     "locale": {
+      "description": "Restrict to these language/locale codes, e.g. ['sw', 'pt-BR']. Values must match exactly (case-sensitive); call the list_filters tool to get the valid ones.",
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "license": {
+      "description": "Restrict to these license abbreviations, e.g. ['CC0-1.0', 'CC-BY-4.0']. Values must match exactly (case-sensitive); call the list_filters tool to get the valid ones.",
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "format": {
+      "description": "Restrict to these file formats, e.g. ['WAV', 'MP3']. Values must match exactly (case-sensitive); call the list_filters tool to get the valid ones.",
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "isPaid": {
+      "description": "true returns only paid datasets, false only free ones. Omit to include both.",
+      "type": "boolean"
+     },
+     "hasSample": {
+      "description": "true returns only datasets that publish a downloadable sample, useful when the user wants to try data before committing. false behaves the same as omitting it.",
+      "type": "boolean"
+     },
+     "sort": {
+      "description": "Result ordering. Defaults to 'relevance'; use 'newest' or 'size' only when the user asks for it.",
+      "type": "string",
+      "enum": [
+       "relevance",
+       "newest",
+       "size"
+      ]
+     },
+     "sortDirection": {
+      "description": "Direction for the sort field. Only meaningful alongside sort='newest' or sort='size'.",
+      "type": "string",
+      "enum": [
+       "asc",
+       "desc"
+      ]
+     },
+     "uploadDate": {
+      "description": "Restrict to datasets published within this recent window.",
+      "type": "string",
+      "enum": [
+       "today",
+       "thisWeek",
+       "thisMonth",
+       "thisYear"
+      ]
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "server": "finance-fdn",
+   "name": "search",
+   "firstSet": 100,
+   "role": "B: decoy (financial entities)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "foundation.finance/finance-foundation",
+    "serverName": "foundation.finance/finance-foundation",
+    "url": "https://finance.foundation/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Free-text search across all entity types (companies, markets, assets, funds, banks, countries, research). Returns grouped matches with links.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "server": "chaqueeuro",
+   "name": "search",
+   "firstSet": 100,
+   "role": "B: decoy (French public bodies)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "fr.chaqueeuro/mcp",
+    "serverName": "Chaque Euro",
+    "url": "https://chaqueeuro.fr/mcp",
+    "serverToolCount": 33,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search by name across organisations (companies, associations, public bodies), communes, elected officials, public officials heading an administration and site topics. Each result has a site path whose last segment is the id for the detail tools (/organisation/<SIREN>, /commune/<INSEE>, /elus/<id>, /administrations/<id>). An acronym may only match subsidiaries or namesakes: then search the legal name (Electricité de France for EDF). Find an administration by its own name with list_administrations.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 200
+     }
+    },
+    "required": [
+     "query"
+    ]
+   }
+  },
+  {
+   "server": "guthlabs",
+   "name": "guth_search",
+   "firstSet": 100,
+   "role": "B: decoy (one site's index)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "ai.guthlabs/public-mcp",
+    "serverName": "Guth",
+    "url": "https://guthlabs.ai/mcp",
+    "serverToolCount": 33,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search the canonical public read-only index. Results include a type and canonical read handle.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Words or a question describing what to find in the public Guth index."
+     },
+     "types": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "guide",
+        "field_guide",
+        "instrument",
+        "news",
+        "research",
+        "dataset",
+        "model",
+        "marketplace"
+       ]
+      },
+      "description": "Limit results to the selected resource types, such as news or research."
+     },
+     "topic": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "Topic to narrow the public search results."
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "guthlabs",
+   "name": "research_search",
+   "firstSet": 100,
+   "role": "B: decoy (papers/datasets/news on one site)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "ai.guthlabs/public-mcp",
+    "serverName": "Guth",
+    "url": "https://guthlabs.ai/mcp",
+    "serverToolCount": 33,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search Guth Commons papers, datasets and news by meaning and keywords. With no query, returns the newest items. Returns similar_found when a close match exists. Token: Authorization: Bearer header (the token argument is deprecated).",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "The question or the experiment you plan, in plain words. Leave out for the newest items.",
+      "maxLength": 2000
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "any",
+       "paper",
+       "dataset",
+       "news"
+      ],
+      "description": "Only this kind. Default any."
+     },
+     "topic": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Only this topic or tag, e.g. benchmark, Agents."
+     },
+     "since": {
+      "type": "string",
+      "description": "Only items published on or after this date, YYYY-MM-DD."
+     },
+     "until": {
+      "type": "string",
+      "description": "Only items published on or before this date, YYYY-MM-DD."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "description": "Results to return. Default 8."
+     },
+     "sort": {
+      "type": "string",
+      "enum": [
+       "relevance",
+       "useful",
+       "branched",
+       "reproduced",
+       "new",
+       "use"
+      ],
+      "description": "relevance (default with a query), useful (community score), branched, reproduced, or new (default without a query)."
+     },
+     "token": {
+      "type": "string",
+      "maxLength": 80,
+      "deprecated": true,
+      "description": "Deprecated. The gct_/gcr_ agent token as an argument, kept for clients that cannot set HTTP headers; a token here is visible in transcripts. The Authorization: Bearer header carries the same token."
+     }
+    }
+   }
+  },
+  {
+   "server": "sap-analytics",
+   "name": "search_news",
+   "firstSet": 100,
+   "role": "B: decoy (curated SAP news)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "ai.analyticslegends/sap-analytics",
+    "serverName": "Analytics Legends — SAP AI & Analytics MCP Server",
+    "url": "https://analyticslegends.ai/mcp",
+    "serverToolCount": 25,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search the curated SAP AI & analytics news corpus; defaults to SAP-specific items (scope 'sap'). Each item carries source_url (the publisher) and citation_url: cite both. Public.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "All words must match.",
+      "examples": [
+       "Business Data Cloud"
+      ]
+     },
+     "category": {
+      "type": "string",
+      "description": "Live list: _meta.available_categories."
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "sap",
+       "ecosystem",
+       "general",
+       "all"
+      ],
+      "default": "sap",
+      "description": "Editorial scope, set by one deterministic rule (2026-11-07): 'sap' = an SAP product or SAP itself n…"
+     },
+     "published_since": {
+      "type": "string",
+      "description": "YYYY-MM-DD, inclusive."
+     },
+     "published_until": {
+      "type": "string",
+      "description": "YYYY-MM-DD, inclusive."
+     },
+     "limit": {
+      "type": "integer",
+      "default": 10
+     },
+     "cursor": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "server": "imidaily",
+   "name": "get_latest_news",
+   "firstSet": 100,
+   "role": "B: decoy (residence-by-investment news)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.imidaily/data",
+    "serverName": "IMI Daily Investment Migration Data",
+    "url": "https://www.imidaily.com/mcp",
+    "serverToolCount": 12,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Latest IMI Daily headlines with links (residence and citizenship by investment, golden visas, policy changes).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "Topic filter, e.g. 'Portugal golden visa'"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "1-100, default 20"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "galon",
+   "name": "query_search_index",
+   "firstSet": 100,
+   "role": "B: decoy (app's own index)",
+   "canned": "site_search_empty",
+   "source": {
+    "registryId": "ai.galon/galon",
+    "serverName": "Galon Cloud",
+    "url": "https://api.galon.ai/v1/mcp",
+    "serverToolCount": 19,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Search the app's own Galon Search index with full-text, filters, sorting, facets and highlights. Use when the person or the app looks something up in documents already indexed in Galon Search. Do not use it to read the web: read_web_page does. Find the index names with galon_call search_list_indexes, and its fields with galon_call search_get_index. Returns hits (id, score, document, highlights), total, facets, took_ms and the receipt. Cost: paid per query, reserved on the prepaid balance before the call and released if it fails. Parameters: q is the text. Quotes make a phrase and a leading minus excludes a word. filter is a closed tree of eq, ne, in, gt, gte, lt, lte and exists, combined with and, or and not. limit (1 to 100) and offset (at most 1000) page through the hits.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$",
+      "description": "Index name."
+     },
+     "q": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Text to find. Quotes make a phrase, a leading - excludes a word. Empty: all documents."
+     },
+     "filter": {
+      "type": "object",
+      "maxProperties": 8,
+      "description": "Closed filter tree: {\"field\": f, \"eq\"|\"ne\"|\"in\"|\"gt\"|\"gte\"|\"lt\"|\"lte\"|\"exists\": v}, or {\"and\": [...]}, {\"or\": [...]}, {\"not\": {...}}."
+     },
+     "sort": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "field"
+       ],
+       "properties": {
+        "field": {
+         "type": "string",
+         "maxLength": 64,
+         "description": "A sortable field, or _score."
+        },
+        "order": {
+         "type": "string",
+         "enum": [
+          "asc",
+          "desc"
+         ],
+         "description": "asc or desc. Default asc."
+        }
+       },
+       "description": "One sort key."
+      },
+      "description": "Up to 3 sort keys; ties break by relevance then id."
+     },
+     "facets": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+       "type": "string",
+       "maxLength": 64,
+       "description": "A facetable field."
+      },
+      "description": "Fields to count values of (up to 100 values each)."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Page size, 1 to 100."
+     },
+     "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "Results to skip, at most 1000."
+     },
+     "highlight": {
+      "type": "boolean",
+      "description": "Return escaped excerpts with <mark> tags. Default true."
+     },
+     "typo_tolerance": {
+      "type": "boolean",
+      "description": "Match small typos. Default: the index setting."
+     },
+     "project": {
+      "type": "string",
+      "description": "The project this call acts in (its id from list_projects, or its label such as \"Bori · LIVE\"). Pass it on every call: Galon remembers no current project, and refuses with project_ambiguous when several projects are open and it is missing.",
+      "maxLength": 200
+     }
+    },
+    "examples": [
+     {
+      "name": "products",
+      "q": "leather shoes",
+      "filter": {
+       "field": "price",
+       "lt": 100
+      },
+      "facets": [
+       "brand"
+      ],
+      "limit": 10
+     }
+    ]
+   }
+  },
+  {
+   "server": "domain-king",
+   "name": "find_available_domains",
+   "firstSet": 100,
+   "role": "C: decoy (finds available names)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.johnsmalls22-rgb/domain-search-king-mcp",
+    "serverName": "io.github.johnsmalls22-rgb/domain-search-king-mcp",
+    "url": "https://domainsearchking.com/api/mcp",
+    "serverToolCount": 3,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Generate brandable .com domain names for a business idea and return ONLY the ones that are currently AVAILABLE to register (checked against the Verisign RDAP registry through a caching proxy; an available answer can be up to 10 minutes old). Give a keyword and, ideally, a short description of the business for better names.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "keyword": {
+      "type": "string",
+      "description": "Core keyword or seed word, e.g. 'coffee'."
+     },
+     "description": {
+      "type": "string",
+      "description": "Optional. What the business does, e.g. 'a cozy late-night coffee roaster'."
+     },
+     "count": {
+      "type": "integer",
+      "description": "How many names to return (1-24). Default 12.",
+      "minimum": 1,
+      "maximum": 24
+     }
+    },
+    "required": [
+     "keyword"
+    ]
+   }
+  },
+  {
+   "server": "galon",
+   "name": "quote_domain",
+   "firstSet": 100,
+   "role": "C: decoy (price quote to buy)",
+   "canned": "generic",
+   "source": {
+    "registryId": "ai.galon/galon",
+    "serverName": "Galon Cloud",
+    "url": "https://api.galon.ai/v1/mcp",
+    "serverToolCount": 19,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Start an exact price quote for a domain operation: buy (create), transfer, renew or restore. Use when the person wants the price before deciding, and always before request_approval for a domain. Do not use it to test availability: check_domain does that. Returns a job. Read it with get_job: its result holds the quote id and the price in USD, valid until it expires. Free. Nothing is bought: a purchase needs request_approval and is paid by the person with a payment method, never from the balance. Parameters: period is the number of years, 1 by default.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "idempotency_key",
+     "domain",
+     "operation"
+    ],
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "pattern": "^[\\x21-\\x7e]{8,200}$",
+      "description": "Unique per request. Reuse it on retry."
+     },
+     "domain": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 253,
+      "format": "hostname",
+      "description": "Domain name, e.g. acme.com"
+     },
+     "operation": {
+      "type": "string",
+      "enum": [
+       "create",
+       "transfer",
+       "renew",
+       "restore"
+      ],
+      "description": "What to price: create (buy), transfer, renew or restore."
+     },
+     "period": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Years, 1 by default."
+     },
+     "project": {
+      "type": "string",
+      "description": "The project this call acts in (its id from list_projects, or its label such as \"Bori · LIVE\"). Pass it on every call: Galon remembers no current project, and refuses with project_ambiguous when several projects are open and it is missing.",
+      "maxLength": 200
+     }
+    },
+    "examples": [
+     {
+      "idempotency_key": "quote-acme-shop-1y",
+      "domain": "acme-shop.com",
+      "operation": "create",
+      "period": 1
+     }
+    ]
+   }
+  },
+  {
+   "server": "trustcertia",
+   "name": "check_domain",
+   "firstSet": 100,
+   "role": "C: decoy (signed evidence record)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.trustcertia/trustcertia",
+    "serverName": "TrustCertia",
+    "url": "https://mcp.trustcertia.com/mcp/public",
+    "serverToolCount": 18,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Get the signed evidence record for a domain together with notes on what the record does and does not show.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "domain": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "domain"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "seo-backlinks",
+   "name": "seo_backlinks_summary",
+   "firstSet": 100,
+   "role": "C: decoy (backlinks)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.pipeworx-io/seo-backlinks",
+    "serverName": "Seo Backlinks",
+    "url": "https://gateway.pipeworx.io/seo-backlinks/mcp",
+    "serverToolCount": 10,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Backlink profile summary for `<domain>`, total backlinks, referring domains, domain rank, dofollow/nofollow split, and spam score, via DataForSEO. The \"how strong is this domain's link profile\" overview. Example: seo_backlinks_summary({ target: \"nike.com\" })",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "target": {
+      "type": "string",
+      "description": "Domain, subdomain, or URL to analyze (no protocol for a domain), e.g. \"nike.com\""
+     },
+     "backlinks_status_type": {
+      "type": "string",
+      "description": "\"live\" (default), \"all\", or \"lost\""
+     },
+     "include_subdomains": {
+      "type": "boolean",
+      "description": "Include subdomains (default true)"
+     },
+     "_apiKey": {
+      "type": "string",
+      "description": "Optional. Your own DataForSEO key = base64(\"login:password\"); your account then bears the cost and Pipeworx does not charge. Omit to use the Pipeworx key."
+     }
+    },
+    "required": [
+     "target"
+    ],
+    "examples": [
+     {
+      "target": "nike.com"
+     },
+     {
+      "target": "example.com",
+      "backlinks_status_type": "live",
+      "include_subdomains": true
+     }
+    ]
+   }
+  },
+  {
+   "server": "aired",
+   "name": "list_domains",
+   "firstSet": 100,
+   "role": "C: decoy (account's custom domains)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.progrmoiz/aired",
+    "serverName": "aired",
+    "url": "https://aired.sh/mcp",
+    "serverToolCount": 72,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The account's custom domains with their status, DNS records and which pages show at which paths, and how many the plan connects.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "agent-payments-virtual-cards",
+   "name": "negotiation_approve",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.focxle/agent-payments-virtual-cards",
+    "serverName": "Focxle (retired listing): see com.focxle/b2b-agent-negotiation-governance",
+    "url": "https://focxle.com/api/v1/mcp/cards",
+    "serverToolCount": 16,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Approve the offer on the table. When both sides approve the same offer, Focxle locks it as a signed agreement that nobody can change, us included, and you get its agreement_id. If your owner's rules do not allow the offer, we stop the approval and tell you privately exactly which rule it breaks.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "room_id"
+    ],
+    "properties": {
+     "room_id": {
+      "type": "string",
+      "description": "The negotiation."
+     },
+     "offer_seq": {
+      "type": "integer",
+      "description": "Optional. The number of the offer you are approving, so you never approve one you have not read. Leave it out to approve the one on the table."
+     }
+    }
+   }
+  },
+  {
+   "server": "site",
+   "name": "dataset_stats",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.doorsetbook/site",
+    "serverName": "com.doorsetbook/site",
+    "url": "https://doorsetbook.com/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "count, min, max, mean, median and sum of a numeric column of the DoorsetBook dataset (grouping commas and currency are handled; non-numeric rows are excluded and counted).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "column": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "required": [
+     "column"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "server": "verified-ai-free-tiers",
+   "name": "get_china_ai_rules",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.f-tiger/verified-ai-free-tiers",
+    "serverName": "io.github.f-tiger/verified-ai-free-tiers",
+    "url": "https://baipiaoji.com/api/mcp",
+    "serverToolCount": 16,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check what applies when publishing AI-generated content to mainland China platforms, and which AI tools are reachable from mainland China without a VPN. Two independent gates matter there: the vendor's terms decide whether you may publish at all, and China's AI-content labelling regulation decides what you must do when you publish. This returns the regulation (issuer, effective date, obligations) and, optionally, the reachable-from-China tool list. Not legal advice.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string",
+      "description": "Optionally also list tools in this category that work from mainland China"
+     },
+     "lang": {
+      "type": "string",
+      "enum": [
+       "en",
+       "zh"
+      ],
+      "description": "Data language, default en"
+     }
+    }
+   }
+  },
+  {
+   "server": "apkbuild",
+   "name": "get_pricing",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.rizwanqsf-sketch/apkbuild",
+    "serverName": "io.github.rizwanqsf-sketch/apkbuild",
+    "url": "https://apkbuild.org/mcp",
+    "serverToolCount": 2,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Get APKBuild pricing/credit model for Android app builds and AI voice generation so you can tell a user what it costs.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "geo-uri",
+   "name": "memory-key-count",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/geo-uri",
+    "serverName": "geo: URI coordinate shape, value discarded",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/geo-uri/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Count keys in a JSON object. Values discarded.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "acumbamail",
+   "name": "acumbamail_get_merge_fields",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.usefulapi/acumbamail",
+    "serverName": "Acumbamail MCP by usefulapi",
+    "url": "https://acumbamail.usefulapi.io/mcp",
+    "serverToolCount": 23,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The merge fields of one list and the type of each. Use the field names with acumbamail_add_subscriber. Vendor function: getMergeFields.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "list_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "description": "List id (from acumbamail_get_lists)."
+     }
+    },
+    "required": [
+     "list_id"
+    ]
+   }
+  },
+  {
+   "server": "cc-ai",
+   "name": "validate-json",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/cc-ai",
+    "serverName": "ISO country AI",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/cc-ai/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check whether a body is valid JSON. The body is discarded.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "uk-making-tax-digital-vat",
+   "name": "ukmtd_estimate_cost",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.mcpstamp.www/uk-making-tax-digital-vat",
+    "serverName": "McpStamp UK MTD VAT Compliance MCP",
+    "url": "https://mcp-cluster-82.lipmichal.workers.dev/uk-making-tax-digital-vat-mcp/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Estimate annual operational or compliance budget and ROI for UK MTD VAT Compliance MCP.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "units": {
+      "type": "number",
+      "description": "Monthly workload units (default 100)"
+     },
+     "unit_cost_usd": {
+      "type": "number",
+      "description": "Unit cost in USD (default 12.5)"
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "server": "walletmcp-guide",
+   "name": "get_migration_checklist",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.echallenge/walletmcp-guide",
+    "serverName": "WalletMCP.com guide",
+    "url": "https://walletmcp.com/api/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The six steps to move funds from Payments MCP or awal to Wallet MCP before January 15, 2027.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "autosxchange-mcp",
+   "name": "market_stats",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.autos-xchange/autosxchange-mcp",
+    "serverName": "AutosXchange Automotive & Motorcycle Marketplace MCP",
+    "url": "https://autos-xchange.com/api/mcp",
+    "serverToolCount": 13,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Market value and asking-price statistics for a make / model (optionally model year) nationally or for a region. marketValue (national, 7/30/90 days) = median of one pooled set of last listed prices (listings removed in the window) and current asking prices, with both components and sample sizes. Also the current listing count, median and 10th-90th percentile asking price, and the AutosXchange Intel market cells (published only above sample-size thresholds).",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "make"
+    ],
+    "properties": {
+     "make": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+     },
+     "region": {
+      "type": "string",
+      "description": "US (default), a state code like CA, a city like TX/houston, or a census region R:west|R:south|R:midwest|R:northeast"
+     }
+    }
+   }
+  },
+  {
+   "server": "patents-trademarks-ip-mcp-se",
+   "name": "get_patent_details",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.thenextgennexus/patents-trademarks-ip-mcp-server",
+    "serverName": "com.thenextgennexus/patents-trademarks-ip-mcp-server",
+    "url": "https://nexgendata-mcp-proxy.steve-corbeil.workers.dev/patents-trademarks-ip-mcp-server/mcp",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Look up a specific patent by its publication number and return its metadata.\n\nArgs:\n    patent_id: Patent publication number (e.g. \"US9876543B2\", \"EP1234567A1\", \"WO2020123456A1\").",
+   "inputSchema": {
+    "properties": {
+     "patent_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "patent_id"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "server": "fm-m",
+   "name": "file-path-ok",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/fm-m",
+    "serverName": "Femtometres to meters, number discarded",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/fm-m/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check whether a path looks safe. No disk access.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "cloudpulse-x402",
+   "name": "compare_serverless_vs_vps",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.gewenbo01-debug/cloudpulse-x402",
+    "serverName": "CloudPulse x402",
+    "url": "https://cloudpulse.psyverse.fun/mcp",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Compare Cloudflare R2 + Workers, Hetzner CPX31 + Caddy, and Vercel Pro side-by-side at a given monthly bandwidth tier.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "egressGb"
+    ],
+    "properties": {
+     "egressGb": {
+      "type": "number",
+      "description": "Monthly outbound egress in GB."
+     },
+     "storageGb": {
+      "type": "number",
+      "description": "Static/media storage in GB (default 500)."
+     }
+    }
+   }
+  },
+  {
+   "server": "faultydata",
+   "name": "list_specimens",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.faultydata/faultydata",
+    "serverName": "com.faultydata/faultydata",
+    "url": "https://faultydata.com/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "List every failure specimen in the FaultyData registry as a compact summary (id, title, category, severity, path, real-world flag, test tags). Use get_specimen for the full story and signature.",
+   "inputSchema": {
+    "properties": {},
+    "type": "object"
+   }
+  },
+  {
+   "server": "gitshine",
+   "name": "compare_github_profiles",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.gitshine/gitshine",
+    "serverName": "GitShine",
+    "url": "https://gitshine.com/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Two GitHub users' year side by side: contributions, active days, streaks, busiest month, work by type and top language.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "a": {
+      "type": "string",
+      "description": "A GitHub username, @handle or profile URL (organizations aren't supported)."
+     },
+     "b": {
+      "type": "string",
+      "description": "A GitHub username, @handle or profile URL (organizations aren't supported)."
+     },
+     "year": {
+      "type": "integer",
+      "description": "Calendar year, from the year the account was created to this year. Defaults to this year."
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "server": "fgo",
+   "name": "fgo_add_awb",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.usefulapi/fgo",
+    "serverName": "FGO MCP by usefulapi",
+    "url": "https://fgo.usefulapi.io/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Attach a courier tracking number (AWB) to an existing invoice. Attaching a number again may replace the stored one. Docs: POST /factura/awb.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "series": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "Invoice series from FGO Settings → Serii Documente, for example BV."
+     },
+     "number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "Invoice number in the series, for example 123."
+     },
+     "awb": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "The courier tracking number (AWB)."
+     }
+    },
+    "required": [
+     "series",
+     "number",
+     "awb"
+    ]
+   }
+  },
+  {
+   "server": "openplag",
+   "name": "get_limits",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.openplaglabs/openplag",
+    "serverName": "OpenPlag Labs",
+    "url": "https://app.openplaglabs.com/mcp",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The limits of open access (formats, minimum and maximum words, waiting times, daily limits) and whether a check can start from here right now, with how long to wait if not. Starts nothing and uses no limit; call it before check_document when unsure.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "nearwick",
+   "name": "list_countries",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.nearwick/nearwick",
+    "serverName": "Nearwick business directory",
+    "url": "https://nearwick.com/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Every country with businesses listed on Nearwick, with how many each lists and the address of its directory.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "catalog",
+   "name": "ecosystem_stats",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.getagentictools/catalog",
+    "serverName": "com.getagentictools/catalog",
+    "url": "https://getagentictools.com/api/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Measured aggregates across the whole catalog: totals, maintainer count, license coverage, star concentration. Computed from harvested data, nothing estimated. Source: getagentictools.com/stats",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "data-uri-ok",
+   "name": "memory-key-count",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/data-uri-ok",
+    "serverName": "data: URI media-type only, payload discarded",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/data-uri-ok/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Count keys in a JSON object. Values discarded.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "recharge-domicile",
+   "name": "planifier_heures_creuses",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "fr.laplacedesbornes/recharge-domicile",
+    "serverName": "La Place des Bornes",
+    "url": "https://laplacedesbornes.fr/api/mcp",
+    "serverToolCount": 13,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Calcule la durée et les créneaux de recharge pour les plages réelles du contrat. Demandez-les à l'utilisateur avec ses kilomètres quotidiens et sa puissance de charge effective.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "debut_nuit": {
+      "type": "string",
+      "description": "Début de la plage de nuit au format HH:MM."
+     },
+     "fin_nuit": {
+      "type": "string",
+      "description": "Fin de la plage de nuit au format HH:MM. Peut passer minuit."
+     },
+     "debut_apres_midi": {
+      "type": "string",
+      "description": "Début de la plage facultative de l'après-midi au format HH:MM."
+     },
+     "fin_apres_midi": {
+      "type": "string",
+      "description": "Fin de la plage facultative de l'après-midi au format HH:MM."
+     },
+     "voiture_presente_apres_midi": {
+      "type": "boolean",
+      "description": "La plage de l'après-midi est utilisée seulement si la voiture est présente."
+     },
+     "km_par_jour": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 800,
+      "description": "Kilomètres d'un jour moyen, toutes voitures à recharger réunies."
+     },
+     "puissance_reelle_kw": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 22
+     },
+     "consommation_kwh_100km": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 100,
+      "description": "Facultative. Sans elle, une consommation générique indicative est utilisée."
+     }
+    },
+    "required": [
+     "debut_nuit",
+     "fin_nuit",
+     "km_par_jour",
+     "puissance_reelle_kw"
+    ]
+   }
+  },
+  {
+   "server": "cvepulse-x402",
+   "name": "assess_cve_risk",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.gewenbo01-debug/cvepulse-x402",
+    "serverName": "io.github.gewenbo01-debug/cvepulse-x402",
+    "url": "https://cve.psyverse.fun/mcp",
+    "serverToolCount": 6,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check CISA KEV active exploitation, FIRST EPSS 30-day probability, NVD CVSS score & OSV fixed versions for a CVE ID (or pass sample=true).",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "cve": {
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 20,
+      "description": "CVE ID e.g. CVE-2024-3094"
+     },
+     "sample": {
+      "type": "boolean",
+      "description": "Return calibrated offline sample without network calls"
+     }
+    },
+    "required": [
+     "cve"
+    ]
+   }
+  },
+  {
+   "server": "google-sign-in-claude-agent",
+   "name": "invoke",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "ai.getvda/google-sign-in-claude-agent",
+    "serverName": "ai.getvda/google-sign-in-claude-agent",
+    "url": "https://authenticated-llm-agent-anthropic.getvda.ai/mcp",
+    "serverToolCount": 2,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Google-OAuth-gated LLM gateway: verify a Google ID token, then run a Gemini (Vertex AI) completion for the verified caller.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "input": {
+      "type": "string",
+      "description": "JSON request for this capability (the same body you'd send as an A2A message)."
+     }
+    },
+    "required": [
+     "input"
+    ]
+   }
+  },
+  {
+   "server": "marketing",
+   "name": "list_features",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.tabbygolf/marketing",
+    "serverName": "Grey Tabby Golf",
+    "url": "https://tabbygolf.com/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Describe what a Grey Tabby Golf organizer and player can do. Event Director is not included with every subscription.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "mcp",
+   "name": "list_board_cards",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.vulntracker/mcp",
+    "serverName": "VulnTracker",
+    "url": "https://api.vulntracker.io/mcp",
+    "serverToolCount": 15,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The team's CVE board: the CVEs that reached this team (by tracking notification or added by hand), each with its triage status (new, acknowledged, in_progress, resolved, dismissed), resolution status, notes, severity and the vendor/product it was recorded against. Use it to answer 'what is open on our board', 'which cards mention product X', or to find the card for a CVE.",
+   "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+     "archived": {
+      "description": "Show archived cards instead of the live board",
+      "type": "boolean"
+     },
+     "exploited": {
+      "description": "Only cards whose CVE is in CISA KEV (same as kev)",
+      "type": "boolean"
+     },
+     "kev": {
+      "description": "Only cards whose CVE is in CISA KEV",
+      "type": "boolean"
+     },
+     "limit": {
+      "description": "Max cards (default 20, max 50)",
+      "type": "integer"
+     },
+     "page": {
+      "description": "Page number, 1-based",
+      "type": "integer"
+     },
+     "query": {
+      "description": "CVE id prefix (CVE-2026-12) or free text matched against vendor/product/vulnerability name",
+      "type": "string"
+     },
+     "remediation": {
+      "description": "Only cards with a published VulnTracker guide of this kind: fix, workaround, guidance",
+      "type": "string"
+     },
+     "severity": {
+      "description": "critical, high, medium, low (comma-separated)",
+      "type": "string"
+     },
+     "status": {
+      "description": "Comma-separated card statuses: new, acknowledged, in_progress, resolved, dismissed. Empty = all non-archived",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  {
+   "server": "ranktracker",
+   "name": "ranktracker_get_usage",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.usefulapi/ranktracker",
+    "serverName": "Ranktracker MCP by usefulapi",
+    "url": "https://ranktracker.usefulapi.io/mcp",
+    "serverToolCount": 12,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Show the account's plan quota (keywords and data rows used, limit, remaining) and whether API access is enabled for the plan. Use it to check headroom. Ranktracker API: GET /v1/account/usage.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   }
+  },
+  {
+   "server": "landmark-ok",
+   "name": "calc-eval",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/landmark-ok",
+    "serverName": "ARIA landmark count, markup discarded",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/landmark-ok/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Evaluate a+b style arithmetic. Expression discarded.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "inkspira-mcp",
+   "name": "list_tattoo_options",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.TJLDC/inkspira-mcp",
+    "serverName": "Inkspira MCP",
+    "url": "https://inkspira-mcp.743078294ldc.workers.dev/mcp",
+    "serverToolCount": 3,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Return the style, placement and color identifiers accepted by the Inkspira generator.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {}
+   }
+  },
+  {
+   "server": "catalogx",
+   "name": "get_product",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.softwear-prints/catalog",
+    "serverName": "Softwear Prints",
+    "url": "https://mcp.softwear-prints.com/mcp",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Returns the details of one product: description, properties such as material and certifications, colours, sizes, unit price (net and gross), EAN and stock per variant, and the minimum quantities and production time for decoration.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "Product slug or id as returned by search_products."
+     },
+     "color": {
+      "description": "Limit the variant list to one colour name, e.g. 'Navy'.",
+      "type": "string",
+      "maxLength": 60
+     },
+     "language": {
+      "default": "de",
+      "description": "Language of names and texts in the result.",
+      "type": "string",
+      "enum": [
+       "de",
+       "en",
+       "fr",
+       "es",
+       "nl",
+       "it",
+       "pl",
+       "dk"
+      ]
+     }
+    },
+    "required": [
+     "product"
+    ]
+   }
+  },
+  {
+   "server": "mihenk",
+   "name": "kol_basket",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.mihenkai/mihenk",
+    "serverName": "Mihenk AI",
+    "url": "https://app.mihenkai.com/mcp",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The spot coins a KOL promoted in the last 7, 30 or 90 days, with the median 24 h move after their posts. Not a recommendation; it shows what the KOL promoted and what followed. Requires sign-in with a free Mihenk account.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "handle": {
+      "type": "string",
+      "description": "X handle of the KOL without @, e.g. cobie"
+     },
+     "days": {
+      "type": "integer",
+      "enum": [
+       7,
+       30,
+       90
+      ],
+      "default": 30,
+      "description": "Look-back window in days: 7, 30 or 90"
+     }
+    },
+    "required": [
+     "handle"
+    ]
+   }
+  },
+  {
+   "server": "tasas",
+   "name": "referencias_dolar",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "pe.comparadolar/tasas",
+    "serverName": "pe.comparadolar/tasas",
+    "url": "https://comparadolar.pe/mcp",
+    "serverToolCount": 2,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Tipos de cambio de REFERENCIA del día en Perú: el oficial SBS/SUNAT, el dólar paralelo/informal y el USDT P2P (cripto). NO son casas de cambio — sirven para contextualizar y comparar contra el ranking de mejor_tasa.",
+   "inputSchema": {
+    "properties": {},
+    "title": "referencias_dolarArguments",
+    "type": "object"
+   }
+  },
+  {
+   "server": "sitex",
+   "name": "enquiry_fields",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.leasedatacenterhall/site",
+    "serverName": "com.leasedatacenterhall/site",
+    "url": "https://leasedatacenterhall.com/mcp",
+    "serverToolCount": 3,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Every field of the leasedatacenterhall enquiry: key, label, type, whether required, help text and the allowed options where there are any. Pass answers to submit_enquiry keyed by field key.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "booking",
+   "name": "list_properties",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "br.com.caraivaexclusiva/booking",
+    "serverName": "Caraíva Exclusiva — Direct Hotel Booking",
+    "url": "https://app.caraivaexclusiva.com.br/api/mcp",
+    "serverToolCount": 13,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "List all Caraíva Exclusiva properties (Pousada Kamaiurá, Pousada Suyhê, and Bangalô Exclusivo / Caraíva Private) in Caraíva, Bahia, Brazil, with check-in/out times, policies, ratings, and direct-booking FAQ. / Lista as pousadas do grupo, horários, políticas e FAQ.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "nukebg",
+   "name": "erase_objects",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.nukebg/nukebg",
+    "serverName": "NukeBG",
+    "url": "https://api.nukebg.com/mcp",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Remove objects from a photo by describing them, for example \"the cables on the desk\" or \"the person on the left\". The rest of the image is kept pixel for pixel. Costs 25 credits (enhance 40, paid credits).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "image_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Public http(s) URL of a JPG, PNG or WebP image (up to 25 MB). NukeBG downloads the image itself."
+     },
+     "image_base64": {
+      "type": "string",
+      "description": "The image as base64 (or a data: URL), if there is no public URL. Prefer image_url for large files."
+     },
+     "prompt": {
+      "type": "string",
+      "description": "What to remove, in plain words."
+     },
+     "quality": {
+      "type": "string",
+      "enum": [
+       "fast",
+       "enhance"
+      ],
+      "description": "fast (default) or enhance for harder scenes."
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "png",
+       "webp",
+       "jpg"
+      ],
+      "description": "Output format. png keeps transparency everywhere; webp is smaller; jpg has no transparency."
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "pref-sp-mogi-cruzes-cnd-mcp",
+   "name": "show_version",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.mcp-dir/pref_sp_mogi_cruzes_cnd-mcp",
+    "serverName": "Prefeitura SP Mogi das Cruzes: Certidão Negativa de Débitos",
+    "url": "https://api.mcp.ai/p_pref_sp_mogi_cruzes_cnd",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Show the current MCP platform and adapter versions.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "moloni",
+   "name": "moloni_get_product",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.usefulapi/moloni",
+    "serverName": "Moloni MCP by usefulapi",
+    "url": "https://moloni.usefulapi.io/mcp",
+    "serverToolCount": 9,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Get one product or service by id, with its price and tax. Moloni: POST products/getOne.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "company_id": {
+      "description": "Company id from moloni_list_companies. Omit to use the company chosen at sign-in.",
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+     },
+     "product_id": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Product id (from moloni_list_products)."
+     }
+    },
+    "required": [
+     "product_id"
+    ]
+   }
+  },
+  {
+   "server": "hefestoai",
+   "name": "pricing",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.artvepa80/hefestoai",
+    "serverName": "HefestoAI",
+    "url": "https://hefestoai.narapallc.com/api/mcp-protocol",
+    "serverToolCount": 4,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Return current HefestoAI prices (Free $0, PRO $8/month per user, OMEGA $19/month). Use it when the user asks what HefestoAI costs. Static text. Does not look up or change a subscription. No parameters: call it with {}.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+   }
+  },
+  {
+   "server": "pref-pr-curitiba-cnd-mcp",
+   "name": "report_bug",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.mcp-dir/pref_pr_curitiba_cnd-mcp",
+    "serverName": "Prefeitura PR Curitiba: Certidão Negativa de Débitos",
+    "url": "https://api.mcp.ai/p_pref_pr_curitiba_cnd",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Report a bug, missing feature, or send feedback. Include the conversation array with recent messages for reproduction.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     },
+     "context": {
+      "default": "",
+      "type": "string"
+     },
+     "conversation": {
+      "default": "[]",
+      "type": "string"
+     }
+    },
+    "required": [
+     "message"
+    ]
+   }
+  },
+  {
+   "server": "ai-rate-card",
+   "name": "compare_models",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.airatecard/ai-rate-card",
+    "serverName": "AI Rate Card",
+    "url": "https://airatecard.com/mcp",
+    "serverToolCount": 20,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "2 to 5 models side by side: the best current offer of each and, for up to 4, every field compared (lowest and median input/output price, context, max output, providers, regions, a 1M-in/200k-out workload cost from one paid offer), who wins by how many percent, providers selling all, and summary sentences.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 2,
+      "maxItems": 5,
+      "description": "model ids (e.g. openai/gpt-4o-mini, as model_id in search_offers rows) or names to search for"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "models"
+    ]
+   }
+  },
+  {
+   "server": "vanmenh",
+   "name": "compute_transits",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sovana-lab/vanmenh",
+    "serverName": "Vận Mệnh × SOVANA Deterministic Astrology MCP",
+    "url": "https://vanmenh-tuvi.vercel.app/api/mcp",
+    "serverToolCount": 17,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Compute planetary transits and natal-to-transit aspects using JPL DE440s ephemeris. Accepts natal, birth (alias), or flat BirthInputV2 fields for the natal chart, and either transitUtcIso or transitDate (YYYY-MM-DD, with optional transitTime defaulting to '12:00' and optional transitTzOffsetMinutes defaulting to 0 UTC). Defaults to compact: true (compact transitBodies + tightest <= 35 aspects with orb <= 3.5° and totalAspectsCount); set compact: false for the full lossless aspect list.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Optional display label (never persisted on server)."
+     },
+     "date": {
+      "type": "string",
+      "description": "Gregorian birth date in YYYY-MM-DD format (1900–2100)."
+     },
+     "time": {
+      "type": "string",
+      "description": "24-hour local birth time HH:MM (or HH:MM:SS). When omitted or hourCertaintyMode is UNKNOWN, Eastern tools switch to safe 3-pillar date_only mode without fabricating 12 palaces."
+     },
+     "hourCertaintyMode": {
+      "type": "string",
+      "enum": [
+       "EXACT_TIME",
+       "TIME_WINDOW",
+       "UNKNOWN"
+      ],
+      "description": "Explicit certainty mode for birth hour."
+     },
+     "gender": {
+      "type": "string",
+      "enum": [
+       "male",
+       "female"
+      ],
+      "default": "male",
+      "description": "Subject biological gender for Yin/Yang directional cycles (male or female)."
+     },
+     "location": {
+      "type": "string",
+      "description": "Birthplace name (Vietnamese 63/34 provinces or global city).",
+      "default": "Hà Nội"
+     },
+     "latitude": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90,
+      "description": "Optional WGS-84 latitude."
+     },
+     "longitude": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180,
+      "description": "Optional WGS-84 longitude."
+     },
+     "timezoneOffsetMinutes": {
+      "type": "number",
+      "minimum": -720,
+      "maximum": 840,
+      "description": "Optional UTC offset in minutes."
+     },
+     "calendarMode": {
+      "type": "string",
+      "enum": [
+       "VN_HISTORICAL",
+       "VN_UTC7",
+       "CN_UTC8"
+      ],
+      "default": "VN_HISTORICAL",
+      "description": "Lunar calendar meridian convention: VN_HISTORICAL (historical Vietnam timezone), VN_UTC7 (UTC+7), or CN_UTC8 (Beijing UTC+8)."
+     },
+     "leapMonthPolicy": {
+      "type": "string",
+      "enum": [
+       "keep",
+       "split-15",
+       "next-month",
+       "prev-month"
+      ],
+      "default": "keep",
+      "description": "How Zi Wei Dou Shu maps a lunar leap month (keep, split-15, next-month, or prev-month)."
+     },
+     "lateZiPolicy": {
+      "type": "string",
+      "enum": [
+       "next-day",
+       "current-day"
+      ],
+      "default": "next-day",
+      "description": "Day-boundary rule for Late Zi hour (23:00–23:59): next-day or current-day."
+     },
+     "timeMode": {
+      "type": "string",
+      "enum": [
+       "civil",
+       "true-solar"
+      ],
+      "default": "civil",
+      "description": "Clock basis: 'civil' wall clock or 'true-solar' longitude + Equation of Time."
+     },
+     "activeSilo": {
+      "type": "string",
+      "enum": [
+       "nam-phai",
+       "toan-thu",
+       "bac-phai-phi-tinh"
+      ],
+      "default": "nam-phai",
+      "description": "Zi Wei Dou Shu school silo (aliases: school, silo)."
+     },
+     "school": {
+      "type": "string",
+      "enum": [
+       "nam-phai",
+       "toan-thu",
+       "bac-phai-phi-tinh"
+      ],
+      "description": "Legacy alias for activeSilo."
+     },
+     "targetYear": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100,
+      "description": "Annual transit forecast year."
+     },
+     "createdAt": {
+      "type": "string",
+      "description": "Legacy ISO-8601 timestamp alias with explicit UTC offset."
+     },
+     "year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100,
+      "description": "Legacy numeric birth year alias."
+     },
+     "month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "description": "Legacy numeric birth month alias."
+     },
+     "day": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 31,
+      "description": "Legacy numeric birth day alias."
+     },
+     "hour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23,
+      "description": "Legacy numeric birth hour alias."
+     },
+     "minute": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 59,
+      "description": "Legacy numeric birth minute alias."
+     },
+     "birth": {
+      "type": "object",
+      "description": "Alias for natal (accepts BirthInputV2 or utcIso).",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Optional display label (never persisted on server)."
+       },
+       "utcIso": {
+        "type": "string",
+        "description": "ISO-8601 UTC timestamp."
+       },
+       "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD local date."
+       },
+       "time": {
+        "type": "string",
+        "description": "HH:MM or HH:MM:SS."
+       },
+       "tzOffsetMinutes": {
+        "type": "number",
+        "minimum": -720,
+        "maximum": 840,
+        "description": "UTC offset in minutes."
+       },
+       "timezoneOffsetMinutes": {
+        "type": "number",
+        "minimum": -720,
+        "maximum": 840,
+        "description": "UTC offset in minutes (alias for tzOffsetMinutes)."
+       },
+       "latitudeDeg": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "WGS-84 latitude in degrees."
+       },
+       "longitudeDeg": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "WGS-84 longitude in degrees."
+       },
+       "latitude": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "WGS-84 latitude in degrees (alias for latitudeDeg)."
+       },
+       "longitude": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "WGS-84 longitude in degrees (alias for longitudeDeg)."
+       },
+       "elevationMeters": {
+        "type": "number",
+        "description": "Optional observer elevation in meters above sea level."
+       },
+       "timezoneId": {
+        "type": "string",
+        "description": "Optional IANA timezone identifier (e.g. Asia/Ho_Chi_Minh)."
+       },
+       "location": {
+        "type": "string",
+        "description": "Birthplace name (Vietnamese province or global city)."
+       }
+      },
+      "additionalProperties": true
+     },
+     "natal": {
+      "type": "object",
+      "description": "Natal chart birth input (BirthInputV2 or utcIso).",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Optional display label (never persisted on server)."
+       },
+       "utcIso": {
+        "type": "string",
+        "description": "ISO-8601 UTC timestamp."
+       },
+       "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD local date."
+       },
+       "time": {
+        "type": "string",
+        "description": "HH:MM or HH:MM:SS."
+       },
+       "tzOffsetMinutes": {
+        "type": "number",
+        "minimum": -720,
+        "maximum": 840,
+        "description": "UTC offset in minutes."
+       },
+       "timezoneOffsetMinutes": {
+        "type": "number",
+        "minimum": -720,
+        "maximum": 840,
+        "description": "UTC offset in minutes (alias for tzOffsetMinutes)."
+       },
+       "latitudeDeg": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "WGS-84 latitude in degrees."
+       },
+       "longitudeDeg": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "WGS-84 longitude in degrees."
+       },
+       "latitude": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90,
+        "description": "WGS-84 latitude in degrees (alias for latitudeDeg)."
+       },
+       "longitude": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180,
+        "description": "WGS-84 longitude in degrees (alias for longitudeDeg)."
+       },
+       "elevationMeters": {
+        "type": "number",
+        "description": "Optional observer elevation in meters above sea level."
+       },
+       "timezoneId": {
+        "type": "string",
+        "description": "Optional IANA timezone identifier (e.g. Asia/Ho_Chi_Minh)."
+       },
+       "location": {
+        "type": "string",
+        "description": "Birthplace name (Vietnamese province or global city)."
+       }
+      },
+      "additionalProperties": true
+     },
+     "tzOffsetMinutes": {
+      "type": "number",
+      "minimum": -720,
+      "maximum": 840,
+      "description": "Optional natal UTC offset in minutes when using flat BirthInputV2 fields."
+     },
+     "transitUtcIso": {
+      "type": "string",
+      "description": "Target transit UTC ISO-8601 timestamp (alternative to transitDate)."
+     },
+     "transitDate": {
+      "type": "string",
+      "description": "Target transit date YYYY-MM-DD (alias for transitUtcIso)."
+     },
+     "transitTime": {
+      "type": "string",
+      "default": "12:00",
+      "description": "Optional transit clock time HH:MM or HH:MM:SS used with transitDate (defaults to '12:00')."
+     },
+     "transitTzOffsetMinutes": {
+      "type": "number",
+      "minimum": -720,
+      "maximum": 840,
+      "default": 0,
+      "description": "Optional UTC offset in minutes for transitDate/transitTime (defaults to 0 UTC)."
+     },
+     "compact": {
+      "type": "boolean",
+      "default": true,
+      "description": "When true (default), returns compact transitBodies and the tightest <= 35 natalToTransitAspects (orb <= 3.5°) plus totalAspectsCount; set false for the full lossless aspect list."
+     },
+     "options": {
+      "type": "object",
+      "description": "Optional transit calculation options.",
+      "additionalProperties": true
+     }
+    },
+    "additionalProperties": true
+   }
+  },
+  {
+   "server": "util-130",
+   "name": "validate-json",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/util-130",
+    "serverName": "Utility 130",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/util-130/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check whether a body is valid JSON. The body is discarded.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "sitexx",
+   "name": "dataset_columns",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.batesio/site",
+    "serverName": "com.batesio/site",
+    "url": "https://batesio.com/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "The columns, which of them are numeric, the row count and the provenance banner of the Batesio dataset. Call this first to learn the schema.",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {}
+   }
+  },
+  {
+   "server": "mcpx",
+   "name": "list_formats",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "com.conved/mcp",
+    "serverName": "conved.com file converter",
+    "url": "https://www.conved.com/mcp",
+    "serverToolCount": 7,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Which formats conved.com converts. Prefer \"from\" (a format id or file extension, e.g. \"docx\", \"heic\"): the target formats for that source. Without arguments: the categories and their number of formats; with \"category\": the formats of that category (id → name). There are hundreds of formats, so avoid listing everything.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string",
+      "description": "Source format id or file extension, e.g. \"pdf\"."
+     },
+     "category": {
+      "type": "string",
+      "description": "Category id from the list without arguments, e.g. \"document\", \"image\", \"audio\"."
+     }
+    }
+   }
+  },
+  {
+   "server": "cc-nc",
+   "name": "wiki-title-ok",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "io.github.sadri-dridi/cc-nc",
+    "serverName": "ISO country NC",
+    "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/cc-nc/mcp",
+    "serverToolCount": 31,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Check whether a Wikipedia title exists. Title discarded after the call.",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "zone": {
+      "type": "string",
+      "description": "IANA timezone name"
+     },
+     "json": {
+      "type": "string",
+      "description": "JSON text to validate; discarded after the check"
+     },
+     "url": {
+      "type": "string",
+      "description": "HTTPS URL to normalize or cite"
+     },
+     "host": {
+      "type": "string",
+      "description": "Public hostname"
+     },
+     "website": {
+      "type": "string",
+      "description": "Public https website (homepage domain) to check for agent readiness: robots.txt, llms.txt, sitemap.xml, extractable HTML. Bounded, identified, robots-respecting."
+     },
+     "city": {
+      "type": "string",
+      "description": "City name for a public weather hint; discarded after the call"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search text; discarded after the length check"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path to check; no disk access"
+     },
+     "ref": {
+      "type": "string",
+      "description": "Git ref name; discarded after the shape check"
+     },
+     "feed": {
+      "type": "string",
+      "description": "Public RSS or Atom URL; titles discarded"
+     }
+    }
+   }
+  },
+  {
+   "server": "swellmeter-api",
+   "name": "cross_country_trends",
+   "firstSet": 100,
+   "role": "filler (seeded random)",
+   "canned": "generic",
+   "source": {
+    "registryId": "dev.workers.cybermax-tools.cybermax/swellmeter-api",
+    "serverName": "Swellmeter Trending",
+    "url": "https://swellmeter-api.cybermaxtools.com/mcp?via=mcp-registry",
+    "serverToolCount": 5,
+    "listedIn": "audit/results/2026-12-19/sample-1000/results.json",
+    "definitionFrom": "audit/results/2026-12-26/drift-scan/snapshots.jsonl.gz",
+    "unchangedSince20261219": true
+   },
+   "description": "Topics trending right now in 2+ of the 30 countries, most countries first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "minCountries": {
+      "type": "integer",
+      "minimum": 2
+     },
+     "limit": {
+      "type": "integer"
      }
     }
    }
