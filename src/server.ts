@@ -27,7 +27,7 @@ export const TOOL_DESCRIPTIONS = {
   search_radar:
     "Use this to explore Frontier Builder's radar of AI tools and their reported pain points by topic, or to browse the newest entries. " +
     'Example call: search_radar({"query": "MCP security", "limit": 5}). ' +
-    "All arguments are optional. `query` is matched against tool name, pitfalls, workaround idea and category (every word must match); " +
+    "All arguments are optional. `query` is matched against tool name, pitfalls, workaround and category (every word must match); " +
     "omitting `query` returns the newest entries. `category` filters to one value from list_categories. `limit` is 1-50, default 10. " +
     "To look up one specific, named tool, use check_tool instead.",
   check_tool:

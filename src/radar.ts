@@ -10,8 +10,33 @@ export interface RadarRecord {
   category: string;
   pricing: string;
   pain_points: string[];
-  tool_idea: string;
+  /** Suggested workaround. Older radar.json entries used `tool_idea`; it is read as a fallback. */
+  workaround: string;
+  /** How the pitfall is known: issue | changelog | docs | user-report | research | our-test ("" if absent). */
+  evidence: string;
+  /** Link to the evidence behind the pitfalls ("" if absent). */
+  source_url: string;
+  /** "confirmed" (has user-reported pain points) or "watch" (new tool, no user reports yet). Missing = confirmed. */
+  tier: "confirmed" | "watch";
+  /** For watch entries: what the tool claims to do (watch entries have no pain_points/workaround). */
+  claim: string;
   status: string;
+}
+
+export const EVIDENCE_LABELS: Record<string, string> = {
+  issue: "issue tracker report",
+  changelog: "vendor changelog",
+  docs: "vendor documentation",
+  "user-report": "user report",
+  research: "third-party research",
+  "our-test": "Frontier Builder's own test",
+};
+
+/** "our-test" -> "our-test (Frontier Builder's own test)"; unknown values are shown as-is. */
+export function evidenceLabel(evidence: string): string {
+  if (!evidence) return "";
+  const label = EVIDENCE_LABELS[evidence];
+  return label ? `${evidence} (${label})` : evidence;
 }
 
 export const SITE_URL = "https://frontierbuilder.ai";
@@ -40,7 +65,11 @@ export function cleanRecords(raw: unknown): RadarRecord[] {
       pain_points: Array.isArray(rec.pain_points)
         ? rec.pain_points.filter((p): p is string => typeof p === "string")
         : [],
-      tool_idea: str(rec.tool_idea),
+      workaround: str(rec.workaround).trim() || str(rec.tool_idea).trim(),
+      evidence: str(rec.evidence).trim().toLowerCase(),
+      source_url: str(rec.source_url).trim(),
+      tier: str(rec.tier).trim().toLowerCase() === "watch" ? "watch" : "confirmed",
+      claim: str(rec.claim).trim(),
       status,
     });
   }
@@ -68,6 +97,10 @@ function tokens(s: string): string[] {
 const byDateDesc = (a: RadarRecord, b: RadarRecord) =>
   b.date.localeCompare(a.date) || a.name.localeCompare(b.name);
 
+/** 0 for confirmed, 1 for watch: confirmed entries always sort first. */
+const tierRank = (r: RadarRecord) => (r.tier === "watch" ? 1 : 0);
+const byTier = (a: RadarRecord, b: RadarRecord) => tierRank(a) - tierRank(b);
+
 export interface SearchOptions {
   query?: string;
   category?: string;
@@ -78,9 +111,10 @@ export const DEFAULT_LIMIT = 10;
 export const MAX_LIMIT = 50;
 
 /**
- * Every query token must appear in the record's name, pain points, tool idea or
- * category. Results are ranked (name hits weigh most), then newest first.
- * With no query, returns the newest records (optionally within a category).
+ * Every query token must appear in the record's name, pain points, workaround or
+ * category (watch entries: their claim). Confirmed entries come before watch entries;
+ * within a tier results are ranked (name hits weigh most), then newest first.
+ * With no query, returns the newest records (optionally within a category), confirmed first.
  */
 export function searchRecords(records: RadarRecord[], opts: SearchOptions = {}): RadarRecord[] {
   const limit = Math.min(Math.max(Math.floor(opts.limit ?? DEFAULT_LIMIT), 1), MAX_LIMIT);
@@ -88,13 +122,13 @@ export function searchRecords(records: RadarRecord[], opts: SearchOptions = {}):
   let pool = cat ? records.filter((r) => normalize(r.category) === cat) : records.slice();
 
   const q = tokens(opts.query ?? "");
-  if (q.length === 0) return pool.sort(byDateDesc).slice(0, limit);
+  if (q.length === 0) return pool.sort((a, b) => byTier(a, b) || byDateDesc(a, b)).slice(0, limit);
 
   const scored: { r: RadarRecord; score: number }[] = [];
   for (const r of pool) {
     const name = normalize(r.name);
-    const pains = normalize(r.pain_points.join(" "));
-    const idea = normalize(r.tool_idea);
+    const pains = normalize([...r.pain_points, r.claim].join(" "));
+    const idea = normalize(r.workaround);
     const category = normalize(r.category);
     let score = 0;
     let all = true;
@@ -112,7 +146,7 @@ export function searchRecords(records: RadarRecord[], opts: SearchOptions = {}):
     }
     if (all) scored.push({ r, score });
   }
-  scored.sort((a, b) => b.score - a.score || byDateDesc(a.r, b.r));
+  scored.sort((a, b) => byTier(a.r, b.r) || b.score - a.score || byDateDesc(a.r, b.r));
   return scored.slice(0, limit).map((x) => x.r);
 }
 
@@ -189,12 +223,21 @@ export interface MatchResult {
   score: number;
 }
 
-/** Best fuzzy match by tool name, or null when nothing is close enough. */
+/**
+ * Best fuzzy match by tool name, or null when nothing is close enough.
+ * On equal scores a confirmed entry beats a watch entry, then the newer entry wins.
+ */
 export function findBestMatch(records: RadarRecord[], name: string): MatchResult | null {
   let best: MatchResult | null = null;
   for (const r of records) {
     const score = matchScore(name, r);
-    if (!best || score > best.score || (score === best.score && r.date > best.record.date)) {
+    const better =
+      !best ||
+      score > best.score ||
+      (score === best.score &&
+        (tierRank(r) < tierRank(best.record) ||
+          (tierRank(r) === tierRank(best.record) && r.date > best.record.date)));
+    if (better) {
       best = { record: r, score };
     }
   }
@@ -217,6 +260,9 @@ export function listCategories(records: RadarRecord[]): { category: string; coun
  * it does not benchmark tools.
  */
 export function verdict(r: RadarRecord): string {
+  if (r.tier === "watch") {
+    return `Verdict: new and unverified — on the watch list since ${r.date || "unknown date"} with no user reports yet, so nothing is known about it either way.`;
+  }
   const n = r.pain_points.length;
   if (n === 0) {
     return `Verdict: tracked since ${r.date || "unknown date"} with no pitfalls recorded yet — no known red flags, but not independently tested.`;
@@ -225,15 +271,30 @@ export function verdict(r: RadarRecord): string {
 }
 
 export function formatRecord(r: RadarRecord): string {
+  if (r.tier === "watch") {
+    return [
+      `## ${r.name} [NEW, UNVERIFIED]`,
+      `- Status: new tool on the watch list; no user reports yet`,
+      `- Category: ${r.category || "n/a"}`,
+      `- Pricing: ${r.pricing || "n/a"}`,
+      `- URL: ${r.url || "n/a"}`,
+      `- Source: ${r.source || "n/a"} (added ${r.date || "n/a"})`,
+      ...(r.source_url ? [`- Source URL: ${r.source_url}`] : []),
+      ...(r.evidence ? [`- Evidence: ${evidenceLabel(r.evidence)}`] : []),
+      `- Claim: ${r.claim || "n/a"}`,
+    ].join("\n");
+  }
   const lines = [
     `## ${r.name}`,
     `- Category: ${r.category || "n/a"}`,
     `- Pricing: ${r.pricing || "n/a"}`,
     `- URL: ${r.url || "n/a"}`,
     `- Source: ${r.source || "n/a"} (tracked ${r.date || "n/a"})`,
+    ...(r.source_url ? [`- Source URL: ${r.source_url}`] : []),
+    ...(r.evidence ? [`- Evidence: ${evidenceLabel(r.evidence)}`] : []),
     `- Pitfalls:`,
     ...(r.pain_points.length ? r.pain_points.map((p) => `  - ${p}`) : ["  - none recorded"]),
-    `- Tool idea / workaround: ${r.tool_idea || "n/a"}`,
+    `- Workaround: ${r.workaround || "n/a"}`,
   ];
   return lines.join("\n");
 }
