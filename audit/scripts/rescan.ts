@@ -1,0 +1,90 @@
+/**
+ * Drift re-scan: probe again every server that answered tools/list in a saved baseline
+ * results.json, and save full raw snapshots so later diffs are complete.
+ *
+ *   npx tsx audit/scripts/rescan.ts [baseline results.json] [--date YYYY-MM-DD]
+ *
+ * Read-only, same etiquette as scan.ts: initialize + notifications/initialized + tools/list only,
+ * 10 s timeout, 1 retry, concurrency 5, at most one in-flight probe per host.
+ *
+ * Output (audit/results/<date>/drift-scan/):
+ *   records.jsonl    one ServerRecord per server (status + metrics, same shape as results.json)
+ *   snapshots.jsonl  one { url, ts, serverInfo, protocolVersion, tools } per ok server, tools reduced to
+ *                    name/title/description/inputSchema/outputSchema/annotations
+ *   snapshots.jsonl.gz  gzip of the above, written when the run is complete (this is what gets committed)
+ * Resumable: rerun the same command; URLs already in records.jsonl are skipped. The date is kept in
+ * audit/.cache/drift-current-run until --new.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { countTokens as o200k } from "gpt-tokenizer/encoding/o200k_base";
+import { analyzeTools, type McpTool, type TokenCounter } from "../src/checks.ts";
+import { probe } from "../src/probe.ts";
+import { normalizeUrl } from "../src/registry.ts";
+import { flagsFor, type ServerRecord } from "../src/report.ts";
+import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
+
+const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
+const countTokens: TokenCounter = (s) => {
+  try { return o200k(s, { disallowedSpecial: new Set() } as never); } catch { return Math.ceil(s.length / 4); }
+};
+const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
+const positional = process.argv.slice(2).filter((a) => !a.startsWith("--") && a !== arg("date") && a !== arg("label"));
+
+export function snapshotTool(t: McpTool) {
+  const o: Record<string, unknown> = { name: t.name };
+  for (const k of ["title", "description", "inputSchema", "outputSchema", "annotations"] as const) if (t[k] !== undefined) o[k] = t[k];
+  return o;
+}
+
+async function main() {
+  const baselinePath = positional[0] ?? "audit/results/2026-12-19/sample-1000/results.json";
+  const runFile = join("audit", ".cache", "drift-current-run");
+  const date = arg("date") ?? (!process.argv.includes("--new") && existsSync(runFile) ? (await readFile(runFile, "utf8")).trim() : new Date().toISOString().slice(0, 10));
+  await mkdir(join("audit", ".cache"), { recursive: true });
+  if (!arg("label")) await writeFile(runFile, date);
+  // --label <name>: extra pass into audit/results/<date>/<name>/ (e.g. a same-day repeat to measure noise).
+  const outDir = join("audit", "results", date, arg("label") ?? "drift-scan");
+  await mkdir(outDir, { recursive: true });
+  const t0 = Date.now();
+  const log = (s: string) => process.stderr.write(`[${new Date().toISOString().slice(11, 19)} +${((Date.now() - t0) / 1000).toFixed(0)}s] ${s}\n`);
+
+  const base = JSON.parse(await readFile(baselinePath, "utf8")) as { meta: { date: string }; servers: ServerRecord[] };
+  const targets = base.servers.filter((s) => s.status === "ok" && !s.isReference);
+  const recPath = join(outDir, "records.jsonl");
+  const snapPath = join(outDir, "snapshots.jsonl");
+  const done = new Set((await readJsonl<ServerRecord>(recPath)).map((r) => normalizeUrl(r.url)));
+  const queue = targets.filter((t) => !done.has(normalizeUrl(t.url)));
+  log(`baseline ${base.meta.date}: ${targets.length} servers answered tools/list; ${done.size} already re-scanned, ${queue.length} pending -> ${outDir}`);
+  await writeFile(join(outDir, "meta.json"), JSON.stringify({ date, baseline: baselinePath, baselineDate: base.meta.date, targets: targets.length, tokenizer: TOKENIZER_NAME }, null, 2));
+
+  let n = done.size;
+  const counts: Record<string, number> = {};
+  await hostPool(queue, 5, async (t) => {
+    const p = await probe(t.url, t.transport as "streamable-http" | "sse", { timeoutMs: 10_000, retries: 1 });
+    const rec: ServerRecord = {
+      name: t.name, registryId: t.registryId, version: t.version, url: t.url, transport: t.transport, alsoListedAs: t.alsoListedAs,
+      status: p.status, reason: p.reason, httpStatus: p.httpStatus, finalUrl: p.finalUrl, ms: p.ms, protocolVersion: p.protocolVersion,
+      serverInfo: p.serverInfo ? { name: p.serverInfo.name, version: p.serverInfo.version } : undefined, pages: p.pages, flags: [],
+    };
+    if (p.status === "ok" && p.tools) {
+      rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });
+      rec.flags = flagsFor(rec.metrics);
+      // Snapshot first, record second: a record on disk implies its snapshot is on disk.
+      await appendSerial(snapPath, JSON.stringify({ url: t.url, ts: new Date().toISOString(), serverInfo: rec.serverInfo, protocolVersion: p.protocolVersion, tools: p.tools.map(snapshotTool) }) + "\n");
+    }
+    await appendSerial(recPath, JSON.stringify(rec) + "\n");
+    counts[p.status] = (counts[p.status] ?? 0) + 1;
+    if (++n % 50 === 0) log(`${n}/${targets.length} ${JSON.stringify(counts)}`);
+  });
+  log(`done: ${n}/${targets.length} this session ${JSON.stringify(counts)}`);
+  // Raw snapshots are ~35 MB per run; commit the gzip (snapshots.jsonl itself is gitignored).
+  if (n >= targets.length) {
+    await writeFile(snapPath + ".gz", gzipSync(await readFile(snapPath), { level: 9 }));
+    log(`wrote ${snapPath}.gz`);
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

@@ -80,3 +80,35 @@ load 10 servers at once: named stacks plus 1,000 fixed-seed random 10-server dra
 publishers per draw). Reports summed tool-list tokens (% of 200k / 1M windows), the heaviest server's share, a names-only
 catalog cost, exact and near-duplicate tool-name collisions, and the share of tools without "when to use". Output:
 `audit/results/<date>/stacks-10/{stacks.json,stacks.md}`. Chart: `python audit/scripts/stacks_chart.py <stacks.json> <out.png>`.
+
+## Schema drift (MCP Schema Drift Radar, phase 1)
+
+MCP servers return tool names, parameters and descriptions at runtime with no versioning. The drift scripts re-scan
+servers and diff what they return over time. Same read-only etiquette as the audit scan (initialize + tools/list only).
+
+```sh
+npm run audit:rescan -- [baseline results.json] [--date YYYY-MM-DD] [--label repeat]
+#   re-probe every server with status "ok" in the baseline (default: 2026-12-19 sample-1000, 589 servers)
+#   -> audit/results/<date>/drift-scan/{meta.json,records.jsonl,snapshots.jsonl(.gz)}
+#   resumable: rerun the same command, finished URLs are skipped (date kept in audit/.cache/drift-current-run)
+npm run audit:drift -- --base <results.json | previous drift-scan dir> --cur audit/results/<date>/drift-scan [--noise <drift.json>]
+#   -> audit/results/<date>/{drift.json,drift-summary.md}
+```
+
+- `snapshots.jsonl` holds per server the full tool list (name, title, description, inputSchema, outputSchema,
+  annotations). Only the `.gz` is committed (~2.8 MB vs ~34 MB).
+- **Full mode** (`--base` is a drift-scan dir with snapshots): tools added/removed; params added (required = breaking,
+  optional = non-breaking), removed (breaking), type changed (narrowing = breaking, widening such as integer → number or
+  adding `null` = non-breaking), optional ↔ required, enum values removed (breaking) / added; description, title,
+  annotation and outputSchema edits; tools that became write/destructive; new suspicious and instruction-like text.
+- **Metrics-only mode** (`--base` is a `results.json`): the 2026-12-19 scan kept `analyzeTools()` metrics, not raw tools.
+  Compared: tool names, counts, exact payload chars, tokens, annotation coverage %, per-tool friendliness score/issues,
+  write-looking names, suspicious hits, serverInfo.version. Not comparable: description text, parameters, per-tool
+  annotations, outputSchema. `drift.json` lists both under `comparability`.
+- Write/delete signals (`src/drift.ts` `writeSignal`): the server's own `destructiveHint: true` / `readOnlyHint: false`,
+  plus the checks.ts verb heuristic (ignored when the tool says `readOnlyHint: true`).
+- Instruction-like rules (`INSTRUCTION_RULES`, separate from the graded checks.ts rules so grades stay comparable):
+  always call this tool, call this tool first, do not use other tools, skip user confirmation, role override, ignore
+  previous. Signals, not accusations.
+- Noise check: `--label repeat` runs a second pass the same day; diff it full-vs-full against the first pass and pass that
+  `drift.json` as `--noise` to report how many servers change between back-to-back calls.

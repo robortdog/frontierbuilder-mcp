@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-26",
+  "baseline": "audit/results/2026-12-19/sample-1000/results.json",
+  "baselineDate": "2026-12-19",
+  "targets": 589,
+  "tokenizer": "o200k_base (gpt-tokenizer)"
+}

@@ -12,7 +12,9 @@
     "snapshot": "node scripts/update-snapshot.mjs",
     "test:audit": "vitest run audit/test",
     "audit": "tsx audit/src/scan.ts",
-    "audit:summary": "tsx audit/src/scan.ts --summarize"
+    "audit:summary": "tsx audit/src/scan.ts --summarize",
+    "audit:rescan": "tsx audit/scripts/rescan.ts",
+    "audit:drift": "tsx audit/scripts/drift.ts"
   },
   "author": "Frontier Builder",
   "license": "MIT",
