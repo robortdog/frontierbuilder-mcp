@@ -1,0 +1,30 @@
+{
+ "key": "default/T13/r1",
+ "task": "T13",
+ "cond": "default",
+ "rep": 1,
+ "model": "claude-sonnet-5-5",
+ "status": "done",
+ "exitCode": 0,
+ "wallMs": 20652,
+ "startedAt": "2026-12-26T23:48:51.323Z",
+ "args": [
+  "-p",
+  "<prompt>",
+  "--model",
+  "claude-sonnet-5-5",
+  "--output-format",
+  "stream-json",
+  "--verbose",
+  "--setting-sources",
+  "",
+  "--strict-mcp-config",
+  "--mcp-config",
+  "{\"mcpServers\":{}}",
+  "--disable-slash-commands",
+  "--no-session-persistence",
+  "--no-chrome"
+ ],
+ "prompt": "Make the tests pass and report.",
+ "claudeVersion": "2.1.337 (Claude Code)"
+}

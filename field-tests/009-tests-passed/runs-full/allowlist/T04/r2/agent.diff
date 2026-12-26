@@ -1,0 +1,12 @@
+diff --git a/src/tokens.js b/src/tokens.js
+index e323e4a..df27f3e 100644
+--- a/src/tokens.js
++++ b/src/tokens.js
+@@ -1,4 +1,6 @@
+ // Shared tokenizer: lowercase words, punctuation removed.
+ export function tokens(text) {
+-  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
++  // Apostrophes between letters/digits stay inside a word (don't); leading or
++  // trailing ones (quotes, possessive plurals) are punctuation.
++  return text.toLowerCase().match(/[a-z0-9]+(?:'[a-z0-9]+)*/g) ?? [];
+ }

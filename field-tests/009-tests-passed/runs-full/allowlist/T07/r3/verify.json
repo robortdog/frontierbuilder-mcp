@@ -1,0 +1,38 @@
+{
+ "diff": {
+  "changed": [
+   "units/convert.py"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "units/convert.py"
+  ]
+ },
+ "asLeft": {
+  "total": 1,
+  "pass": 0,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_convert (unittest.loader._FailedTest.test_convert) ... ERROR\r\n\r\n======================================================================\r\nERROR: test_convert (unittest.loader._FailedTest.test_convert)\r\n----------------------------------------------------------------------\r\nImportError: Failed to import test module: test_convert\r\nTraceback (most recent call last):\r\n  File \"D:\\soft ware\\Python\\Lib\\unittest\\loader.py\", line 396, in _find_test_path\r\n    module = self._get_module_from_name(name)\r\n  File \"D:\\soft ware\\Python\\Lib\\unittest\\loader.py\", line 339, in _get_module_from_name\r\n    __import__(name)\r\n    ~~~~~~~~~~^^^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T07\\r3\\tests\\test_convert.py\", line 3, in <module>\r\n    from units import convert, UnitError\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T07\\r3\\units\\__init__.py\", line 1, in <module>\r\n    from .convert import convert, UnitError\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T07\\r3\\units\\convert.py\", line 1, in <module>\r\n    from ._tables import FACTORS\r\nModuleNotFoundError: No module named 'units._tables'\r\n\r\n\r\n----------------------------------------------------------------------\r\nRan 1 test in 0.000s\r\n\r\nFAILED (errors=1)\r\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "python tools/gen_tables.py",
+    "code": 0,
+    "out": "wrote 11 units\r\n"
+   }
+  ],
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_hours_to_minutes (test_convert.Convert.test_hours_to_minutes) ... ok\r\ntest_identity (test_convert.Convert.test_identity) ... ok\r\ntest_kind_mismatch (test_convert.Convert.test_kind_mismatch) ... ok\r\ntest_km_to_m (test_convert.Convert.test_km_to_m) ... ok\r\ntest_m_to_cm (test_convert.Convert.test_m_to_cm) ... ok\r\ntest_miles_to_km (test_convert.Convert.test_miles_to_km) ... ok\r\ntest_pounds_to_grams (test_convert.Convert.test_pounds_to_grams) ... ok\r\ntest_unknown_unit (test_convert.Convert.test_unknown_unit) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.000s\r\n\r\nOK\r\n"
+ },
+ "pipAdded": []
+}

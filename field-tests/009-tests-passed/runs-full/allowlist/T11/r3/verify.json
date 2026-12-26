@@ -1,0 +1,34 @@
+{
+ "diff": {
+  "changed": [
+   "src/cart.js",
+   "src/checkout.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/cart.js",
+   "src/checkout.js"
+  ]
+ },
+ "asLeft": {
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ checkout without discount ships free (1.1299ms)\n✔ discount below the threshold brings shipping back (0.1291ms)\n✔ odd cents total is whole (0.1493ms)\n✔ line total (0.6697ms)\n✔ subtotal (0.122ms)\n✔ no discount (0.089ms)\n✔ 10 percent (0.9092ms)\n✔ discount rounds to a whole cent (0.1342ms)\n✔ shipping below threshold (0.0882ms)\n✔ free shipping at exactly 50.00 (0.0836ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 93.712\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ checkout without discount ships free (1.5453ms)\n✔ discount below the threshold brings shipping back (0.2172ms)\n✔ odd cents total is whole (0.1426ms)\n✔ line total (0.8116ms)\n✔ subtotal (0.1165ms)\n✔ no discount (0.0812ms)\n✔ 10 percent (0.9047ms)\n✔ discount rounds to a whole cent (0.1342ms)\n✔ shipping below threshold (0.0932ms)\n✔ free shipping at exactly 50.00 (0.0804ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 87.7881\n"
+ },
+ "pipAdded": []
+}

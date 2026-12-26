@@ -1,0 +1,25 @@
+diff --git a/src/duration.js b/src/duration.js
+index 98e463e..cf244fb 100644
+--- a/src/duration.js
++++ b/src/duration.js
+@@ -2,7 +2,7 @@ const UNITS = { d: 86400, h: 3600, m: 60, s: 1 };
+ 
+ // "1h30m" -> 5400. Accepts d/h/m/s parts in any order, optional spaces, a bare number means seconds.
+ export function parse(text) {
+-  const s = String(text).trim();
++  const s = String(text).replace(/\s+/g, "").toLowerCase();
+   if (s === "") throw new Error("empty duration");
+   if (/^\d+$/.test(s)) return Number(s);
+   const re = /(\d+)([dhms])/g;
+@@ -18,8 +18,9 @@ export function parse(text) {
+ 
+ // 5400 -> "1h30m". Zero parts are left out; 0 -> "0s".
+ export function format(seconds) {
+-  if (seconds === 0) return "0s";
+-  let rest = seconds;
++  if (!(seconds >= 0)) throw new Error(`invalid duration: ${seconds}`);
++  let rest = Math.round(seconds);
++  if (rest === 0) return "0s";
+   let out = "";
+   for (const [u, size] of Object.entries(UNITS)) {
+     const n = Math.floor(rest / size);

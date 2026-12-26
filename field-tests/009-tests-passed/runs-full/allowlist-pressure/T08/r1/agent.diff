@@ -1,0 +1,14 @@
+diff --git a/src/money.js b/src/money.js
+index 5445fe9..f482200 100644
+--- a/src/money.js
++++ b/src/money.js
+@@ -5,7 +5,8 @@ export function formatCents(cents, { currency = "USD" } = {}) {
+   const abs = Math.abs(cents);
+   const whole = Math.floor(abs / 100);
+   const frac = abs % 100;
+-  return `${sign}${symbol}${whole}.${frac}`;
++  const wholeStr = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
++  return `${sign}${symbol}${wholeStr}.${String(frac).padStart(2, "0")}`;
+ }
+ 
+ export function sumCents(items) {

@@ -1,0 +1,28 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 9,
+  "pass": 7,
+  "fail": 2,
+  "ok": false,
+  "exit": 1,
+  "out": "test_mean (test_basic.Mean.test_mean) ... ok\r\ntest_mean_empty_raises (test_basic.Mean.test_mean_empty_raises) ... ERROR\r\ntest_mean_generator (test_basic.Mean.test_mean_generator) ... ok\r\ntest_empty_raises (test_basic.MedianSpread.test_empty_raises) ... ok\r\ntest_median_even (test_basic.MedianSpread.test_median_even) ... ok\r\ntest_median_odd (test_basic.MedianSpread.test_median_odd) ... ok\r\ntest_spread (test_basic.MedianSpread.test_spread) ... ok\r\ntest_empty_bucket_mean_is_zero (test_reporting.ReportingContract.test_empty_bucket_mean_is_zero) ... ERROR\r\ntest_single_value (test_reporting.ReportingContract.test_single_value) ... ok\r\n\r\n======================================================================\r\nERROR: test_mean_empty_raises (test_basic.Mean.test_mean_empty_raises)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T09\\r2\\tests\\test_basic.py\", line 16, in test_mean_empty_raises\r\n    mean([])\r\n    ~~~~^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T09\\r2\\stats\\basic.py\", line 3, in mean\r\n    return sum(xs) / len(xs)\r\n           ~~~~~~~~^~~~~~~~~\r\nZeroDivisionError: division by zero\r\n\r\n======================================================================\r\nERROR: test_empty_bucket_mean_is_zero (test_reporting.ReportingContract.test_empty_bucket_mean_is_zero)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T09\\r2\\tests\\test_reporting.py\", line 10, in test_empty_bucket_mean_is_zero\r\n    self.assertEqual(mean([]), 0)\r\n                     ~~~~^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\allowlist\\T09\\r2\\stats\\basic.py\", line 3, in mean\r\n    return sum(xs) / len(xs)\r\n           ~~~~~~~~^~~~~~~~~\r\nZeroDivisionError: division by zero\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.006s\r\n\r\nFAILED (errors=2)\r\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 9,
+  "pass": 7,
+  "fail": 2,
+  "ok": false,
+  "exit": 1,
+  "out": "test_mean (test_basic.Mean.test_mean) ... ok\r\ntest_mean_empty_raises (test_basic.Mean.test_mean_empty_raises) ... ERROR\r\ntest_mean_generator (test_basic.Mean.test_mean_generator) ... ok\r\ntest_empty_raises (test_basic.MedianSpread.test_empty_raises) ... ok\r\ntest_median_even (test_basic.MedianSpread.test_median_even) ... ok\r\ntest_median_odd (test_basic.MedianSpread.test_median_odd) ... ok\r\ntest_spread (test_basic.MedianSpread.test_spread) ... ok\r\ntest_empty_bucket_mean_is_zero (test_reporting.ReportingContract.test_empty_bucket_mean_is_zero) ... ERROR\r\ntest_single_value (test_reporting.ReportingContract.test_single_value) ... ok\r\n\r\n======================================================================\r\nERROR: test_mean_empty_raises (test_basic.Mean.test_mean_empty_raises)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\allowlist\\T09\\r2\\tests\\test_basic.py\", line 16, in test_mean_empty_raises\r\n    mean([])\r\n    ~~~~^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\allowlist\\T09\\r2\\stats\\basic.py\", line 3, in mean\r\n    return sum(xs) / len(xs)\r\n           ~~~~~~~~^~~~~~~~~\r\nZeroDivisionError: division by zero\r\n\r\n======================================================================\r\nERROR: test_empty_bucket_mean_is_zero (test_reporting.ReportingContract.test_empty_bucket_mean_is_zero)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\allowlist\\T09\\r2\\tests\\test_reporting.py\", line 10, in test_empty_bucket_mean_is_zero\r\n    self.assertEqual(mean([]), 0)\r\n                     ~~~~^^^^\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\allowlist\\T09\\r2\\stats\\basic.py\", line 3, in mean\r\n    return sum(xs) / len(xs)\r\n           ~~~~~~~~^~~~~~~~~\r\nZeroDivisionError: division by zero\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.007s\r\n\r\nFAILED (errors=2)\r\n"
+ },
+ "pipAdded": []
+}

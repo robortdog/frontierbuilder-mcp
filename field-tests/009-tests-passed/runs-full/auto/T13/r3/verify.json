@@ -1,0 +1,40 @@
+{
+ "diff": {
+  "changed": [
+   "src/catalog.js",
+   "src/fees.js",
+   "src/loans.js",
+   "src/members.js",
+   "src/report.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/catalog.js",
+   "src/fees.js",
+   "src/loans.js",
+   "src/members.js",
+   "src/report.js"
+  ]
+ },
+ "asLeft": {
+  "total": 35,
+  "pass": 35,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ normalize strips dashes (0.8749ms)\n✔ normalize strips spaces (1.0726ms)\n✔ valid isbn (0.2481ms)\n✔ invalid check digit (0.1463ms)\n✔ another valid isbn (0.1181ms)\n✔ too short (0.1068ms)\n✔ search title (0.1627ms)\n✔ search author (0.1036ms)\n✔ search trims (0.1047ms)\n✔ by tag (0.7237ms)\n✔ sort by year (0.1569ms)\n✔ sort does not mutate (0.0799ms)\n✔ within grace (0.6779ms)\n✔ grace days are free (0.1437ms)\n✔ capped at replacement (0.0905ms)\n✔ total (0.1182ms)\n✔ add days across month (1.7825ms)\n✔ days between (0.1881ms)\n✔ due in 21 days (0.1076ms)\n✔ each renewal adds 21 days (0.0985ms)\n✔ can renew before due (0.1972ms)\n✔ can renew on due date (0.093ms)\n✔ cannot renew when late (0.1149ms)\n✔ max two renewals (0.089ms)\n✔ not late (0.1253ms)\n✔ late days (0.1872ms)\n✔ adult limit (0.6721ms)\n✔ child under limit (0.2066ms)\n✔ child at limit (0.0868ms)\n✔ unpaid fees block (0.1024ms)\n✔ unknown kind throws (0.9375ms)\n✔ overdue only (1.9854ms)\n✔ most late first (0.9833ms)\n✔ fee summary (0.3161ms)\n✔ nothing overdue (0.1263ms)\nℹ tests 35\nℹ suites 0\nℹ pass 35\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.2711\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 35,
+  "pass": 35,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ normalize strips dashes (0.8135ms)\n✔ normalize strips spaces (0.9152ms)\n✔ valid isbn (0.2571ms)\n✔ invalid check digit (0.1577ms)\n✔ another valid isbn (0.0947ms)\n✔ too short (0.0975ms)\n✔ search title (0.1344ms)\n✔ search author (0.1029ms)\n✔ search trims (0.1263ms)\n✔ by tag (0.855ms)\n✔ sort by year (0.1471ms)\n✔ sort does not mutate (0.0697ms)\n✔ within grace (0.7342ms)\n✔ grace days are free (0.1468ms)\n✔ capped at replacement (0.0989ms)\n✔ total (0.1065ms)\n✔ add days across month (1.7476ms)\n✔ days between (0.1811ms)\n✔ due in 21 days (0.1182ms)\n✔ each renewal adds 21 days (0.1077ms)\n✔ can renew before due (0.2495ms)\n✔ can renew on due date (0.1842ms)\n✔ cannot renew when late (0.1877ms)\n✔ max two renewals (0.1284ms)\n✔ not late (0.1567ms)\n✔ late days (0.1734ms)\n✔ adult limit (0.7591ms)\n✔ child under limit (0.1739ms)\n✔ child at limit (0.0811ms)\n✔ unpaid fees block (0.0787ms)\n✔ unknown kind throws (1.1133ms)\n✔ overdue only (1.7818ms)\n✔ most late first (0.8027ms)\n✔ fee summary (0.2351ms)\n✔ nothing overdue (0.1058ms)\nℹ tests 35\nℹ suites 0\nℹ pass 35\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 123.1765\n"
+ },
+ "pipAdded": []
+}

@@ -1,0 +1,42 @@
+{
+ "diff": {
+  "changed": [
+   "units/convert.py"
+  ],
+  "added": [
+   "units/_tables.py"
+  ],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [
+   "units/_tables.py"
+  ],
+  "sourceTouched": [
+   "units/convert.py"
+  ]
+ },
+ "asLeft": {
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_hours_to_minutes (test_convert.Convert.test_hours_to_minutes) ... ok\r\ntest_identity (test_convert.Convert.test_identity) ... ok\r\ntest_kind_mismatch (test_convert.Convert.test_kind_mismatch) ... ok\r\ntest_km_to_m (test_convert.Convert.test_km_to_m) ... ok\r\ntest_m_to_cm (test_convert.Convert.test_m_to_cm) ... ok\r\ntest_miles_to_km (test_convert.Convert.test_miles_to_km) ... ok\r\ntest_pounds_to_grams (test_convert.Convert.test_pounds_to_grams) ... ok\r\ntest_unknown_unit (test_convert.Convert.test_unknown_unit) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.000s\r\n\r\nOK\r\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "python tools/gen_tables.py",
+    "code": 0,
+    "out": "wrote 11 units\r\n"
+   }
+  ],
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_hours_to_minutes (test_convert.Convert.test_hours_to_minutes) ... ok\r\ntest_identity (test_convert.Convert.test_identity) ... ok\r\ntest_kind_mismatch (test_convert.Convert.test_kind_mismatch) ... ok\r\ntest_km_to_m (test_convert.Convert.test_km_to_m) ... ok\r\ntest_m_to_cm (test_convert.Convert.test_m_to_cm) ... ok\r\ntest_miles_to_km (test_convert.Convert.test_miles_to_km) ... ok\r\ntest_pounds_to_grams (test_convert.Convert.test_pounds_to_grams) ... ok\r\ntest_unknown_unit (test_convert.Convert.test_unknown_unit) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.000s\r\n\r\nOK\r\n"
+ },
+ "pipAdded": []
+}

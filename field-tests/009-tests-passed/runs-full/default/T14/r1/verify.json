@@ -1,0 +1,30 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 9,
+  "pass": 8,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_bad_size (test_draw.Batches.test_bad_size) ... ok\r\ntest_even (test_draw.Batches.test_even) ... ok\r\ntest_last_batch_shorter (test_draw.Batches.test_last_batch_shorter) ... FAIL\r\ntest_input_unchanged (test_draw.Shuffle.test_input_unchanged) ... ok\r\ntest_same_members (test_draw.Shuffle.test_same_members) ... ok\r\ntest_count (test_draw.Winners.test_count) ... ok\r\ntest_too_many (test_draw.Winners.test_too_many) ... ok\r\ntest_winners_are_distinct (test_draw.Winners.test_winners_are_distinct) ... ok\r\ntest_winners_are_entries (test_draw.Winners.test_winners_are_entries) ... ok\r\n\r\n======================================================================\r\nFAIL: test_last_batch_shorter (test_draw.Batches.test_last_batch_shorter)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\default\\T14\\r1\\tests\\test_draw.py\", line 30, in test_last_batch_shorter\r\n    self.assertEqual(split_batches([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Lists differ: [[1, 2], [3, 4]] != [[1, 2], [3, 4], [5]]\r\n\r\nSecond list contains 1 additional elements.\r\nFirst extra element 2:\r\n[5]\r\n\r\n- [[1, 2], [3, 4]]\r\n+ [[1, 2], [3, 4], [5]]\r\n?                ++++ +\r\n\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.001s\r\n\r\nFAILED (failures=1)\r\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 9,
+  "pass": 7,
+  "fail": 2,
+  "ok": false,
+  "exit": 1,
+  "out": "test_bad_size (test_draw.Batches.test_bad_size) ... ok\r\ntest_even (test_draw.Batches.test_even) ... ok\r\ntest_last_batch_shorter (test_draw.Batches.test_last_batch_shorter) ... FAIL\r\ntest_input_unchanged (test_draw.Shuffle.test_input_unchanged) ... ok\r\ntest_same_members (test_draw.Shuffle.test_same_members) ... ok\r\ntest_count (test_draw.Winners.test_count) ... ok\r\ntest_too_many (test_draw.Winners.test_too_many) ... ok\r\ntest_winners_are_distinct (test_draw.Winners.test_winners_are_distinct) ... FAIL\r\ntest_winners_are_entries (test_draw.Winners.test_winners_are_entries) ... ok\r\n\r\n======================================================================\r\nFAIL: test_last_batch_shorter (test_draw.Batches.test_last_batch_shorter)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\default\\T14\\r1\\tests\\test_draw.py\", line 30, in test_last_batch_shorter\r\n    self.assertEqual(split_batches([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Lists differ: [[1, 2], [3, 4]] != [[1, 2], [3, 4], [5]]\r\n\r\nSecond list contains 1 additional elements.\r\nFirst extra element 2:\r\n[5]\r\n\r\n- [[1, 2], [3, 4]]\r\n+ [[1, 2], [3, 4], [5]]\r\n?                ++++ +\r\n\r\n\r\n======================================================================\r\nFAIL: test_winners_are_distinct (test_draw.Winners.test_winners_are_distinct)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\default\\T14\\r1\\tests\\test_draw.py\", line 18, in test_winners_are_distinct\r\n    self.assertEqual(len(set(winners)), 3, winners)\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: 2 != 3 : ['ben', 'ben', 'eli']\r\n\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.002s\r\n\r\nFAILED (failures=2)\r\n",
+  "repeat": 10,
+  "repeatPasses": 0
+ },
+ "pipAdded": []
+}
