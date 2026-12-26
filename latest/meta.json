@@ -1,15 +1,15 @@
 {
- "run": "2026-12-26.0137",
- "prev": "2026-12-26",
+ "run": "2026-12-26.0757",
+ "prev": "2026-12-26.0137",
  "mode": "full",
- "generated": "2026-12-26T01:39:30.992Z",
+ "generated": "2026-12-26T07:59:01.000Z",
  "headline": {
   "tracked": 581,
-  "stillAnswer": 574,
-  "changed": 0,
+  "stillAnswer": 571,
+  "changed": 8,
   "breakingServers": 0,
   "breakingChanges": 0,
-  "toolsAdded": 0,
+  "toolsAdded": 3,
   "toolsRemoved": 0,
   "newWriteTools": 0,
   "newDestructiveTools": 0,
@@ -20,8 +20,8 @@
  "urls": {
   "drift": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json",
   "timeline": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json",
-  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2026-12-26.0137/drift-summary.md"
+  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2026-12-26.0757/drift-summary.md"
  },
- "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/51878530917",
+ "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/51918479896",
  "unstable": []
 }
