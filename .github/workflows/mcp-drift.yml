@@ -1,0 +1,85 @@
+# Daily MCP Schema Drift Radar.
+# Re-scans the fixed cohort of 589 servers that answered tools/list on 2026-12-19 (read-only:
+# initialize + notifications/initialized + tools/list, 10 s timeout, 1 retry, concurrency 5,
+# one probe per host at a time), diffs against the previous run stored on the `drift-data` branch,
+# commits the hash index + new tool-list objects + reports there, and opens an issue on
+# breaking / new destructive / new suspicious changes. No secrets: GITHUB_TOKEN only.
+#
+# Public URLs (stable):
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/meta.json
+name: MCP drift radar
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mcp-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: drift-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Pick run id
+        id: run
+        run: |
+          RUN=$(date -u +%F)
+          if [ -f "data/index/$RUN.json" ]; then RUN=$(date -u +%F.%H%M); fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild previous run from drift-data
+        run: npx tsx audit/scripts/daily.ts prepare --data data --out tmp/prev
+
+      - name: Re-scan (read-only)
+        run: npx tsx audit/scripts/rescan.ts audit/results/2026-12-19/sample-1000/results.json --date "${{ steps.run.outputs.run }}"
+
+      - name: Confirm changed servers (second probe)
+        run: npx tsx audit/scripts/daily.ts confirm --data data --scan "audit/results/${{ steps.run.outputs.run }}/drift-scan" --out tmp/unstable.json
+
+      - name: Diff
+        run: npx tsx audit/scripts/drift.ts --base tmp/prev --cur "audit/results/${{ steps.run.outputs.run }}/drift-scan" --out tmp/report
+
+      - name: Publish to drift-data
+        id: pub
+        run: >-
+          npx tsx audit/scripts/daily.ts publish --data data
+          --scan "audit/results/${{ steps.run.outputs.run }}/drift-scan"
+          --report tmp/report --unstable tmp/unstable.json
+          --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Commit drift-data
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "drift: ${{ steps.run.outputs.run }}"
+          git push origin HEAD:drift-data
+
+      - name: Open alert issue
+        if: steps.pub.outputs.alert == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create mcp-drift --color D93F0B --description "Daily MCP drift radar alerts" --force
+          gh issue create --title "${{ steps.pub.outputs.title }}" --body-file tmp/report/issue.md --label mcp-drift

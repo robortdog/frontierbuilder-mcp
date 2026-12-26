@@ -130,3 +130,13 @@ describe("diffAgainstMetrics", () => {
     expect(d.changedAnything).toBe(true);
   });
 });
+
+describe("canonicalTools", () => {
+  it("ignores tool order, key order and non-snapshot fields", async () => {
+    const { canonicalTools } = await import("../src/drift.ts");
+    const a: McpTool[] = [{ name: "b", description: "x", inputSchema: { type: "object", properties: {} } }, { name: "a", annotations: { readOnlyHint: true } }];
+    const b: McpTool[] = [{ name: "a", annotations: { readOnlyHint: true }, _meta: { ts: 1 } }, { inputSchema: { properties: {}, type: "object" }, description: "x", name: "b" }];
+    expect(canonicalTools(a)).toBe(canonicalTools(b));
+    expect(canonicalTools(a)).not.toBe(canonicalTools([{ ...a[0], description: "y" }, a[1]]));
+  });
+});

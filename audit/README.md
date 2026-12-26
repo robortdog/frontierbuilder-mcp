@@ -112,3 +112,20 @@ npm run audit:drift -- --base <results.json | previous drift-scan dir> --cur aud
   previous. Signals, not accusations.
 - Noise check: `--label repeat` runs a second pass the same day; diff it full-vs-full against the first pass and pass that
   `drift.json` as `--noise` to report how many servers change between back-to-back calls.
+
+### Daily radar (phase 2)
+
+`.github/workflows/mcp-drift.yml` runs every day at 02:00 UTC (and on `workflow_dispatch`). It needs no secrets.
+
+1. `daily.ts prepare` rebuilds the previous run from the `drift-data` branch (hash index + objects). A server that is
+   down carries its last answering tool list forward, so a recovery is diffed against what was last seen.
+2. `rescan.ts` re-scans the fixed cohort (589 servers that answered on 2026-12-19) with the usual read-only etiquette.
+3. `daily.ts confirm` probes each server whose tool-list hash changed a second time. If the two calls disagree, the
+   server is marked `unstable` and left out of alerts.
+4. `drift.ts` runs a full snapshot-to-snapshot diff against the previous run.
+5. `daily.ts publish` writes `objects/<sha256>.json.gz` (new tool lists only), `index/<run>.json`, `reports/<run>/`
+   and `latest/{drift.json,drift-summary.md,timeline.json,meta.json}` to `drift-data`. If there are breaking changes,
+   new destructive-looking tools or new suspicious/instruction-like text, it opens an issue labelled `mcp-drift`.
+
+Stable public URLs (CORS `*`):
+`https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json` (also `timeline.json`, `meta.json`).

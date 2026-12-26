@@ -233,10 +233,34 @@ function summary(o: { meta: Record<string, unknown>; comparability: { compared: 
     const ins = ok.flatMap((e) => e.metrics!.instructionLike.map((h) => ({ e, h })));
     L.push("", "## Instruction-like text today (top 20)", "", "| server | URL | tool | rule | where | excerpt |", "|---|---|---|---|---|---|");
     for (const { e, h } of ins.slice(0, 20)) L.push(`| ${esc(e.name)} | ${e.url} | \`${esc(h.tool)}\` | ${h.rule} | ${esc(h.where)} | ${esc(h.excerpt)} |`);
-    const gone = o.servers.filter((e) => e.status !== "ok");
-    L.push("", "## Stopped answering", "", "| server | URL | status | reason |", "|---|---|---|---|");
-    for (const e of gone) L.push(`| ${esc(e.name)} | ${e.url} | ${e.status} | ${esc(e.reason)} |`);
+  } else {
+    const fo = o.servers.filter((e) => e.status === "ok" && e.full);
+    const changed = fo.filter((e) => e.changed).sort((a, b) => b.breaking - a.breaking || b.full!.changes.length - a.full!.changes.length);
+    L.push("", "## Changed servers", "", "| server | URL | breaking | changes | kinds |", "|---|---|---:|---:|---|");
+    for (const e of changed.slice(0, 30)) {
+      const k: Record<string, number> = {};
+      for (const c of e.full!.changes) k[c.kind] = (k[c.kind] ?? 0) + 1;
+      L.push(`| ${esc(e.name)} | ${e.url} | ${e.breaking} | ${e.full!.changes.length} | ${esc(Object.entries(k).map(([a, b]) => `${a} ${b}`).join(", "))} |`);
+    }
+    if (!changed.length) L.push("| (none) | | | | |");
+    const br = fo.flatMap((e) => e.full!.changes.filter((c) => c.breaking).map((c) => ({ e, c })));
+    L.push("", "## Breaking changes (top 30)", "", "| server | URL | kind | tool | param |", "|---|---|---|---|---|");
+    for (const { e, c } of br.slice(0, 30)) L.push(`| ${esc(e.name)} | ${e.url} | ${c.kind} | \`${esc(c.tool)}\` | ${esc(c.param)} |`);
+    if (!br.length) L.push("| (none) | | | | |");
+    L.push("", "## New write/delete-type tools (top 30)", "", "| server | URL | tool | destructive | why |", "|---|---|---|---|---|");
+    for (const w of newWrite.slice(0, 30)) L.push(`| ${esc(w.name)} | ${w.url} | \`${esc(w.tool)}\` | ${w.destructive ? "yes" : ""} | ${esc(w.by.join(", "))} |`);
+    if (!newWrite.length) L.push("| (none) | | | | |");
+    const sus = fo.flatMap((e) => e.full!.suspiciousNew.map((h) => ({ e, h })));
+    const ins = fo.flatMap((e) => e.full!.instructionNew.map((h) => ({ e, h, sev: "instruction-like" })));
+    L.push("", "## New suspicious or instruction-like text", "", "| server | URL | tool | rule | where | excerpt |", "|---|---|---|---|---|---|");
+    for (const { e, h } of sus.slice(0, 20)) L.push(`| ${esc(e.name)} | ${e.url} | \`${esc(h.tool)}\` | ${h.rule} (${h.severity}) | ${esc(h.where)} | ${esc(h.excerpt)} |`);
+    for (const { e, h } of ins.slice(0, 20)) L.push(`| ${esc(e.name)} | ${e.url} | \`${esc(h.tool)}\` | ${h.rule} (instruction-like) | ${esc(h.where)} | ${esc(h.excerpt)} |`);
+    if (!sus.length && !ins.length) L.push("| (none) | | | | | |");
   }
+  const gone = o.servers.filter((e) => e.status !== "ok");
+  L.push("", "## Not answering now", "", "| server | URL | status | reason |", "|---|---|---|---|");
+  for (const e of gone) L.push(`| ${esc(e.name)} | ${e.url} | ${e.status} | ${esc(e.reason)} |`);
+  if (!gone.length) L.push("| (none) | | | |");
   L.push("");
   return L.join("\n");
 }
