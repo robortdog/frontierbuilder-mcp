@@ -6,7 +6,7 @@
  * Writes audit/results/<YYYY-MM-DD>/results.json and summary.md. Read-only:
  * see probe.ts for exactly which messages are sent.
  */
-import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { countTokens as o200k } from "gpt-tokenizer/encoding/o200k_base";
@@ -14,6 +14,7 @@ import { analyzeTools, type McpTool, type TokenCounter } from "./checks.ts";
 import { probe } from "./probe.ts";
 import { fetchRegistry, selectTargets, normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
 import { buildSummary, flagsFor, type ServerRecord } from "./report.ts";
+import { appendSerial, hostOf, hostPool, readJsonl } from "./pool.ts";
 
 const REFERENCE_URL = "https://mcp.frontierbuilder.ai/mcp";
 const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
@@ -32,33 +33,6 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 
-const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return u; } };
-
-/**
- * Concurrency pool that never runs two probes against the same host at once
- * (some publishers list hundreds of URLs on one host).
- */
-async function hostPool<T extends { url: string }>(items: T[], n: number, fn: (x: T) => Promise<void>): Promise<void> {
-  const queue = [...items];
-  const busy = new Set<string>();
-  let wake: (() => void) | null = null;
-  const take = (): T | undefined | null => {
-    if (!queue.length) return undefined;
-    const i = queue.findIndex((x) => !busy.has(hostOf(x.url)));
-    return i < 0 ? null : queue.splice(i, 1)[0];
-  };
-  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    for (;;) {
-      const it = take();
-      if (it === undefined) return;
-      if (it === null) { await new Promise<void>((r) => { wake = r; setTimeout(r, 200); }); continue; }
-      const h = hostOf(it.url);
-      busy.add(h);
-      try { await fn(it); } finally { busy.delete(h); wake?.(); }
-    }
-  }));
-}
-
 /** Round-robin targets across hosts so one big publisher doesn't monopolise the run. */
 function interleaveByHost<T extends { url: string }>(items: T[]): T[] {
   const groups = new Map<string, T[]>();
@@ -67,17 +41,6 @@ function interleaveByHost<T extends { url: string }>(items: T[]): T[] {
   const out: T[] = [];
   for (let round = 0; out.length < items.length; round++) for (const l of lists) if (round < l.length) out.push(l[round]);
   return out;
-}
-
-/**
- * Concurrent fs.appendFile calls can interleave on large payloads (a 10 MB tools/list
- * got split by another server's line). Funnel all appends through one promise chain.
- */
-let appendChain: Promise<unknown> = Promise.resolve();
-function appendSerial(path: string, data: string): Promise<void> {
-  const next = appendChain.then(() => appendFile(path, data));
-  appendChain = next.catch(() => {});
-  return next;
 }
 
 /** Raw tools/list results, kept out of git, so results can be re-scored offline (--rescore). */
@@ -129,14 +92,6 @@ function sampleTargets(targets: Target[], n = SAMPLE_SIZE, seed = SAMPLE_SEED): 
 }
 
 const refKey = (r: { url: string; isReference?: boolean }) => (r.isReference ? "ref:" : "") + normalizeUrl(r.url);
-
-async function readJsonl<T>(path: string): Promise<T[]> {
-  if (!existsSync(path)) return [];
-  const out: T[] = [];
-  // A crash can leave a truncated last line; skip anything that doesn't parse.
-  for (const line of (await readFile(path, "utf8")).split("\n")) if (line.trim()) { try { out.push(JSON.parse(line)); } catch {} }
-  return out;
-}
 
 interface RunCtx {
   date: string;

@@ -9,3 +9,4 @@ audit/results/*/progress.json
 # Partial full-scan outputs (only sample-*/ is published)
 audit/results/*/results.json
 audit/results/*/summary.md
+audit/results/*/*/snapshots.jsonl
