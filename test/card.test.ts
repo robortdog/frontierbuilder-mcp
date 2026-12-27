@@ -38,6 +38,7 @@ describe("Server Card (SEP-2127)", () => {
   it("lists every registered tool", () => {
     expect(SERVER_CARD._meta["ai.frontierbuilder/radar"].tools).toEqual(Object.keys(TOOL_DESCRIPTIONS).sort());
     expect(SERVER_CARD._meta["ai.frontierbuilder/radar"].tools).toEqual([
+      "alternatives",
       "check_mcp_server",
       "check_tool",
       "check_tool_description",
