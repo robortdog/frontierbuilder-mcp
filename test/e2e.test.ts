@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["check_mcp_server", "check_tool", "check_tool_description", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
+const TOOLS = ["alternatives", "check_mcp_server", "check_tool", "check_tool_description", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
 
 let proc: ChildProcess | undefined;
 let logs = "";
@@ -75,7 +75,7 @@ describe("GET /", () => {
     expect(new URL(body.mcp_endpoint).pathname).toBe("/mcp");
     expect(body.tools.map((t: any) => t.name).sort()).toEqual(TOOLS);
     expect(body.attribution).toBe(ATTRIBUTION);
-    expect(body.version).toBe("0.1.1");
+    expect(body.version).toBe("0.2.0");
     expect(body.data.records).toBeGreaterThan(0);
   });
 });
@@ -182,6 +182,13 @@ describe("official MCP client over Streamable HTTP", () => {
     expect(miss.structuredContent.status).toBe("not_tracked");
   });
 
+  it("alternatives labels results and ends with the source line", async () => {
+    const res: any = await client.callTool({ name: "alternatives", arguments: { server_or_tool: "Claude Code", kind: "ai_tool" } });
+    expect(res.structuredContent.kind).toBe("ai_tool");
+    expect(res.structuredContent.label).toBe("Similar by our data, not endorsements.");
+    expect(textOf(res).endsWith(ATTRIBUTION)).toBe(true);
+  });
+
   it("check_tool without a name explains exactly what to pass", async () => {
     for (const args of [{}, { name: "" }, { name: "   " }, { name: 42 }]) {
       const res: any = await client.callTool({ name: "check_tool", arguments: args as any });
@@ -244,7 +251,7 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
       clientInfo: { name: "raw-e2e", version: "0.0.0" },
     });
     expect(init.result.serverInfo.name).toBe("io.github.robortdog/frontierbuilder-radar");
-    expect(init.result.serverInfo.version).toBe("0.1.1");
+    expect(init.result.serverInfo.version).toBe("0.2.0");
     expect(init.result.capabilities.tools).toBeDefined();
 
     const list = await rpc(2, "tools/list");
