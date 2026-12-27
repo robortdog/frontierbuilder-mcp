@@ -1,4 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
+import { SERVER_CARD_PATH, serveServerCard } from "./card";
 import { DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
@@ -45,6 +46,7 @@ async function describe(request: Request, radarUrl: string, serversUrl: string):
     description:
       "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas — and before connecting to a remote MCP server — our own scan facts (auth seen, write/delete-type tools, recent tool changes).",
     mcp_endpoint: `${origin}/mcp`,
+    server_card: `${origin}${SERVER_CARD_PATH}`,
     transport: "streamable-http (stateless)",
     auth: "none (public, read-only)",
     tools: Object.entries(TOOL_DESCRIPTIONS).map(([name, description]) => ({ name, description })),
@@ -77,6 +79,10 @@ export default {
     const radarUrl = env.RADAR_URL || DEFAULT_RADAR_URL;
     const serversUrl = env.SERVERS_URL || DEFAULT_SERVERS_URL;
 
+    // Server Card (SEP-2127): static metadata, not a tool call, so it bypasses the MCP handler and the counter.
+    if (url.pathname === SERVER_CARD_PATH || url.pathname === `${SERVER_CARD_PATH}/`) {
+      return serveServerCard(request);
+    }
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }

@@ -72,6 +72,10 @@ Cursor: add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project
 { "mcpServers": { "frontierbuilder": { "url": "https://mcp.frontierbuilder.ai/mcp" } } }
 ```
 
+## Server Card / 服务卡片
+
+`GET https://mcp.frontierbuilder.ai/mcp/server-card` returns the [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md) Server Card (`<streamable-http-url>/server-card`), `Content-Type: application/mcp-server-card+json`, open CORS, `Cache-Control: public, max-age=3600` and an `ETag` (`If-None-Match` gets `304`). It is built in `src/card.ts` from `server.json`, so the card, the registry entry and the live `serverInfo` share one `name` / `version`. CI validates it against the vendored schema in `schemas/` (`test/card.test.ts`). Fetching it is not a tool call and is not counted.
+
 ## Usage metrics / 调用统计
 
 Each tool call writes one JSON log line, for example:
@@ -188,7 +192,7 @@ Deploy first. A public `/mcp` URL is required everywhere.
 ### Smithery
 
 - [ ] Go to https://smithery.ai/new and choose the URL / external server option. Enter the public `/mcp` URL. The server is Streamable HTTP with no auth, so no OAuth is needed.
-- [ ] If Smithery can't scan the tools, its docs mention a `/.well-known/mcp/server-card.json` fallback. Not implemented yet; check https://smithery.ai/docs/build/publish.
+- [ ] If Smithery can't scan the tools, its docs mention a `/.well-known/mcp/server-card.json` fallback. Not implemented (the SEP-2127 card is at `/mcp/server-card`); check https://smithery.ai/docs/build/publish.
 
 ### Glama
 

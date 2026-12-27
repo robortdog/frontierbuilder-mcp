@@ -53,6 +53,20 @@ afterAll(() => {
 const textOf = (res: any): string =>
   (res.content ?? []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n");
 
+describe("GET /mcp/server-card", () => {
+  it("serves the SEP-2127 Server Card", async () => {
+    const r = await fetch(`${BASE}/mcp/server-card`, { headers: { accept: "application/mcp-server-card+json" } });
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("application/mcp-server-card+json");
+    expect(r.headers.get("access-control-allow-origin")).toBe("*");
+    const card: any = await r.json();
+    expect(card.name).toBe("io.github.robortdog/frontierbuilder-radar");
+    expect(card._meta["ai.frontierbuilder/radar"].tools).toEqual(TOOLS);
+    // Runs before any tool call: fetching the card must not log (or count) a tool call.
+    expect(logs).not.toContain('"event":"tool_call"');
+  });
+});
+
 describe("GET /", () => {
   it("describes the server", async () => {
     const r = await fetch(`${BASE}/`);
@@ -200,7 +214,7 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
       capabilities: {},
       clientInfo: { name: "raw-e2e", version: "0.0.0" },
     });
-    expect(init.result.serverInfo.name).toBe("frontierbuilder");
+    expect(init.result.serverInfo.name).toBe("io.github.robortdog/frontierbuilder-radar");
     expect(init.result.serverInfo.version).toBe("0.1.1");
     expect(init.result.capabilities.tools).toBeDefined();
 
