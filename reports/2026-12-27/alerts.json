@@ -1,0 +1,224 @@
+{
+ "run": "2026-12-27",
+ "alerts": [
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://vermarco.com/api/mcp",
+   "name": "Vermarco",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 1,
+   "kinds": {
+    "param_added_required": 1
+   },
+   "examples": {
+    "breaking": [
+     "param_added_required bulk_purchase.expected_prices_cents"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://swaprail.aiutino-sfida.workers.dev/mcp",
+   "name": "SwapRail",
+   "status": "ok",
+   "added": 8,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 6,
+   "newDestructive": 6,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 4,
+   "kinds": {
+    "tool_added": 8,
+    "description_changed": 2,
+    "param_added_optional": 2
+   },
+   "examples": {
+    "newWrite": [
+     "swap_chains",
+     "swap_encode_call",
+     "swap_token_prices",
+     "swap_token_price",
+     "swap_credit_pass",
+     "swap_credit_balance"
+    ],
+    "added": [
+     "swap_chains",
+     "swap_encode_call",
+     "swap_token_prices",
+     "swap_token_price",
+     "swap_pro_quote",
+     "swap_safe_build",
+     "swap_credit_pass",
+     "swap_credit_balance"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://itsha.com/mcp",
+   "name": "Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps",
+   "status": "ok",
+   "added": 2,
+   "removed": 0,
+   "breaking": 5,
+   "newWrite": 1,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 106,
+   "kinds": {
+    "tool_added": 2,
+    "description_changed": 10,
+    "enum_values_added": 2,
+    "param_type_widened": 3,
+    "param_added_optional": 82,
+    "param_added_required": 5,
+    "title_changed": 2,
+    "annotations_changed": 2
+   },
+   "examples": {
+    "newWrite": [
+     "queue_social_delivery"
+    ],
+    "added": [
+     "list_social_accounts",
+     "queue_social_delivery"
+    ],
+    "breaking": [
+     "param_added_required browser_act.fields[].value",
+     "param_added_required browser_act.steps[].tool",
+     "param_added_required browser_act.tasks[].steps[].tool",
+     "param_added_required create_artifact.files[].path",
+     "param_added_required update_artifact.ops[].op"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://app.ohmyho.st/mcp",
+   "name": "ohmyho.st",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 1,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 6,
+   "kinds": {
+    "annotations_changed": 1,
+    "became_destructive": 1,
+    "description_changed": 4
+   },
+   "examples": {
+    "newWrite": [
+     "database_migrate"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 1,
+   "removed": 0,
+   "breaking": 7,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 30,
+   "kinds": {
+    "tool_added": 1,
+    "description_changed": 8,
+    "param_type_changed": 2,
+    "param_became_optional": 6,
+    "param_removed": 5,
+    "param_added_optional": 9
+   },
+   "examples": {
+    "added": [
+     "agentmath__pkg"
+    ],
+    "breaking": [
+     "param_type_changed agentmath__batch.ops",
+     "param_removed agentmath__businessdays.add_business_days",
+     "param_removed agentmath__businessdays.date",
+     "param_removed agentmath__timezone.to",
+     "param_removed agentmath__timezone.ts",
+     "param_type_changed fundingcarry__funding.notional",
+     "param_removed fundingcarry__watch.symbols"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://agent.goinsider.kr/mcp",
+   "name": "GoInsider — KR/US/JP Equity & Insider Intelligence",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 5,
+   "kinds": {
+    "output_schema_changed": 2,
+    "description_changed": 1,
+    "enum_values_removed": 1,
+    "enum_values_added": 1
+   },
+   "examples": {
+    "breaking": [
+     "enum_values_removed signals.confluence.direction"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-27",
+   "prev": "2026-12-26.0757",
+   "url": "https://qonav.com/mcp",
+   "name": "QONAV",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 3,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 11,
+   "kinds": {
+    "description_changed": 8,
+    "enum_values_removed": 3
+   },
+   "examples": {
+    "breaking": [
+     "enum_values_removed find_distributors.role",
+     "enum_values_removed find_manufacturers.role",
+     "enum_values_removed find_suppliers.role"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}
