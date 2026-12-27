@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { countCall, type CallOutcome, type DataPointWriter } from "./counter";
 import { loadRadar } from "./data";
 import {
   DEFAULT_LIMIT,
@@ -71,7 +72,33 @@ function logToolCall(tool: string, fields: Record<string, unknown>) {
 
 const clip = (s: string | undefined) => (s === undefined ? undefined : s.slice(0, 100));
 
-export function createServer(radarUrl?: string): McpServer {
+/**
+ * Wraps a tool handler so every call is counted once in Analytics Engine
+ * (tool name + outcome only). `outcomeOf` maps a successful result to
+ * ok / not_found; an `isError` result or a thrown error counts as error.
+ */
+function counted<A, R extends object>(
+  counter: DataPointWriter | undefined,
+  tool: string,
+  handler: (args: A) => Promise<R>,
+  outcomeOf: (result: R) => CallOutcome = () => "ok",
+): (args: A) => Promise<R> {
+  return async (args: A) => {
+    let result: R;
+    try {
+      result = await handler(args);
+    } catch (err) {
+      countCall(counter, tool, "error");
+      throw err;
+    }
+    countCall(counter, tool, (result as { isError?: boolean }).isError ? "error" : outcomeOf(result));
+    return result;
+  };
+}
+
+const NOT_FOUND = Symbol("not_found");
+
+export function createServer(radarUrl?: string, counter?: DataPointWriter): McpServer {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
@@ -110,7 +137,7 @@ export function createServer(radarUrl?: string): McpServer {
       }),
       annotations: { title: "Search the AI tool radar", ...READ_ONLY },
     },
-    async ({ query, category, limit }) => {
+    counted(counter, "search_radar", async ({ query, category, limit }) => {
       const t0 = Date.now();
       const { records, source } = await loadRadar(radarUrl);
       const opts = { query, category, limit };
@@ -122,8 +149,8 @@ export function createServer(radarUrl?: string): McpServer {
         data: source,
         ms: Date.now() - t0,
       });
-      return { content: [{ type: "text", text: formatSearch(results, opts, records.length) }] };
-    },
+      return { content: [{ type: "text" as const, text: formatSearch(results, opts, records.length) }] };
+    }),
   );
 
   server.registerTool(
@@ -134,24 +161,29 @@ export function createServer(radarUrl?: string): McpServer {
       inputSchema: checkToolInput,
       annotations: { title: "Check an AI tool before using it", ...READ_ONLY },
     },
-    async (args) => {
-      const t0 = Date.now();
-      const name = typeof args.name === "string" ? args.name.trim().slice(0, 200) : "";
-      if (!name) {
-        logToolCall("check_tool", { name: null, error: "missing_name", ms: Date.now() - t0 });
-        return { content: [{ type: "text", text: CHECK_TOOL_MISSING_NAME }], isError: true };
-      }
-      const { records, source } = await loadRadar(radarUrl);
-      const match = findBestMatch(records, name);
-      logToolCall("check_tool", {
-        name: clip(name),
-        matched: match?.record.name ?? null,
-        score: match ? Math.round(match.score * 100) / 100 : null,
-        data: source,
-        ms: Date.now() - t0,
-      });
-      return { content: [{ type: "text", text: formatCheck(name, match) }] };
-    },
+    counted(
+      counter,
+      "check_tool",
+      async (args: { name?: unknown }) => {
+        const t0 = Date.now();
+        const name = typeof args.name === "string" ? args.name.trim().slice(0, 200) : "";
+        if (!name) {
+          logToolCall("check_tool", { name: null, error: "missing_name", ms: Date.now() - t0 });
+          return { content: [{ type: "text" as const, text: CHECK_TOOL_MISSING_NAME }], isError: true };
+        }
+        const { records, source } = await loadRadar(radarUrl);
+        const match = findBestMatch(records, name);
+        logToolCall("check_tool", {
+          name: clip(name),
+          matched: match?.record.name ?? null,
+          score: match ? Math.round(match.score * 100) / 100 : null,
+          data: source,
+          ms: Date.now() - t0,
+        });
+        return { content: [{ type: "text" as const, text: formatCheck(name, match) }], [NOT_FOUND]: !match };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
   );
 
   server.registerTool(
@@ -162,13 +194,13 @@ export function createServer(radarUrl?: string): McpServer {
       inputSchema: z.object({}),
       annotations: { title: "List radar categories", ...READ_ONLY },
     },
-    async () => {
+    counted(counter, "list_categories", async () => {
       const t0 = Date.now();
       const { records, source } = await loadRadar(radarUrl);
       const cats = listCategories(records);
       logToolCall("list_categories", { results: cats.length, data: source, ms: Date.now() - t0 });
-      return { content: [{ type: "text", text: formatCategories(cats, records.length) }] };
-    },
+      return { content: [{ type: "text" as const, text: formatCategories(cats, records.length) }] };
+    }),
   );
 
   return server;

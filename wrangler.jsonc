@@ -10,6 +10,10 @@
     "enabled": true,
     "head_sampling_rate": 1
   },
+  // Workers Analytics Engine: one data point per tool call with only
+  // blobs = [tool, outcome (ok | not_found | error)], doubles = [1], index = tool.
+  // No query text, IP, user agent or session id. Read with scripts/call-counts.mjs.
+  "analytics_engine_datasets": [{ "binding": "CALLS", "dataset": "frontierbuilder_mcp_calls" }],
   "vars": {
     "RADAR_URL": "https://frontierbuilder.ai/data/radar.json"
   },

@@ -5,6 +5,8 @@ import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./
 
 export interface Env {
   RADAR_URL?: string;
+  /** Workers Analytics Engine dataset for per-tool call counts (counts only). */
+  CALLS?: AnalyticsEngineDataset;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -23,10 +25,10 @@ function withCors(res: Response): Response {
 
 // Handlers are keyed by radar URL so the env var can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string) {
+function getHandler(radarUrl: string, counter?: AnalyticsEngineDataset) {
   let h = handlers.get(radarUrl);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl));
+    h = createMcpHandler(() => createServer(radarUrl, counter));
     handlers.set(radarUrl, h);
   }
   return h;
@@ -72,7 +74,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return withCors(await getHandler(radarUrl).fetch(request));
+      return withCors(await getHandler(radarUrl, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
       return withCors(await describe(request, radarUrl));
