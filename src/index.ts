@@ -1,6 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { SERVER_CARD_PATH, serveServerCard } from "./card";
-import { DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
+import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -9,6 +9,7 @@ export interface Env {
   /** Workers Analytics Engine dataset for per-tool call counts (counts only). */
   CALLS?: AnalyticsEngineDataset;
   SERVERS_URL?: string;
+  DEADLINES_URL?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -27,17 +28,17 @@ function withCors(res: Response): Response {
 
 // Handlers are keyed by data URLs so the env vars can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string, serversUrl: string, counter?: AnalyticsEngineDataset) {
-  const key = `${radarUrl} ${serversUrl}`;
+function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, counter?: AnalyticsEngineDataset) {
+  const key = `${radarUrl} ${serversUrl} ${deadlinesUrl}`;
   let h = handlers.get(key);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl));
+    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl));
     handlers.set(key, h);
   }
   return h;
 }
 
-async function describe(request: Request, radarUrl: string, serversUrl: string): Promise<Response> {
+async function describe(request: Request, radarUrl: string, serversUrl: string, deadlinesUrl: string): Promise<Response> {
   const origin = new URL(request.url).origin;
   const { records, source } = await loadRadar(radarUrl);
   const body = {
@@ -59,6 +60,10 @@ async function describe(request: Request, radarUrl: string, serversUrl: string):
         url: serversUrl,
         refresh: "generated daily by the MCP drift radar; cached ~5 min; bundled snapshot used if the fetch fails",
       },
+      deadlines: {
+        url: deadlinesUrl,
+        refresh: "fetched through Cloudflare cache (~5 min); bundled snapshot used if the fetch fails",
+      },
     },
     connect: {
       claude_code: `claude mcp add --transport http frontierbuilder ${origin}/mcp`,
@@ -78,6 +83,7 @@ export default {
     const url = new URL(request.url);
     const radarUrl = env.RADAR_URL || DEFAULT_RADAR_URL;
     const serversUrl = env.SERVERS_URL || DEFAULT_SERVERS_URL;
+    const deadlinesUrl = env.DEADLINES_URL || DEFAULT_DEADLINES_URL;
 
     // Server Card (SEP-2127): static metadata, not a tool call, so it bypasses the MCP handler and the counter.
     if (url.pathname === SERVER_CARD_PATH || url.pathname === `${SERVER_CARD_PATH}/`) {
@@ -87,10 +93,10 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return withCors(await getHandler(radarUrl, serversUrl, env.CALLS).fetch(request));
+      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
-      return withCors(await describe(request, radarUrl, serversUrl));
+      return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl));
     }
     return withCors(
       new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp` }), {

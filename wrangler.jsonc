@@ -17,7 +17,9 @@
   "vars": {
     "RADAR_URL": "https://frontierbuilder.ai/data/radar.json",
     // Per-server MCP scan facts for check_mcp_server, regenerated daily by .github/workflows/mcp-drift.yml
-    "SERVERS_URL": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json"
+    "SERVERS_URL": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json",
+    // AI tool deadline calendar for upcoming_deadlines (also appended to check_tool / check_mcp_server)
+    "DEADLINES_URL": "https://frontierbuilder.ai/data/deadlines.json"
   },
   // Custom domain on the frontierbuilder.ai zone
   "routes": [{ "pattern": "mcp.frontierbuilder.ai", "custom_domain": true }]

@@ -7,6 +7,7 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 - Runtime: Cloudflare Workers (Free plan OK), stateless Streamable HTTP at `/mcp`, no Durable Objects, no auth. Built on the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server` `createMcpHandler`). It serves MCP `2026-07-28` and 2025-era clients (stateless fallback) on the same endpoint.
 - Data: fetches `https://frontierbuilder.ai/data/radar.json` per request through Cloudflare's cache (`cacheTtl` 300s). Falls back to the bundled `src/snapshot.json` if the fetch fails. Records with `status: "example"` are ignored.
 - Per-server MCP data (`check_mcp_server`): `latest/servers.json` on the `drift-data` branch, rebuilt daily by the drift radar workflow (`audit/scripts/daily.ts servers`) from the daily hash indexes, the stored tool lists and the 2026-12-19 sample. Same 300s cache; falls back to the bundled `src/servers-snapshot.json` (refresh with `npm run servers:snapshot` after extracting `drift-data` into `audit/.cache/drift-data`).
+- Deadline calendar (`upcoming_deadlines`, and the "Upcoming deadlines" block in `check_tool` / `check_mcp_server`): `https://frontierbuilder.ai/data/deadlines.json`, same 300s cache plus a per-isolate memo; falls back to the bundled `src/deadlines-snapshot.json` (refresh with `npm run deadlines:snapshot`).
 - `GET /` returns a JSON description: endpoint, tools, live record count, how to connect.
 
 运行在 Cloudflare Workers 免费套餐上，`/mcp` 为无状态 Streamable HTTP，不用 Durable Objects，无鉴权。数据按请求拉取并经 Cloudflare 缓存 5 分钟，拉取失败时回退到打包的快照。`status` 为 `example` 的记录会被忽略。
@@ -18,7 +19,8 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 | `search_radar` | `query?`, `category?`, `limit?` (default 10, max 50) | Matching records (name, pitfalls, tool idea, category). Every query word must match. No query means newest first. |
 | `check_tool` | `name` (required, e.g. `{"name": "Cursor"}`) | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). A missing or empty `name` returns an error that says what to pass. |
 | `list_categories` | none | Categories with counts. |
-| `check_mcp_server` | `server` (required: name, MCP Registry name or endpoint URL, e.g. `{"server": "https://mcp.stripe.com"}`) | Facts from our own read-only scans of 1,000 registry servers (no scores): name + URL, last scan date and result, auth seen (`none` / `unknown`; the scanner does not record API key vs OAuth), tool count, write- and destructive/delete-type tool names, suspicious-text rule ids, tools added/removed and server version change over about 7 days. Ends with the scan date, the method link and the source line. Unmatched queries get a plain "not tracked" reply. |
+| `check_mcp_server` | `server` (required: name, MCP Registry name or endpoint URL, e.g. `{"server": "https://mcp.stripe.com"}`) | Facts from our own read-only scans of 1,000 registry servers (no scores): name + URL, last scan date and result, auth seen (`none` / `unknown`; the scanner does not record API key vs OAuth), tool count, write- and destructive/delete-type tool names, suspicious-text rule ids, tools added/removed and server version change over about 7 days. Ends with the scan date, the method link and the source line. Unmatched queries get a plain "not tracked" reply. Matching upcoming deadlines for the server (entries about its MCP endpoint, by brand) are appended. |
+| `upcoming_deadlines` | `tool?`, `vendor?`, `change_type?` (`model-retirement`, `api-retirement`, `shutdown`, `deprecation`, `auth-change`, `pricing-change`), `within_days?` (default 90, max 365), `limit?` (default 20, max 50) | Officially announced, dated changes from today to today + `within_days`, soonest first: date, `days_left`, tool, vendor, change type, what changes, agent impact, vendor `source_url`, evidence, checked date. Fuzzy `tool` (every word must appear, typos tolerated) and `vendor` (`google` also matches Google Cloud, `aws` matches Amazon Web Services). Says how many matching entries fall after the window. Ends with the calendar's update date and the source line. `check_tool` appends the deadlines that name the matched tool. |
 
 All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`. Every result ends with `Source: Frontier Builder — https://frontierbuilder.ai`.
 
@@ -39,7 +41,7 @@ npm run typecheck
 npm run snapshot     # refresh the bundled fallback snapshot from the live site
 ```
 
-The e2e test starts `wrangler dev` and covers `GET /`. It also runs the official `@modelcontextprotocol/client` (connect, `tools/list`, all 3 tools) and raw 2025-style JSON-RPC (`initialize`, `tools/list`, `tools/call` for all 3 tools, invalid input). Finally it checks that `tool_call` log lines are emitted.
+The e2e test starts `wrangler dev` and covers `GET /`. It also runs the official `@modelcontextprotocol/client` (connect, `tools/list`, every tool) and raw 2025-style JSON-RPC (`initialize`, `tools/list`, `tools/call`, invalid input). Finally it checks that `tool_call` log lines are emitted.
 
 e2e 测试会自动启动 `wrangler dev`，用官方 MCP 客户端和原始 JSON-RPC 各跑一遍 initialize、tools/list 和 3 个工具的调用。
 
@@ -114,8 +116,8 @@ Workers Logs keep only a few days. For a longer per-tool, per-day history, every
 | field | value |
 |---|---|
 | `index1` | tool name |
-| `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`) |
-| `blob2` | outcome: `ok`, `not_found` (check_tool found no tracked tool) or `error` (missing name, `isError` result or thrown error) |
+| `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`, `check_mcp_server`, `upcoming_deadlines`, ...) |
+| `blob2` | outcome: `ok`, `not_found` (check_tool / check_mcp_server found nothing tracked, upcoming_deadlines returned no entries) or `error` (missing name, `isError` result or thrown error) |
 | `double1` | `1` |
 
 Counts only: no query text, looked-up names, IP, user agent or session id go into this dataset. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.

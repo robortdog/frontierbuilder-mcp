@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
-    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts",
+    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts test/deadlines.test.ts",
     "test:e2e": "vitest run test/e2e.test.ts",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p audit",
     "deploy": "wrangler deploy",
     "snapshot": "node scripts/update-snapshot.mjs",
+    "deadlines:snapshot": "node scripts/update-snapshot.mjs deadlines",
     "calls": "tsx scripts/call-counts.ts",
     "test:audit": "vitest run audit/test",
     "audit": "tsx audit/src/scan.ts",

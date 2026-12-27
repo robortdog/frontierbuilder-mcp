@@ -2,6 +2,8 @@ import snapshot from "./snapshot.json";
 import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
 import { cleanIndex, type ServersIndex } from "./servers";
+import deadlinesSnapshot from "./deadlines-snapshot.json";
+import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
 
 export const DEFAULT_RADAR_URL = "https://frontierbuilder.ai/data/radar.json";
 export const CACHE_TTL_SECONDS = 300;
@@ -70,5 +72,41 @@ export async function loadServers(url: string = DEFAULT_SERVERS_URL, now = Date.
     value = { index: cleanIndex(serversSnapshot)!, source: "snapshot" };
   }
   serversMemo.set(url, { at: now, value });
+  return value;
+}
+
+// ---------------------------------------------------------------------------
+// AI tool deadline calendar (upcoming_deadlines; appended to check_tool / check_mcp_server)
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_DEADLINES_URL = "https://frontierbuilder.ai/data/deadlines.json";
+
+export interface LoadedDeadlines {
+  file: DeadlinesFile;
+  source: "live" | "snapshot";
+}
+
+const deadlinesMemo = new Map<string, { at: number; value: LoadedDeadlines }>();
+
+/** Same pattern as loadServers: Cloudflare cache + a short per-isolate memo, bundled snapshot on failure. */
+export async function loadDeadlines(url: string = DEFAULT_DEADLINES_URL, now = Date.now()): Promise<LoadedDeadlines> {
+  const hit = deadlinesMemo.get(url);
+  if (hit && now - hit.at < CACHE_TTL_SECONDS * 1000) return hit.value;
+  let value: LoadedDeadlines;
+  try {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const file = cleanDeadlines(await res.json());
+    if (!file) throw new Error("empty or invalid deadlines.json");
+    value = { file, source: "live" };
+  } catch (err) {
+    console.log(JSON.stringify({ event: "deadlines_fetch_failed", url, error: String(err) }));
+    value = { file: cleanDeadlines(deadlinesSnapshot)!, source: "snapshot" };
+  }
+  deadlinesMemo.set(url, { at: now, value });
   return value;
 }

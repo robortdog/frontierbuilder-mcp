@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["check_mcp_server", "check_tool", "list_categories", "search_radar"];
+const TOOLS = ["check_mcp_server", "check_tool", "list_categories", "search_radar", "upcoming_deadlines"];
 
 let proc: ChildProcess | undefined;
 let logs = "";
@@ -91,7 +91,7 @@ describe("official MCP client over Streamable HTTP", () => {
     await client?.close();
   });
 
-  it("lists the four read-only tools", async () => {
+  it("lists the read-only tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(TOOLS);
     for (const t of tools) {
@@ -151,6 +151,16 @@ describe("official MCP client over Streamable HTTP", () => {
     const bad: any = await client.callTool({ name: "check_mcp_server", arguments: {} });
     expect(bad.isError).toBe(true);
     expect(textOf(bad)).toContain("needs the `server` argument");
+  });
+
+  it("upcoming_deadlines returns dated entries with vendor sources", async () => {
+    const res: any = await client.callTool({ name: "upcoming_deadlines", arguments: { within_days: 365 } });
+    const text = textOf(res);
+    expect(text).toMatch(/Upcoming AI tool deadlines from \d{4}-\d{2}-\d{2} to /);
+    expect(text).toMatch(/Data date: \d{4}-\d{2}-\d{2}/);
+    expect(text.endsWith(ATTRIBUTION)).toBe(true);
+    expect(res.structuredContent.source).toBe(ATTRIBUTION);
+    for (const d of res.structuredContent.deadlines) expect(d.source_url).toMatch(/^https:\/\//);
   });
 
   it("check_tool without a name explains exactly what to pass", async () => {
