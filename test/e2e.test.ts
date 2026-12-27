@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["check_tool", "list_categories", "search_radar"];
+const TOOLS = ["check_mcp_server", "check_tool", "list_categories", "search_radar"];
 
 let proc: ChildProcess | undefined;
 let logs = "";
@@ -77,7 +77,7 @@ describe("official MCP client over Streamable HTTP", () => {
     await client?.close();
   });
 
-  it("lists the three read-only tools", async () => {
+  it("lists the four read-only tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(TOOLS);
     for (const t of tools) {
@@ -116,6 +116,27 @@ describe("official MCP client over Streamable HTTP", () => {
     expect(Object.keys((cats.inputSchema as any).properties ?? {})).toEqual([]);
     expect(cats.description).toContain("Takes no arguments");
     expect(cats.description).toContain("valid `category` values");
+
+    const srv = byName.check_mcp_server!.inputSchema as any;
+    expect(srv.required).toEqual(["server"]);
+    expect(srv.properties.server.type).toBe("string");
+    expect(byName.check_mcp_server!.description).toMatch(/not tracked/);
+  });
+
+  it("check_mcp_server returns scan facts and says when a server is not tracked", async () => {
+    const hit = textOf(await client.callTool({ name: "check_mcp_server", arguments: { server: "mcp.stripe.com" } }));
+    expect(hit).toContain("URL: https://mcp.stripe.com");
+    expect(hit).toMatch(/Auth seen: /);
+    expect(hit).toMatch(/Scan date: \d{4}-\d{2}-\d{2}\. Method: https:\/\/frontierbuilder\.ai\/mcp\/servers\/#method\n/);
+    expect(hit.endsWith(ATTRIBUTION)).toBe(true);
+
+    const miss = textOf(await client.callTool({ name: "check_mcp_server", arguments: { server: "zzqx-no-such-server.example/mcp" } }));
+    expect(miss).toContain("is not tracked");
+    expect(miss.endsWith(ATTRIBUTION)).toBe(true);
+
+    const bad: any = await client.callTool({ name: "check_mcp_server", arguments: {} });
+    expect(bad.isError).toBe(true);
+    expect(textOf(bad)).toContain("needs the `server` argument");
   });
 
   it("check_tool without a name explains exactly what to pass", async () => {

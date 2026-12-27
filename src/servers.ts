@@ -1,0 +1,316 @@
+// Per-server MCP scan facts (check_mcp_server). Pure data + matching + formatting, no Workers APIs,
+// so it can be unit-tested in plain Node and imported by the audit index builder.
+//
+// The index is a generated artifact (audit/scripts/daily.ts `servers`), published daily to
+// drift-data/latest/servers.json. It only holds what our own read-only scanner observed:
+// no scores, ratings or judgements.
+
+import { ATTRIBUTION, editDistance, normalize } from "./radar";
+
+export const METHOD_URL = "https://frontierbuilder.ai/mcp/servers/#method";
+export const SERVERS_PAGE_URL = "https://frontierbuilder.ai/mcp/servers/";
+
+/** How the scanner saw authentication. api_key / oauth are reserved: the scanner does not record the scheme yet. */
+export type AuthSeen = "none" | "api_key" | "oauth" | "unknown";
+export type ScanStatus = "ok" | "auth_required" | "unreachable" | "error";
+
+export interface RecentChanges {
+  /** Date of the earlier scan compared (YYYY-MM-DD). */
+  from: string;
+  /** Date of the later scan compared (YYYY-MM-DD). */
+  to: string;
+  added: string[];
+  removed: string[];
+  versionFrom?: string;
+  versionTo?: string;
+  versionChanged: boolean;
+}
+
+export interface ServerFacts {
+  slug: string;
+  name: string;
+  registryId: string;
+  url: string;
+  transport: string;
+  /** "daily": in the drift cohort, re-scanned every day. "once": only scanned in the 2026-12-19 sample. */
+  tracking: "daily" | "once";
+  /** Date of the most recent scan of this server, whatever the outcome. */
+  lastScanned: string;
+  lastStatus: ScanStatus;
+  /** Scanner's reason for a non-ok status, e.g. "initialize: HTTP 401 + WWW-Authenticate". */
+  lastStatusDetail?: string;
+  /** Date of the most recent scan where tools/list answered, or null if it never did. */
+  lastOk: string | null;
+  auth: AuthSeen;
+  authEvidence: string;
+  serverVersion?: string;
+  /** From the most recent successful tools/list; null if it never answered. */
+  toolCount: number | null;
+  /** Write-type tools (annotations or name/description verb), including the delete-type ones. */
+  writeTools: string[];
+  /** Subset of writeTools classified destructive/delete-type (destructiveHint=true or a destructive verb such as delete/cancel/transfer). */
+  destructiveTools: string[];
+  /** Distinct suspicious-text / instruction-like rule ids hit (medium and high rules only). */
+  suspiciousRules: string[];
+  recent: RecentChanges | null;
+  /** Tool list differed between two back-to-back calls in the latest daily run. */
+  unstable?: boolean;
+}
+
+export interface ServersIndex {
+  generated: string;
+  /** Latest daily run id, e.g. "2026-12-27.0757". */
+  latestRun: string;
+  latestScan: string;
+  baselineScan: string;
+  methodUrl: string;
+  servers: ServerFacts[];
+}
+
+/** Validate/clean an untrusted servers.json. Returns null if it is unusable. */
+export function cleanIndex(raw: unknown): ServersIndex | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (!Array.isArray(o.servers) || typeof o.latestScan !== "string") return null;
+  const servers = (o.servers as unknown[]).filter(
+    (s): s is ServerFacts =>
+      !!s && typeof s === "object" &&
+      typeof (s as ServerFacts).name === "string" &&
+      typeof (s as ServerFacts).url === "string" &&
+      typeof (s as ServerFacts).slug === "string" &&
+      Array.isArray((s as ServerFacts).writeTools),
+  );
+  if (!servers.length) return null;
+  return {
+    generated: String(o.generated ?? ""),
+    latestRun: String(o.latestRun ?? o.latestScan),
+    latestScan: o.latestScan,
+    baselineScan: String(o.baselineScan ?? ""),
+    methodUrl: typeof o.methodUrl === "string" && o.methodUrl ? o.methodUrl : METHOD_URL,
+    servers,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Slugs and URL keys
+// ---------------------------------------------------------------------------
+
+/** "io.github.foo/bar-mcp" -> "io-github-foo-bar-mcp". */
+export function slugify(s: string): string {
+  return normalize(s).replace(/ /g, "-").slice(0, 80).replace(/-+$/, "") || "server";
+}
+
+/** Comparable URL key: lowercase host, no scheme/www/query/fragment/trailing slash. */
+export function urlKey(u: string): string | null {
+  const s = u.trim();
+  if (!s) return null;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`);
+    if (!url.hostname.includes(".")) return null;
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const path = url.pathname.replace(/\/+$/, "");
+    return host + path;
+  } catch {
+    return null;
+  }
+}
+
+// Labels that say nothing about who runs a server ("mcp.example.com", "io.github.org/repo").
+const GENERIC_LABELS = new Set([
+  "mcp", "api", "www", "app", "server", "servers", "remote", "sse", "v1", "v2", "com", "io", "ai", "dev", "net", "org", "co",
+  "app", "sh", "xyz", "cloud", "github", "gitlab", "vercel", "workers", "netlify", "herokuapp", "onrender", "run", "fly",
+]);
+
+/** Brand-like labels from the URL host and the registry namespace: "mcp.stripe.com" / "com.stripe/mcp" -> ["stripe"]. */
+export function brandLabels(s: Pick<ServerFacts, "url" | "registryId">): string[] {
+  const out = new Set<string>();
+  const add = (l: string) => { const n = normalize(l).replace(/ /g, ""); if (n.length >= 3 && !GENERIC_LABELS.has(n)) out.add(n); };
+  const host = urlKey(s.url)?.split("/")[0] ?? "";
+  host.split(".").slice(0, -1).forEach(add);
+  const ns = s.registryId.split("/")[0];
+  if (ns.includes(".")) ns.split(".").forEach(add);
+  return [...out];
+}
+
+const looksLikeUrl = (q: string) => /:\/\//.test(q) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(q.trim());
+
+// ---------------------------------------------------------------------------
+// Matching
+// ---------------------------------------------------------------------------
+
+function similarity(a: string, b: string): number {
+  const max = Math.max(a.length, b.length);
+  return max === 0 ? 1 : 1 - editDistance(a, b) / max;
+}
+
+/** Score in [0,1] for how well `query` names this server (by name, registry name, slug or URL). */
+export function serverMatchScore(query: string, s: ServerFacts): number {
+  const qTrim = query.trim();
+  if (!qTrim) return 0;
+  let best = 0;
+
+  // URL / domain queries.
+  if (looksLikeUrl(qTrim)) {
+    const qk = urlKey(qTrim);
+    const sk = urlKey(s.url);
+    if (qk && sk) {
+      if (qk === sk) return 1;
+      const qHost = qk.split("/")[0];
+      const sHost = sk.split("/")[0];
+      if (qHost === sHost) best = Math.max(best, qk === qHost ? 0.9 : 0.85);
+      else if (sHost.endsWith(`.${qHost}`)) best = Math.max(best, 0.8);
+    }
+  }
+
+  const q = normalize(qTrim);
+  if (!q) return best;
+  const qCompact = q.replace(/ /g, "");
+  const reg = s.registryId;
+  const regTail = reg.includes("/") ? reg.slice(reg.lastIndexOf("/") + 1) : "";
+  const candidates = [s.name, s.name.split(/[(—–|:]/)[0], reg, regTail, s.slug]
+    .map(normalize)
+    .filter((c) => c && !GENERIC_LABELS.has(c.replace(/ /g, "")));
+  for (const c of candidates) {
+    const cCompact = c.replace(/ /g, "");
+    if (c === q || cCompact === qCompact) return 1;
+    // Whole-word containment either way ("stripe" vs "stripe mcp").
+    if (` ${c} `.includes(` ${q} `) || ` ${q} `.includes(` ${c} `)) {
+      best = Math.max(best, 0.9 * (Math.min(q.length, c.length) / Math.max(q.length, c.length)) + 0.1);
+    }
+    best = Math.max(best, similarity(qCompact, cCompact));
+  }
+  // "stripe" -> com.stripe/mcp at https://mcp.stripe.com
+  if (brandLabels(s).includes(qCompact)) best = Math.max(best, 0.85);
+  return best;
+}
+
+export const SERVER_MATCH_THRESHOLD = 0.75;
+
+export interface ServerMatch {
+  server: ServerFacts;
+  score: number;
+  /** Other servers that scored above the threshold (closest first), so agents can disambiguate. */
+  others: ServerFacts[];
+}
+
+/** Best fuzzy match, or null when nothing is close enough. Ties: daily-tracked, then has a successful scan, then name. */
+export function findServer(servers: ServerFacts[], query: string): ServerMatch | null {
+  const scored = servers
+    .map((s) => ({ s, score: serverMatchScore(query, s) }))
+    .filter((x) => x.score >= SERVER_MATCH_THRESHOLD)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        Number(b.s.tracking === "daily") - Number(a.s.tracking === "daily") ||
+        Number(!!b.s.lastOk) - Number(!!a.s.lastOk) ||
+        a.s.name.localeCompare(b.s.name),
+    );
+  if (!scored.length) return null;
+  return { server: scored[0].s, score: scored[0].score, others: scored.slice(1, 4).map((x) => x.s) };
+}
+
+// ---------------------------------------------------------------------------
+// Formatting (facts only)
+// ---------------------------------------------------------------------------
+
+const STATUS_TEXT: Record<ScanStatus, string> = {
+  ok: "tools/list answered",
+  auth_required: "credentials required",
+  unreachable: "unreachable (DNS, timeout or connection error)",
+  error: "error (HTTP or protocol error)",
+};
+
+export const AUTH_TEXT: Record<AuthSeen, string> = {
+  none: "none",
+  api_key: "API key",
+  oauth: "OAuth",
+  unknown: "unknown",
+};
+
+export function listNames(names: string[], max = 25): string {
+  if (!names.length) return "";
+  const shown = names.slice(0, max).join(", ");
+  return names.length > max ? `${shown}, +${names.length - max} more` : shown;
+}
+
+export function statusText(s: ScanStatus): string {
+  return STATUS_TEXT[s] ?? s;
+}
+
+export function recentText(r: RecentChanges | null, s: ServerFacts): string {
+  if (!r) {
+    return s.tracking === "once"
+      ? "not available (scanned once, not in the daily re-scan cohort)"
+      : "not available (fewer than two successful scans)";
+  }
+  const parts = [
+    r.added.length ? `${r.added.length} tool(s) added (${listNames(r.added, 15)})` : "no tools added",
+    r.removed.length ? `${r.removed.length} tool(s) removed (${listNames(r.removed, 15)})` : "no tools removed",
+    r.versionChanged
+      ? `server version changed (${r.versionFrom ?? "none"} -> ${r.versionTo ?? "none"})`
+      : `server version unchanged${r.versionTo ? ` (${r.versionTo})` : ""}`,
+  ];
+  return `${r.from} -> ${r.to}: ${parts.join("; ")}`;
+}
+
+/** Shared footer: scan date, method link, attribution. Every reply ends with it. */
+export function footer(scanDate: string, methodUrl: string): string {
+  return [`Scan date: ${scanDate}. Method: ${methodUrl}`, ATTRIBUTION].join("\n");
+}
+
+export function formatServer(s: ServerFacts, methodUrl: string): string {
+  const L: string[] = [];
+  L.push(`MCP server: ${s.name}${s.registryId && s.registryId !== s.name ? ` (registry name: ${s.registryId})` : ""}`);
+  L.push(`URL: ${s.url} (${s.transport})`);
+  L.push(
+    `Tracking: ${s.tracking === "daily" ? "re-scanned daily since 2026-12-19 (read-only: initialize + tools/list)" : "scanned once, on 2026-12-19 (read-only: initialize + tools/list); not re-scanned daily"}`,
+  );
+  L.push(`Last scanned: ${s.lastScanned}, result: ${statusText(s.lastStatus)}${s.lastStatusDetail ? ` (${s.lastStatusDetail})` : ""}`);
+  L.push(`Last successful tools/list: ${s.lastOk ?? "never"}`);
+  L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
+  if (s.serverVersion) L.push(`Server version (serverInfo): ${s.serverVersion}`);
+  if (s.toolCount === null) {
+    L.push("Tools: not seen (tools/list never answered our scanner)");
+  } else {
+    const asOf = s.lastOk && s.lastOk !== s.lastScanned ? ` as of ${s.lastOk}` : "";
+    L.push(`Tools: ${s.toolCount}${asOf}`);
+    L.push(
+      s.writeTools.length
+        ? `Write/delete-type tools: ${s.writeTools.length} (${listNames(s.writeTools)})`
+        : "Write/delete-type tools: 0",
+    );
+    L.push(
+      s.destructiveTools.length
+        ? `  of which destructive/delete-type: ${s.destructiveTools.length} (${listNames(s.destructiveTools)})`
+        : "  of which destructive/delete-type: 0",
+    );
+    L.push(`Suspicious-text rule hits: ${s.suspiciousRules.length ? s.suspiciousRules.join(", ") : "none"}`);
+  }
+  L.push(`Recent changes (scans about 7 days apart): ${recentText(s.recent, s)}`);
+  if (s.unstable) L.push("Note: the tool list differed between two back-to-back calls in the latest run.");
+  L.push(`Page: ${SERVERS_PAGE_URL}${s.slug}/`);
+  return L.join("\n");
+}
+
+export function formatServerCheck(query: string, idx: ServersIndex, match: ServerMatch | null): string {
+  if (!match) {
+    return [
+      `"${query}" is not tracked: it does not match any of the ${idx.servers.length} MCP servers Frontier Builder has scanned ` +
+        `(remote servers from a fixed random sample of the official MCP Registry, ${idx.baselineScan || "2026-12-19"}).`,
+      "We have no scan data for it. That is not a signal either way.",
+      `Browse the scanned servers: ${SERVERS_PAGE_URL}`,
+      "",
+      footer(idx.latestScan, idx.methodUrl),
+    ].join("\n");
+  }
+  const { server, score, others } = match;
+  const exact = score >= 1;
+  const L: string[] = [];
+  if (!exact) L.push(`Closest match for "${query}" (match confidence ${Math.round(score * 100)}%):`, "");
+  L.push(formatServer(server, idx.methodUrl));
+  if (others.length) {
+    L.push("", `Other scanned servers that also match "${query}": ${others.map((o) => `${o.name} <${o.url}>`).join("; ")}`);
+  }
+  L.push("", footer(server.lastScanned, idx.methodUrl));
+  return L.join("\n");
+}

@@ -15,7 +15,9 @@
   // No query text, IP, user agent or session id. Read with scripts/call-counts.mjs.
   "analytics_engine_datasets": [{ "binding": "CALLS", "dataset": "frontierbuilder_mcp_calls" }],
   "vars": {
-    "RADAR_URL": "https://frontierbuilder.ai/data/radar.json"
+    "RADAR_URL": "https://frontierbuilder.ai/data/radar.json",
+    // Per-server MCP scan facts for check_mcp_server, regenerated daily by .github/workflows/mcp-drift.yml
+    "SERVERS_URL": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json"
   },
   // Custom domain on the frontierbuilder.ai zone
   "routes": [{ "pattern": "mcp.frontierbuilder.ai", "custom_domain": true }]

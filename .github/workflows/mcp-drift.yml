@@ -9,6 +9,8 @@
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/meta.json
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json  (per-server facts,
+#     read by the MCP tool check_mcp_server and the frontierbuilder.ai/mcp/servers/ pages)
 name: MCP drift radar
 
 on:
@@ -66,6 +68,9 @@ jobs:
           --scan "audit/results/${{ steps.run.outputs.run }}/drift-scan"
           --report tmp/report --unstable tmp/unstable.json
           --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Build per-server index (latest/servers.json)
+        run: npx tsx audit/scripts/daily.ts servers --data data --baseline audit/results/2026-12-19/sample-1000/results.json
 
       - name: Commit drift-data
         working-directory: data

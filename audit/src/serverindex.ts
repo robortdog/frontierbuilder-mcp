@@ -1,0 +1,188 @@
+/**
+ * Builds the compact per-server index (drift-data/latest/servers.json) behind the MCP tool
+ * check_mcp_server and the /mcp/servers/<slug>/ pages. Pure: callers pass in already-loaded data.
+ *
+ * Inputs:
+ *   - the 2026-12-19 sample scan (results.json servers): every scanned server, incl. auth_required / unreachable
+ *   - the daily hash indexes from drift-data (index/<run>.json), oldest first
+ *   - a loader for tool-list objects (objects/<sha>.json.gz)
+ * Facts only: status, auth as seen, tool counts, write/delete-type tool names, rule ids, 7-day name diff.
+ */
+import { scanSuspicious, type McpTool } from "./checks.ts";
+import { scanInstructions, writeSignal } from "./drift.ts";
+import { normalizeUrl } from "./registry.ts";
+import type { ServerRecord } from "./report.ts";
+import {
+  METHOD_URL,
+  slugify,
+  type AuthSeen,
+  type RecentChanges,
+  type ScanStatus,
+  type ServerFacts,
+  type ServersIndex,
+} from "../../src/servers.ts";
+
+export interface DailyIndexEntry {
+  url: string; name: string; registryId: string; transport: string; status: string; reason?: string;
+  sha?: string; toolCount?: number; serverVersion?: string;
+  lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
+}
+export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
+
+export interface BuildInput {
+  baselineDate: string;
+  baseline: ServerRecord[];
+  /** Daily indexes, any order (sorted by run id here). */
+  runs: DailyIndex[];
+  tools: (sha: string) => McpTool[];
+  /** Normalised URLs flagged unstable in the latest run. */
+  unstable?: Set<string>;
+  generated?: string;
+  windowDays?: number;
+}
+
+const runDate = (run: string) => run.slice(0, 10);
+const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "unreachable" ? s : "error");
+
+interface Snap { date: string; names: string[]; version?: string }
+
+export function daysBefore(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Compare the latest successful tool list with the newest one at least `days` old (or the oldest we have). */
+export function recentChanges(snaps: Snap[], latestScan: string, days: number): RecentChanges | null {
+  if (snaps.length < 2) return null;
+  const cur = snaps[snaps.length - 1];
+  const target = daysBefore(latestScan, days);
+  const older = snaps.filter((s) => s.date <= target);
+  let base = older.length ? older[older.length - 1] : snaps[0];
+  if (base === cur) base = snaps[0];
+  if (base === cur) return null;
+  const b = new Set(base.names), c = new Set(cur.names);
+  return {
+    from: base.date,
+    to: cur.date,
+    added: cur.names.filter((n) => !b.has(n)).sort(),
+    removed: base.names.filter((n) => !c.has(n)).sort(),
+    versionFrom: base.version,
+    versionTo: cur.version,
+    versionChanged: (base.version ?? "") !== (cur.version ?? ""),
+  };
+}
+
+export function toolFacts(tools: McpTool[]) {
+  const writeTools: string[] = [], destructiveTools: string[] = [];
+  const rules = new Set<string>();
+  for (const t of [...tools].sort((a, b) => a.name.localeCompare(b.name))) {
+    const w = writeSignal(t);
+    if (w.write) writeTools.push(t.name);
+    if (w.destructive) destructiveTools.push(t.name);
+    for (const h of scanSuspicious(t)) if (h.severity !== "low") rules.add(h.rule);
+    for (const h of scanInstructions(t)) rules.add(h.rule);
+  }
+  return { toolCount: tools.length, writeTools, destructiveTools, suspiciousRules: [...rules].sort() };
+}
+
+function authFrom(lastStatus: ScanStatus, lastStatusDetail: string | undefined, lastOk: string | null, lastScanned: string): { auth: AuthSeen; authEvidence: string } {
+  if (lastStatus === "ok") return { auth: "none", authEvidence: `tools/list answered without credentials on ${lastScanned}` };
+  if (lastStatus === "auth_required") {
+    const ev = `credentials required on ${lastScanned}${lastStatusDetail ? ` (${lastStatusDetail})` : ""}; the scanner does not record whether it is an API key or OAuth`;
+    return { auth: "unknown", authEvidence: lastOk ? `${ev}; it answered without credentials on ${lastOk}` : ev };
+  }
+  return {
+    auth: "unknown",
+    authEvidence: lastOk
+      ? `not determined on ${lastScanned} (server did not answer); it answered without credentials on ${lastOk}`
+      : "not determined (server never answered)",
+  };
+}
+
+const clip = (s: string | undefined) => (s ? s.replace(/\s+/g, " ").slice(0, 160) : undefined);
+
+export function buildServerIndex(inp: BuildInput): ServersIndex {
+  const days = inp.windowDays ?? 7;
+  const runs = [...inp.runs].sort((a, b) => a.run.localeCompare(b.run));
+  const latest = runs[runs.length - 1];
+  const latestScan = latest ? runDate(latest.run) : inp.baselineDate;
+  const objCache = new Map<string, McpTool[]>();
+  const tools = (h: string) => { let t = objCache.get(h); if (!t) { t = inp.tools(h); objCache.set(h, t); } return t; };
+
+  const out: ServerFacts[] = [];
+  const slugs = new Set<string>();
+  for (const r of inp.baseline) {
+    if (r.isReference) continue;
+    const k = normalizeUrl(r.url);
+    const history = runs.map((x) => ({ run: x.run, e: x.servers[k] })).filter((x) => x.e);
+    const snaps: Snap[] = [];
+    if (r.status === "ok" && r.metrics) {
+      snaps.push({ date: inp.baselineDate, names: r.metrics.friendliness.perTool.map((t) => t.name), version: r.serverInfo?.version });
+    }
+    let lastTools: McpTool[] | null = null;
+    let lastOk: string | null = r.status === "ok" ? inp.baselineDate : null;
+    let lastVersion = r.status === "ok" ? r.serverInfo?.version : undefined;
+    for (const { run, e } of history) {
+      if (e.status !== "ok" || !e.sha) continue;
+      const t = tools(e.sha);
+      lastTools = t;
+      lastOk = runDate(run);
+      lastVersion = e.serverVersion;
+      const snap = { date: runDate(run), names: t.map((x) => x.name), version: e.serverVersion };
+      // Several runs on one day: keep the last one of that day.
+      if (snaps.length && snaps[snaps.length - 1].date === snap.date) snaps[snaps.length - 1] = snap;
+      else snaps.push(snap);
+    }
+    const last = history.length ? history[history.length - 1] : null;
+    const lastScanned = last ? runDate(last.run) : inp.baselineDate;
+    const lastStatus = asStatus(last ? last.e.status : r.status);
+    const lastStatusDetail = lastStatus === "ok" ? undefined : clip(last ? last.e.reason : r.reason);
+
+    let facts: Pick<ServerFacts, "toolCount" | "writeTools" | "destructiveTools" | "suspiciousRules">;
+    if (lastTools) facts = toolFacts(lastTools);
+    else if (r.status === "ok" && r.metrics) {
+      // Only the 2026-12-19 metrics exist (no stored tool list): use what the audit recorded.
+      const m = r.metrics;
+      const strip = (s: string) => s.replace(/\s*\(.*\)$/, "");
+      facts = {
+        toolCount: m.toolCount,
+        writeTools: m.blastRadius.writeToolNames.map(strip).sort(),
+        destructiveTools: [],
+        suspiciousRules: [...new Set(m.suspicious.hits.filter((h) => h.severity !== "low").map((h) => h.rule))].sort(),
+      };
+    } else facts = { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] };
+
+    let slug = slugify(r.registryId || r.name);
+    for (let i = 2; slugs.has(slug); i++) slug = `${slugify(r.registryId || r.name)}-${i}`;
+    slugs.add(slug);
+
+    const unstable = !!(last && inp.unstable?.has(k) && last.run === latest?.run);
+    out.push({
+      slug,
+      name: r.name,
+      registryId: r.registryId,
+      url: r.url,
+      transport: r.transport,
+      tracking: history.length ? "daily" : "once",
+      lastScanned,
+      lastStatus,
+      ...(lastStatusDetail ? { lastStatusDetail } : {}),
+      lastOk,
+      ...authFrom(lastStatus, lastStatusDetail, lastOk, lastScanned),
+      ...(lastVersion ? { serverVersion: lastVersion } : {}),
+      ...facts,
+      recent: history.length ? recentChanges(snaps, latestScan, days) : null,
+      ...(unstable ? { unstable } : {}),
+    });
+  }
+  out.sort((a, b) => a.slug.localeCompare(b.slug));
+  return {
+    generated: inp.generated ?? new Date().toISOString(),
+    latestRun: latest?.run ?? inp.baselineDate,
+    latestScan,
+    baselineScan: inp.baselineDate,
+    methodUrl: METHOD_URL,
+    servers: out,
+  };
+}
