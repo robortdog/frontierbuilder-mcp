@@ -55,6 +55,16 @@ export interface ServerFacts {
   recent: RecentChanges | null;
   /** Tool list differed between two back-to-back calls in the latest daily run. */
   unstable?: boolean;
+  /**
+   * What we kept of the latest successful tools/list: "full" = the whole list is stored as
+   * drift-data objects/<toolsSha>.json.gz; "names" = only tool names (2026-12-19 sample metrics);
+   * "none" = tools/list never answered. Optional: indexes built before 2026-12-27 lack it.
+   */
+  snapshot?: "full" | "names" | "none";
+  /** Tool names from the latest successful tools/list, sorted. */
+  toolNames?: string[];
+  /** sha256 (hex) of the canonical JSON of the latest stored tool list (snapshot "full" only). */
+  toolsSha?: string;
 }
 
 export interface ServersIndex {

@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["check_mcp_server", "check_tool", "check_tool_description", "list_categories", "search_radar", "upcoming_deadlines"].sort();
+const TOOLS = ["check_mcp_server", "check_tool", "check_tool_description", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
 
 let proc: ChildProcess | undefined;
 let logs = "";
@@ -171,6 +171,15 @@ describe("official MCP client over Streamable HTTP", () => {
     expect(textOf(res)).toMatch(/^\d+ patterns found\.$/m);
     expect(res.structuredContent.hits.map((h: any) => h.rule)).toEqual(expect.arrayContaining(["hidden_instruction_tag", "call_this_first"]));
     expect(textOf(res).endsWith(ATTRIBUTION)).toBe(true);
+  });
+
+  it("verify_tool_list says when we have no tool list, and when a server is not tracked", async () => {
+    const none: any = await client.callTool({ name: "verify_tool_list", arguments: { server: "mcp.stripe.com", tools: ["create_customer"] } });
+    expect(none.structuredContent).toMatchObject({ found: true, status: "unknown", basis: "none" });
+    expect(textOf(none)).toContain("We have no tool list for this server");
+    expect(textOf(none).endsWith(ATTRIBUTION)).toBe(true);
+    const miss: any = await client.callTool({ name: "verify_tool_list", arguments: { server: "zzqx-no-such-server.example/mcp", tools: ["x"] } });
+    expect(miss.structuredContent.status).toBe("not_tracked");
   });
 
   it("check_tool without a name explains exactly what to pass", async () => {

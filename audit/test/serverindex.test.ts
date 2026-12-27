@@ -122,6 +122,15 @@ describe("buildServerIndex", () => {
     expect(d).toMatchObject({ lastStatus: "unreachable", auth: "unknown", authEvidence: "not determined (server never answered)" });
   });
 
+  it("keeps tool names and says how much of the tool list is stored", () => {
+    expect(by(A)).toMatchObject({ snapshot: "full", toolsSha: "h2", toolNames: ["a", "c", "delete_c"] });
+    expect(by(B)).toMatchObject({ snapshot: "full", toolsSha: "h1", toolNames: ["a", "b"] });
+    const once = buildServerIndex({ baselineDate: "2026-12-19", baseline: [okRec(A, ["z", "y"])], runs: [], tools: () => [] }).servers[0];
+    expect(once).toMatchObject({ snapshot: "names", toolNames: ["y", "z"] });
+    expect(once.toolsSha).toBeUndefined();
+    expect(by("https://c.example.com/mcp")).toMatchObject({ snapshot: "none", toolNames: [] });
+  });
+
   it("gives unique slugs", () => {
     expect(new Set(idx.servers.map((s) => s.slug)).size).toBe(idx.servers.length);
   });
