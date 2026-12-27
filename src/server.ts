@@ -27,6 +27,21 @@ import {
   descriptionCheckOut,
   formatDescriptionCheck,
 } from "./describecheck";
+import {
+  DEFAULT_ALT_LIMIT,
+  MAX_ALT_LIMIT,
+  SERVER_BASIS,
+  TOOL_BASIS,
+  alternativesOutput,
+  emptyAlternatives,
+  formatAlternativesNotFound,
+  formatServerAlternatives,
+  formatToolAlternatives,
+  serverSideOut,
+  similarServers,
+  similarTools,
+  toolSideOut,
+} from "./alternatives";
 import { brandLabels, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
@@ -63,7 +78,7 @@ import {
 
 // Must equal `name` / `version` in server.json (MCP Registry) and the Server Card; test/card.test.ts enforces it.
 export const SERVER_NAME = "io.github.robortdog/frontierbuilder-radar";
-export const SERVER_VERSION = "0.1.1";
+export const SERVER_VERSION = "0.2.0";
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -114,6 +129,13 @@ export const TOOL_DESCRIPTIONS = {
     "`server` is required (name, MCP Registry name or URL; fuzzy). Send `tools` (names as strings, or objects with name and optionally description, inputSchema, annotations, title, outputSchema; " +
     `up to ${MAX_TOOLS}) and/or \`tools_sha256\`: sha256 hex of the canonical JSON of your tools/list (tools sorted by name, only name/title/description/inputSchema/outputSchema/annotations, object keys sorted, no whitespace). ` +
     "Only the fields you send are compared. The reply says clearly when we have no full snapshot for the server or do not track it.",
+  alternatives:
+    "Use this when an MCP server or AI tool looks unsuitable (auth, write/delete-type tools, recent changes, pitfalls, a deadline) and you want comparable options: " +
+    "for an MCP server, returns other servers Frontier Builder tracks that look like the same kind (shared distinctive tool-name and name keywords), with their scan facts side by side — " +
+    "auth seen, tool count, write/delete-type tools, rule hits, recent changes, upcoming deadlines; for an AI tool, other products in the same radar category with pitfalls and deadlines. " +
+    'Example call: alternatives({"server_or_tool": "https://mcp.example.com/mcp", "limit": 3}). ' +
+    `\`server_or_tool\` is required (server name/URL or AI tool name; fuzzy). Optional \`kind\` ("mcp_server" or "ai_tool") when a name is ambiguous; \`limit\` 1-${MAX_ALT_LIMIT}, default ${DEFAULT_ALT_LIMIT}. ` +
+    "Similar by our data, not endorsements. Returns nothing rather than weak matches.",
   list_categories:
     "Use this to discover the valid `category` values for search_radar; returns each category with its number of tracked tools. " +
     "Takes no arguments. Example call: list_categories({}).",
@@ -218,6 +240,26 @@ const verifyInput = {
   },
 } as unknown as typeof verifyLenient;
 
+export const ALTERNATIVES_MISSING =
+  'alternatives needs the `server_or_tool` argument: an MCP server name or URL, or an AI tool name, e.g. {"server_or_tool": "https://mcp.example.com/mcp"} or {"server_or_tool": "Cursor", "kind": "ai_tool"}.';
+
+const altAdvertised = z.object({
+  server_or_tool: z
+    .string()
+    .min(1)
+    .max(300)
+    .describe('Required. MCP server name, MCP Registry name or URL, or an AI tool name, e.g. "https://mcp.example.com/mcp" or "Claude Code". Fuzzy-matched.'),
+  kind: z.enum(["mcp_server", "ai_tool"]).optional().describe('Optional. Force "mcp_server" or "ai_tool" when a name could be either.'),
+  limit: z.number().int().min(1).max(MAX_ALT_LIMIT).optional().describe(`Optional. Max alternatives, 1-${MAX_ALT_LIMIT}; default ${DEFAULT_ALT_LIMIT}.`),
+});
+const altLenient = z.object({ server_or_tool: z.unknown().optional(), kind: z.unknown().optional(), limit: z.unknown().optional() });
+const altInput = {
+  "~standard": {
+    ...altAdvertised["~standard"],
+    validate: (v: unknown) => altLenient["~standard"].validate(v),
+  },
+} as unknown as typeof altLenient;
+
 /** Structured usage log: one JSON line per tool call, queryable in Workers Logs. */
 function logToolCall(tool: string, fields: Record<string, unknown>) {
   console.log(JSON.stringify({ event: "tool_call", tool, ...fields }));
@@ -285,7 +327,7 @@ export function createServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). After connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. Call check_tool_description on a tool description to find known injection-style text patterns. Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
+        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). After connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. Call alternatives for similar tracked servers or tools (similar by our data, not endorsements). Call check_tool_description on a tool description to find known injection-style text patterns. Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
     },
   );
 
@@ -565,6 +607,93 @@ export function createServer(
         return {
           content: [{ type: "text" as const, text: formatVerify(query, facts, r, index.methodUrl, match.score) }],
           structuredContent: verifyOut(query, facts, match.score, r, index.methodUrl, dataDate, source),
+        };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
+  );
+
+  server.registerTool(
+    "alternatives",
+    {
+      title: "Similar tracked MCP servers or AI tools",
+      description: TOOL_DESCRIPTIONS.alternatives,
+      inputSchema: altInput,
+      outputSchema: alternativesOutput,
+      annotations: { title: "Similar tracked MCP servers or AI tools", ...READ_ONLY },
+    },
+    counted(
+      counter,
+      "alternatives",
+      async (args: { server_or_tool?: unknown; kind?: unknown; limit?: unknown }) => {
+        const t0 = Date.now();
+        const query = typeof args.server_or_tool === "string" ? args.server_or_tool.trim().slice(0, 300) : "";
+        const kind = args.kind === "mcp_server" || args.kind === "ai_tool" ? args.kind : undefined;
+        const badKind = args.kind !== undefined && !kind;
+        const limitOk = args.limit === undefined || (Number.isInteger(args.limit) && (args.limit as number) >= 1 && (args.limit as number) <= MAX_ALT_LIMIT);
+        if (!query || badKind || !limitOk) {
+          logToolCall("alternatives", { query: clip(query) ?? null, error: !query ? "missing_query" : badKind ? "bad_kind" : "bad_limit", ms: Date.now() - t0 });
+          const detail = badKind ? ' `kind` must be "mcp_server" or "ai_tool".' : !limitOk ? ` \`limit\` must be an integer from 1 to ${MAX_ALT_LIMIT}.` : "";
+          return { content: [{ type: "text" as const, text: ALTERNATIVES_MISSING + detail }], isError: true };
+        }
+        const limit = (args.limit as number | undefined) ?? DEFAULT_ALT_LIMIT;
+        const [{ index, source: serversSource }, { records, source: radarSource }, { file }] = await Promise.all([
+          loadServers(serversUrl),
+          loadRadar(radarUrl),
+          loadDeadlines(deadlinesUrl, now()),
+        ]);
+        const today = utcToday(now());
+        const sMatch = kind === "ai_tool" ? null : findServer(index.servers, query);
+        const tMatch = kind === "mcp_server" ? null : findBestMatch(records, query);
+        const useServer = !!sMatch && (!tMatch || sMatch.score > tMatch.score);
+
+        if (useServer && sMatch) {
+          // A live index built before toolNames existed: use the bundled copies for keywords.
+          const idx = index.servers.some((x) => x.toolNames !== undefined) ? index : bundledServers();
+          const target: ServerFacts = idx.servers.find((x) => x.slug === sMatch.server.slug) ?? sMatch.server;
+          const alts = similarServers(idx, target, limit);
+          const dl = (x: ServerFacts) => deadlinesForServer(file.entries, brandLabels(x), today);
+          logToolCall("alternatives", { query: clip(query), kind: "mcp_server", matched: target.slug, results: alts.length, ms: Date.now() - t0 });
+          return {
+            content: [{ type: "text" as const, text: formatServerAlternatives(query, target, alts, dl, idx, sMatch.score) }],
+            structuredContent: {
+              ...emptyAlternatives(query, idx.latestScan, serversSource),
+              kind: "mcp_server" as const,
+              match_confidence: Math.round(sMatch.score * 100) / 100,
+              basis: SERVER_BASIS,
+              target_server: serverSideOut(target, dl(target)),
+              server_alternatives: alts.map((a) => ({
+                ...serverSideOut(a.server, dl(a.server)),
+                similarity: Math.round(a.score * 100) / 100,
+                shared_keywords: a.shared,
+              })),
+              count: alts.length,
+            },
+          };
+        }
+        if (tMatch) {
+          const alts = similarTools(records, tMatch.record, limit);
+          const dl = (r: typeof tMatch.record) => deadlinesForTool(file.entries, r.name, today);
+          const dataDate = radarDataDate(records);
+          logToolCall("alternatives", { query: clip(query), kind: "ai_tool", matched: tMatch.record.name, results: alts.length, ms: Date.now() - t0 });
+          return {
+            content: [{ type: "text" as const, text: formatToolAlternatives(query, tMatch.record, alts, dl, dataDate, tMatch.score) }],
+            structuredContent: {
+              ...emptyAlternatives(query, dataDate, radarSource),
+              kind: "ai_tool" as const,
+              match_confidence: Math.round(tMatch.score * 100) / 100,
+              basis: TOOL_BASIS,
+              target_tool: toolSideOut(tMatch.record, dl(tMatch.record)),
+              tool_alternatives: alts.map((r) => toolSideOut(r, dl(r))),
+              count: alts.length,
+            },
+          };
+        }
+        logToolCall("alternatives", { query: clip(query), kind: kind ?? null, matched: null, ms: Date.now() - t0 });
+        return {
+          content: [{ type: "text" as const, text: formatAlternativesNotFound(query) }],
+          structuredContent: emptyAlternatives(query, index.latestScan, serversSource),
+          [NOT_FOUND]: true,
         };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),

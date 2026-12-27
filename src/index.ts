@@ -47,7 +47,7 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
     name: SERVER_NAME,
     version: SERVER_VERSION,
     description:
-      "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas — and before connecting to a remote MCP server — our own scan facts (auth seen, write/delete-type tools, recent tool changes).",
+      "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas — and before connecting to a remote MCP server — our own scan facts (auth seen, write/delete-type tools, recent tool changes); after connecting, verify the tool list against our latest scan; check a tool description for known injection-style text patterns; see similar tracked servers or tools; and get upcoming announced deadlines (retirements, shutdowns, auth and pricing changes). Every tool returns structuredContent with a published outputSchema.",
     mcp_endpoint: `${origin}/mcp`,
     server_card: `${origin}${SERVER_CARD_PATH}`,
     transport: "streamable-http (stateless)",
