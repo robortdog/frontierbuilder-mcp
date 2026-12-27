@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-27T00:33:58.689Z",
+  "registryFetchedAt": "2026-12-26T14:29:09.277Z",
+  "latest": 106893,
+  "declares": 25648,
+  "moneyDeclares": 2150,
+  "scoped": 1113,
+  "all": {
+    "n": 1113,
+    "method": {
+      "static": 921,
+      "oauth_or_static": 126,
+      "unclear": 49,
+      "oauth_only": 17
+    },
+    "methodAdj": {
+      "static": 938,
+      "oauth": 143,
+      "unclear": 14,
+      "other_not_a_key": 18
+    },
+    "evidence": {
+      "text": 140,
+      "probe": 3
+    },
+    "scopedTerm": {
+      "agent api key": 117,
+      "scope": 367,
+      "scoped": 309,
+      "agent key": 204,
+      "read-only key": 31,
+      "restricted": 10,
+      "rk_live": 19,
+      "read only key": 5,
+      "rk_test": 2,
+      "only the permissions": 1,
+      "least-privilege": 16,
+      "fine-grained": 21,
+      "limited access": 4,
+      "read-only token": 3,
+      "read-only api key": 2,
+      "per-agent key": 1,
+      "least privilege": 1
+    }
+  },
+  "payment": {
+    "n": 102,
+    "method": {
+      "static": 85,
+      "oauth_or_static": 13,
+      "unclear": 4
+    },
+    "methodAdj": {
+      "static": 87,
+      "oauth": 13,
+      "other_not_a_key": 2
+    },
+    "evidence": {
+      "text": 13
+    },
+    "scopedTerm": {
+      "agent api key": 17,
+      "agent key": 32,
+      "scoped": 31,
+      "scope": 12,
+      "rk_live": 2,
+      "read-only key": 5,
+      "restricted": 2,
+      "least-privilege": 1
+    }
+  },
+  "nonPayment": {
+    "n": 1011,
+    "method": {
+      "static": 836,
+      "oauth_or_static": 113,
+      "unclear": 45,
+      "oauth_only": 17
+    },
+    "methodAdj": {
+      "static": 851,
+      "oauth": 130,
+      "unclear": 14,
+      "other_not_a_key": 16
+    },
+    "evidence": {
+      "text": 127,
+      "probe": 3
+    },
+    "scopedTerm": {
+      "agent api key": 100,
+      "scope": 355,
+      "scoped": 278,
+      "agent key": 172,
+      "read-only key": 26,
+      "restricted": 8,
+      "rk_live": 17,
+      "read only key": 5,
+      "rk_test": 2,
+      "only the permissions": 1,
+      "least-privilege": 15,
+      "fine-grained": 21,
+      "limited access": 4,
+      "read-only token": 3,
+      "read-only api key": 2,
+      "per-agent key": 1,
+      "least privilege": 1
+    }
+  },
+  "strict": {
+    "n": 488,
+    "method": {
+      "static": 421,
+      "oauth_or_static": 56,
+      "unclear": 11
+    },
+    "methodAdj": {
+      "static": 426,
+      "oauth": 56,
+      "unclear": 2,
+      "other_not_a_key": 4
+    },
+    "evidence": {
+      "text": 56
+    },
+    "scopedTerm": {
+      "agent api key": 117,
+      "scope": 5,
+      "agent key": 204,
+      "scoped": 75,
+      "read-only key": 31,
+      "rk_live": 19,
+      "read only key": 5,
+      "rk_test": 2,
+      "only the permissions": 1,
+      "least-privilege": 16,
+      "read-only token": 3,
+      "read-only api key": 2,
+      "per-agent key": 1,
+      "restricted": 2,
+      "least privilege": 1,
+      "fine-grained": 4
+    }
+  },
+  "sampleOverlap": {
+    "inSample": 10,
+    "probeOauth": 3
+  }
+}
