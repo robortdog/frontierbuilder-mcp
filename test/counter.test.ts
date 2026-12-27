@@ -71,7 +71,7 @@ describe("server counts each tool call once", () => {
   beforeAll(async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const [clientT, serverT] = InMemoryTransport.createLinkedPair();
-    await createServer("http://127.0.0.1:9/radar.json", ds).connect(serverT);
+    await createServer("http://127.0.0.1:9/radar.json", ds, "http://127.0.0.1:9/servers.json").connect(serverT);
     client = new Client({ name: "counter-test", version: "0.0.0" });
     await client.connect(clientT);
   });
@@ -94,6 +94,27 @@ describe("server counts each tool call once", () => {
       ["check_tool", "not_found"],
       ["check_tool", "error"],
     ]);
+  });
+
+  it("check_mcp_server: ok, not tracked as not_found, missing server as error; no query text counted", async () => {
+    await client.callTool({ name: "check_mcp_server", arguments: { server: "https://mcp.stripe.com" } });
+    await client.callTool({ name: "check_mcp_server", arguments: { server: "zzqx-secret-server.example/mcp" } });
+    await client.callTool({ name: "check_mcp_server", arguments: {} });
+    expect(outcomes()).toEqual([
+      ["check_mcp_server", "ok"],
+      ["check_mcp_server", "not_found"],
+      ["check_mcp_server", "error"],
+    ]);
+    const counted = JSON.stringify(ds.points);
+    expect(counted).not.toContain("stripe");
+    expect(counted).not.toContain("secret");
+    for (const p of ds.points) expect(p).toEqual({ blobs: [p.blobs![0], p.blobs![1]], doubles: [1], indexes: ["check_mcp_server"] });
+  });
+
+  it("check_mcp_server does not leak the internal not_found marker", async () => {
+    const res = await client.callTool({ name: "check_mcp_server", arguments: { server: "zzqx-secret-server.example/mcp" } });
+    expect(Object.getOwnPropertySymbols(res)).toHaveLength(0);
+    expect(JSON.stringify(res)).not.toContain("not_found");
   });
 
   it("search_radar and list_categories: ok", async () => {

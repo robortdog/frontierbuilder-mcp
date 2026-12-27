@@ -14,9 +14,11 @@
  *   prepare   --data D --out <dir>      rebuild the previous run as a drift-scan dir (meta.json, records.jsonl, snapshots.jsonl)
  *   confirm   --data D --scan S --out <unstable.json>   re-probe servers whose hash changed; list ones that disagree
  *   publish   --data D --scan S --report R [--unstable U] [--run-url URL]   write objects/index/reports/latest, alerts
+ *   servers   --data D --baseline <2026-12-19 results.json> [--out F]   write latest/servers.json (per-server facts for
+ *             check_mcp_server and the /mcp/servers/ pages), built from index/*.json + objects + the baseline sample
  */
-import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile, copyFile, readdir } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -26,6 +28,7 @@ import { probe } from "../src/probe.ts";
 import { hostPool, readJsonl } from "../src/pool.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
+import { buildServerIndex, type DailyIndex } from "../src/serverindex.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const need = (n: string) => { const v = arg(n); if (!v) throw new Error(`--${n} is required`); return v; };
@@ -278,7 +281,33 @@ async function publish() {
   log(`publish ${run}: ${JSON.stringify(h)}; alerts=${alerts.length}`);
 }
 
-const cmds: Record<string, () => Promise<void>> = { bootstrap, prepare, confirm, publish };
+async function servers() {
+  const data = need("data"), baselinePath = need("baseline");
+  const out = arg("out") ?? join(data, "latest", "servers.json");
+  const base = JSON.parse(await readFile(baselinePath, "utf8")) as { meta: { date: string }; servers: ServerRecord[] };
+  const runs: DailyIndex[] = [];
+  for (const f of (await readdir(join(data, "index"))).sort()) {
+    if (f === "latest.json" || !f.endsWith(".json")) continue;
+    runs.push(JSON.parse(await readFile(join(data, "index", f), "utf8")));
+  }
+  const metaPath = join(data, "latest", "meta.json");
+  const meta = existsSync(metaPath) ? JSON.parse(await readFile(metaPath, "utf8")) as { run?: string; unstable?: { url: string }[] } : {};
+  const latestRun = runs.map((r) => r.run).sort().pop();
+  const unstable = new Set(meta.run === latestRun ? (meta.unstable ?? []).map((u) => normalizeUrl(u.url)) : []);
+  const idx = buildServerIndex({
+    baselineDate: base.meta.date,
+    baseline: base.servers,
+    runs,
+    tools: (h) => JSON.parse(gunzipSync(readFileSync(join(data, "objects", `${h}.json.gz`))).toString("utf8")) as McpTool[],
+    unstable,
+  });
+  await mkdir(join(out, ".."), { recursive: true });
+  await writeFile(out, JSON.stringify(idx));
+  const okCount = idx.servers.filter((s) => s.lastOk).length;
+  log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan) -> ${out}`);
+}
+
+const cmds: Record<string, () => Promise<void>> = { bootstrap, prepare, confirm, publish, servers };
 const cmd = process.argv[2];
 if (!cmds[cmd]) { console.error(`usage: daily.ts <${Object.keys(cmds).join("|")}> ...`); process.exit(2); }
 cmds[cmd]().catch((e) => { console.error(e); process.exit(1); });

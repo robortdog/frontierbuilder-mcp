@@ -1,5 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { DEFAULT_RADAR_URL, loadRadar } from "./data";
+import { DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -7,6 +7,7 @@ export interface Env {
   RADAR_URL?: string;
   /** Workers Analytics Engine dataset for per-tool call counts (counts only). */
   CALLS?: AnalyticsEngineDataset;
+  SERVERS_URL?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -23,25 +24,26 @@ function withCors(res: Response): Response {
   return out;
 }
 
-// Handlers are keyed by radar URL so the env var can differ between dev and prod.
+// Handlers are keyed by data URLs so the env vars can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string, counter?: AnalyticsEngineDataset) {
-  let h = handlers.get(radarUrl);
+function getHandler(radarUrl: string, serversUrl: string, counter?: AnalyticsEngineDataset) {
+  const key = `${radarUrl} ${serversUrl}`;
+  let h = handlers.get(key);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl, counter));
-    handlers.set(radarUrl, h);
+    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl));
+    handlers.set(key, h);
   }
   return h;
 }
 
-async function describe(request: Request, radarUrl: string): Promise<Response> {
+async function describe(request: Request, radarUrl: string, serversUrl: string): Promise<Response> {
   const origin = new URL(request.url).origin;
   const { records, source } = await loadRadar(radarUrl);
   const body = {
     name: SERVER_NAME,
     version: SERVER_VERSION,
     description:
-      "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas.",
+      "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas — and before connecting to a remote MCP server — our own scan facts (auth seen, write/delete-type tools, recent tool changes).",
     mcp_endpoint: `${origin}/mcp`,
     transport: "streamable-http (stateless)",
     auth: "none (public, read-only)",
@@ -51,6 +53,10 @@ async function describe(request: Request, radarUrl: string): Promise<Response> {
       loaded_from: source,
       records: records.length,
       refresh: "fetched per request through Cloudflare cache (~5 min); bundled snapshot used if the fetch fails",
+      mcp_servers: {
+        url: serversUrl,
+        refresh: "generated daily by the MCP drift radar; cached ~5 min; bundled snapshot used if the fetch fails",
+      },
     },
     connect: {
       claude_code: `claude mcp add --transport http frontierbuilder ${origin}/mcp`,
@@ -69,15 +75,16 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const radarUrl = env.RADAR_URL || DEFAULT_RADAR_URL;
+    const serversUrl = env.SERVERS_URL || DEFAULT_SERVERS_URL;
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return withCors(await getHandler(radarUrl, env.CALLS).fetch(request));
+      return withCors(await getHandler(radarUrl, serversUrl, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
-      return withCors(await describe(request, radarUrl));
+      return withCors(await describe(request, radarUrl, serversUrl));
     }
     return withCors(
       new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp` }), {

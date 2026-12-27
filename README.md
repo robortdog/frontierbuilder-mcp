@@ -6,6 +6,7 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 
 - Runtime: Cloudflare Workers (Free plan OK), stateless Streamable HTTP at `/mcp`, no Durable Objects, no auth. Built on the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server` `createMcpHandler`). It serves MCP `2026-07-28` and 2025-era clients (stateless fallback) on the same endpoint.
 - Data: fetches `https://frontierbuilder.ai/data/radar.json` per request through Cloudflare's cache (`cacheTtl` 300s). Falls back to the bundled `src/snapshot.json` if the fetch fails. Records with `status: "example"` are ignored.
+- Per-server MCP data (`check_mcp_server`): `latest/servers.json` on the `drift-data` branch, rebuilt daily by the drift radar workflow (`audit/scripts/daily.ts servers`) from the daily hash indexes, the stored tool lists and the 2026-12-19 sample. Same 300s cache; falls back to the bundled `src/servers-snapshot.json` (refresh with `npm run servers:snapshot` after extracting `drift-data` into `audit/.cache/drift-data`).
 - `GET /` returns a JSON description: endpoint, tools, live record count, how to connect.
 
 运行在 Cloudflare Workers 免费套餐上，`/mcp` 为无状态 Streamable HTTP，不用 Durable Objects，无鉴权。数据按请求拉取并经 Cloudflare 缓存 5 分钟，拉取失败时回退到打包的快照。`status` 为 `example` 的记录会被忽略。
@@ -17,6 +18,7 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 | `search_radar` | `query?`, `category?`, `limit?` (default 10, max 50) | Matching records (name, pitfalls, tool idea, category). Every query word must match. No query means newest first. |
 | `check_tool` | `name` (required, e.g. `{"name": "Cursor"}`) | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). A missing or empty `name` returns an error that says what to pass. |
 | `list_categories` | none | Categories with counts. |
+| `check_mcp_server` | `server` (required: name, MCP Registry name or endpoint URL, e.g. `{"server": "https://mcp.stripe.com"}`) | Facts from our own read-only scans of 1,000 registry servers (no scores): name + URL, last scan date and result, auth seen (`none` / `unknown`; the scanner does not record API key vs OAuth), tool count, write- and destructive/delete-type tool names, suspicious-text rule ids, tools added/removed and server version change over about 7 days. Ends with the scan date, the method link and the source line. Unmatched queries get a plain "not tracked" reply. |
 
 All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`. Every result ends with `Source: Frontier Builder — https://frontierbuilder.ai`.
 

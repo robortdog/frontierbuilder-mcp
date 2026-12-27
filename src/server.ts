@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { countCall, type CallOutcome, type DataPointWriter } from "./counter";
-import { loadRadar } from "./data";
+import { loadRadar, loadServers } from "./data";
+import { findServer, formatServerCheck } from "./servers";
 import {
   DEFAULT_LIMIT,
   MAX_LIMIT,
@@ -36,6 +37,13 @@ export const TOOL_DESCRIPTIONS = {
     'Example call: check_tool({"name": "Cursor"}). ' +
     "`name` is required: the AI tool or product name. Matching is fuzzy (case, spacing, typos and domains like \"cursor.com\" are tolerated); " +
     "the reply says clearly when the tool is not tracked yet.",
+  check_mcp_server:
+    "Use this before connecting to or calling a specific remote MCP server: returns what Frontier Builder's own read-only scanner observed for it — " +
+    "server name and URL, last scan date, auth seen (none / unknown), tool count, write- and delete-type tool names, suspicious-text rule hits, " +
+    "and tools added/removed and server version change over about the last 7 days. Facts only, no scores. " +
+    'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
+    "`server` is required: a server name, MCP Registry name (e.g. \"io.github.org/repo\") or endpoint URL; matching is fuzzy. " +
+    "The reply says clearly when a server is not tracked. For AI tools and products (not MCP servers), use check_tool.",
   list_categories:
     "Use this to discover the valid `category` values for search_radar; returns each category with its number of tracked tools. " +
     "Takes no arguments. Example call: list_categories({}).",
@@ -64,6 +72,25 @@ const checkToolInput = {
     validate: (v: unknown) => checkToolLenient["~standard"].validate(v),
   },
 } as unknown as typeof checkToolLenient;
+
+export const CHECK_MCP_SERVER_MISSING =
+  'check_mcp_server needs the `server` argument: an MCP server name, MCP Registry name or endpoint URL, e.g. {"server": "https://mcp.example.com/mcp"} or {"server": "io.github.org/repo"}. ' +
+  "Matching is fuzzy, so an approximate name is fine.";
+
+const checkServerAdvertised = z.object({
+  server: z
+    .string()
+    .min(1)
+    .max(300)
+    .describe('Required. MCP server name, MCP Registry name (e.g. "io.github.org/repo") or endpoint URL (e.g. "https://mcp.example.com/mcp"). Fuzzy-matched.'),
+});
+const checkServerLenient = z.object({ server: z.unknown().optional() });
+const checkServerInput = {
+  "~standard": {
+    ...checkServerAdvertised["~standard"],
+    validate: (v: unknown) => checkServerLenient["~standard"].validate(v),
+  },
+} as unknown as typeof checkServerLenient;
 
 /** Structured usage log: one JSON line per tool call, queryable in Workers Logs. */
 function logToolCall(tool: string, fields: Record<string, unknown>) {
@@ -98,12 +125,12 @@ function counted<A, R extends object>(
 
 const NOT_FOUND = Symbol("not_found");
 
-export function createServer(radarUrl?: string, counter?: DataPointWriter): McpServer {
+export function createServer(radarUrl?: string, counter?: DataPointWriter, serversUrl?: string): McpServer {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
+        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
     },
   );
 
@@ -181,6 +208,40 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter): McpS
           ms: Date.now() - t0,
         });
         return { content: [{ type: "text" as const, text: formatCheck(name, match) }], [NOT_FOUND]: !match };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
+  );
+
+  server.registerTool(
+    "check_mcp_server",
+    {
+      title: "Check an MCP server's scan facts",
+      description: TOOL_DESCRIPTIONS.check_mcp_server,
+      inputSchema: checkServerInput,
+      annotations: { title: "Check an MCP server's scan facts", ...READ_ONLY },
+    },
+    counted(
+      counter,
+      "check_mcp_server",
+      async (args: { server?: unknown }) => {
+        const t0 = Date.now();
+        const query = typeof args.server === "string" ? args.server.trim().slice(0, 300) : "";
+        if (!query) {
+          logToolCall("check_mcp_server", { server: null, error: "missing_server", ms: Date.now() - t0 });
+          return { content: [{ type: "text" as const, text: CHECK_MCP_SERVER_MISSING }], isError: true };
+        }
+        const { index, source } = await loadServers(serversUrl);
+        const match = findServer(index.servers, query);
+        logToolCall("check_mcp_server", {
+          server: clip(query),
+          matched: match?.server.slug ?? null,
+          score: match ? Math.round(match.score * 100) / 100 : null,
+          data: source,
+          ms: Date.now() - t0,
+        });
+        // "not tracked" replies count as not_found.
+        return { content: [{ type: "text" as const, text: formatServerCheck(query, index, match) }], [NOT_FOUND]: !match };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
     ),
