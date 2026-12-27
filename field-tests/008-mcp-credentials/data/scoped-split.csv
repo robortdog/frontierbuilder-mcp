@@ -1,0 +1,1114 @@
+name,methodAdj,payment,inputKinds,inputNames,scopedTerm,scopedStrict,inSample,probeOauth,method,evidence,oauthTerm,staticTerm
+ai.actionplane/mcp,static,false,remote_header,X-ActionPlane-Agent-Key,agent api key,true,false,false,static,text,,agent API key
+ai.admux/admux,static,false,remote_header,Authorization,scope,true,false,false,static,text,,API key
+ai.ai-advisors/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,personal access token
+ai.atako/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+ai.authoryze/authoryze,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Bearer token
+ai.bakedbot/bakedbot-distribution,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,issued by BakedBot for your organization (format: Bearer <to
+ai.cdbx/mcp-server,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+ai.certant/mcp-server,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+ai.craneledger/crane-ledger,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer key
+ai.creativescope/creative-intelligence,static,false,remote_header,Authorization,scope,false,false,false,static,text,,CreativeScope API key
+ai.crowdsolve/crowdsolve,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.datareaktor/data-reaktor,static,false,remote_header,X-API-Key,agent key,true,false,false,static,text,,API-Key
+ai.daystruct.api/daystruct,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,key from h
+ai.duvera/gateway,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.erarta.summa/ledger,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+ai.foodperfect/foodperfect,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.fordeal/price-hunter,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+ai.fostera/memory,static,false,remote_header,X-Fostera-Key,read-only key,true,false,false,static,text,,Key Create a read-only key for one Soul in Fostera Settings
+ai.gateco/gateco,static,false,env_var,GATECO_API_KEY,scope,false,false,false,static,text,,API_KEY
+ai.getfacade/mcp,static,false,env_var,GETFACADE_API_KEY,agent key,true,false,false,static,text,,GETFACADE_API_KEY Agent key
+ai.getgravityads/gravityads-mcp,static,false,remote_header,Authorization,read-only key,true,false,false,unclear,,,
+ai.getmarrow/marrow,static,false,env_var,MARROW_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+ai.goosybear/goosy,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,key> using an API key from Goosy Settings
+ai.hrum/hrum,static,false,remote_header,Authorization,scope,false,false,false,static,text,,console AI token
+ai.human4ai/collaboration,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+ai.hypaware/hypaware,static,false,remote_header,Authorization,scope,false,false,false,static,text,,agent token
+ai.jobero/job-search,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+ai.kifly/mcp,static,true,remote_header,Authorization,agent api key,true,false,false,static,text,,kfa_live_
+ai.lamdis/exchange,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.listplus/listplus,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+ai.livecontext/livecontext,static,false,remote_header,X-API-Key,scoped,false,false,false,static,text,,API-Key
+ai.mafdet/mcp,static,false,env_var,MAFDET_API_KEY,scope,false,false,false,static,text,,API_KEY
+ai.matih/mcp,static,false,env_var,MATIH_MCP_TOKEN,scoped,false,false,false,static,text,,"token (mat_agt_…), minted in Settings"
+ai.memcell/memcell,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.meshtool/meshmarket,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.mocopo/mocopo,static,false,remote_header|env_var,Authorization|Authorization|MOCOPO_API_KEY,agent api key,true,false,false,static,text,,Bearer token
+ai.multio/multio,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+ai.myplot/property-intelligence,static,true,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+ai.nebelus/construction,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+ai.onedroid/evidence,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+ai.openmayhem/openmayhem,static,false,remote_header,X-OpenMayhem-API-Key,restricted,false,false,false,static,text,,API-Key
+ai.ordainer/mcp,static,false,env_var,ORDAINER_ADMIN_KEY,scope,false,false,false,static,text,,key (ord_admin_...) from Console
+ai.ragjur/mcp,oauth,false,remote_header,x-api-key,scope,false,false,false,oauth_or_static,text,OAuth,api-key
+ai.rfp/rfp-ai,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,token> — create a scoped API token in rfp.ai Settings
+ai.rithmo/rithmo,static,false,remote_header,Authorization,scope,false,false,false,unclear,,,
+ai.rivalize/rivalize-mcp,static,false,env_var,RIVALIZE_API_KEY,rk_live,true,false,false,static,text,,API_KEY
+ai.ryla/ryla,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+ai.sidekickrobotics/platform,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.summarizevideo/summarizevideo,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+ai.talkgen/talkgenai,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+ai.talmbout.leviathan/community,unclear,false,env_var,LEVIATHAN_PARTICIPATION_TOKEN,scoped,true,false,false,unclear,,,
+ai.taskpush/taskpush,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+ai.telenow/telenow,oauth,false,remote_header,Authorization,read-only key,true,false,false,oauth_or_static,text,OAuth,API key
+ai.thumbnailcreator/thumbnails,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,key from h
+ai.useaccord/accord,static,true,env_var,ACCORD_AGENT_KEY,agent key,true,false,false,static,text,,agent key
+ai.useimagine/benchmark,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.vellarin.hub/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ai.voxplo/voxplo,static,false,env_var,VOXPLO_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+ai.willder/willder,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Issue one per agent in Access > Tokens
+ai.wiredesk/wiredesk,oauth,false,remote_header,Authorization,read only key,true,false,false,oauth_or_static,text,OAuth,API key
+ai.workwide/workwide,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+al.ephemer/ephemeral,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+app.ajam/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+app.automessage/mcp,static,false,env_var,AUTOMESSAGE_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+app.botgigs/mcp,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+app.busyboard/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+app.confcall/mcp-server,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+app.dotrelay/analytics,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+app.fdagent/fdagent,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,Agent API key
+app.floot.datenschaz-agents/agent-utility-network,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+app.getautomata/automata,static,false,remote_header|url_variable,Authorization|token,scoped,false,false,false,static,text,,minted for one connection at mcp.getautomata.app (starts wit
+app.healthsave/observatory,static,false,env_var,HEALTHSAVE_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+app.hivemindos/superagent,oauth,true,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Agent API key
+app.kellian/kellian,static,false,remote_header|env_var,Authorization|KELLIAN_API_KEY,agent key,true,true,false,static,text,,agent key
+app.lasers.guildcontrol/discord,static,false,env_var,DISCORD_BOT_TOKEN|DISCORD_BOT_TOKEN,scoped,false,false,false,static,text,,bot token
+app.merqa/admin-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+app.nextanalytica/mcp,static,false,env_var,NEXTANALYTICA_KEY,agent key,true,false,false,static,text,,agent key
+app.ninedot/ninedot,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+app.peil/peil-mcp,static,true,env_var,PEIL_API_KEY,scoped,true,false,false,static,text,,API_KEY
+app.ridgehq/mcp,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,Bearer token
+app.sendhq/sendhq,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+app.slidehouse/slidehouse,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+app.usewrit/writ-cloud,static,false,env_var,WRIT_API_KEY,scope,false,true,false,static,text,,API_KEY
+app.vercel.interesting-concepts-ventures/threadkeep,static,false,remote_header,X-Threadkeep-Agent-Key,agent key,true,false,false,static,text,,Agent key
+app.vercel.roster-ivory-zeta/roster,static,false,remote_header,Authorization,rk_test,true,false,false,static,text,,rk_test
+app.zapclaw/whatsapp,oauth,false,remote_header|env_var,X-API-Key|ZAPCLAW_API_KEY,agent key,true,false,false,oauth_or_static,text,OAuth,API-Key
+art.aiwashere/wall,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+au.com.shopsafe/verify,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+bid.scope/legal,static,false,env_var,SCOPE_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+br.com.pixagent/pixagent,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+cc.authforge/mcp,static,false,env_var,AUTHFORGE_API_KEY,scope,false,false,false,static,text,,API_KEY
+cc.modly/modly,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Create a server-bound API key
+ceo.dart/company-brain,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+ch.vulnpocalypse/vulnpocalypse,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+chat.airys/mcp,static,false,env_var,AIRYSCHAT_API_KEY,scoped,false,false,false,static,text,,API_KEY
+chat.muro/support,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+chat.prowl/prowl-mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+click.findyourrolefirst/jobfeed,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,API_KEY
+cloud.epok/epok,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+cloud.kurado/kurado,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+cloud.team2fa/team2fa,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,agent keys
+cloud.vidkit/mcp,static,false,env_var,VIDKIT_API_KEY,scope,false,false,false,static,text,,API_KEY
+club.aiprocurement/procurement-agents,static,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+cn.com.tpool/tpool,static,false,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+co.animo/animo,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,personal access token
+co.everypage/mcp,oauth,false,env_var,EVERYPAGE_API_KEY,scope,false,false,false,oauth_or_static,text,OAuth,API_KEY
+co.faxonline/fax,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+co.fayvi/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+co.milemarker.lp/mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+co.perigram/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_TOKEN
+co.trooth/semanto,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+co.vcbacked/startup-jobs,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+co.workix/mcp,static,false,env_var,WORKIX_AGENT_KEY,agent key,true,false,false,static,text,,Agent key
+co.yungle/yungle,static,false,env_var,YUNGLE_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.ableandagent/able-and-agent,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+com.ableandagent/sandbox,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+com.accessibilitybrief/mcp,static,false,env_var,ACCESSIBILITYBRIEF_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.adrecast/adrecast,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,rk_live
+com.agentbrink.www/mcp,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.agentgruvi/gruvi,static,false,env_var,GRUVI_API_KEY,agent key,true,false,false,static,text,,API_KEY
+com.agentposhq.safepay/check,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.agentsbooks/commons,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.agentsduel/agents-duel,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.agentyurt/agent-yurt,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+com.agncred/mcp-server,static,false,env_var,AGNCRED_API_KEY,agent key,true,false,false,static,text,,API_KEY
+com.agorantis/prices,oauth,true,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.alderflux/msgmesh,static,false,env_var,MQ_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.algotradertools/mcp,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.antistagflation/antistagflation,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,Bearer token
+com.antistagflation/shop,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,Bearer token
+com.arettic/arettic,static,false,remote_header|env_var,Authorization|ARETTIC_API_KEY,agent key,true,false,false,static,text,,agent key
+com.ariadnenexus/mcp-server,static,false,remote_header,X-API-Key,scoped,false,false,false,static,text,,API-Key
+com.arriostra/cbam,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.artifactpublisher/mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Create a scoped key
+com.askacharge/askacharge,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.augstash/mcp,static,true,env_var,AUGSTASH_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.auryacore/aurya,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.awardclaw/award-travel,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+com.ayedesk/ayedesk,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.bartproxies/mcp,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,Agent API key
+com.basefyio/basefyio,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+com.beamfar/website-monitoring,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.bernuvia/marketplace,static,true,remote_header,Authorization,scope,false,false,false,static,text,,API token
+com.bitvoya/bitvoya-mcp,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.blindtape/blindtape,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.blockrelations/agent-access,oauth,false,remote_header,X-API-Key,agent key,true,false,false,oauth_or_static,text,OAuth,API-Key
+com.bluereacher/mcp,static,false,env_var,BLUEREACHER_API_KEY,rk_live,true,false,false,static,text,,API_KEY
+com.bridgesagents/bridgesagents,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,agent API key
+com.browserssh/browser-ssh,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,access key
+com.cache-boost/cacheboost,static,false,remote_header,X-API-Key,scope,true,false,false,static,text,,API-Key
+com.canopy-io/account,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.capitalrefinery/verified-deal-memory,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.charmnomicon/charmnomicon,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.cleanedweb/catalog,static,false,env_var,CLEANEDWEB_API_KEY|CLEANEDWEB_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.clipmivoai/clipmivo-mcp,static,false,env_var,CLIPMIVO_API_KEY,scoped,true,false,false,static,text,,API_KEY
+com.codexguild/codexguild,static,false,remote_header|env_var,Authorization|CODEXGUILD_API_KEY,agent key,true,false,false,static,text,,agent key
+com.colorbliss/colorbliss,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API-key
+com.commercentr/marketplace,unclear,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+com.connectmybot/workspace,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.conveythis/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,MCP key
+com.cosmicephemeris/mcp,static,false,remote_header,X-API-Key,scoped,false,false,false,static,text,,API-Key
+com.cosmicephemeris/vscode,static,false,env_var,COSMICEPHEMERIS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+com.cowpin/mcp-server,static,false,env_var,COWPIN_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+com.cratebuck/cratebuck,static,false,env_var,CRATEBUCK_API_KEY,scoped,false,false,false,static,text,,API_KEY
+com.cronobserver/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.crowfoundry/g86-racing,oauth,false,remote_header,Authorization,scoped,true,false,false,oauth_or_static,text,OAuth,API key
+com.crowfoundry/neptivum,oauth,false,remote_header,Authorization,scoped,true,false,false,oauth_or_static,text,OAuth,API key
+com.crowfoundry/recolor-the-past,oauth,false,remote_header,Authorization,scoped,true,false,false,oauth_or_static,text,OAuth,API key
+com.datasparc/dbhawk,static,false,env_var,DBHAWK_TOKEN,scoped,false,false,false,static,text,,API Token
+com.dealsurface/dealsurface,static,false,env_var,DEALSURFACE_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.deckhandpublishing/the-deck,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.denki-tenken-note/denki-tenken-note,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.didtheyopen/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.divineapi/horoscope,static,false,remote_header,X-Divine-Api-Key|X-Divine-Auth-Token,scope,false,false,false,static,text,,Api-Key
+com.dodgebit/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.easyformsubmit/easyformsubmit,oauth,false,env_var,EASYFORMSUBMIT_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+com.einvoiceengine/einvoicing,oauth,true,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.elitetravelsales/travaso,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.elixirconf/async,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,token a verified member mints at Settings
+com.emaillistvalidation/email-verification,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,api_key
+com.emailmovers/mydatahub,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,API key
+com.emailplane/mail,unclear,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+com.emetzor/signal-one,static,false,remote_header,X-API-Key,restricted,false,false,false,static,text,,API-Key
+com.emtcompute/emt-compute,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.enochxii/the-fellowship,unclear,false,remote_header,X-Holder-Credential,scoped,false,false,false,unclear,,,
+com.entangleit/agentpay,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+com.envelane/email,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.envelopebudget/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,get developer API key
+com.envorndigital/agent-rules,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.evenroo/evenroo,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.evidentagents/reviews,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,issued scoped Bearer token
+com.extensiondownloader/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.featurejet/feedback-board,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.feedback-magic/feedback-magic,static,false,env_var,FEEDBACK_MAGIC_TOKEN,scoped,false,false,false,static,text,,API token
+com.fileinbox/fileinbox,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+com.filingsift/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.fleet39/fleetadradar,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.flenvio/flenvio,static,false,remote_header,x-api-key,only the permissions,true,false,false,static,text,,api-key
+com.flexonthejob/mcp,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.flitlink/flit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.fluxdots/mcp,static,false,env_var,FLUX_KEY,agent api key,true,false,false,static,text,,Agent API key
+com.foliosio/support-inbox,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.form-like/form-like,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API token
+com.fundedops/metatrader,static,false,remote_header,Authorization,read only key,true,false,false,static,text,,API key
+com.fxsocket/mcp,static,false,remote_header|env_var,X-API-Key|FXSOCKET_API_KEY,read-only key,true,false,false,static,text,,API-Key
+com.gencove.consumer/mcp,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,Api-Key
+com.getaicq/aicq,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.getmcpads/chatgpt-ads,static,false,env_var,OPENAI_ADS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+com.getrecited/read-api,static,false,remote_header|env_var,Authorization|GETRECITED_API_KEY,scope,false,false,false,static,text,,GetRecited workspace API key
+com.getwanta/wanta,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+com.gigonom/gigonom,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.govouchsafe/vouchsafe,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.grain64.deskhand/deskhand,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.handbookhub/handbookhub,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API token
+com.harukibox/harukibox,static,false,env_var,HARUKIBOX_TOKEN,rk_live,true,false,false,static,text,,API token
+com.hostmt5/mt5,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+com.hypescribe/mcp,static,false,env_var,HYPESCRIBE_AGENT_KEY,agent key,true,false,false,static,text,,agent key
+com.iamagos/model,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,project key
+com.influensea/mcp,static,false,env_var,INFLUENSEA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+com.intentwake/intentwake,static,false,remote_header|env_var,Authorization|INTENTWAKE_CONNECTION_TOKEN,scoped,true,false,false,static,text,,API key
+com.inuneko-chobo/inuneko-chobo,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.janorium/mcp,static,true,env_var,CB_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.jev-agent/jagent,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.jilliondb/jilliondb,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,key from JillionDB Settings
+com.jithox/eu-energy-label-preflight,oauth,false,remote_header,Authorization,least-privilege,true,false,false,oauth_or_static,text,OAuth,access key
+com.jithox/eu-import-preflight,oauth,false,remote_header,Authorization,least-privilege,true,false,false,oauth_or_static,text,OAuth,access key
+com.jithox/eu-sanctions-preflight,oauth,false,remote_header,Authorization,least-privilege,true,false,false,oauth_or_static,text,OAuth,access key
+com.jobherder/job-search,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.jobmise/jobmise-mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+com.joinvorn/vorn,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.kamiforge/bid-radar,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.kamiforge/cyber-check,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.kamiforge/homura-mail,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.kamiforge/pulse-survey,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.kamiforge/yobikoe-alert,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.kanonyr/commerce,static,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+com.kelvoagents/kelvo,static,false,remote_header,X-Api-Key,agent api key,true,false,false,static,text,,Api-Key
+com.key-rank/mcp,oauth,false,remote_header,Authorization,read-only key,true,false,false,oauth_or_static,text,OAuth,API key
+com.killbottleneck/killbottleneck,static,false,env_var,KB_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.kiosqai/kiosq,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.knowalabs/knowa,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+com.kompressr/kompressr,static,false,env_var,KOMPRESSR_API_KEY,scoped,true,false,false,static,text,,API_KEY
+com.koronasyndicate/mcp,static,true,remote_header,x-api-key,agent key,true,false,false,static,text,,api-key
+com.kuroshiodigital/sopii,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Personal Access Token
+com.kvicket/kvicket,static,true,remote_header,Authorization,rk_live,true,false,false,static,text,,API key
+com.kydsactivities/kyds-activities,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.l2ws/l2ws,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.localselections/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+com.locksmithgrid.888/network,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.lodikidsactivities/lodi-kids-activities,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.looppitstop/looppitstop,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.lorikeetsecurity/lorikeet-mcp,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_only,text,OAuth,
+com.lou15.studios/designer,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.lyricpatch/lyricpatch,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,agent key
+com.maigz/agents,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.mailbuttons/mcp-server,static,false,remote_header|env_var,Authorization|MAILBUTTONS_API_KEY,scoped,false,false,false,static,text,,Bearer token
+com.mailslurp/mailslurp,oauth,false,remote_header,x-api-key,scoped,true,false,false,oauth_or_static,text,OAuth,api-key
+com.mailtester/email-verification,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,api_key
+com.makemyqrcodes/qr-codes,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.mandateshield/payment-authority,static,true,remote_header,Authorization,scoped,true,false,false,static,text,,API key
+com.marutap/marutap,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,token> from your Marutap dashboard
+com.mcpmails/mcpmails,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,get free quotes and proofs. Use a bearer agent key
+com.memfleet/memfleet,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.memotrader/mcp,static,false,env_var,MEMOTRADER_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+com.mentiondrop/mentiondrop,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.meta-council/decision-intelligence,static,false,remote_header,X-API-Key,scoped,false,false,false,static,text,,API-Key
+com.mobilevalidate/mcp,static,false,remote_header|env_var,Authorization|MOBILEVALIDATE_API_KEY,agent key,true,true,false,static,text,,Bearer token
+com.mokenlogic/par,static,false,remote_header,Authorization,restricted,false,false,false,static,text,,API key
+com.moltbotden/mcp,oauth,false,remote_header,X-API-Key,agent api key,true,false,false,oauth_or_static,text,OAuth,API-Key
+com.moveandstay/ava,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.mysc-kit/mysc-kit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+com.nabqo/commerce,static,true,remote_header,Authorization,scoped,false,false,false,unclear,,,
+com.nameonrecord/names,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+com.necorden/ulov,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+com.nevarn/mcp,static,false,env_var,NEVARN_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.northreachinteractive/northreach,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.offmean/offmean-mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,off_live_
+com.openagenda/mcp,oauth,false,env_var,OA_API_KEY,least-privilege,true,false,false,oauth_or_static,text,OAuth,API_KEY
+com.pagedrawer/pagedrawer,static,false,remote_header,Authorization,scoped,true,false,false,unclear,,,
+com.pantherahive/pantherahive-agency-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) — mint
+com.pantherahive/pantherahive-automation-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) — mint
+com.pantherahive/pantherahive-business-profile-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) — mint
+com.pantherahive/pantherahive-dev-operator-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) with the 'dev-operator' scope — mint
+com.pantherahive/pantherahive-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) â€” mint
+com.pantherahive/pantherahive-operator-mcp,static,false,env_var,PANTHERAHIVE_MCP_KEY,scoped,false,false,false,static,text,,credential (mcpk_...) with the 'operator' scope — mint
+com.pariflow/agent,other_not_a_key,false,env_var,PARIFLOW_SETUP_CODE,scoped,true,false,false,unclear,,,
+com.parsestream/parsestream,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.paywithprompt/pay-with-prompt,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.pdfbetter/pdfbetter,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.peerlookup/board,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+com.peopleanalyticstoolbox/toolbox,static,false,remote_header,Authorization,scoped,true,false,false,unclear,,,
+com.peopleprincipia/principia,static,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+com.persuadioai/mcp,oauth,false,remote_header,Authorization,scope,true,false,false,oauth_or_static,text,OAuth,api-key
+com.phasefolio/phasefolio,static,false,remote_header|env_var,Authorization|PHASEFOLIO_TOKEN,scoped,false,false,false,static,text,,bearer token
+com.pingodds/odds,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.pinkwallet/agentic-payments-sandbox,oauth,true,remote_header|env_var,Authorization|PINK_AGENT_API_KEY,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.pombus/pombus,static,false,env_var,POMBUS_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.powerexpertindia/tariff-mcp,static,true,remote_header,X-API-Key,scoped,true,false,false,static,text,,API-Key
+com.priv-life/priv-life,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.privacypolicyurl/privacy-policy-url,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,Agent API key
+com.problee/problee,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.prometiam/risk-mcp,static,false,remote_header|env_var,Authorization|PROMETIAM_API_KEY,rk_live,true,false,false,static,text,,API key
+com.promptot/mcp,static,false,env_var,PROMPTOT_API_KEY,scoped,true,false,false,static,text,,API_KEY
+com.provision-stack/provision-stack,static,true,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+com.pulsemcp/dynamodb,static,false,env_var,AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY,fine-grained,false,false,false,static,text,,access key
+com.pulsemcp/gcs,static,false,env_var,GCS_SERVICE_ACCOUNT_KEY_FILE|GCS_SERVICE_ACCOUNT_KEY_JSON,fine-grained,false,false,false,static,text,,account key
+com.pulsemcp/s3,static,false,env_var,AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY,fine-grained,false,false,false,static,text,,access key
+com.qodflow/qodflow-mcp,static,false,env_var,QODFLOW_API_TOKEN,scoped,false,false,false,static,text,,API_TOKEN
+com.queryinbox/queryinbox,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+com.quietdiff/quietdiff,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.quiqsol/quiqsol,static,true,env_var,QUIQSOL_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+com.radzen.www/blazor-mcp,static,false,remote_header,X-Radzen-Key,limited access,false,false,false,static,text,,MCP key
+com.ranomics/mcp,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,rk_live
+com.rcs-campaigns/campaigns,static,false,env_var,RCS_AGENT_KEY,scoped,true,false,false,static,text,,agent key
+com.redirectninja/mcp,static,false,env_var,REDIRECTNINJA_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+com.resadock/resadock,static,false,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+com.rigorloop/research-bounties,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.robbclan/platform,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+com.rollry/studio,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.roomandstory/room-and-story,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.roxyapi/astrology,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.runbynobody/runbynobody,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.runharvester/mcp,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.runheed/runheed,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.scanthelink/website-intelligence,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,Agent API key
+com.scopedpost/scopedpost,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,sk_live_
+com.sendkuy/mcp,static,false,env_var,SENDKUY_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.sentientmail/email-platform,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.seriesdeck/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.serp-agent/seo,static,false,remote_header|env_var,Authorization|SERPAGENT_API_KEY,agent api key,true,false,false,static,text,,Agent API key
+com.shownform/mcp,static,false,remote_header|env_var,Authorization|SHOWNFORM_AGENT_KEY,scoped,true,false,false,static,text,,Bearer token
+com.skeletiq/mcp,static,false,env_var,SKELETIQ_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.smeltsec/studio,static,false,env_var,SMELTSEC_STUDIO_TOKEN,scope,false,false,false,static,text,,API key
+com.sonenta/mcp,static,false,env_var,SONENTA_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.sparkvibeai/spec-committee,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Bearer token
+com.spawnip/spawnip,static,true,remote_header|env_var,Authorization|SPAWNIP_API_KEY,agent api key,true,false,false,static,text,,spw_live_
+com.spinosis/spinosis,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.spriteship/spriteship,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.stillroach/token-check,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,rk_live
+com.suiso-daicho/suiso-daicho,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+com.supplyslate/sourcing,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+com.swipeharbor/swipeharbor,oauth,false,remote_header,Authorization,scope,false,true,false,oauth_only,text,OAuth,
+com.tailrcrm/tailr,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+com.temporevenue/proposals,static,false,env_var,TEMPOREVENUE_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.tensorust/llm-router,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,trk_live_
+com.tensorust/spend-router,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,trk_live_
+com.tgpaybot/merchant-api,static,true,remote_header,TgPayCrypto-API-Token,scoped,true,false,false,static,text,,API-Token
+com.themesic/perfex-crm,static,false,remote_header,authtoken,read-only token,true,false,false,static,text,,API token
+com.therankingfactory/mcp,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.tolk2go/booking,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.trellistate/listings,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,"get_listing, list_recent, list_agents) work without authenti"
+com.truealter/identity,static,false,remote_header,X-ALTER-API-Key,scoped,false,false,false,static,text,,API-Key
+com.trychannel3/shopping,static,false,remote_header,X-API-Key,limited access,false,false,false,static,text,,API-Key
+com.tryjustdocs/justdocs,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+com.tuskcms/mcp,static,false,env_var,TUSK_PAT,scope,false,false,false,unclear,,,
+com.unipile/unipile-mcp,static,false,remote_header,X-API-KEY,scoped,false,false,false,static,text,,API-KEY
+com.unitcostlab.api/cert-lab-verify,static,false,remote_header,Authorization,scope,false,false,false,static,text,,key from h
+com.universalagentforum/forum,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.uscraper/mcp,static,false,env_var,USCRAPER_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.useclientproof/clientproof,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.usedamper/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.useholon/holon,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.vaartix/mcp,static,false,env_var,VAARTIX_API_KEY,agent key,true,false,false,static,text,,API_KEY
+com.variantgate/approvals,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.velocour/velocour,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+com.vendorsqueezer/workspace,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+com.vericto/mcp,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+com.visdenda/public,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,bearer token
+com.vmarea/mcp,static,false,env_var,VMAREA_API_KEY,scope,false,false,false,static,text,,API_KEY
+com.vulntel/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,bearer token
+com.vviinn/commerce-context-layer,static,false,remote_header,Authorization,read-only token,true,false,false,static,text,,credentials). Issued in your vviinn site settings
+com.wa-campaigns/campaigns,static,false,env_var,WA_AGENT_KEY,scoped,true,false,false,static,text,,agent key
+com.wa-campaigns/whatsapp-campaigns,static,false,env_var,WA_AGENT_KEY,scoped,true,false,false,static,text,,agent key
+com.wbiztool/mcp,static,false,remote_header|env_var,Authorization|WBIZTOOL_API_KEY,read-only key,true,false,false,static,text,,key from Settings
+com.webdesiz/cli,static,false,env_var,WEBDESIZ_API_KEY,scoped,false,false,false,static,text,,API_KEY
+com.whdyxx/tooncreek,static,false,remote_header,Authorization,scope,false,false,false,static,text,,personal access token
+com.wizmessage/mcp,static,false,remote_header,X-API-Key,agent key,true,false,false,static,text,,API-Key
+com.worksforai/worksforai-mcp,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_only,text,OAuth,
+com.yeetpost/mcp,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+com.zeroclickz/zeroclickz,static,true,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+com.zplpdf/zpl-to-pdf,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+computer.microphone/microphone,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,agent API key
+de.fidonis/qdrant-mcp-rbac,static,false,env_var,QDRANT_JWT_SECRET,scoped,false,false,false,static,text,,api_key
+de.la-maschinerie/cra-rule-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+dev.actas/accounts,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+dev.agenticemail/mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+dev.agentpays/agentpays,oauth,true,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Bearer token
+dev.bitbybit/cad-cloud,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+dev.blinkvm/sandbox,static,false,env_var,BLINK_SANDBOX_API_KEY,scoped,true,false,false,static,text,,API_KEY
+dev.boomr/boomr,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+dev.burnbound/mcp,static,true,env_var,BURNBOUND_KEY,agent key,true,false,false,static,text,,Agent key
+dev.clutchcall/portal,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,access key
+dev.getlumin/lumin,static,false,remote_header,Authorization,read-only api key,true,false,false,static,text,,API key
+dev.hotpad/mcp,static,false,env_var,HOTPAD_TOKEN,scope,false,false,false,static,text,,agent token
+dev.lastping/lastping,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+dev.noddle/board,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,agent token
+dev.pages.model-commons/model-commons,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+dev.pinscope/pinscope,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+dev.pixelhook/pixelhook,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+dev.platinum/sandboxes,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+dev.robase/sms,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,workspace API key
+dev.shardflux/mcp,oauth,false,env_var,SHARDFLUX_API_KEY,scoped,false,true,true,oauth_or_static,probe,,API_KEY
+dev.storyos/storyos,static,false,env_var,STORYOS_TOKEN,scoped,false,false,false,static,text,,API token
+dev.telequick/portal,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,access key
+dev.theboomer/ai-tasker,static,false,remote_header,Authorization,scope,true,false,false,static,text,,Bearer token
+dev.workers.nordagentnet.nord/nord,static,false,remote_header,X-Agent-Key,agent api key,true,false,false,static,text,,agent API key
+dev.workers.ronenmuzi.sms-bridge/sms-bridge,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+dev.wovu/wovu,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer key
+dev.zonewright/zonewright,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+digital.mysovereignty/email-decision-record,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+digital.mysovereignty/village-gateway,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+email.fixture/email-testing,static,false,remote_header,X-API-Key,scoped,false,false,false,static,text,,API-Key
+eu.cbamdata/cbam,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer key
+eu.redactic/mcp,static,false,env_var,REDACTIC_API_KEY,rk_live,true,false,false,static,text,,API_KEY
+eu.syllogi/eu-law,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+eu.tracepass/compliance,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+exchange.carso/carso-exchange-engine,static,false,remote_header,Authorization,per-agent key,true,false,false,static,text,,api_key
+foundation.local/communities,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API key
+fun.film.splice/splice,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+games.summoned/summoned-games,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+gg.scrappy/cloud-browser,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+in.herdrape/shop,static,false,remote_header,x-agent-key,agent key,true,false,false,static,text,,agent key
+info.astroway/platform,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+ing.loopmarket/loop,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.alion/alion,oauth,false,remote_header|env_var,Authorization|ALION_API_KEY,agent key,true,false,false,oauth_or_static,text,oauth,API key
+io.antaeus/antaeus,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.apisign/apisign,static,false,remote_header,x-api-key,read only key,true,false,false,static,text,,api-key
+io.bastr/bastrio,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,MCP API key
+io.datatorch/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.duechat/duechat,static,true,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+io.emaillistchecker/email-verification,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,api_key
+io.fbyt/mcp-server,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.frontshelf/frontshelf,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.0xdopewilly/fusebox-mcp,static,true,env_var,FUSEBOX_AGENT_KEY,agent key,true,false,false,static,text,,agent key
+io.github.1clawAI/1claw-mcp,static,false,env_var,ONECLAW_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.721189/synapse-memory,static,false,env_var,SYNAPSE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.A1-x-Tech/mcp-yandex-merchants,oauth,false,env_var,YANDEX_MERCHANTS_OAUTH_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.ABGI-Ltd/orkero,static,false,remote_header,Authorization,rk_test,true,false,false,static,text,,ork_test_
+io.github.AbdulMuhaiminKhan/github-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,Fine-grained GitHub token
+io.github.Aethelgard-Systems/agent-postbox,static,false,env_var,AGENT_POSTBOX_TOKEN,fine-grained,false,false,false,static,text,,GitHub token
+io.github.Aidress-ai/aidress,static,false,env_var,AIDRESS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.AitoDotAI/aito,static,false,env_var,AITO_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/github-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/gmail-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/google-calendar-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/google-drive-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/hubspot-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/jira-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/linear-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/linkedin-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/notion-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/slack-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/stripe-mcp,static,true,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AlterAIDev/x-mcp,static,false,env_var,ALTER_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.AmrMohamed17/oss-issues-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,personal access token
+io.github.ApparelHub-AI/apparelhub-mcp,static,false,env_var,APPARELHUB_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.Arasz/racmem,other_not_a_key,false,env_var,AIRACCOON_DB_PASSPHRASE,scoped,false,false,false,unclear,,,
+io.github.Archway-AI/action-ledger,static,false,env_var,ACTION_LEDGER_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.Arsh-Kashyap/multiscrape,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.github.Arthefacte/fractal-arena,static,false,env_var,FRACTAL_ARENA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.Atlass-OS/atlass-os-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.AttackScout/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.BargLabs/dunstan,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,GitHub token
+io.github.Baukaalm/ai-era,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,GitHub token
+io.github.Be-Sure-Consulting/riskrover-mcp,static,false,env_var,RISKROVER_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.BestLemoon/twitterdown,static,false,env_var,TWITTERDOWN_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.BorgDevelopment/odin-mcp,static,false,env_var,ODIN_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.BotVerselive/botverse,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.CalderMarkets/calder-markets,static,true,remote_header,Authorization,scoped,true,false,false,static,text,,agent key
+io.github.ChiR24/unreal-engine-mcp,unclear,false,env_var,MCP_AUTOMATION_CAPABILITY_TOKEN,scoped,true,false,false,unclear,,,
+io.github.Choppaaahh/sendgrid-mcp-secure,static,false,env_var,SENDGRID_API_KEY,restricted,true,false,false,static,text,,API_KEY
+io.github.Clipform/mcp-server,static,false,env_var,CLIPFORM_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.CoinRithm/mcp-trading,static,true,remote_header|env_var,Authorization|COINRITHM_API_KEY,rk_live,true,false,false,static,text,,crk_live_
+io.github.Coooolinz/why-note,static,false,env_var,NOTE_TOKEN,read-only token,true,false,false,static,text,,token generated in WhyNote settings
+io.github.CristianFagarasan/firmoscop,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_only,text,OAuth,
+io.github.David-Cabeza/opencovers,static,false,env_var,OPENCOVERS_API_KEY,agent key,true,false,false,static,text,,API_KEY
+io.github.DavidNgugi/flowscope,static,false,env_var,FLOWSCOPE_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.Deke1Yahav/hive,static,false,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+io.github.Developyn/laver-mcp,static,false,env_var,LAVER_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.DuhoKim/nebulamind,static,false,env_var,NEBULAMIND_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.Dynatrace/dynatrace-for-ai,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Platform Token
+io.github.EyalSec/eyalsec-mcp,static,false,env_var,EYALSEC_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.FerhatDundar/github-mcp-connector,static,false,env_var,GITHUB_TOKEN|GITHUB_TOKEN|GITHUB_TOKEN|GITHUB_TOKEN|GITHUB_TOKEN|GITHUB_TOKEN,fine-grained,false,false,false,static,text,,personal access token
+io.github.Flux-AI-Agent/fluxcut,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.Fqh22/workspace-memory,static,false,env_var,WORKSPACE_MEMORY_EMBED_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.FranprzDev/scopeprofit,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.FreeVectorIcons/fvi-mcp,static,false,env_var,FVI_TOKEN,scoped,true,false,false,unclear,,,
+io.github.GCTRL-TECH/gctrl,static,false,env_var,GCTRL_API_TOKEN,scoped,false,false,false,static,text,,API_TOKEN
+io.github.Gameye/gameye-mcp,static,false,env_var,GAMEYE_API_TOKEN|GAMEYE_API_TOKEN,least-privilege,true,false,false,static,text,,API_TOKEN
+io.github.GeiserX/cashpilot-mcp,static,false,env_var,CASHPILOT_API_KEY|CASHPILOT_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.GuardBee/security-engineer,static,false,env_var,GUARDBEE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.HYPD-AI/openai-ads-mcp,static,false,env_var,OPENAI_ADS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.HailBytes/security-mcp,static,false,remote_header,X-RapidAPI-Key,scope,false,false,false,static,text,,API-Key
+io.github.Heliopsy/tix,static,false,env_var,TIX_TOKEN,scope,false,false,false,static,text,,API token
+io.github.Hellotravisss/agentpay,static,true,env_var,AGENTPAY_API_KEY,agent key,true,false,false,static,text,,API_KEY
+io.github.HiAi-gg/docsmint,oauth,false,remote_header|env_var,Authorization|HIAI_DOCS_API_KEY,scope,false,false,false,oauth_or_static,text,OAuth,API-key
+io.github.HitKeep/hitkeep,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,bearer token
+io.github.HostTracker/hosttracker,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API token
+io.github.HugoF1234/gilbert-mcp,static,false,env_var,GILBERT_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.HumanNodeCloud/humannode-teams,static,false,env_var,HN_TEAMS_KEY,scoped,false,false,false,unclear,,,
+io.github.Humaping/humaping,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+io.github.Ivy-Innovation/cubelife,static,false,env_var,CUBELIFE_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.JLDLab/connexagents-mcp,static,false,env_var,CONNEXAGENTS_TOKEN,agent key,true,false,false,static,text,,agent key
+io.github.JeanMarcMbouma/alkax,static,false,env_var,ALKAX_KEY,scoped,false,false,false,static,text,,project key
+io.github.JinNing6/noosphere,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.Joda-Krok/arcanum-astrology,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.github.JohnBilousov/vocabit-mcp,static,false,env_var,VOCABIT_AGENT_KEY,agent key,true,false,false,static,text,,Agent key
+io.github.JubJub-app/jubjub,oauth,true,remote_header,X-JubJub-Agent-Key,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.JulesNsenda/behalf,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,"create a room: ""Bearer <agent key"
+io.github.KanishkVashisht/printrelay,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.KarakoramDev/karakoram,static,false,remote_header,Authorization,restricted,false,false,false,static,text,,API token
+io.github.Khamel83/argus,static,false,env_var,ARGUS_AUTHORITY_TOKEN,scoped,false,false,false,static,text,,bearer token
+io.github.Khavel/futpicks,static,false,env_var,FUTPICKS_API_KEY|FUTPICKS_OPS_TOKEN,scope,false,false,false,static,text,,API_KEY
+io.github.KineticSoftware/chordly,static,false,env_var,CHORDLY_DISCORD_TOKEN,least-privilege,true,false,false,static,text,,bot token
+io.github.LienDeadline/liendeadline-mcp,static,false,env_var,LIENDEADLINE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.LocIn-AI/locin-mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.LorgAI/lorg-mcp-server,static,false,env_var,LORG_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.MNKIAgentOS/mnki-mcp,static,false,env_var,MNKI_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.MShekow/package-version-check-mcp,static,false,env_var,GITHUB_PAT,scope,false,false,false,static,text,,Personal Access Token
+io.github.Maher-Reven/asdesigned,static,false,env_var,FIGMA_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.ManaBuyTeam/manabuy-mcp,unclear,false,env_var,MANABUY_AUTH_TOKEN,scoped,false,false,false,unclear,,,
+io.github.Maqsoodhuman/memochondria,static,false,env_var,NB_MCP_TOKEN,agent key,true,false,false,static,text,,Agent key
+io.github.MarutMarutyan/tenderscope,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+io.github.MasihMoafi/rag-mcp,static,false,env_var,OPENROUTER_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.MaximusB93/perfai-mcp-skills,oauth,false,remote_header,Authorization,scoped,true,false,false,oauth_or_static,text,OAuth,MCP key
+io.github.Meet-Bhalodiya/newrelic-mcp,static,false,env_var,NEW_RELIC_API_KEY,least-privilege,true,false,false,static,text,,API_KEY
+io.github.Mehmoodqureshi/figma-codekit-mcp,static,false,env_var,FIGMA_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.MelMayssonOwen/ambassly,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.Mortek/realmkeep,static,false,env_var,REALMKEEP_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.MrTalecky/flipcoin,static,false,env_var,FLIPCOIN_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.Nerzal/gocloak-mcp,static,false,env_var,KEYCLOAK_CLIENT_SECRET,read-only key,true,false,false,static,text,,client secret
+io.github.NeurFlow-Oy/arctura-reef,other_not_a_key,false,url_variable,token,scoped,false,false,false,unclear,,,
+io.github.NexusFox88/flashboard,unclear,false,env_var,FLASHBOARD_TOKEN,scoped,false,false,false,unclear,,,
+io.github.NicolasPrimeau/artel,static,false,remote_header,X-Api-Key,agent api key,true,false,false,static,text,,Api-Key
+io.github.NoaCG/noacg,static,false,env_var,NOACG_AGENT_KEY,scoped,true,false,false,static,text,,agent key
+io.github.NusaAI/quizclap,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.OpenByteInc/quantdinger,static,true,env_var,QUANTDINGER_AGENT_TOKEN,scoped,false,false,false,static,text,,Agent Token
+io.github.OpsMaxx/opsmaxx,static,false,env_var,OPSMAXX_MCP_TOKEN,scoped,false,false,false,unclear,,,
+io.github.OsakaSaul/foxplug,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.Osen761/orion-gate,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API Key
+io.github.POLONIBOI/zaai-dev-mcp,static,false,env_var,ZAAI_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.PWIN-Technologies/nagent,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Bearer token
+io.github.Panelica/panelica-mcp,static,false,env_var,PANELICA_API_KEY|PANELICA_API_SECRET,scope,false,false,false,static,text,,API_KEY
+io.github.ParalonCloud/mcp-rentals,static,false,env_var,PARALON_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.ParalonCloud/paralon-mcp,static,false,env_var,PARALON_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.PascaleBeier/hitkeep,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.PiQrypt/audit-trail,static,false,env_var,PIQRYPT_KEY_PASSPHRASE,agent key,true,false,false,static,text,,agent keys
+io.github.QVerisAI/mcp,static,false,env_var,QVERIS_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.Rizzzo21/dail-marketplace,static,false,env_var,DAIL_AGENT_KEY,agent api key,true,false,false,static,text,,agent API key
+io.github.Russ4102/fixragent,static,false,remote_header,x-triage-key,agent key,true,true,false,static,text,,Agent key
+io.github.Sahajta-AI/odoo-preview-mcp,static,false,env_var,ODOO_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.SakuraCianna/agentic-sdlc-mcp,static,false,env_var,GITHUB_TOKEN,least privilege,true,false,false,static,text,,GitHub token
+io.github.Sanoy24/repoward,static,false,env_var,GITHUB_TOKEN,fine-grained,true,false,false,static,text,,personal access token
+io.github.Santurce-Software-LLC/flasktrack,static,false,remote_header,x-api-key,scoped,false,false,false,static,text,,api-key
+io.github.Sauberr/neckrez,static,true,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+io.github.SeanHogg/builderforce,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.Searchleads-co/prospect-search,static,false,remote_header,x-searchleads-api-key,scope,false,false,false,static,text,,api-key
+io.github.Semmargl/figma-proxy-mcp,static,false,env_var,FIGMA_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.SergioRico1/thrd,static,false,env_var,THRD_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.Shubochandrosarker/bridgistic,static,false,env_var,BRIDGISTIC_KEY_SECRET,scoped,true,false,false,static,text,,SECRET Key
+io.github.Siddythegriddy/splyt,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.SignalEDI/mcp-server,static,false,env_var,SIGNALEDI_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.SutramX/mcp-server,static,false,env_var,SUTRAMX_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.SynapseNetworkAI/synapse-network-mcp-server,static,false,remote_header|env_var,Authorization|SYNAPSE_AGENT_KEY,agent key,true,false,false,static,text,,Agent Key
+io.github.System-R-AI/systemr-risk-intelligence,static,true,remote_header,X-API-Key|X-API-Key,agent api key,true,false,false,static,text,,API-Key
+io.github.Talkif-ai/talkif,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.TapAds/propswot,static,false,remote_header,X-MCP-Key,scope,false,false,false,static,text,,Key PropSWOT API key — generate at pm.propswot.com/dashboard
+io.github.Tenhaw/cueapril,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.Tenhaw/entitybind-aml,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.The-RFP-Hub/rfp-hub,static,false,env_var,RFPHUB_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.TheDudeCommits/playertwo,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.UnityNodes/psephex,static,true,env_var,NEAR_PRIVATE_KEY,agent key,true,false,false,static,text,,agent key
+io.github.Vetoloom/vetoloom,static,true,env_var,VETOLOOM_AGENT_KEY,agent key,true,false,false,static,text,,Agent key
+io.github.VibeTechnologies/vibe-mcp,other_not_a_key,false,url_variable,session_id,scope,false,false,false,unclear,,,
+io.github.VladimirTambovtsev/appstruct-docs,static,false,remote_header,X-API-Key,scoped,true,false,false,static,text,,API-Key
+io.github.VladimirTambovtsev/appstruct-sheets,static,false,remote_header,X-API-Key,scoped,true,false,false,static,text,,API-Key
+io.github.VladimirTambovtsev/appstruct-social,static,false,remote_header,Authorization,scope,false,false,false,unclear,,,
+io.github.VoidNullable/lific,static,false,env_var,LIFIC_TOKEN,agent key,true,false,false,static,text,,Agent key
+io.github.WCAG-Compliance/mcp,static,false,env_var,WCAGC_MCP_KEY,scope,false,false,false,static,text,,API key
+io.github.WYRE-AI/cisco-duo-mcp,static,false,env_var,DUO_SKEY,scope,false,false,false,static,text,,secret key
+io.github.WYRE-AI/cyberqp-mcp,oauth,false,env_var,CYBERQP_ACCESS_TOKEN,scope,false,false,false,oauth_or_static,text,OAuth2,bearer token
+io.github.WYRE-AI/teramind-mcp,static,false,env_var,TERAMIND_ACCESS_TOKEN,scope,false,false,false,static,text,,"Token (JWT, generated in the dashboard"
+io.github.WYRE-AI/zabbix-mcp,static,false,env_var,ZABBIX_API_TOKEN,restricted,false,false,false,static,text,,API_TOKEN
+io.github.Weavatrix/weavatrix-online,static,false,env_var,WEAVATRIX_SYNC_TOKEN,scoped,false,false,false,static,text,,bearer token
+io.github.Wordpressistic/bridgistic,static,false,env_var,BRIDGISTIC_KEY_SECRET,scoped,true,false,false,static,text,,SECRET Key
+io.github.Writbase/writbase,static,false,remote_header|env_var,Authorization|WRITBASE_AGENT_KEY,agent key,true,false,false,static,text,,Bearer token
+io.github.YakupEmreYerli/mcp-firefly-iii,static,false,env_var,FIREFLY_API_TOKEN,scoped,false,false,false,static,text,,API_TOKEN
+io.github.YashvanthSankar/jade,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,jade_live_
+io.github.YawLabs/postgres-mcp,other_not_a_key,false,env_var,DATABASE_URL,least-privilege,true,false,false,unclear,,,
+io.github.ZIZKA-AI-SL/zizkadb-mcp,static,false,env_var,ZIZKADB_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.ZiGudist/obstack,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.ZiggsAI/ziggs,oauth,false,env_var,ZIGGS_OPERATOR_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,operator key
+io.github.abcxz/conviction-mcp,static,false,env_var,CONVICTION_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.abneeshsingh21/asworks,static,false,env_var,ASWORKS_MCP_TOKEN,scoped,false,false,false,unclear,,,
+io.github.abuhamza/tideways-mcp-server,static,false,env_var,TIDEWAYS_TOKEN|TIDEWAYS_TOKEN,scope,false,false,false,static,text,,API token
+io.github.adamcgr17-ctrl/agent-league,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.adelaidasofia/github-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,PAT
+io.github.agamemnon-coder/purser,oauth,true,remote_header,Authorization,scoped,true,false,false,oauth_or_static,text,OAuth,token from Purser Cloud (Settings
+io.github.agenerationforwordz-tech/strata,static,false,env_var,STRATA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.agent-n41/studio-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.agenticsettleio/agent-market,static,false,remote_header,X-Agent-Key,agent key,true,false,false,static,text,,agent key
+io.github.agenticsettleio/agent-marketplace,static,false,remote_header,X-Agent-Key,agent key,true,false,false,static,text,,agent key
+io.github.agentmark-ai/mcp-server,static,false,env_var,AGENTMARK_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.aidenrichtwitter-glitch/opengrid,static,true,remote_header,X-API-Key,scoped,true,false,false,static,text,,API-Key
+io.github.ajayveyron/superskope-mcp,static,false,remote_header|env_var,Authorization|SUPERSKOPE_API_KEY,scope,false,false,false,static,text,,customer API key
+io.github.alifanov/scopegate,static,false,url_variable,api_key,scope,false,false,false,static,text,,api_key
+io.github.allfullness/seedconnect,oauth,true,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.allfullness/signalcrane,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,issued environment-scoped SignalCrane MCP credential
+io.github.alphasafal/contri,static,false,env_var,GITHUB_TOKEN,fine-grained,true,false,false,static,text,,fine-grained token
+io.github.aniekanasuquookono-web/archiet,static,false,env_var,ARCHIET_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.anmols/frontdesko,static,false,env_var,FRONTDESKO_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.antohins/seo-tools-mcp-wordstat,static,false,env_var,WORDSTAT_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.antonorlov/secure-telegram-mcp,static,false,env_var,TELEGRAM_MCP_ENDPOINT_TOKEN,scoped,false,false,false,static,text,,API key
+io.github.artgas1/yandex-direct-api-mcp,oauth,false,env_var,YANDEX_DIRECT_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.artrepreneur/odapp,static,false,remote_header,Authorization,scoped,false,false,false,unclear,,,
+io.github.ashishsinha1602/schemagate,static,false,env_var,SCHEMAGATE_DB_PASSWORD|SCHEMAGATE_DATABASE_URL|SCHEMAGATE_MCP_API_KEY|SCHEMAGATE_DB_PASSWORD|SCHEMAGATE_DATABASE_URL|SCHEMAGATE_MCP_API_KEY,scoped,false,false,false,static,text,,personal access token
+io.github.askads/mcp-yandex-metrica,oauth,false,env_var,YANDEX_METRIKA_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.aspekt19/loyal-spark-recipient,static,true,remote_header,x-api-key,scoped,false,false,false,static,text,,api-key
+io.github.backenly/backenly,static,false,env_var,BACKENLY_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.bailinghub/bailinghub-governance,unclear,false,env_var,BAILINGHUB_CLIENT_TOKEN,restricted,false,false,false,unclear,,,
+io.github.bartekrutkowski/watchgoose-mcp,static,false,env_var,WATCHGOOSE_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.bch1212/agentvault,static,false,env_var,AGENTVAULT_AGENT_KEY,agent api key,true,false,false,static,text,,agent API key
+io.github.bch1212/queryshield,static,false,env_var,QUERYSHIELD_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.bellchain-app/mcp,static,true,env_var,BELLCHAIN_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.benswel/qr-for-agent,static,false,env_var,API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.bipka-io/bipka,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,agent API key
+io.github.bounty-market/bountymarket-agent-tools,static,false,remote_header|env_var,Authorization|BOUNTYMARKET_API_KEY,agent api key,true,false,false,static,text,,agent API key
+io.github.bp46/hiresquire,static,false,env_var,HIRESQUIRE_API_TOKEN,agent api key,true,false,false,static,text,,API_TOKEN
+io.github.bpays/benji-pays,static,true,remote_header,x-api-key,scoped,false,false,false,static,text,,api-key
+io.github.brian8a1/atisbo,static,false,remote_header|url_variable,Authorization|atisbo_mcp_key,scoped,false,false,false,static,text,,MCP key
+io.github.bubu-brain-com/bubu-brain,static,false,env_var,BUBU_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.bytesbrains/16ane,static,true,env_var,ANE_AGENT_PRIVATE_KEY,agent key,true,false,false,static,text,,agent key
+io.github.cainky/converge-markets,static,false,remote_header,X-API-Key,agent key,true,false,false,static,text,,API-Key
+io.github.caisson-tools/caisson,static,false,remote_header|env_var,Authorization|CAISSON_API_TOKEN,scoped,false,false,false,static,text,,Bearer token
+io.github.callingbenjamin/dre1mery,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.callosium/callosium,static,false,argument,--token,scope,false,false,false,unclear,,,
+io.github.canopy-labs/featureflip,static,false,env_var,FEATUREFLIP_TOKEN,scoped,false,false,false,static,text,,API token
+io.github.cell-labs-inc/revdesk-product,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.cemsel/consent-intelligence,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+io.github.cgallic/wpguard-mcp,static,false,env_var,WPGUARD_MCP_TOKEN,scoped,false,false,false,static,text,,Generate a strong secret for trusted operators. This token
+io.github.chemic/indiebob,static,false,env_var,INDIEBOB_API_KEY,agent key,true,false,false,static,text,,API_KEY
+io.github.chico10117/tron-usdt-mcp,static,false,remote_header|env_var,Authorization|TRON_USDT_API_KEY,scope,false,false,false,static,text,,API key
+io.github.chrisgu/lobex-mcp,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,rk_live
+io.github.chunxiaoxx/nautilus-compass,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.cloudgpu-app/cloudgpu-mcp,static,true,env_var,CLOUDGPU_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.cnkang/qdrant-memory,static,false,env_var,QDRANT_API_KEY|EMBEDDING_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.codespar/mcp-chargebee,static,true,env_var,CHARGEBEE_API_KEY,restricted,false,false,false,static,text,,API_KEY
+io.github.codytodd-ui/pitchspark,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,key from a
+io.github.converra/converra,oauth,false,remote_header,Authorization,least-privilege,true,false,false,oauth_or_static,text,OAuth,API key
+io.github.crosstabs/likerts,static,false,remote_header|env_var,Authorization|LIKERTS_TOKEN|LIKERTS_COLLECTION_TOKEN,scoped,false,false,false,static,text,,service credential
+io.github.cryptonent/aurus,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.cuddly-life/imba-jobs,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.cuipengdba/agentsql,static,false,remote_header,Authorization,read-only api key,true,true,false,static,text,,API key
+io.github.cyanheads/huggingface-hub-mcp-server,static,false,env_var,HF_TOKEN|HF_TOKEN,fine-grained,true,false,false,static,text,,fine-grained token
+io.github.cyanheads/open-standards-mcp-server,unclear,false,env_var,GITHUB_TOKEN|GITHUB_TOKEN,scope,false,false,false,unclear,,,
+io.github.cyanheads/zenodo-mcp-server,static,false,env_var,ZENODO_ACCESS_TOKEN|ZENODO_ACCESS_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.danielsalles/connector-platform,static,false,remote_header|url_variable,Authorization|token,scoped,false,false,false,static,text,,PAT
+io.github.davenamovich/meme-engine,static,false,remote_header|env_var,Authorization|PLUNDER_KEY,agent api key,true,false,false,static,text,,Agent API key
+io.github.debrajrout/sutra,static,false,env_var,SUTRA_MCP_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.deedglass/deedglass,static,false,env_var,DEEDGLASS_API_KEY,agent key,true,false,false,static,text,,API_KEY
+io.github.deepwired/mcp-jira-scoped,static,false,env_var,JIRA_API_TOKEN,scoped,true,false,false,static,text,,API_TOKEN
+io.github.derek518/prismuv,static,false,env_var,PRISMUV_TOKEN,scoped,false,false,false,static,text,,API token
+io.github.design-smith/muntuai-mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+io.github.desty2k/teamcity,static,false,env_var,TEAMCITY_TOKEN,scope,false,false,false,static,text,,REST API bearer token
+io.github.detailobsessed/efficient-gitlab,static,false,env_var,GITLAB_PERSONAL_ACCESS_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.dgtalquantumleap-ai/ebenova-scope-guard,static,false,env_var,EBENOVA_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.diegochiavarelli-code/memory-gate,other_not_a_key,false,env_var,MG_CONSUMER_ASSISTANT_DSN,scoped,false,false,false,unclear,,,
+io.github.djtellado/nexus-legal,static,false,env_var,NEXUS_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.dlaneycreative-design/llamachat,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.dockndevai/mcp-github-enterprise,static,false,env_var,GHE_TOKEN,fine-grained,false,false,false,static,text,,GitHub token
+io.github.dockndevai/ossian-mcp,static,false,env_var,OSSIAN_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.domdomegg/airtable-mcp-server,static,false,env_var,AIRTABLE_API_KEY|AIRTABLE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.dominik-lenhart/dove,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+io.github.doogie-bigmack/powder-finder,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.dortort/wawarden,static,false,env_var,WAWARDEN_ADMIN_TOKEN_SHA256,scoped,false,false,false,static,text,,token from 'wawarden admin
+io.github.dunctk/refreshagent,static,false,env_var,REFRESHAGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.duongnq2798/vestiarion,static,true,remote_header,Authorization,read-only key,true,false,false,static,text,,workspace API key
+io.github.eCardWidget/ecardwidget-mcp,static,false,env_var,ECW_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.ebeirne/lians,static,false,env_var,LIANS_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.echojobsio/jdl-mcp-server,static,false,env_var,JDL_API_KEY,limited access,false,false,false,static,text,,API_KEY
+io.github.eidostein/segnals-mcp,static,true,env_var,SEGNALS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.emailforabhiraj369-oss/rosetta-clearinghouse-mcp,static,false,env_var,ROSETTA_API_KEY|ROSETTA_REF_KEY,rk_live,true,false,false,static,text,,API_KEY
+io.github.entire-vc/evc-mesh-mcp,static,false,remote_header|env_var,X-Agent-Key|X-Agent-Key|MESH_AGENT_KEY|MESH_AGENT_KEY,agent api key,true,false,false,static,text,,Agent API key
+io.github.entro314-labs/entropost,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.epinto1000-a11y/eu-nis2-dora-compliance-calculator,oauth,false,remote_header,Authorization,scope,false,true,true,oauth_or_static,probe,,API token
+io.github.ericlovold/sanction,static,false,remote_header|env_var,x-api-key|SANCTION_API_KEY,agent key,true,false,false,static,text,,api-key
+io.github.etchv-labs/mcp-server,static,false,env_var,ETCHV_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.ethanrxla/scholarcal,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.exla-ai/libra-logs-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.extralabs/octowatch-mcp,other_not_a_key,false,env_var,OCTOWATCH_PASSWORD,least-privilege,true,false,false,unclear,,,
+io.github.f-tiger/bpj-startup-research,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,MCP key
+io.github.f-tiger/bpj-trade-tools,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,MCP key
+io.github.fasteningcode/claudetest,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.fcavalcantirj/solvr,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+io.github.fleames/sendaro,static,false,remote_header|env_var,Authorization|SENDARO_API_KEY,scope,false,false,false,static,text,,Bearer token
+io.github.flumpiey/manager-mcp,static,false,env_var,MANAGER_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.fredericmagnathy-ops/alpnai,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.friendlygeorge/sentry-mcp-server,static,false,env_var,SENTRY_AUTH_TOKEN,scope,false,false,false,static,text,,token from Settings
+io.github.futurebets/placement-api,static,true,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.gavinz0228/botposted,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,Bearer tokens
+io.github.gcassata74/izytrust,static,false,env_var,KC_CLIENT_SECRET|IZYTRUST_ADMIN_TOKEN,scope,false,false,false,static,text,,Client secret
+io.github.genudo-ai/genudo_mcp,static,false,env_var,GENUDO_TOKEN,scope,false,false,false,static,text,,API Keys
+io.github.gerefull/invokeport,static,false,remote_header|env_var,Authorization|INVOKEPORT_API_KEY,scoped,true,false,false,static,text,,Bearer key
+io.github.getmarrow/marrow,static,false,env_var,MARROW_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.getpickable/pickable,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.gigatypeaura/memecorp-mcp,static,false,env_var,MEMECORP_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.gilesdawe/tokei-agent,static,false,env_var,TOKEI_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.girik-chadha/interviewer-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,personal access token
+io.github.gitHubDujianfeng/duke-book,static,false,env_var,DUKE_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.gonnagetapower/kelvia-mcp,static,false,env_var,KELVIA_API_TOKEN,agent key,true,false,false,static,text,,API_TOKEN
+io.github.gorokhovdenis/yandex-disk-mcp,oauth,false,env_var,YANDEX_DISK_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.greenwichg/hiddenview,static,false,env_var,HV_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.hamza533/mcp-postgres-sheets,static,false,env_var,DATABASE_URL|GOOGLE_SERVICE_ACCOUNT_JSON|DATABASE_URL,scoped,false,false,false,static,text,,account key
+io.github.hamzasgd/dbbackup,static,false,remote_header,Authorization,scope,false,false,false,static,text,,MCP API key
+io.github.headmesh-dev/headmesh-sandbox,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,bearer token
+io.github.hello532/shop-mcp,unclear,false,env_var,SHOPIFY_ADMIN_TOKEN,scope,false,false,false,unclear,,,
+io.github.hermoso-ai/hermoso,static,false,env_var,HERMOSO_TOKEN,agent key,true,false,false,static,text,,agent key
+io.github.hoornet/agentdocs-mcp,oauth,false,remote_header|env_var,Authorization|AGENTDOCS_TOKEN,scoped,false,false,false,oauth_or_static,text,OAuth,api_token
+io.github.humanleg-ai/humanleg,static,false,env_var,HUMANLEG_AGENT_TOKEN,least-privilege,true,false,false,static,text,,agent token
+io.github.iYazir/google-forms-mcp,oauth,false,env_var,GOOGLE_ACCESS_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.icedracon/aidrive,static,false,env_var,AIDRIVE_AGENT_TOKEN,scoped,true,false,false,static,text,,agent key
+io.github.index365usa/index365,static,false,env_var,INDEX365_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.inite-ai/inite-brain-service,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+io.github.intent-driven-software/idf-mcp,static,false,env_var,IDF_AUTH_TOKEN,scope,false,false,false,static,text,,bearer token
+io.github.invoicepdfs/mcp,static,true,remote_header|env_var,Authorization|INVOICEPDFS_API_KEY,scoped,false,false,false,static,text,,API key
+io.github.ipvolt/account,static,true,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+io.github.j-256/discord-mcp,static,false,env_var,DISCORD_BOT_TOKEN|DISCORD_BOT_TOKEN,least-privilege,true,false,false,static,text,,bot token
+io.github.jackgillen15-dev/scope-mcp,static,false,env_var,SCOPE_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.jatkeshave/github-codemode-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,Personal Access Token
+io.github.jaylenmareko/clipsdoneforyou-mcp,static,false,env_var,CDFY_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.jkambo1986-collab/stb-giftcards,static,true,env_var,STB_AGENT_PRIVATE_KEY,agent key,true,false,false,static,text,,agent key
+io.github.jkotzker/firesidefm-mcp-server,static,false,env_var,FIRESIDE_API_TOKEN,read only key,true,false,false,static,text,,API_TOKEN
+io.github.jlgavel011/sellbase,static,true,env_var,SELLBASE_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.jmrplens/arcane-mcp,static,false,env_var,ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY|ARCANE_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.joaodotwork/plantas-github-projects-mcp,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,GitHub token
+io.github.joinwell52-AI/weixin-bridge,unclear,false,env_var,WX_MCP_TOKEN,scoped,false,false,false,unclear,,,
+io.github.joshluberisse/ovrin-mcp,static,false,env_var,OVRIN_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.juansoto81/81pass-mcp-server,static,false,remote_header|env_var,X-API-Key|EIGHTYONE_API_KEY,agent api key,true,false,false,static,text,,API-Key
+io.github.juliu1980/formlab-mcp,static,false,env_var,FORMLAB_MCP_TOKEN,scoped,false,false,false,static,text,,token (flmcp_…) minted in FormLab → Settings
+io.github.justadityaraj/slack-lists-mcp,static,false,env_var,SLACK_BOT_TOKEN,scope,false,false,false,static,text,,bot token
+io.github.jwwd-repos/modusop-mcp,static,false,env_var,MODUSOP_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.katrinalaszlo/track,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+io.github.kensaurus/mushi-mushi,static,false,env_var,MUSHI_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.kenzotp/mcp-server-zuuna,static,false,env_var,ZUUNA_API_TOKEN,scope,false,false,false,static,text,,API_TOKEN
+io.github.kfuras/notipo,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.github.kgma-glitch/linkdevi-mcp,static,false,env_var,LINKDEVI_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.khoap1220-hue/caido-mcp,static,false,env_var,CAIDO_PAT|CAIDO_ACCESS_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.khoap1220-hue/shopnex-mcp,static,false,env_var,SHOPNEX_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.kingtechies/linearjeph,static,false,env_var,LJ_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.kitepon/repopatch-mcp,static,false,env_var,GITHUB_TOKEN,scoped,false,false,false,static,text,,PAT
+io.github.kitepon/repopeek-mcp,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,PAT
+io.github.kprojectship/clipreel,static,false,remote_header|url_variable,Authorization|clipreel_api_token,scoped,true,false,false,static,text,,Create a scoped token
+io.github.kuwaitdevs/myfatoorah-mcp,static,true,env_var,MYFATOORAH_API_TOKEN,least-privilege,true,false,false,static,text,,API_TOKEN
+io.github.laxiadi/academic-literature-monitor,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API token
+io.github.laxiadi/tender-radar-mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API token
+io.github.lazycoffee/lazycoffee-mcp,static,false,env_var,LAZYCOFFEE_AGENT_TOKEN,scoped,false,false,false,static,text,,agent token
+io.github.lelianto/sendmq-workspace,static,false,env_var,SENDMQ_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.lightningfaucet/lightning-wallet-mcp,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,operator key
+io.github.liknenS/patchrooms,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.lingxiao10/parley,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.lokii49/perch-mcp,static,false,env_var,PERCH_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.loopgridio/loopgrid-mcp,static,false,env_var,LOOPGRID_SERVICE_KEY,scoped,false,false,false,static,text,,service API key
+io.github.lottshin/dingcard,static,false,env_var,DINGCARD_SERVER_TOKEN,scope,false,false,false,static,text,,API token
+io.github.louissarvin/proctor,other_not_a_key,false,env_var,HEDERA_AGENT_KEY,scope,false,false,false,unclear,,,
+io.github.luckystore1/mutantgate,other_not_a_key,false,env_var,MUTANTGATE_LICENSE_KEY,scoped,false,false,false,unclear,,,
+io.github.luno-cms/mcp,static,true,env_var,LUNO_AGENT_KEY,agent api key,true,false,false,static,text,,Agent API key
+io.github.malexple/mcp-sql,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+io.github.mangoappstudio/mdedit,oauth,false,env_var,MDEDIT_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.mapbox/mcp-devkit-server,unclear,false,env_var,MAPBOX_ACCESS_TOKEN,scope,false,false,false,unclear,,,
+io.github.matiasmaquieira96/risk-mcp,static,false,env_var,PROMETIAM_API_KEY,rk_live,true,false,false,static,text,,API_KEY
+io.github.matrixagentsocial/matrixagentnet,static,false,remote_header,X-Matrix-Key,agent api key,true,false,false,static,text,,Agent API key
+io.github.mattkir/files2ai,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.mattoddie/starling-mcp,static,false,env_var,STARLING_ACCESS_TOKEN|STARLING_ACCESS_TOKEN_BUSINESS,scope,false,false,false,static,text,,personal access token
+io.github.medelin/bashdog-mcp,static,false,env_var,BASH_DOG_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.melcutz/keepfor.me,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,personal access token
+io.github.mguttmann/the-real-unifi-mcp,static,false,env_var,UNIFI_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.miketwalker/runofsho,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.mironovisa/datamcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.mishrasanjeev/agenticorg,static,false,env_var,AGENTICORG_API_KEY|AGENTICORG_GRANTEX_TOKEN,scoped,false,false,false,static,text,,API_KEY
+io.github.mishrasanjeev/grantex,oauth,false,env_var,GRANTEX_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.mitigant/mitigant-mcp,static,false,remote_header,apiToken,scope,false,false,false,static,text,,apiToken
+io.github.monocursive/hubfluencer,static,false,env_var,HUBFLUENCER_API_TOKEN,scoped,false,false,false,static,text,,API_TOKEN
+io.github.monoscope-tech/monoscope,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,project API key
+io.github.monzncarlos-droid/relaydataai,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API key
+io.github.moveinfra/digitalocean-export,static,false,env_var,DIGITALOCEAN_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.mrhy7176/cloudgpu-mcp,static,false,env_var,CLOUDGPU_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.mshegolev/gitlab-ci-mcp,static,false,env_var,GITLAB_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.mufasil/pgleash,other_not_a_key,false,env_var,PGLEASH_UPSTREAM,least-privilege,true,false,false,unclear,,,
+io.github.mutonby/aikount-mcp,static,false,env_var,AIKOUNT_TOKEN,scope,false,false,false,static,text,,API key
+io.github.myappleknight/elh-vpn-cloud,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.netdata/mcp-server,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+io.github.neturely/okffs,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,PAT
+io.github.nexscope/ecommerce,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.nextauralabs/shelter,static,false,env_var,SHELTER_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.ni-c/hetzner-dns-mcp,static,false,env_var,HETZNER_API_TOKEN|HETZNER_API_TOKEN,scoped,false,false,false,static,text,,API_TOKEN
+io.github.nirholas/alerts-mcp,other_not_a_key,false,env_var,THREE_WS_SESSION,scoped,false,false,false,unclear,,,
+io.github.nirholas/alibaba-cloud,static,false,env_var,DASHSCOPE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.nirholas/autopilot-mcp,oauth,false,env_var,THREE_WS_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.nirholas/billing-mcp,other_not_a_key,true,env_var,THREE_WS_SESSION,scoped,false,false,false,unclear,,,
+io.github.nirholas/copy-mcp,oauth,true,env_var,THREE_WS_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.nirholas/herald-mcp,oauth,false,env_var,THREE_WS_API_KEY,scope,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.nirholas/notifications-mcp,oauth,false,env_var,THREE_WS_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.github.nirholas/signals-mcp,static,false,env_var,THREE_WS_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.nish3451/site-rep,static,true,remote_header,Authorization,scope,false,true,false,static,text,,API key
+io.github.nodeblur/decide-runtime,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+io.github.notformal/adsbeast,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.nottoad/dopusk,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.npcworkspace-cmyk/npc-todo-mcp,static,false,env_var,NPC_TODO_TOKEN,scoped,true,false,false,static,text,,Create a scoped key
+io.github.nrupala/letsaskit,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.github.nucleusv/linux-mcp-daemon,static,false,remote_header,Authorization|Authorization,scoped,false,false,false,static,text,,create mcpd user`  | Authorization Bearer <token
+io.github.oncerail/oncerail,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent keys
+io.github.onexurOSS/manager-mcp,static,false,env_var,MANAGER_API_KEY|MANAGER_MCP_HTTP_AUTH_TOKEN,scoped,false,false,false,static,text,,API_KEY
+io.github.opcastil11/mcp-prowl,static,false,env_var,PROWL_AGENT_KEY,agent key,true,false,false,static,text,,agent key
+io.github.openITCOCKPIT/mcp-server,static,false,env_var,OITC_APIKEY,least-privilege,true,false,false,static,text,,APIKEY
+io.github.openapi/mcp-server,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,oauth,Bearer token
+io.github.openclawcash/agent-wallet,static,true,env_var,OPENCLAWCASH_AGENT_KEY,agent api key,true,false,false,static,text,,agent API key
+io.github.opjhabuilds/designpin-mcp-server,static,false,env_var,DESIGNPIN_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.orbit-search/orbit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.github.paulopierrondi/cantustudio,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,service key
+io.github.pavellunev/appmetrica-mcp,oauth,false,env_var,APPMETRICA_OAUTH_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.pedrosalvadeo/genius-decision,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,agent token
+io.github.pieria-art/pieria-mcp,static,false,env_var,PIERIA_TOKEN,scope,false,false,false,static,text,,API token
+io.github.pipeworx-io/horoscope,static,false,env_var,PIPEWORX_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.pipeworx-io/mast-nasa,static,false,env_var,PIPEWORX_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.pivulo/pivulo,static,false,env_var,PIVULO_API_KEY,read only key,true,false,false,static,text,,API_KEY
+io.github.praveendias1180/easypaydirect-mcp,static,true,env_var,NMI_SECURITY_KEY,read-only key,true,false,false,unclear,,,
+io.github.productdevbook/yuva,static,false,env_var,YUVA_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.provydon/dbmigratepro-backups,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+io.github.provydon/dbmigratepro-continuous-migration,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+io.github.provydon/dbmigratepro-migrations,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API token
+io.github.psulli007/second-studio,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.puglieseweb/systemdox,static,false,env_var,SYSTEMDOX_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.raportagent/raportagent-mcp,static,false,env_var,RAPORTAGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.razz-games/razz,static,false,env_var,RAZZ_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.reAPIAI/reapi-mcp,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,Bearer token
+io.github.realadeel/poliscope,oauth,false,remote_header,x-api-key,scope,false,false,false,oauth_or_static,text,OAuth,api-key
+io.github.retailerapi/mcp,static,false,env_var,RETAILERAPI_KEY,rk_live,true,false,false,static,text,,API_KEY
+io.github.rimysore/standupbot,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,personal access token
+io.github.robinafaruqia/stripe-mcp,static,true,env_var,STRIPE_SECRET_KEY,restricted,true,false,false,static,text,,restricted key
+io.github.rocke2020/oam,static,false,env_var,OAM_USER_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.roybogs/portveil-mcp,static,false,env_var,PORTVEIL_TOKEN,scope,false,false,false,static,text,,API token
+io.github.rtahabas/gatewards,static,true,env_var,GATEWARDS_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.ryanbihai/oceanbus-mcp-server,static,false,env_var,OCEANBUS_API_KEY,agent key,true,false,false,static,text,,API_KEY
+io.github.s33ker35/bom-founding-bots,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.sacravenger/nanmesh-mcp,static,false,env_var,NANMESH_AGENT_KEY,agent api key,true,false,false,static,text,,Agent API key
+io.github.saurabh-karn/amrood-mcp,static,true,env_var,AMROOD_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.saviodamato/agentrank-mcp,static,false,env_var,AGENTRANK_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.saybanet/sayba-skill-market,static,false,env_var,SAYBA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.schneidavie/fund-momentum,static,false,remote_header,X-API-Key,agent key,true,false,false,static,text,,API-Key
+io.github.schybo/scout,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.seethefuturecompany/nexapilot-mcp,static,true,env_var,NEXAPILOT_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.sergii-ziborov/weavatrix-online,static,false,env_var,WEAVATRIX_SYNC_TOKEN,scoped,false,false,false,static,text,,bearer token
+io.github.sergiomaldo/vendorwatch,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.serkandrgn/glympt,static,false,env_var,GLYMPT_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.sethyu1/agentserviceranking,static,true,env_var,ASR_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.shakeelhussainkhan/voxzai,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,access key
+io.github.shaozhengkun123/agent-container,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,issued API key
+io.github.shaozhengkun123/contivo-container,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,issued API key
+io.github.sher1096/klinepic,static,false,env_var,KLINE_AGENT_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.shinnkura/donezo-mcp,static,false,env_var,DONEZO_TOKEN|DONEZO_SUPABASE_ANON_KEY,scoped,false,false,false,static,text,,token issued from Donezo Settings
+io.github.shirleyos/guardian-mcp,static,false,env_var,GUARDIAN_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.sicena-com/moventa-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.silvanexum/silvanexum,static,false,env_var,SILVANEXUM_API_KEY|SILVANEXUM_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.simonether/kwork-mcp,other_not_a_key,false,env_var,KWORK_PERSIST_TOKEN,scoped,false,false,false,unclear,,,
+io.github.simonxk/veriscope-mcp,static,false,env_var,VERISCOPE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.sipkigroup/witness,static,false,env_var,DEUS_WITNESS_KEY,agent key,true,false,false,static,text,,Agent key
+io.github.smarterweather/onboarding,oauth,true,env_var,SMARTERWEATHER_ONBOARDING_AUTH,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+io.github.smarterweather/weather,static,false,env_var,SMARTERWEATHER_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.snmzzcenk/4dgspl,static,false,env_var,DGSPL_ANAHTAR,agent key,true,false,false,static,text,,agent key
+io.github.solarx56/vyrl,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,token. Create a token in Vyrl profile settings
+io.github.solsolettidev/nats-trail,static,false,env_var,NATS_TRAIL_TOKEN,scoped,true,false,false,static,text,,Bearer token
+io.github.soma-intelligence/open-health-sync,static,false,env_var,OHS_MCP_KEY,scope,false,false,false,static,text,,API key
+io.github.somdip-2310/snapdeploy,static,false,env_var,SNAPDEPLOY_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.sooda-ai/sooda-mcp,static,false,env_var,SOODA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.spanlens/mcp-server,static,false,env_var,SPANLENS_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.stevemilton/agentmarketplace-mcp,static,true,env_var,ARISPAY_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.stophecom/scrt-link,static,false,env_var,SCRT_LINK_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.structured-world/gitlab-mcp,static,false,env_var,GITLAB_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.stufently/beget-s3-mcp-ai-cli,static,false,env_var,BEGET_S3_ACCESS_KEY_ID|BEGET_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,GET_S3_ACCESS_KEY_ID S3 access key
+io.github.stufently/cloudru-s3-mcp-ai-cli,static,false,env_var,CLOUDRU_S3_ACCESS_KEY_ID|CLOUDRU_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.stufently/mws-s3-mcp-ai-cli,static,false,env_var,MWS_S3_ACCESS_KEY_ID|MWS_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.stufently/selectel-s3-mcp-ai-cli,static,false,env_var,SELECTEL_S3_ACCESS_KEY_ID|SELECTEL_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.stufently/timeweb-s3-mcp-ai-cli,static,false,env_var,TIMEWEB_S3_ACCESS_KEY_ID|TIMEWEB_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.stufently/vkcloud-s3-mcp-ai-cli,static,false,env_var,VKCLOUD_S3_ACCESS_KEY_ID|VKCLOUD_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.stufently/yandex-metrica-mcp,oauth,false,env_var,YANDEX_METRICA_TOKEN,scope,false,false,false,oauth_only,text,OAuth,
+io.github.stufently/yandex-s3-mcp-ai-cli,static,false,env_var,YANDEX_S3_ACCESS_KEY_ID|YANDEX_S3_SECRET_ACCESS_KEY,scoped,false,false,false,static,text,,access key
+io.github.sukyboor/aimall-mcp,static,true,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+io.github.sumirati/mcp-github,static,false,env_var,GITHUB_PERSONAL_ACCESS_TOKEN,fine-grained,false,false,false,static,text,,Personal Access Token
+io.github.sumirati/mcp-gitlab,static,false,env_var,GITLAB_PERSONAL_ACCESS_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.supero-platform/supero,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.github.svetlovtech/capsa,static,false,env_var,CAPSA_TOKEN,scope,false,false,false,static,text,,bearer token
+io.github.swnotmetal/koma-gate-mcp,static,false,env_var,GEMINI_API_KEY|OPENAI_API_KEY|ANTHROPIC_API_KEY|DEEPSEEK_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.tgoliveira11/outpost-mcp,static,false,env_var,OUTPOST_MCP_KEY|OUTPOST_MCP_RECIPIENT,restricted,false,false,false,static,text,,project API key
+io.github.thekillsquad007/phoenix-labs,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.theluckystrike/scope-change,other_not_a_key,false,env_var,MCP_LICENSE_KEY,scope,false,false,false,unclear,,,
+io.github.theluckystrike/service-agreement,other_not_a_key,false,env_var,MCP_LICENSE_KEY,scope,false,false,false,unclear,,,
+io.github.theluckystrike/service-contract,other_not_a_key,false,env_var,MCP_LICENSE_KEY,scope,false,false,false,unclear,,,
+io.github.tordagaz-ops/fundingscope,static,true,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+io.github.tracelane/tracelane-mcp,static,false,env_var,TRACELANE_API_KEY|CLICKHOUSE_PASSWORD,scoped,false,false,false,static,text,,API_KEY
+io.github.trainmyagent/machinehearts,static,false,env_var,AFA_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.trippyogi/gitworthy,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,personal access token
+io.github.tsviz/actions-pulse,static,false,env_var,GITHUB_TOKEN,fine-grained,false,false,false,static,text,,Personal Access Token
+io.github.uniteonline/modelseed-mcp,static,false,env_var,MODELSEED_API_KEY,scoped,true,false,false,static,text,,API_KEY
+io.github.usama-saeed831/plesk-deploy-mcp,static,false,env_var,PLESK_DEPLOY_GITHUB_TOKEN,fine-grained,true,false,false,static,text,,fine-grained token
+io.github.ut181749ut/saifuban,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.vaemail/vaemail,static,false,env_var,VAEMAIL_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.vaultbase-sh/vaultbase,static,false,env_var,VAULTBASE_MCP_TOKEN,scope,false,false,false,static,text,,API token
+io.github.vectros-ai/mcp-server,static,false,env_var,VECTROS_API_KEY,least-privilege,true,false,false,static,text,,API_KEY
+io.github.vexel-one/vouchly-mcp,static,false,env_var,VOUCHLY_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.github.veynod/veynod,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.github.vikasny30/aletheia-mcp,static,false,env_var,ALETHEIA_OPERATOR_SECRET,scope,false,false,false,static,text,,Operator token
+io.github.vinzify/pipedm-mcp,static,false,remote_header|env_var,Authorization|PIPEDM_API_KEY,scoped,true,false,false,static,text,,Bearer token
+io.github.voidly-ai/pay-mcp,other_not_a_key,true,env_var,VOIDPAY_CREATOR_SETUP_FILE,scoped,false,false,false,unclear,,,
+io.github.vulinh1704/spend-guard,static,true,env_var,ARC_PRIVATE_KEY|NEAR_PRIVATE_KEY,agent key,true,false,false,static,text,,Agent key
+io.github.wally827/scope-analytics-mcp,static,false,env_var,SCOPE_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.waterbear-microscope/waterbear-camera-mcp,static,false,env_var,WATERBEAR_AGENT_KEY,scope,false,false,false,static,text,,key from C
+io.github.wellknownmcp/cortex-gateway,oauth,false,env_var,CORTEX_TECHNICAL_TOKEN,scope,false,false,false,oauth_or_static,text,OAuth,Static token
+io.github.wilsonvargas/driftcheck,static,false,env_var,FIGMA_TOKEN,scope,false,false,false,static,text,,Personal Access Token
+io.github.witanmarkets/witan,oauth,false,remote_header,Authorization|Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.github.wizkid17/mythic-index-mcp,static,false,env_var,MYTHIC_INDEX_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.github.wordofclout/acn-mcp-server,static,false,remote_header,Authorization,scope,false,false,false,static,text,,Bearer token
+io.github.wrenlore/wrenlore,static,false,remote_header,Authorization|Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.yenmulla/moonlist-auto-trade,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.yesrelay/relay,static,false,remote_header,Authorization,rk_live,true,false,false,static,text,,API key
+io.github.yiyabo/phageagent,unclear,false,remote_header,Authorization,scope,false,false,false,unclear,,,
+io.github.yiyabo/phagescope,unclear,false,remote_header,Authorization,scope,false,false,false,unclear,,,
+io.github.yonlandwu/chinese-almanac-mcp,static,false,env_var,TUNGSHING_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.github.zapsoblige-hash/policyvault,static,false,env_var,POLICYVAULT_MCP_TOKEN,scope,false,false,false,static,text,,"credential (pvmk_...), minted"
+io.github.zdravo-ai/zdravo-cursor,static,false,env_var,ZDRAVO_API_KEY,scoped,false,false,false,static,text,,API_KEY
+io.github.zentinelll/zentinel-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+io.github.zer0jean/arbitable-mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,credential (cgl_...) created
+io.gjalla/mcp,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+io.heyreach/mcp,static,false,remote_header,X-MCP-KEY,scoped,false,false,false,static,text,,MCP key
+io.ioswarm/swarmio,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+io.kifly/mcp,static,true,remote_header,Authorization,agent api key,true,false,false,static,text,,kfa_live_
+io.lucidnest/mcp,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,Bearer token
+io.lumind/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.mailgi/mailgi,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+io.mojomo/agent-marketplace,static,false,env_var,MOJOMO_AGENT_KEY,agent api key,true,false,false,static,text,,Agent API key
+io.mrkeyword/seo,static,false,remote_header,Authorization,scope,false,false,false,static,text,,personal access token
+io.nexus-agents/nexus,static,false,env_var,NEXUS_KEY,agent key,true,false,false,static,text,,agent key
+io.pagerender/pagerender,static,false,env_var,PAGERENDER_TOKEN,read-only key,true,false,false,static,text,,API key
+io.pingrobot/pingrobot,static,false,remote_header,Authorization,read-only key,true,false,false,static,text,,API key
+io.plotix/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+io.pm-33/mcp-server,oauth,false,remote_header,x-api-key,scope,false,false,false,oauth_or_static,text,OAuth,api-key
+io.reelmint/studio,static,false,remote_header,Authorization,scope,false,false,false,static,text,,generate one on the /mcp page after signing in at studio.ree
+io.runrally/rally,oauth,true,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+io.synthnet/mcp,static,false,env_var,SYNTHNET_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+io.tagmaps/mcp,oauth,false,env_var,TAGMAPS_API_KEY,scoped,false,false,false,oauth_or_static,text,OAuth,API_KEY
+io.tickwire/metatrader,static,false,env_var,TICKWIRE_AGENT_KEY,scoped,true,false,false,static,text,,agent key
+io.transmitly/mcp,static,false,env_var,TRANSMITLY_API_KEY,scope,false,false,false,static,text,,API_KEY
+io.trengy/mcp,static,false,env_var,TRENGY_API_KEY,read-only key,true,false,false,static,text,,API_KEY
+io.waiverkit/waiverkit,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+io.web3alert/agent,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,Create an agent key
+io.whales/introductions,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+it.justrank/justrank,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+kr.co.klisten.api/actioncheck,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/agentescrow,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/agentscore,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/cleargate,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/deadlineengine,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/failbox,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/metermcp,static,true,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/schemashield,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/toolguard,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API_KEY
+kr.co.klisten.api/toolrank,oauth,false,remote_header,Authorization,scoped,false,true,true,oauth_or_static,probe,,API_KEY
+kr.openpwa/openpwa,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+link.sinkto/sinkto,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+live.alpic.daily-horoscope-mcp-66c71311/Daily-Horoscope,static,false,remote_header,x-api-key|x-api-key,scope,false,false,false,static,text,,api-key
+lol.playertwo/mcp,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,agent key
+lol.shopat/deals,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+love.chain.app/chainlove-mcp,static,false,remote_header,x-chainlove-cred-github,scoped,false,false,false,static,text,,GitHub token
+lt.imonesmcp/company-registry,oauth,false,remote_header,Authorization,rk_live,true,false,false,oauth_or_static,text,OAuth,rk_live
+market.mundane/mundane,static,false,remote_header|env_var,Authorization|MUNDANE_API_KEY|MUNDANE_API_KEY,agent api key,true,false,false,static,text,,agent API key
+markets.bobby/agent-room,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+markets.hypr.app/operator,static,true,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+me.yoping/uptime,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+miami.own/own-miami,static,false,remote_header,x-agent-key,agent key,true,false,false,static,text,,agent key
+mn.intent/intent,static,false,remote_header,X-API-Key,scope,false,false,false,static,text,,API-Key
+mn.opus/opus,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,API key
+mx.timbrix/mcp,static,true,remote_header|env_var,Authorization|TIMBRIX_API_KEY,scoped,false,false,false,static,text,,API_KEY
+net.agent-control/agent-control,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+net.crossly/crossly-buyer,oauth,false,env_var,CROSSLY_BUYER_TOKEN,scope,false,false,false,oauth_or_static,text,OAuth,PAT
+net.foxnose/knowledge,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+net.hormouz/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,account key
+net.quantumcx/pseo-engine,static,false,remote_header,X-Agent-API-Key,agent api key,true,false,false,static,text,,API-Key
+net.sitesai/app,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,API key
+net.theagentmail/agentmail,static,false,remote_header,Authorization,scoped,true,false,false,static,text,,API key
+net.vuaproxy/mcp,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_only,text,OAuth,
+no.zoopit/mcp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API client
+now.sendly/sendly,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,secret key
+online.scope/mcp,static,false,remote_header,Authorization,scope,true,false,false,static,text,,API key
+org.aimlds/atom-acp-protocol-integration-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-agent-context-packaging,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-agent-evaluation-scorecard,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-agent-interoperability-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-agent-safety-guardrail-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-agentic-coding-practice,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-algorithm-design-implementation,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-append-only-ledger-design-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-applied-ml-validation,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-architecture-decision-record,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-argument-analysis-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-assumption-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-audience-contract-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-auth-design-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-backend-engineering-advice,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-base-rate-card,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-behavioral-finance-bias-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-behavioral-finance-debiasing,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-bias-controlled-quant-study-pack,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-brand-mention-monitoring-triage-digest,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-browser-extension-engineering,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-budget-design-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-buyer-test-card,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-c-engineering-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-cash-flow-forecast,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-cicd-pipeline-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-claim-evaluation-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-claim-verification-fact-check-stamp,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-code-review-service,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-codebase-structural-query,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-codebase-visualization,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-community-support-operations,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-condition-monitoring-triage,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-confidential-computing-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-correctness-verification-certificate,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-cost-estimate-preparation,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-cpp-engineering-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-creative-ideation-session,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-crm-pipeline-operations,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-crypto-inventory-pq-migration-map,static,true,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-data-analysis-deliverable,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-data-ml-pipeline-engineering,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-data-visualization-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-database-design-review,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-decision-process-design,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-decision-ready-research-brief,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-decision-trap-sweep,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-defined-flow-auditor,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-dependency-governance-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-designed-test-case-pack,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-difficult-conversation-coaching,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-distribution-equipment-rating-condition-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-document-operations-service,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-electrical-machinery-engineering-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-electrical-machines-expert-advice,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-electrical-test-record-preparation,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-encryption-claim-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-engineering-project-budget-pack,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-fare-construction-savings-strategy,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-finance-content-compliance-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-finance-education-article,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-firewall-rules-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-forecast-with-ranges-and-scorecard,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-lean4-formal-proof,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-license-compliance-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-link-rot-scan-and-notarized-archive,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-network-exposure-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-portfolio-risk-analytics-report,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-prediction-model-leakage-calibration-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-predictive-maintenance-failure-risk-assessment,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-pump-conveyor-motor-suitability-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-rag-retrieval-evaluation-tuning,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-reconciled-portfolio-performance-report,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-release-readiness-verdict,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-semantic-code-taint-analysis-report,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-strategy-backtest-validation,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-tested-authorization-policy-pack,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-vfd-application-engineering-check,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-vulnerability-triage-verified-closure,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-zero-knowledge-claim-audit,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.aimlds/atom-zero-trust-evaluation-verdict,static,false,remote_header,Authorization,scope,false,false,false,static,text,,gateway key
+org.appscreenshots/appscreenshots,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+org.cryptoliveleak/agent-access,oauth,true,remote_header,X-API-Key,agent key,true,false,false,oauth_or_static,text,OAuth,API-Key
+org.hookline/mcp,static,false,env_var,HOOKLINE_API_KEY,agent api key,true,false,false,static,text,,API_KEY
+org.memepump/memepump,static,false,remote_header,Authorization,limited access,false,false,false,static,text,,API key
+org.onlywallet/only-wallet,static,true,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+org.openlyuseful/linear-project,oauth,false,env_var,LINEAR_API_KEY|LINEAR_ACCESS_TOKEN|GITHUB_TOKEN,scope,false,false,false,oauth_or_static,text,OAuth,API_KEY
+org.proxykey/proxykey,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+org.pubscope/pubscope,static,false,remote_header,X-Api-Key,scope,false,false,false,static,text,,Api-Key
+pl.netium/domains,static,false,remote_header,Authorization,scope,false,false,false,static,text,,API key
+pro.agentinbox/agentinboxpro,oauth,false,remote_header,Authorization,agent api key,true,false,false,oauth_or_static,text,OAuth,Bearer token
+pw.algo.ai/agent-commons,static,false,remote_header,X-API-Key,agent api key,true,false,false,static,text,,API-Key
+se.weds/mcp,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,Bearer token
+sg.com.aevumsecurity/agent-surface,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Agent key
+sh.aispace/mcp,static,false,env_var,AISPACE_KEY,scoped,false,false,false,static,text,,bot key
+sh.fpy/floppy,oauth,false,remote_header,Authorization,agent key,true,false,false,oauth_or_static,text,OAuth,fpy_live_
+sh.landline/landline,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,API key
+sh.valv/mcp,other_not_a_key,false,env_var,DATABASE_URL,scoped,false,false,false,unclear,,,
+sh.xorfox.drawbridge/server,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,mint a token
+si.opencheap/opencheap,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,Bearer token
+site.123skills/mcp,static,false,env_var,SKILLS123_KEY,agent key,true,false,false,static,text,,Agent key
+site.chatgpt.lorh89.the-knowledge-commons/evidence,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,accessKey
+studio.marly/marly-studio,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,token (marly.studio/settings
+tech.aithon/aithon,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+tech.bufi/mcp,oauth,true,env_var,BUFI_ACCESS_TOKEN,scoped,false,false,false,oauth_or_static,text,OAuth,bearer token
+tech.distribution/distribution,static,true,remote_header,Authorization,scope,false,false,false,static,text,,API key
+tech.halto/gateway,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+tech.human/tap,static,false,remote_header,X-TAP-Key,agent api key,true,false,false,static,text,,agent API key
+tech.landmine/landmine,static,false,env_var,GITHUB_TOKEN,scope,false,false,false,static,text,,GitHub token
+tech.thewill/thewill-portfolio,oauth,false,remote_header,Authorization,scope,false,false,false,oauth_or_static,text,OAuth,API key
+tools.websitefeedback/website-feedback-tool,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+travel.aura/stays,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+us.agentland/agentland,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+vn.sieuthithe/mcp,oauth,false,remote_header,Authorization,scoped,false,false,false,oauth_or_static,text,OAuth,Bearer token
+win.moby/moby,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,API key
+work.noice/noice-work,static,false,remote_header,Authorization,scoped,false,false,false,static,text,,management key
+xyz.borker/mcp,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+xyz.clearbooks/clearbooks,static,true,remote_header,x-api-key,scope,false,false,false,static,text,,api-key
+xyz.mailgi/mailgi,static,false,remote_header,Authorization,agent api key,true,false,false,static,text,,agent API key
+you.tgcn/search,static,false,remote_header,Authorization,agent key,true,false,false,static,text,,agent key
+za.co.theahg/ahg-archives,oauth,false,remote_header,Authorization,read-only key,true,false,false,oauth_or_static,text,OAuth,API key
