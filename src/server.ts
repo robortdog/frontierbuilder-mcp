@@ -501,7 +501,8 @@ export function createServer(
         const { file, source } = await loadDeadlines(deadlinesUrl, now());
         const r = upcoming(file.entries, q, utcToday(now()));
         logToolCall("upcoming_deadlines", {
-          tool: clip(q.tool),
+          // Not `tool`: that key is the log line's tool name.
+          tool_query: clip(q.tool),
           vendor: clip(q.vendor),
           change_type: q.change_type ?? null,
           within_days: q.within_days ?? null,
