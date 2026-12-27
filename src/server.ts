@@ -13,6 +13,16 @@ import {
   listCategories,
   searchRecords,
 } from "./radar";
+import {
+  SOURCE,
+  checkMcpServerOut,
+  checkMcpServerOutput,
+  checkToolOutput,
+  listCategoriesOutput,
+  radarDataDate,
+  radarEntry,
+  searchRadarOutput,
+} from "./structured";
 
 // Must equal `name` / `version` in server.json (MCP Registry) and the Server Card; test/card.test.ts enforces it.
 export const SERVER_NAME = "io.github.robortdog/frontierbuilder-radar";
@@ -163,6 +173,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
           .optional()
           .describe(`Optional. Max number of results, an integer from 1 to ${MAX_LIMIT}; default ${DEFAULT_LIMIT}.`),
       }),
+      outputSchema: searchRadarOutput,
       annotations: { title: "Search the AI tool radar", ...READ_ONLY },
     },
     counted(counter, "search_radar", async ({ query, category, limit }) => {
@@ -177,7 +188,19 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
         data: source,
         ms: Date.now() - t0,
       });
-      return { content: [{ type: "text" as const, text: formatSearch(results, opts, records.length) }] };
+      return {
+        content: [{ type: "text" as const, text: formatSearch(results, opts, records.length) }],
+        structuredContent: {
+          query: query ?? null,
+          category: category ?? null,
+          total_tracked: records.length,
+          count: results.length,
+          results: results.map(radarEntry),
+          data_date: radarDataDate(records),
+          loaded_from: source,
+          source: SOURCE,
+        },
+      };
     }),
   );
 
@@ -187,6 +210,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       title: "Check an AI tool before using it",
       description: TOOL_DESCRIPTIONS.check_tool,
       inputSchema: checkToolInput,
+      outputSchema: checkToolOutput,
       annotations: { title: "Check an AI tool before using it", ...READ_ONLY },
     },
     counted(
@@ -208,7 +232,19 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
           data: source,
           ms: Date.now() - t0,
         });
-        return { content: [{ type: "text" as const, text: formatCheck(name, match) }], [NOT_FOUND]: !match };
+        return {
+          content: [{ type: "text" as const, text: formatCheck(name, match) }],
+          structuredContent: {
+            query: name,
+            found: !!match,
+            match_confidence: match ? Math.round(match.score * 100) / 100 : null,
+            tool: match ? radarEntry(match.record) : null,
+            data_date: radarDataDate(records),
+            loaded_from: source,
+            source: SOURCE,
+          },
+          [NOT_FOUND]: !match,
+        };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
     ),
@@ -220,6 +256,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       title: "Check an MCP server's scan facts",
       description: TOOL_DESCRIPTIONS.check_mcp_server,
       inputSchema: checkServerInput,
+      outputSchema: checkMcpServerOutput,
       annotations: { title: "Check an MCP server's scan facts", ...READ_ONLY },
     },
     counted(
@@ -242,7 +279,11 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
           ms: Date.now() - t0,
         });
         // "not tracked" replies count as not_found.
-        return { content: [{ type: "text" as const, text: formatServerCheck(query, index, match) }], [NOT_FOUND]: !match };
+        return {
+          content: [{ type: "text" as const, text: formatServerCheck(query, index, match) }],
+          structuredContent: checkMcpServerOut(query, index, match, source),
+          [NOT_FOUND]: !match,
+        };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
     ),
@@ -254,6 +295,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       title: "List radar categories",
       description: TOOL_DESCRIPTIONS.list_categories,
       inputSchema: z.object({}),
+      outputSchema: listCategoriesOutput,
       annotations: { title: "List radar categories", ...READ_ONLY },
     },
     counted(counter, "list_categories", async () => {
@@ -261,7 +303,16 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       const { records, source } = await loadRadar(radarUrl);
       const cats = listCategories(records);
       logToolCall("list_categories", { results: cats.length, data: source, ms: Date.now() - t0 });
-      return { content: [{ type: "text" as const, text: formatCategories(cats, records.length) }] };
+      return {
+        content: [{ type: "text" as const, text: formatCategories(cats, records.length) }],
+        structuredContent: {
+          total_tracked: records.length,
+          categories: cats,
+          data_date: radarDataDate(records),
+          loaded_from: source,
+          source: SOURCE,
+        },
+      };
     }),
   );
 
