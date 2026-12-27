@@ -95,6 +95,58 @@ The tool arguments (`query`, `category`, `name`) are logged, truncated to 100 ch
 
 日志会记录工具参数（截断到 100 字符），便于看 agent 在查什么；不记录 IP 或请求头。
 
+### Daily call counts (Analytics Engine) / 每日调用次数
+
+Workers Logs keep only a few days. For a longer per-tool, per-day history, every tool call also writes **one** Workers Analytics Engine data point (binding `CALLS`, dataset `frontierbuilder_mcp_calls`, see `wrangler.jsonc` and `src/counter.ts`):
+
+| field | value |
+|---|---|
+| `index1` | tool name |
+| `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`) |
+| `blob2` | outcome: `ok`, `not_found` (check_tool found no tracked tool) or `error` (missing name, `isError` result or thrown error) |
+| `double1` | `1` |
+
+Counts only: no query text, looked-up names, IP, user agent or session id go into this dataset. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
+
+Workers Logs 只保留几天。每次工具调用还会写一条 Analytics Engine 数据点，只含工具名和结果（ok / not_found / error），不含查询内容、IP、UA 或会话 id。
+
+**One-time setup (owner) / 一次性设置：**
+
+1. Deploy as usual (`npm run deploy`); the dataset is created on the first write.
+2. Create an API token: Dashboard → My Profile → API Tokens → Create Custom Token, permission **Account → Account Analytics → Read**, limited to this account. Keep it out of the repo.
+3. Find the account id (Dashboard → Workers & Pages, right-hand sidebar).
+
+**Print per-tool, per-day counts for the last 7 days / 打印最近 7 天按工具按天的次数:**
+
+```sh
+CF_ACCOUNT_ID=<account id> CF_API_TOKEN=<token> npm run calls          # last 7 UTC days
+CF_ACCOUNT_ID=<account id> CF_API_TOKEN=<token> npm run calls -- 30    # last 30 days (max 90)
+```
+
+Output:
+
+```text
+day         tool             total     ok  not_found  error
+2026-12-28  check_tool          12      9          3      0
+```
+
+The same query by hand (SQL API, `POST https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/analytics_engine/sql` with `Authorization: Bearer $CF_API_TOKEN`):
+
+```sql
+SELECT
+  toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day,
+  blob1 AS tool,
+  blob2 AS outcome,
+  SUM(_sample_interval * double1) AS calls
+FROM frontierbuilder_mcp_calls
+WHERE timestamp > NOW() - INTERVAL '7' DAY
+GROUP BY day, tool, outcome
+ORDER BY day, tool, outcome
+FORMAT JSON
+```
+
+`_sample_interval` corrects for Analytics Engine sampling, so the sums stay accurate at high volume.
+
 ## MCP audit scanner / MCP 审计扫描器
 
 [`audit/`](audit/) is a separate CLI that audits **other** public MCP servers. It is not part of the Worker bundle and is never deployed.

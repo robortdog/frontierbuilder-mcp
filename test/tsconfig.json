@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "types": ["node"], "lib": ["es2022", "dom"] },
-  "include": [".", "../src/radar.ts"]
+  "include": [".", "../src/radar.ts", "../src/counter.ts", "../scripts/call-counts.ts"]
 }
