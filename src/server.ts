@@ -1,8 +1,26 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { countCall, type CallOutcome, type DataPointWriter } from "./counter";
-import { loadRadar, loadServers } from "./data";
-import { findServer, formatServerCheck } from "./servers";
+import { loadDeadlines, loadRadar, loadServers } from "./data";
+import {
+  CHANGE_TYPES,
+  DEFAULT_DEADLINE_LIMIT,
+  DEFAULT_WITHIN_DAYS,
+  MAX_DEADLINE_LIMIT,
+  MAX_WITHIN_DAYS,
+  deadlineOut,
+  deadlineSchema,
+  deadlinesForServer,
+  deadlinesForTool,
+  formatDeadlineAppendix,
+  formatUpcoming,
+  upcoming,
+  upcomingDeadlinesOutput,
+  upcomingOut,
+  utcToday,
+  type UpcomingDeadline,
+} from "./deadlines";
+import { brandLabels, findServer, formatServerCheck } from "./servers";
 import {
   DEFAULT_LIMIT,
   MAX_LIMIT,
@@ -55,6 +73,14 @@ export const TOOL_DESCRIPTIONS = {
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
     "`server` is required: a server name, MCP Registry name (e.g. \"io.github.org/repo\") or endpoint URL; matching is fuzzy. " +
     "The reply says clearly when a server is not tracked. For AI tools and products (not MCP servers), use check_tool.",
+  upcoming_deadlines:
+    "Use this before building on, or while maintaining an agent that depends on, an AI tool, model API or MCP server: returns officially announced, dated changes " +
+    "(model and API retirements, shutdowns, deprecations, auth/key changes, pricing changes) from Frontier Builder's deadline calendar, from today to today + `within_days`, soonest first, " +
+    "each with date, days_left, what changes, agent impact and the vendor's source_url. " +
+    'Example call: upcoming_deadlines({"vendor": "OpenAI", "within_days": 60}). ' +
+    "All arguments are optional: `tool` (fuzzy, e.g. \"gpt-4o\", \"Stripe MCP\"), `vendor` (e.g. \"Google\", \"AWS\"), " +
+    `\`change_type\` (one of ${CHANGE_TYPES.join(", ")}), \`within_days\` 0-${MAX_WITHIN_DAYS} (default ${DEFAULT_WITHIN_DAYS}), \`limit\` 1-${MAX_DEADLINE_LIMIT} (default ${DEFAULT_DEADLINE_LIMIT}). ` +
+    "Vendors can move dates: re-check source_url before acting.",
   list_categories:
     "Use this to discover the valid `category` values for search_radar; returns each category with its number of tracked tools. " +
     "Takes no arguments. Example call: list_categories({}).",
@@ -136,12 +162,39 @@ function counted<A, R extends object>(
 
 const NOT_FOUND = Symbol("not_found");
 
-export function createServer(radarUrl?: string, counter?: DataPointWriter, serversUrl?: string): McpServer {
+const withDeadlines = { upcoming_deadlines: z.array(deadlineSchema).describe(`Matching upcoming deadlines (next ${DEFAULT_WITHIN_DAYS} days) from the deadline calendar.`) };
+const checkToolOutputWithDeadlines = checkToolOutput.extend(withDeadlines);
+const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines);
+
+/** Insert an optional block before the reply's footer (the last `marker`: data date and/or source line). */
+function insertBeforeFooter(text: string, block: string, marker: string = SOURCE): string {
+  if (!block) return text;
+  const i = text.lastIndexOf(marker);
+  return i < 0 ? `${text}\n\n${block}` : `${text.slice(0, i)}${block}\n\n${text.slice(i)}`;
+}
+
+/**
+ * @param now Clock for "today" in the deadline calendar (tests pin it).
+ */
+export function createServer(
+  radarUrl?: string,
+  counter?: DataPointWriter,
+  serversUrl?: string,
+  deadlinesUrl?: string,
+  now: () => number = Date.now,
+): McpServer {
+  /** Deadlines never break the tools they are appended to: loadDeadlines falls back to the bundled snapshot. */
+  const appendix = async (pick: (entries: Parameters<typeof deadlinesForTool>[0], today: string) => UpcomingDeadline[]) => {
+    const { file } = await loadDeadlines(deadlinesUrl, now());
+    const list = pick(file.entries, utcToday(now()));
+    return { list, text: formatDeadlineAppendix(list, DEFAULT_WITHIN_DAYS, file.updated) };
+  };
+
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
+        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
     },
   );
 
@@ -210,7 +263,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       title: "Check an AI tool before using it",
       description: TOOL_DESCRIPTIONS.check_tool,
       inputSchema: checkToolInput,
-      outputSchema: checkToolOutput,
+      outputSchema: checkToolOutputWithDeadlines,
       annotations: { title: "Check an AI tool before using it", ...READ_ONLY },
     },
     counted(
@@ -232,13 +285,15 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
           data: source,
           ms: Date.now() - t0,
         });
+        const dl = match ? await appendix((e, today) => deadlinesForTool(e, match.record.name, today)) : { list: [], text: "" };
         return {
-          content: [{ type: "text" as const, text: formatCheck(name, match) }],
+          content: [{ type: "text" as const, text: insertBeforeFooter(formatCheck(name, match), dl.text) }],
           structuredContent: {
             query: name,
             found: !!match,
             match_confidence: match ? Math.round(match.score * 100) / 100 : null,
             tool: match ? radarEntry(match.record) : null,
+            upcoming_deadlines: dl.list.map(deadlineOut),
             data_date: radarDataDate(records),
             loaded_from: source,
             source: SOURCE,
@@ -256,7 +311,7 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
       title: "Check an MCP server's scan facts",
       description: TOOL_DESCRIPTIONS.check_mcp_server,
       inputSchema: checkServerInput,
-      outputSchema: checkMcpServerOutput,
+      outputSchema: checkMcpServerOutputWithDeadlines,
       annotations: { title: "Check an MCP server's scan facts", ...READ_ONLY },
     },
     counted(
@@ -279,10 +334,52 @@ export function createServer(radarUrl?: string, counter?: DataPointWriter, serve
           ms: Date.now() - t0,
         });
         // "not tracked" replies count as not_found.
+        const dl = match ? await appendix((e, today) => deadlinesForServer(e, brandLabels(match.server), today)) : { list: [], text: "" };
         return {
-          content: [{ type: "text" as const, text: formatServerCheck(query, index, match) }],
-          structuredContent: checkMcpServerOut(query, index, match, source),
+          content: [{ type: "text" as const, text: insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: ") }],
+          structuredContent: { ...checkMcpServerOut(query, index, match, source), upcoming_deadlines: dl.list.map(deadlineOut) },
           [NOT_FOUND]: !match,
+        };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
+  );
+
+  server.registerTool(
+    "upcoming_deadlines",
+    {
+      title: "Upcoming AI tool deadlines",
+      description: TOOL_DESCRIPTIONS.upcoming_deadlines,
+      inputSchema: z.object({
+        tool: z.string().max(200).optional().describe('Optional. Tool, model, endpoint or MCP server name, e.g. "gpt-4o", "Claude Opus 4.5", "Stripe MCP". Fuzzy: every word must appear.'),
+        vendor: z.string().max(100).optional().describe('Optional. Vendor, e.g. "OpenAI", "Google" (also matches "Google Cloud"), "AWS".'),
+        change_type: z.enum(CHANGE_TYPES).optional().describe(`Optional. One of: ${CHANGE_TYPES.join(", ")}.`),
+        within_days: z.number().int().min(0).max(MAX_WITHIN_DAYS).optional().describe(`Optional. Days ahead to include, 0-${MAX_WITHIN_DAYS}; default ${DEFAULT_WITHIN_DAYS}.`),
+        limit: z.number().int().min(1).max(MAX_DEADLINE_LIMIT).optional().describe(`Optional. Max entries, 1-${MAX_DEADLINE_LIMIT}; default ${DEFAULT_DEADLINE_LIMIT}.`),
+      }),
+      outputSchema: upcomingDeadlinesOutput,
+      annotations: { title: "Upcoming AI tool deadlines", ...READ_ONLY },
+    },
+    counted(
+      counter,
+      "upcoming_deadlines",
+      async (q) => {
+        const t0 = Date.now();
+        const { file, source } = await loadDeadlines(deadlinesUrl, now());
+        const r = upcoming(file.entries, q, utcToday(now()));
+        logToolCall("upcoming_deadlines", {
+          tool: clip(q.tool),
+          vendor: clip(q.vendor),
+          change_type: q.change_type ?? null,
+          within_days: q.within_days ?? null,
+          results: r.entries.length,
+          data: source,
+          ms: Date.now() - t0,
+        });
+        return {
+          content: [{ type: "text" as const, text: formatUpcoming(q, r, file) }],
+          structuredContent: upcomingOut(q, r, file, source),
+          [NOT_FOUND]: r.entries.length === 0,
         };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),

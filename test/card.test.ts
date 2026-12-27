@@ -42,6 +42,7 @@ describe("Server Card (SEP-2127)", () => {
       "check_tool",
       "list_categories",
       "search_radar",
+      "upcoming_deadlines",
     ]);
   });
 
