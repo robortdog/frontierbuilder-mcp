@@ -110,3 +110,49 @@ export async function loadDeadlines(url: string = DEFAULT_DEADLINES_URL, now = D
   deadlinesMemo.set(url, { at: now, value });
   return value;
 }
+
+// ---------------------------------------------------------------------------
+// Stored tool lists (verify_tool_list): drift-data objects/<sha256>.json.gz
+// ---------------------------------------------------------------------------
+
+/** Content-addressed: each object is the gzipped canonical JSON whose sha256 is its name. */
+export const DEFAULT_OBJECTS_URL = "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/objects/";
+
+const objectMemo = new Map<string, unknown[]>();
+const SHA_RE = /^[0-9a-f]{64}$/;
+
+export async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Load one stored tool list. Returns null (and logs) if it cannot be fetched, is not gzip/JSON,
+ * or its content does not hash to `sha`. Objects never change, so they are memoised without expiry.
+ */
+export async function loadToolObject(sha: string, baseUrl: string = DEFAULT_OBJECTS_URL): Promise<unknown[] | null> {
+  if (!SHA_RE.test(sha)) return null;
+  const hit = objectMemo.get(sha);
+  if (hit) return hit;
+  const url = `${baseUrl.replace(/\/?$/, "/")}${sha}.json.gz`;
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: 86_400, cacheEverything: true },
+    } as RequestInit);
+    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+    const text = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text();
+    if ((await sha256Hex(text)) !== sha) throw new Error("content hash mismatch");
+    const tools = JSON.parse(text);
+    if (!Array.isArray(tools)) throw new Error("not a tool list");
+    if (objectMemo.size > 200) objectMemo.clear();
+    objectMemo.set(sha, tools);
+    return tools;
+  } catch (err) {
+    console.log(JSON.stringify({ event: "object_fetch_failed", sha, error: String(err) }));
+    return null;
+  }
+}
+
+/** The bundled servers index (used when a live index predates the toolNames/toolsSha fields). */
+export const bundledServers = (): ServersIndex => cleanIndex(serversSnapshot)!;

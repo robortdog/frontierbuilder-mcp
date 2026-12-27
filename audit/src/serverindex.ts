@@ -121,12 +121,14 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       snaps.push({ date: inp.baselineDate, names: r.metrics.friendliness.perTool.map((t) => t.name), version: r.serverInfo?.version });
     }
     let lastTools: McpTool[] | null = null;
+    let lastSha: string | undefined;
     let lastOk: string | null = r.status === "ok" ? inp.baselineDate : null;
     let lastVersion = r.status === "ok" ? r.serverInfo?.version : undefined;
     for (const { run, e } of history) {
       if (e.status !== "ok" || !e.sha) continue;
       const t = tools(e.sha);
       lastTools = t;
+      lastSha = e.sha;
       lastOk = runDate(run);
       lastVersion = e.serverVersion;
       const snap = { date: runDate(run), names: t.map((x) => x.name), version: e.serverVersion };
@@ -140,8 +142,11 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     const lastStatusDetail = lastStatus === "ok" ? undefined : clip(last ? last.e.reason : r.reason);
 
     let facts: Pick<ServerFacts, "toolCount" | "writeTools" | "destructiveTools" | "suspiciousRules">;
-    if (lastTools) facts = toolFacts(lastTools);
-    else if (r.status === "ok" && r.metrics) {
+    let snap: Pick<ServerFacts, "snapshot" | "toolNames" | "toolsSha">;
+    if (lastTools) {
+      facts = toolFacts(lastTools);
+      snap = { snapshot: "full", toolNames: lastTools.map((t) => t.name).sort(), toolsSha: lastSha };
+    } else if (r.status === "ok" && r.metrics) {
       // Only the 2026-12-19 metrics exist (no stored tool list): use what the audit recorded.
       const m = r.metrics;
       const strip = (s: string) => s.replace(/\s*\(.*\)$/, "");
@@ -151,7 +156,11 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
         destructiveTools: [],
         suspiciousRules: [...new Set(m.suspicious.hits.filter((h) => h.severity !== "low").map((h) => h.rule))].sort(),
       };
-    } else facts = { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] };
+      snap = { snapshot: "names", toolNames: m.friendliness.perTool.map((t) => t.name).sort() };
+    } else {
+      facts = { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] };
+      snap = { snapshot: "none", toolNames: [] };
+    }
 
     let slug = slugify(r.registryId || r.name);
     for (let i = 2; slugs.has(slug); i++) slug = `${slugify(r.registryId || r.name)}-${i}`;
@@ -174,6 +183,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...facts,
       recent: history.length ? recentChanges(snaps, latestScan, days) : null,
       ...(unstable ? { unstable } : {}),
+      ...snap,
     });
   }
   out.sort((a, b) => a.slug.localeCompare(b.slug));

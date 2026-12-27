@@ -10,6 +10,8 @@ export interface Env {
   CALLS?: AnalyticsEngineDataset;
   SERVERS_URL?: string;
   DEADLINES_URL?: string;
+  /** Base URL of the stored tool lists (drift-data objects/), for verify_tool_list. */
+  OBJECTS_URL?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -28,11 +30,11 @@ function withCors(res: Response): Response {
 
 // Handlers are keyed by data URLs so the env vars can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, counter?: AnalyticsEngineDataset) {
-  const key = `${radarUrl} ${serversUrl} ${deadlinesUrl}`;
+function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, objectsUrl: string | undefined, counter?: AnalyticsEngineDataset) {
+  const key = `${radarUrl} ${serversUrl} ${deadlinesUrl} ${objectsUrl ?? ""}`;
   let h = handlers.get(key);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl));
+    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl));
     handlers.set(key, h);
   }
   return h;
@@ -93,7 +95,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.CALLS).fetch(request));
+      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
       return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl));
