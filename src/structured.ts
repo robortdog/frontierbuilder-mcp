@@ -1,0 +1,200 @@
+// Structured output (structuredContent + published outputSchema) for every tool.
+// The text reply stays the human/LLM-readable version; these objects carry the same facts as
+// fields so agents can write rules on them (e.g. "refuse if write_tools.length > 0").
+// Pure: no Workers APIs.
+
+import { z } from "zod";
+import { ATTRIBUTION, type RadarRecord } from "./radar";
+import { SERVERS_PAGE_URL, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
+
+/** Every structured reply carries this exact string in `source`. */
+export const SOURCE = ATTRIBUTION;
+
+export const sourceField = z.literal(SOURCE).describe("Attribution line; cite it when you use these facts.");
+export const dataDateField = z
+  .string()
+  .describe("YYYY-MM-DD date of the data behind this reply (radar: newest entry; MCP servers: scan date; deadlines: calendar update date).");
+export const loadedFromField = z
+  .enum(["live", "snapshot"])
+  .describe('"live" = fetched from frontierbuilder.ai / the daily index; "snapshot" = bundled fallback copy (fetch failed).');
+
+// ---------------------------------------------------------------------------
+// Radar (AI tools)
+// ---------------------------------------------------------------------------
+
+export const radarEntrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  url: z.string(),
+  category: z.string(),
+  pricing: z.string(),
+  tier: z.enum(["confirmed", "watch"]).describe('"confirmed": has user-reported pain points; "watch": new tool, no user reports yet.'),
+  tracked_since: z.string().describe("YYYY-MM-DD the entry was added."),
+  source: z.string(),
+  source_url: z.string().describe('Link to the evidence behind the pitfalls ("" if none).'),
+  evidence: z.string().describe('issue | changelog | docs | user-report | research | our-test ("" if absent).'),
+  pain_points: z.array(z.string()),
+  pitfall_count: z.number().int(),
+  workaround: z.string(),
+  claim: z.string().describe('Watch entries only: what the tool claims to do ("" otherwise).'),
+});
+export type RadarEntryOut = z.infer<typeof radarEntrySchema>;
+
+export function radarEntry(r: RadarRecord): RadarEntryOut {
+  return {
+    id: r.id,
+    name: r.name,
+    url: r.url,
+    category: r.category,
+    pricing: r.pricing,
+    tier: r.tier,
+    tracked_since: r.date,
+    source: r.source,
+    source_url: r.source_url,
+    evidence: r.evidence,
+    pain_points: r.pain_points,
+    pitfall_count: r.pain_points.length,
+    workaround: r.workaround,
+    claim: r.claim,
+  };
+}
+
+/** Newest entry date, used as the radar's data date. */
+export function radarDataDate(records: RadarRecord[]): string {
+  let d = "";
+  for (const r of records) if (r.date > d) d = r.date;
+  return d;
+}
+
+export const searchRadarOutput = z.object({
+  query: z.string().nullable(),
+  category: z.string().nullable(),
+  total_tracked: z.number().int(),
+  count: z.number().int(),
+  results: z.array(radarEntrySchema),
+  data_date: dataDateField,
+  loaded_from: loadedFromField,
+  source: sourceField,
+});
+
+export const listCategoriesOutput = z.object({
+  total_tracked: z.number().int(),
+  categories: z.array(z.object({ category: z.string(), count: z.number().int() })),
+  data_date: dataDateField,
+  loaded_from: loadedFromField,
+  source: sourceField,
+});
+
+export const checkToolOutput = z.object({
+  query: z.string(),
+  found: z.boolean().describe("false = not tracked on the radar (no data, not a signal either way)."),
+  match_confidence: z.number().nullable().describe("0-1 fuzzy-match confidence; 1 = exact name; null when not found."),
+  tool: radarEntrySchema.nullable(),
+  data_date: dataDateField,
+  loaded_from: loadedFromField,
+  source: sourceField,
+});
+
+// ---------------------------------------------------------------------------
+// MCP servers
+// ---------------------------------------------------------------------------
+
+export const recentChangesSchema = z
+  .object({
+    from: z.string(),
+    to: z.string(),
+    added: z.array(z.string()),
+    removed: z.array(z.string()),
+    version_from: z.string().nullable(),
+    version_to: z.string().nullable(),
+    version_changed: z.boolean(),
+  })
+  .nullable()
+  .describe("Tool names added/removed between two scans about 7 days apart; null when not available.");
+
+export const serverFactsSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  registry_id: z.string(),
+  url: z.string(),
+  transport: z.string(),
+  tracking: z.enum(["daily", "once"]).describe('"daily": re-scanned every day; "once": only scanned on 2026-12-19.'),
+  last_scanned: z.string(),
+  last_status: z.enum(["ok", "auth_required", "unreachable", "error"]),
+  last_status_detail: z.string().nullable(),
+  last_ok: z.string().nullable().describe("Date of the last scan where tools/list answered; null if it never did."),
+  auth_seen: z.enum(["none", "api_key", "oauth", "unknown"]),
+  auth_evidence: z.string(),
+  server_version: z.string().nullable(),
+  tool_count: z.number().int().nullable().describe("null when tools/list never answered our scanner."),
+  write_tools: z.array(z.string()).describe("Write-type tool names (annotations or name/description verb), including delete-type ones."),
+  destructive_tools: z.array(z.string()).describe("Subset of write_tools classified destructive/delete-type."),
+  suspicious_rules: z.array(z.string()).describe("Distinct suspicious-text / instruction-like rule ids hit (medium and high rules)."),
+  recent_changes: recentChangesSchema,
+  unstable: z.boolean().describe("Tool list differed between two back-to-back calls in the latest daily run."),
+  page_url: z.string(),
+});
+export type ServerFactsOut = z.infer<typeof serverFactsSchema>;
+
+export function serverFactsOut(s: ServerFacts): ServerFactsOut {
+  return {
+    slug: s.slug,
+    name: s.name,
+    registry_id: s.registryId,
+    url: s.url,
+    transport: s.transport,
+    tracking: s.tracking,
+    last_scanned: s.lastScanned,
+    last_status: s.lastStatus,
+    last_status_detail: s.lastStatusDetail ?? null,
+    last_ok: s.lastOk,
+    auth_seen: s.auth,
+    auth_evidence: s.authEvidence,
+    server_version: s.serverVersion ?? null,
+    tool_count: s.toolCount,
+    write_tools: s.writeTools,
+    destructive_tools: s.destructiveTools,
+    suspicious_rules: s.suspiciousRules,
+    recent_changes: s.recent
+      ? {
+          from: s.recent.from,
+          to: s.recent.to,
+          added: s.recent.added,
+          removed: s.recent.removed,
+          version_from: s.recent.versionFrom ?? null,
+          version_to: s.recent.versionTo ?? null,
+          version_changed: s.recent.versionChanged,
+        }
+      : null,
+    unstable: !!s.unstable,
+    page_url: `${SERVERS_PAGE_URL}${s.slug}/`,
+  };
+}
+
+export const checkMcpServerOutput = z.object({
+  query: z.string(),
+  found: z.boolean().describe("false = not among the servers we scanned (no data, not a signal either way)."),
+  match_confidence: z.number().nullable(),
+  server: serverFactsSchema.nullable(),
+  other_matches: z.array(z.object({ name: z.string(), url: z.string() })),
+  servers_tracked: z.number().int(),
+  data_date: dataDateField,
+  method_url: z.string(),
+  loaded_from: loadedFromField,
+  source: sourceField,
+});
+
+export function checkMcpServerOut(query: string, idx: ServersIndex, match: ServerMatch | null, loadedFrom: "live" | "snapshot") {
+  return {
+    query,
+    found: !!match,
+    match_confidence: match ? Math.round(match.score * 100) / 100 : null,
+    server: match ? serverFactsOut(match.server) : null,
+    other_matches: match ? match.others.map((o) => ({ name: o.name, url: o.url })) : [],
+    servers_tracked: idx.servers.length,
+    data_date: match ? match.server.lastScanned : idx.latestScan,
+    method_url: idx.methodUrl,
+    loaded_from: loadedFrom,
+    source: SOURCE,
+  } satisfies z.infer<typeof checkMcpServerOutput>;
+}

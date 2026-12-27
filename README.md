@@ -22,6 +22,12 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 
 All tools are annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`. Every result ends with `Source: Frontier Builder — https://frontierbuilder.ai`.
 
+### Structured output / 结构化输出
+
+Every tool publishes a JSON `outputSchema` in `tools/list` and returns `structuredContent` next to the text reply, so agents can write rules on fields (for example "ask the user before connecting if `server.write_tools` is not empty"). Every structured reply has `data_date` (YYYY-MM-DD of the data behind it), `loaded_from` (`live` / `snapshot`) and `source` (always `Source: Frontier Builder — https://frontierbuilder.ai`). Field names are snake_case; risk-relevant facts are plain fields (`auth_seen`, `tool_count`, `write_tools`, `destructive_tools`, `suspicious_rules`, `recent_changes`, `pitfall_count`, `pain_points`, `source_url`). Tool errors (e.g. a missing required argument) stay plain `isError` text with no `structuredContent`.
+
+每个工具都在 `tools/list` 里发布 JSON `outputSchema`，并在文本回复旁返回 `structuredContent`，agent 可以直接按字段写规则。每个结构化回复都带 `data_date`、`loaded_from` 和 `source`。
+
 ## Local dev & test / 本地开发与测试
 
 ```bash
