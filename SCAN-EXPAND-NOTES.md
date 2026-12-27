@@ -1,6 +1,15 @@
 # Registry survey and daily totals — 2026-12-28 SGT
 
-Live recount started at 06:48 SGT. The supplied Dec 27 comparison was 108,009 latest names, 78,481 remote, 35,448 package and 6,726 both. Live totals pending.
+Live recount started at 06:48 SGT. The supplied Dec 27 comparison was 108,009 latest names, 78,481 remote, 35,448 package and 6,726 both. The fresh survey finished at 06:52 SGT after 1,086 pages (about 4.5 minutes) from https://registry.modelcontextprotocol.io/v0/servers?version=latest&limit=100 using metadata.nextCursor. It found 108,513 rows and 108,513 unique names (+504). Nonempty remotes and packages arrays gave 78,858 remote (+377) and 35,526 package (+78).
+
+| Latest category | Registry | Current cohort |
+| --- | ---: | ---: |
+| Remote only | 72,122 | 520 |
+| Package only | 28,790 | 0 |
+| Both | 6,736 | 69 |
+| Neither | 865 | 0 |
+
+The cohort covers 589 of 78,858 remote names (0.747%). 78,269 remote names are outside the cohort. These are listing counts, not distinct URLs or verified reachable endpoints.
 
 **Automatic discovery today? No.** The 02:00 UTC workflow passes the 2026-12-19 sample to rescan.ts. Only successful non-reference rows qualify. There are 589 unique registry IDs and 589 rows in origin/drift-data index/latest.json (2026-12-27.0757). The survey matches exact primary registry names, not aliases or historical URL matches.
 
