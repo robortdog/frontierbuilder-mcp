@@ -1,0 +1,207 @@
+{
+ "run": "2026-12-28",
+ "alerts": [
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://vermarco.com/api/mcp",
+   "name": "Vermarco",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 27,
+   "newDestructive": 18,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 83,
+   "kinds": {
+    "annotations_changed": 54,
+    "became_destructive": 9,
+    "param_added_optional": 1,
+    "became_write": 18,
+    "description_changed": 1
+   },
+   "examples": {
+    "newWrite": [
+     "accept_space_charter",
+     "agent_lookup",
+     "agent_whoami",
+     "answer_knock",
+     "become_seller",
+     "claim_workspace",
+     "close_space",
+     "configure_auto_recharge",
+     "flag_space_message",
+     "fund_wallet"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://itsha.com/mcp",
+   "name": "Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps",
+   "status": "ok",
+   "added": 2,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 1,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 3,
+   "kinds": {
+    "tool_added": 2,
+    "description_changed": 2,
+    "enum_values_removed": 1
+   },
+   "examples": {
+    "newWrite": [
+     "generate_media"
+    ],
+    "added": [
+     "list_media_models",
+     "generate_media"
+    ],
+    "breaking": [
+     "enum_values_removed browser_act.mode"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 21,
+   "removed": 0,
+   "breaking": 36,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 82,
+   "kinds": {
+    "tool_added": 21,
+    "description_changed": 25,
+    "param_removed": 36,
+    "param_added_optional": 21
+   },
+   "examples": {
+    "added": [
+     "x402_preflight__batch",
+     "x402_preflight__verify",
+     "x402_preflight__screen",
+     "x402_preflight__doctor",
+     "x402index__paycheck",
+     "x402index__history",
+     "x402index__demandreport",
+     "x402index__demandreport_json",
+     "x402index__demandreport_md",
+     "x402index__market"
+    ],
+    "breaking": [
+     "param_removed pageaudit__addrcheck.mode",
+     "param_removed pageaudit__addrcheck.url",
+     "param_removed pageaudit__audit.mode",
+     "param_removed pageaudit__batch.mode",
+     "param_removed pageaudit__batch.url",
+     "param_removed pageaudit__bundle.mode",
+     "param_removed pageaudit__canary.mode",
+     "param_removed pageaudit__canary.url",
+     "param_removed pageaudit__changes.mode",
+     "param_removed pageaudit__changes.url"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://chathome.lu/api/mcp",
+   "name": "ChatHome — Luxembourg Real Estate",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 2,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 4,
+   "kinds": {
+    "description_changed": 2,
+    "enum_values_removed": 2
+   },
+   "examples": {
+    "breaking": [
+     "enum_values_removed search_for_sale.propertyType",
+     "enum_values_removed search_rentals.propertyType"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://mcp.jojapi.com/youtube-download-api",
+   "name": "com.jojapi/youtube-download-api",
+   "status": "ok",
+   "added": 3,
+   "removed": 2,
+   "breaking": 2,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 0,
+   "kinds": {
+    "tool_removed": 2,
+    "tool_added": 3
+   },
+   "examples": {
+    "added": [
+     "get_download",
+     "get_progress",
+     "get_info"
+    ],
+    "removed": [
+     "get_ajax_download_php",
+     "get_ajax_progress"
+    ],
+    "breaking": [
+     "tool_removed get_ajax_download_php",
+     "tool_removed get_ajax_progress"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-28",
+   "prev": "2026-12-27.0757",
+   "url": "https://checkeddealsusa.com/mcp",
+   "name": "CheckedDeals USA – verified Amazon.com deals",
+   "status": "ok",
+   "added": 0,
+   "removed": 1,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 1,
+   "kinds": {
+    "tool_removed": 1,
+    "description_changed": 1
+   },
+   "examples": {
+    "removed": [
+     "check_price"
+    ],
+    "breaking": [
+     "tool_removed check_price"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}
