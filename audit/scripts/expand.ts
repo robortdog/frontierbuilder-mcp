@@ -178,10 +178,19 @@ async function merge() {
 
 /** Markdown sample of today's registry-list rows in servers.json (for the Actions summary). */
 async function sample() {
-  const idx = JSON.parse(await readFile(need("servers"), "utf8")) as { latestScan: string; servers: (import("../../src/servers.ts").ServerFacts)[] };
+  const file = need("servers");
+  type Idx = { latestScan: string; servers: (import("../../src/servers.ts").ServerFacts)[]; parts?: { count: number; path: string } };
+  const idx = JSON.parse(await readFile(file, "utf8")) as Idx;
+  // Split layout: registry-wide servers are in the part files next to servers.json.
+  if (idx.parts) {
+    for (let n = 0; n < idx.parts.count; n++) {
+      const p = join(file, "..", idx.parts.path.replace("{n}", String(n).padStart(3, "0")));
+      if (existsSync(p)) idx.servers.push(...(JSON.parse(await readFile(p, "utf8")) as Idx).servers);
+    }
+  }
   const reg = idx.servers.filter((s) => s.scanList === "registry");
   const today = reg.filter((s) => s.lastScanned === idx.latestScan);
-  const esc = (v: unknown) => String(v ?? "").replace(/\|/g, "\|");
+  const esc = (v: unknown) => String(v ?? "").replace(/\|/g, "\\|");
   const by: Record<string, number> = {};
   for (const s of idx.servers) by[s.scanList ?? "?"] = (by[s.scanList ?? "?"] ?? 0) + 1;
   const st: Record<string, number> = {};

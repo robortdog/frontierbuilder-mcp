@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { countCall, type CallOutcome, type DataPointWriter } from "./counter";
-import { bundledServers, loadDeadlines, loadRadar, loadServers, loadToolObject, sha256Hex } from "./data";
+import { bundledServers, loadDeadlines, loadRadar, loadServers, loadToolObject, lookupServer, sha256Hex } from "./data";
 import {
   CHANGE_TYPES,
   DEFAULT_DEADLINE_LIMIT,
@@ -464,7 +464,7 @@ export function createServer(
           return { content: [{ type: "text" as const, text: CHECK_MCP_SERVER_MISSING }], isError: true };
         }
         const { index, source } = await loadServers(serversUrl);
-        const match = findServer(index.servers, query);
+        const match = await lookupServer(serversUrl, index, query);
         logToolCall("check_mcp_server", {
           server: clip(query),
           matched: match?.server.slug ?? null,
@@ -591,7 +591,7 @@ export function createServer(
           return { content: [{ type: "text" as const, text: VERIFY_MISSING + detail }], isError: true };
         }
         const { index, source } = await loadServers(serversUrl);
-        const match = findServer(index.servers, query);
+        const match = await lookupServer(serversUrl, index, query);
         if (!match) {
           logToolCall("verify_tool_list", { server: clip(query), matched: null, ms: Date.now() - t0 });
           return {
@@ -657,7 +657,7 @@ export function createServer(
           loadDeadlines(deadlinesUrl, now()),
         ]);
         const today = utcToday(now());
-        const sMatch = kind === "ai_tool" ? null : findServer(index.servers, query);
+        const sMatch = kind === "ai_tool" ? null : await lookupServer(serversUrl, index, query);
         const tMatch = kind === "mcp_server" ? null : findBestMatch(records, query);
         const useServer = !!sMatch && (!tMatch || sMatch.score > tMatch.score);
 

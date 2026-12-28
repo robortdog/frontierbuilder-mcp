@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { lookupServer } from "../src/data";
+import { partOf, type ServerFacts, type ServersIndex } from "../src/servers";
+
+const f = (slug: string, name: string, url: string, o: Partial<ServerFacts> = {}): ServerFacts => ({
+  slug, name, registryId: `com.example/${slug}`, url, transport: "streamable-http", tracking: "daily", lastScanned: "2026-12-29",
+  lastStatus: "ok", lastOk: "2026-12-29", auth: "none", authEvidence: "", toolCount: 1, writeTools: [], destructiveTools: [],
+  suspiciousRules: [], recent: null, ...o,
+});
+
+const COUNT = 8;
+const BASE = "http://parts.test/latest/servers.json";
+const index: ServersIndex = {
+  generated: "g", latestRun: "r", latestScan: "2026-12-29", baselineScan: "2026-12-19", methodUrl: "m",
+  servers: [f("cohort-thing", "Cohort Thing", "https://cohort.example/mcp")],
+  parts: { count: COUNT, path: "servers/part-{n}.json", total: 2 }, lookup: "servers/lookup.json",
+};
+const reg = [f("io-acme-weather", "Acme Weather", "https://mcp.acme.example/weather", { scanList: "registry" }), f("io-zeta-notes", "Zeta Notes", "https://zeta.example/mcp", { scanList: "registry" })];
+
+function stub(fail = false) {
+  const calls: string[] = [];
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const u = String(input);
+    calls.push(u);
+    if (fail) return new Response("nope", { status: 500 });
+    if (u.endsWith("/latest/servers/lookup.json")) return new Response(JSON.stringify({ rows: reg.map((s) => [s.name, s.registryId, new URL(s.url).hostname]) }));
+    const m = /part-(\d{3})\.json$/.exec(u);
+    if (m) return new Response(JSON.stringify({ part: Number(m[1]), servers: reg.filter((s) => partOf(s.url, COUNT) === Number(m[1])) }));
+    return new Response("missing", { status: 404 });
+  });
+  return calls;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("lookupServer over the split layout", () => {
+  it("answers an exact cohort match without fetching anything", async () => {
+    const calls = stub();
+    expect((await lookupServer(BASE, index, "https://cohort.example/mcp", 1_000_000))?.server.slug).toBe("cohort-thing");
+    expect(calls).toEqual([]);
+  });
+  it("loads only the URL's part for a URL query", async () => {
+    const calls = stub();
+    const m = await lookupServer(BASE, index, "https://mcp.acme.example/weather", 2_000_000);
+    expect(m?.server.slug).toBe("io-acme-weather");
+    expect(m?.server.scanList).toBe("registry");
+    expect(calls).toEqual([`http://parts.test/latest/servers/part-${String(partOf("mcp.acme.example", COUNT)).padStart(3, "0")}.json`]);
+  });
+  it("uses the name table, then the candidate's part, for a name query", async () => {
+    const calls = stub();
+    const m = await lookupServer(BASE, index, "zeta notes", 3_000_000);
+    expect(m?.server.slug).toBe("io-zeta-notes");
+    expect(m?.server.toolCount).toBe(1);
+    expect(calls[0]).toBe("http://parts.test/latest/servers/lookup.json");
+    expect(calls.length).toBe(2);
+  });
+  it("returns the cohort-only answer when parts cannot be fetched", async () => {
+    stub(true);
+    expect(await lookupServer(BASE, index, "zeta notes", 4_000_000)).toBeNull();
+    expect((await lookupServer(BASE, index, "cohort thing", 5_000_000))?.server.slug).toBe("cohort-thing");
+  });
+  it("behaves like findServer on an index without parts", async () => {
+    const calls = stub();
+    const { parts: _p, lookup: _l, ...plain } = index;
+    expect(await lookupServer(BASE, plain, "zeta notes", 6_000_000)).toBeNull();
+    expect(calls).toEqual([]);
+  });
+});

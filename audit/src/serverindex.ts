@@ -16,7 +16,12 @@ import type { AuthAdvertised } from "./probe.ts";
 import type { ServerRecord } from "./report.ts";
 import {
   METHOD_URL,
+  SERVER_PARTS,
+  partOf,
   slugify,
+  urlKey,
+  type ServersLookup,
+  type ServersPart,
   type AuthSeen,
   type RecentChanges,
   type ScanStatus,
@@ -259,5 +264,22 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     baselineScan: inp.baselineDate,
     methodUrl: METHOD_URL,
     servers: out,
+  };
+}
+
+/**
+ * Split layout for drift-data/latest/: servers.json keeps the cohort and the 2026-12-19 sample (same shape as
+ * before, so older readers keep working) plus `parts` / `lookup`; registry-wide servers go to
+ * servers/part-NNN.json by partOf(url), and servers/lookup.json holds [name, registryId, host] for name matching.
+ */
+export function splitIndex(idx: ServersIndex, count = SERVER_PARTS): { index: ServersIndex; parts: ServersPart[]; lookup: ServersLookup } {
+  const main = idx.servers.filter((s) => s.scanList !== "registry");
+  const reg = idx.servers.filter((s) => s.scanList === "registry");
+  const parts: ServersPart[] = Array.from({ length: count }, (_, part) => ({ part, latestScan: idx.latestScan, servers: [] }));
+  for (const s of reg) parts[partOf(s.url, count)].servers.push(s);
+  return {
+    index: { ...idx, servers: main, parts: { count, path: "servers/part-{n}.json", total: reg.length }, lookup: "servers/lookup.json" },
+    parts,
+    lookup: { latestScan: idx.latestScan, fields: ["name", "registryId", "host"], rows: reg.map((s) => [s.name, s.registryId, urlKey(s.url)?.split("/")[0] ?? ""]) },
   };
 }
