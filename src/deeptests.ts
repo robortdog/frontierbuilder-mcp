@@ -154,19 +154,19 @@ export function deepTestsFor(tests: DeepTest[], names: string[]): DeepTest[] {
 // Output
 // ---------------------------------------------------------------------------
 
-export const deepTestSchema = z.object({
+export const deepTestSchema = z.looseObject({
   id: z.string(),
   title: z.string(),
   url: z.string().describe("The deep-test article."),
   md_url: z.string(),
   date: z.string().describe("YYYY-MM-DD the test ran."),
   server: z.string().describe('The server tested, e.g. "Playwright MCP".'),
-  package: z.object({ name: z.string(), version: z.string().describe("The exact version tested."), repo: z.string() }),
+  package: z.looseObject({ name: z.string(), version: z.string().describe("The exact version tested."), repo: z.string() }),
   target: z.string().describe("What was run: package version, environment."),
   summary: z.string(),
   key_pitfall: z.string(),
   findings: z.array(
-    z.object({
+    z.looseObject({
       id: z.string(),
       title: z.string(),
       summary: z.string(),

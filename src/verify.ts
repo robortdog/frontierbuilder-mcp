@@ -54,16 +54,16 @@ const stable = (x: unknown): string =>
 export type Basis = "full" | "names" | "none";
 export type Verdict = "same" | "changed" | "unknown";
 
-export interface ToolChange {
+export type ToolChange = {
   tool: string;
   description_changed: boolean;
   schema_changes: { kind: string; param: string | null; breaking: boolean }[];
   annotations_changed: boolean;
-}
+};
 
-export interface NewWriteTool { tool: string; destructive: boolean; is_new_tool: boolean; by: string[] }
+export type NewWriteTool = { tool: string; destructive: boolean; is_new_tool: boolean; by: string[] };
 
-export interface RuleHitSummary { tool: string; rules: string[] }
+export type RuleHitSummary = { tool: string; rules: string[] };
 
 export interface VerifyResult {
   status: Verdict;
@@ -280,17 +280,17 @@ export function formatVerifyNotTracked(query: string, servers: number, scanDate:
 // Structured output
 // ---------------------------------------------------------------------------
 
-export const verifyToolListOutput = z.object({
+export const verifyToolListOutput = z.looseObject({
   query: z.string(),
   found: z.boolean().describe("false = server not tracked (nothing to compare with)."),
   match_confidence: z.number().nullable(),
-  server: z.object({ name: z.string(), url: z.string(), slug: z.string(), page_url: z.string() }).nullable(),
+  server: z.looseObject({ name: z.string(), url: z.string(), slug: z.string(), page_url: z.string() }).nullable(),
   status: z.enum(["same", "changed", "unknown", "not_tracked"]).describe('"same"/"changed" for the fields compared; "unknown" when we have nothing comparable.'),
   basis: z.enum(["full", "names", "none"]).describe('"full": our whole stored tool list; "names": tool names only (no full snapshot); "none": no tool list.'),
   has_full_snapshot: z.boolean(),
   compared: z.array(z.string()).describe("names | descriptions | input_schemas | annotations | sha256"),
   our_scan_date: z.string().nullable().describe("Date of the stored tool list we compared with."),
-  sha256: z.object({
+  sha256: z.looseObject({
     ours: z.string().nullable(),
     sent: z.string().nullable(),
     sent_kind: z.enum(["given", "computed"]).nullable(),
@@ -299,15 +299,15 @@ export const verifyToolListOutput = z.object({
   added: z.array(z.string()).describe("Tools in your list that our snapshot does not have."),
   removed: z.array(z.string()).describe("Tools in our snapshot that your list does not have."),
   changed: z.array(
-    z.object({
+    z.looseObject({
       tool: z.string(),
       description_changed: z.boolean(),
-      schema_changes: z.array(z.object({ kind: z.string(), param: z.string().nullable(), breaking: z.boolean() })),
+      schema_changes: z.array(z.looseObject({ kind: z.string(), param: z.string().nullable(), breaking: z.boolean() })),
       annotations_changed: z.boolean(),
     }),
   ),
-  new_write_tools: z.array(z.object({ tool: z.string(), destructive: z.boolean(), is_new_tool: z.boolean(), by: z.array(z.string()) })),
-  rule_hits_in_changed: z.array(z.object({ tool: z.string(), rules: z.array(z.string()) })),
+  new_write_tools: z.array(z.looseObject({ tool: z.string(), destructive: z.boolean(), is_new_tool: z.boolean(), by: z.array(z.string()) })),
+  rule_hits_in_changed: z.array(z.looseObject({ tool: z.string(), rules: z.array(z.string()) })),
   notes: z.array(z.string()),
   method_url: z.string(),
   data_date: dataDateField,

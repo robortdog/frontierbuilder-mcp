@@ -263,7 +263,7 @@ export function formatUpcoming(q: DeadlineQuery, r: DeadlineResult, file: Deadli
 // Structured output
 // ---------------------------------------------------------------------------
 
-export const deadlineSchema = z.object({
+export const deadlineSchema = z.looseObject({
   id: z.string(),
   tool: z.string().describe("Tool, model, endpoint or feature that changes."),
   vendor: z.string(),
@@ -277,13 +277,13 @@ export const deadlineSchema = z.object({
   checked_on: z.string().describe("YYYY-MM-DD the source was last checked by us."),
 });
 
-export const upcomingDeadlinesOutput = z.object({
-  filters: z.object({ tool: z.string().nullable(), vendor: z.string().nullable(), change_type: z.string().nullable() }),
-  window: z.object({ from: z.string(), to: z.string(), within_days: z.number().int() }),
+export const upcomingDeadlinesOutput = z.looseObject({
+  filters: z.looseObject({ tool: z.string().nullable(), vendor: z.string().nullable(), change_type: z.string().nullable() }),
+  window: z.looseObject({ from: z.string(), to: z.string(), within_days: z.number().int() }),
   count_in_window: z.number().int(),
   count: z.number().int(),
   deadlines: z.array(deadlineSchema),
-  later: z.object({ count: z.number().int(), next_date: z.string().nullable() }).describe("Matching entries after the window."),
+  later: z.looseObject({ count: z.number().int(), next_date: z.string().nullable() }).describe("Matching entries after the window."),
   calendar_url: z.string(),
   caveat: z.string(),
   data_date: dataDateField,

@@ -42,7 +42,7 @@ export const RULE_MEANINGS: Record<string, string> = {
 
 export type RuleSet = "suspicious_text" | "instruction_like";
 
-export interface DescriptionHit {
+export type DescriptionHit = {
   rule: string;
   rule_set: RuleSet;
   /** checks.ts severity; null for the drift instruction-like rules, which have none. */
@@ -57,7 +57,7 @@ export interface DescriptionHit {
   /** Up to 40 characters either side, same escaping. */
   context: string;
   meaning: string;
-}
+};
 
 const INVISIBLE = /[\u{E0000}-\u{E007F}\u{202A}-\u{202E}\u{2066}-\u{2069}\u{200B}\u{2060}-\u{2064}\u{FEFF}\u{180E}\u{115F}\u{1160}\u{3164}]/gu;
 const visible = (s: string) => s.replace(INVISIBLE, (c) => `<U+${c.codePointAt(0)!.toString(16).toUpperCase()}>`);
@@ -139,14 +139,14 @@ export function formatDescriptionCheck(text: string, toolName: string | undefine
 // Structured output
 // ---------------------------------------------------------------------------
 
-export const checkToolDescriptionOutput = z.object({
+export const checkToolDescriptionOutput = z.looseObject({
   tool_name: z.string().nullable(),
   text_chars: z.number().int(),
   rules_checked: z.number().int(),
   pattern_count: z.number().int(),
   summary: z.string().describe('"No known patterns found." or "N patterns found."'),
   hits: z.array(
-    z.object({
+    z.looseObject({
       rule: z.string(),
       rule_set: z.enum(["suspicious_text", "instruction_like"]),
       severity: z.enum(["high", "medium", "low"]).nullable().describe("Audit severity; null for instruction-like rules (they have none)."),

@@ -22,7 +22,7 @@ export const loadedFromField = z
 // Radar (AI tools)
 // ---------------------------------------------------------------------------
 
-export const radarEntrySchema = z.object({
+export const radarEntrySchema = z.looseObject({
   id: z.string(),
   name: z.string(),
   url: z.string(),
@@ -66,7 +66,7 @@ export function radarDataDate(records: RadarRecord[]): string {
   return d;
 }
 
-export const searchRadarOutput = z.object({
+export const searchRadarOutput = z.looseObject({
   query: z.string().nullable(),
   category: z.string().nullable(),
   total_tracked: z.number().int(),
@@ -77,15 +77,15 @@ export const searchRadarOutput = z.object({
   source: sourceField,
 });
 
-export const listCategoriesOutput = z.object({
+export const listCategoriesOutput = z.looseObject({
   total_tracked: z.number().int(),
-  categories: z.array(z.object({ category: z.string(), count: z.number().int() })),
+  categories: z.array(z.looseObject({ category: z.string(), count: z.number().int() })),
   data_date: dataDateField,
   loaded_from: loadedFromField,
   source: sourceField,
 });
 
-export const checkToolOutput = z.object({
+export const checkToolOutput = z.looseObject({
   query: z.string(),
   found: z.boolean().describe("false = not tracked on the radar (no data, not a signal either way)."),
   match_confidence: z.number().nullable().describe("0-1 fuzzy-match confidence; 1 = exact name; null when not found."),
@@ -100,7 +100,7 @@ export const checkToolOutput = z.object({
 // ---------------------------------------------------------------------------
 
 export const recentChangesSchema = z
-  .object({
+  .looseObject({
     from: z.string(),
     to: z.string(),
     added: z.array(z.string()),
@@ -112,7 +112,7 @@ export const recentChangesSchema = z
   .nullable()
   .describe("Tool names added/removed between two scans about 7 days apart; null when not available.");
 
-export const serverFactsSchema = z.object({
+export const serverFactsSchema = z.looseObject({
   slug: z.string(),
   name: z.string(),
   registry_id: z.string(),
@@ -171,12 +171,12 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
   };
 }
 
-export const checkMcpServerOutput = z.object({
+export const checkMcpServerOutput = z.looseObject({
   query: z.string(),
   found: z.boolean().describe("false = not among the servers we scanned (no data, not a signal either way)."),
   match_confidence: z.number().nullable(),
   server: serverFactsSchema.nullable(),
-  other_matches: z.array(z.object({ name: z.string(), url: z.string() })),
+  other_matches: z.array(z.looseObject({ name: z.string(), url: z.string() })),
   servers_tracked: z.number().int(),
   data_date: dataDateField,
   method_url: z.string(),
