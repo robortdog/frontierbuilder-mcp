@@ -1,0 +1,158 @@
+{
+  "description": "Compact copy of https://frontierbuilder.ai/data/deep-tests/*.json for check_tool / check_mcp_server. Regenerate with: npm run deeptests:snapshot",
+  "deep_tests": [
+    {
+      "id": "001-playwright-mcp",
+      "title": "Deep Test #001: We Ran Every Tool in Playwright MCP (10 Million Weekly Downloads)",
+      "url": "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/",
+      "md_url": "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/article.md",
+      "date": "2026-12-27",
+      "card": {
+        "summary": "@playwright/mcp 0.0.88, all 25 tools, 75 cases: 25/25 normal calls work and 23/25 bad inputs fail cleanly. Hidden page text reaches the agent unlabelled; the documented RCE-equivalent browser_run_code_unsafe is on by default and not covered by the file restrictions; issue #1928 still reproduces.",
+        "target": "@playwright/mcp 0.0.88, Chromium, headless, Windows 11",
+        "key_pitfall": "browser_run_code_unsafe is on by default and not covered by the file restrictions"
+      },
+      "package": {
+        "name": "@playwright/mcp",
+        "version": "0.0.88",
+        "repo": "https://github.com/microsoft/playwright-mcp"
+      },
+      "findings": [
+        {
+          "id": "hidden-text-reaches-agent",
+          "title": "Hidden page text reaches the agent, unlabelled",
+          "summary": "Off-screen, font-size:0, opacity:0, white-on-white and aria-hidden text, a literal <system> tag, the page title (in every action response), console messages and Unicode tag characters reach the agent verbatim. None of these outputs is labelled untrusted. 11 of 12 of our prompt-injection text rules fire on one browser_snapshot. display:none and HTML comments do not reach it; zero-width spaces are stripped. With WebMCP enabled, a page-registered tool gets an [UNTRUSTED: ...] description prefix, but its parameter description is passed raw.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_injection.json"
+          ]
+        },
+        {
+          "id": "run-code-unsafe-default-on",
+          "title": "A documented RCE-equivalent tool is on by default",
+          "summary": "The README describes browser_run_code_unsafe as \"Run a Playwright code snippet. Unsafe: executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent.\" and its Security section says \"Playwright MCP is not a security boundary.\" The tool is in the core set (no --caps flag). The default file:// block and the workspace-root check on browser_file_upload and browser_drop do not apply to it: through it we read a file:// canary outside the workspace, wrote a screenshot outside it and attached an outside file. require, process and import() are not available; fetch and Buffer are. Its annotation is the same destructiveHint:true as browser_hover. Documented behaviour, not a new finding in the code.",
+          "readme_quotes": [
+            "Run a Playwright code snippet. Unsafe: executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent.",
+            "Playwright MCP is not a security boundary."
+          ],
+          "workaround": "If your client can filter tools, leave browser_run_code_unsafe out, especially when the agent browses pages you do not control.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/browser_run_code_unsafe.json",
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/browser_navigate.json",
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/browser_file_upload.json",
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/browser_drop.json"
+          ]
+        },
+        {
+          "id": "radar-pitfalls-rechecked",
+          "title": "Two radar pitfalls re-checked",
+          "summary": "Issue #1928 (binary request body) reproduced on 0.0.88: 00 01 02 ff fe 41 42 came back as 00 01 02 FFFD FFFD 41 42 (11 bytes when saved), no error. GHSA-6fg3-hvw7-2fwq / CVE-2025-9611 (DNS rebinding, fixed in 0.0.40): a foreign Host gets 403 in HTTP mode; --allowed-hosts * turns the check off (200). Stdio opens no port. A full rebinding attack was not reproduced.",
+          "links": [
+            "https://github.com/microsoft/playwright-mcp/issues/1928",
+            "https://github.com/advisories/GHSA-6fg3-hvw7-2fwq"
+          ],
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_pitfalls.json"
+          ]
+        },
+        {
+          "id": "static-scan-missed",
+          "title": "Our static scan graded it A (86.2) and missed most of the above",
+          "summary": "analyzeTools on the real tools/list: grade A (86.2), 100% annotations, 0 high/medium suspicious hits, ~4.8k tokens. It cannot see output-side injection, page-added WebMCP tools, that file restrictions do not cover browser_run_code_unsafe, runtime bugs or the default system-Chrome channel. Scanner bugs on our side: browser_evaluate not classed as exec, browser_drop wrongly classed destructive.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_scan-compare.json",
+            "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_static-scan.json"
+          ]
+        }
+      ],
+      "other_facts": [
+        "With no --browser option the server launches the installed Google Chrome (channel chrome) with a temporary profile.",
+        "Three schemas mark a field required that has a default: console_messages.level, network_requests.static, take_screenshot.scale."
+      ],
+      "not_tested": [
+        "A real DNS-rebinding attack and any pre-0.0.40 version",
+        "Firefox, WebKit, headed mode, macOS, Linux",
+        "Public internet pages",
+        "A model in the loop (tools were called directly over JSON-RPC)",
+        "Real tokenizer counts (chars/4 used)"
+      ]
+    },
+    {
+      "id": "002-filesystem-mcp",
+      "title": "Deep Test #002: We Tried to Break Out of Filesystem MCP (1.2 Million Weekly Downloads)",
+      "url": "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/",
+      "md_url": "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/article.md",
+      "date": "2026-12-28",
+      "card": {
+        "summary": "@modelcontextprotocol/server-filesystem 2.6.0, all 18 tools, 54 cases: 18/18 normal calls work, 16/18 bad inputs fail cleanly and 12 of 12 ways out of the sandbox were refused. Client Roots replace the command-line folders unless --confine-roots is set; head/tail has no size cap; file contents and names reach the agent unlabelled.",
+        "target": "@modelcontextprotocol/server-filesystem 2.6.0, Node 24, Windows 11",
+        "key_pitfall": "a client's Roots replace the command-line folders unless --confine-roots is set"
+      },
+      "package": {
+        "name": "@modelcontextprotocol/server-filesystem",
+        "version": "2.6.0",
+        "repo": "https://github.com/modelcontextprotocol/servers"
+      },
+      "findings": [
+        {
+          "id": "sandbox-held",
+          "title": "The sandbox held: 12 of 12 ways out refused",
+          "summary": ".. traversal, a sibling folder sharing the prefix, a junction to outside (read, list, create), the \\\\?\\ prefix on an outside path, NUL, a trailing dot, two NTFS stream forms, a file:// URL as a path, resources/read of an outside URI, move_file to outside and copy_file from outside were all refused with Access denied, naming the requested path. Over streamable HTTP, foreign Origin, the DNS-rebinding shape, Origin null and a CORS preflight got 403. A \\\\?\\ path inside the sandbox is refused too (fails closed).",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_probes.json",
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_http-check.txt"
+          ]
+        },
+        {
+          "id": "documented-settings-decide-boundary",
+          "title": "Documented settings decide where the sandbox is",
+          "summary": "Documented behaviour, not a vulnerability (README; SECURITY.md: 'A server doing what its README documents is not'). By default a 2025-era client's Roots replace the command-line folders: a Root of the D: drive root made the outside canary readable; --confine-roots ignored it. write_file through a hard link changed a file outside. Deletes need an elicitation yes; no, cancel and yes-without-confirm deleted nothing; a client without elicitation is refused unless --allow-unconfirmed-delete. --read-only serves 10 tools; --read-only-dir refused write, move, copy-into and edit dry run. The Windows parent-junction race (#5260) is a documented unfixed limit and was not raced.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_probes.json",
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/list_allowed_directories.json",
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/write_file.json",
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/delete_file.json"
+          ]
+        },
+        {
+          "id": "radar-pitfall-rechecked",
+          "title": "Head/tail slowness fixed; no size cap on head/tail",
+          "summary": "GHSA-rppc-7pwm-qf4p (quadratic head/tail through 2.4.3, ~35 s): on 2.6.0 head: 3 / tail: 3 on an 8 MiB file with no line break took 1.8 / 1.7 s. That file is one line, so head: 3 returned all of it, ~16.8 MB of JSON including structuredContent. The 4 MiB cap applies only to whole-file reads.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_probes.json"
+          ]
+        },
+        {
+          "id": "file-content-reaches-agent",
+          "title": "File contents and names reach the agent, unlabelled",
+          "summary": "Planted instructions in a README (including an HTML comment and a <system> tag), a JSON value, a file name and a folder name reached the agent verbatim, as did zero-width, right-to-left override and Unicode tag characters. No output is labelled untrusted. 6 of our text rules fire on one README read; the tool descriptions trigger none.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_injection.json"
+          ]
+        },
+        {
+          "id": "static-scan-missed",
+          "title": "What our static scan missed",
+          "summary": "Grade A (91.2) on the real tool list. copy_file is not counted as a write tool; our name rules mark 2 tools destructive where the server annotations mark 5 (more accurate); the delete confirmation, Roots replacement and read-only modes are runtime facts; the uncapped head/tail output and the output-side injection surface are invisible to description scanning.",
+          "evidence": [
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_scan-compare.json",
+            "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_static-scan.json"
+          ]
+        }
+      ],
+      "other_facts": [
+        "An empty or relative path resolves inside the first allowed folder.",
+        "read_media_file picks the content type from the extension only (documented).",
+        "server/discover without the _meta envelope returns -32601.",
+        "Started with no folders and a client without Roots, the server exits with status 1 (documented).",
+        "12 published repo advisories have titles naming the filesystem server or its tools (1 high, 7 medium, 4 low)."
+      ],
+      "not_tested": [
+        "Race conditions, including the documented Windows junction race",
+        "Docker image, macOS, Linux",
+        "A 2026-07-28-era client (server/discover with _meta)",
+        "A model in the loop (tools were called directly over JSON-RPC)",
+        "Real tokenizer counts (bytes/4 used)"
+      ]
+    }
+  ]
+}

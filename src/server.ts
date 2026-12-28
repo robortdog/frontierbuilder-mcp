@@ -42,6 +42,7 @@ import {
   similarTools,
   toolSideOut,
 } from "./alternatives";
+import { bundledDeepTests, deepTestOut, deepTestsFor, formatDeepTestAppendix, withDeepTests, type DeepTest } from "./deeptests";
 import { brandLabels, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
@@ -295,8 +296,8 @@ const NOT_FOUND = Symbol("not_found");
 type McpToolList = Parameters<typeof canonicalOf>[0];
 
 const withDeadlines = { upcoming_deadlines: z.array(deadlineSchema).describe(`Matching upcoming deadlines (next ${DEFAULT_WITHIN_DAYS} days) from the deadline calendar.`) };
-const checkToolOutputWithDeadlines = checkToolOutput.extend(withDeadlines);
-const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines);
+const checkToolOutputWithDeadlines = checkToolOutput.extend(withDeadlines).extend(withDeepTests);
+const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines).extend(withDeepTests);
 
 /** Insert an optional block before the reply's footer (the last `marker`: data date and/or source line). */
 function insertBeforeFooter(text: string, block: string, marker: string = SOURCE): string {
@@ -315,6 +316,7 @@ export function createServer(
   deadlinesUrl?: string,
   now: () => number = Date.now,
   objectsUrl?: string,
+  deepTests: () => DeepTest[] = bundledDeepTests,
 ): McpServer {
   /** Deadlines never break the tools they are appended to: loadDeadlines falls back to the bundled snapshot. */
   const appendix = async (pick: (entries: Parameters<typeof deadlinesForTool>[0], today: string) => UpcomingDeadline[]) => {
@@ -419,14 +421,18 @@ export function createServer(
           ms: Date.now() - t0,
         });
         const dl = match ? await appendix((e, today) => deadlinesForTool(e, match.record.name, today)) : { list: [], text: "" };
+        // Deep tests attach on the query or the matched radar name, also when the tool is not on the radar.
+        const dt = deepTestsFor(deepTests(), match ? [name, match.record.name] : [name]);
+        const text = insertBeforeFooter(insertBeforeFooter(formatCheck(name, match), dl.text), formatDeepTestAppendix(dt));
         return {
-          content: [{ type: "text" as const, text: insertBeforeFooter(formatCheck(name, match), dl.text) }],
+          content: [{ type: "text" as const, text }],
           structuredContent: {
             query: name,
             found: !!match,
             match_confidence: match ? Math.round(match.score * 100) / 100 : null,
             tool: match ? radarEntry(match.record) : null,
             upcoming_deadlines: dl.list.map(deadlineOut),
+            deep_tests: dt.map(deepTestOut),
             data_date: radarDataDate(records),
             loaded_from: source,
             source: SOURCE,
@@ -468,9 +474,16 @@ export function createServer(
         });
         // "not tracked" replies count as not_found.
         const dl = match ? await appendix((e, today) => deadlinesForServer(e, brandLabels(match.server), today)) : { list: [], text: "" };
+        // Deep tests cover local (stdio) packages our remote scan does not track, so they attach on the query too.
+        const dt = deepTestsFor(deepTests(), match ? [query, match.server.name, match.server.registryId] : [query]);
+        const text = insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: ");
         return {
-          content: [{ type: "text" as const, text: insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: ") }],
-          structuredContent: { ...checkMcpServerOut(query, index, match, source), upcoming_deadlines: dl.list.map(deadlineOut) },
+          content: [{ type: "text" as const, text }],
+          structuredContent: {
+            ...checkMcpServerOut(query, index, match, source),
+            upcoming_deadlines: dl.list.map(deadlineOut),
+            deep_tests: dt.map(deepTestOut),
+          },
           [NOT_FOUND]: !match,
         };
       },
