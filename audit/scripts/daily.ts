@@ -14,7 +14,7 @@
  *   prepare   --data D --out <dir>      rebuild the previous run as a drift-scan dir (meta.json, records.jsonl, snapshots.jsonl)
  *   confirm   --data D --scan S --out <unstable.json>   re-probe servers whose hash changed; list ones that disagree
  *   publish   --data D --scan S --report R [--unstable U] [--run-url URL]   write objects/index/reports/latest, alerts
- *   servers   --data D --baseline <2026-12-19 results.json> [--out F]   write latest/servers.json (per-server facts for
+ *   servers   --data D --baseline <2026-12-19 results.json> [--out F] [--single]   write latest/servers.json (+ servers/part-NNN.json, servers/lookup.json; --single: one file) (per-server facts for
  *             check_mcp_server and the /mcp/servers/ pages), built from index/*.json + objects + the baseline sample
  */
 import { mkdir, readFile, writeFile, copyFile, readdir } from "node:fs/promises";
@@ -28,7 +28,7 @@ import { probe } from "../src/probe.ts";
 import { hostPool, readJsonl } from "../src/pool.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
-import { buildServerIndex, type DailyIndex } from "../src/serverindex.ts";
+import { buildServerIndex, splitIndex, type DailyIndex } from "../src/serverindex.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const need = (n: string) => { const v = arg(n); if (!v) throw new Error(`--${n} is required`); return v; };
@@ -308,7 +308,22 @@ async function servers() {
     expanded,
   });
   await mkdir(join(out, ".."), { recursive: true });
-  await writeFile(out, JSON.stringify(idx));
+  if (process.argv.includes("--single")) {
+    await writeFile(out, JSON.stringify(idx));
+  } else if (process.argv.includes("--index-only")) {
+    // Bundled Worker fallback (src/servers-snapshot.json): the small index without part files.
+    await writeFile(out, JSON.stringify(splitIndex(idx).index));
+  } else {
+    // Split layout: small servers.json (cohort + manifest) + servers/part-NNN.json + servers/lookup.json.
+    const split = splitIndex(idx);
+    const dir = join(out, "..", "servers");
+    await mkdir(dir, { recursive: true });
+    for (const p of split.parts) await writeFile(join(dir, `part-${String(p.part).padStart(3, "0")}.json`), JSON.stringify(p));
+    await writeFile(join(dir, "lookup.json"), JSON.stringify(split.lookup));
+    await writeFile(out, JSON.stringify(split.index));
+    const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x));
+    log(`split: servers.json ${size(split.index)} B (${split.index.servers.length} servers), ${split.parts.length} parts (largest ${Math.max(...split.parts.map(size))} B), lookup ${size(split.lookup)} B (${split.lookup.rows.length} rows)`);
+  }
   const okCount = idx.servers.filter((s) => s.lastOk).length;
   log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan, ${idx.servers.filter((s) => s.scanList === "registry").length} from the registry-wide list) -> ${out}`);
 }

@@ -68,6 +68,8 @@ export interface ServerFacts {
   // Added 2026-12-28 with the registry-wide expansion. All optional: older indexes lack them.
   /** Which scan list the server is on: the fixed 2026-12-19 cohort, or the growing registry-wide list. */
   scanList?: "cohort" | "registry";
+  /** In the 2026-12-19 sample of 1,000 (kept in servers.json and on the site even after joining the registry list). */
+  inSample?: boolean;
   /** First daily scan (registry list) or the cohort baseline date. */
   trackedSince?: string;
   /** The latest scan got an HTTP answer (any status) or a full MCP answer. */
@@ -89,7 +91,37 @@ export interface ServersIndex {
   baselineScan: string;
   methodUrl: string;
   servers: ServerFacts[];
+  /**
+   * Split layout (added 2026-12-29). `servers` then holds the cohort and the 2026-12-19 sample only. The
+   * registry-wide list lives in `parts.count` files (`parts.path` with {n} = 3-digit part number, relative to this
+   * file), one per partOf(url), plus a compact name table at `lookup`. Absent in older indexes.
+   */
+  parts?: { count: number; path: string; total: number };
+  lookup?: string;
 }
+
+/** A part file: the same shape as the index, servers of one URL partition only. */
+export interface ServersPart { part: number; latestScan: string; servers: ServerFacts[] }
+
+/** Compact name table for matching without loading every part: [name, registryId, host] (~80 B a row). */
+export interface ServersLookup { latestScan: string; fields: ["name", "registryId", "host"]; rows: [string, string, string][] }
+
+export const SERVER_PARTS = 128;
+
+/** FNV-1a 32-bit. */
+export function fnv1a(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+
+/** Part number of a server URL (or a URL-like query): by host, so a domain query finds its servers in one part. */
+export function partOf(url: string, count = SERVER_PARTS): number {
+  const host = urlKey(url)?.split("/")[0] ?? url.trim().toLowerCase();
+  return fnv1a(host) % count;
+}
+
+export const partPath = (path: string, n: number) => path.replace("{n}", String(n).padStart(3, "0"));
 
 /** Validate/clean an untrusted servers.json. Returns null if it is unusable. */
 export function cleanIndex(raw: unknown): ServersIndex | null {
@@ -105,7 +137,12 @@ export function cleanIndex(raw: unknown): ServersIndex | null {
       Array.isArray((s as ServerFacts).writeTools),
   );
   if (!servers.length) return null;
+  const parts = o.parts as ServersIndex["parts"] | undefined;
+  const split = parts && typeof parts === "object" && Number.isInteger(parts.count) && parts.count > 0 && parts.count <= 4096 && typeof parts.path === "string" && parts.path.includes("{n}") && !/^[a-z]+:|^\/|\.\./i.test(parts.path)
+    ? { parts: { count: parts.count, path: parts.path, total: Number(parts.total) || 0 }, ...(typeof o.lookup === "string" && !/^[a-z]+:|^\/|\.\./i.test(o.lookup) ? { lookup: o.lookup } : {}) }
+    : {};
   return {
+    ...split,
     generated: String(o.generated ?? ""),
     latestRun: String(o.latestRun ?? o.latestScan),
     latestScan: o.latestScan,
@@ -156,7 +193,7 @@ export function brandLabels(s: Pick<ServerFacts, "url" | "registryId">): string[
   return [...out];
 }
 
-const looksLikeUrl = (q: string) => /:\/\//.test(q) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(q.trim());
+export const looksLikeUrl = (q: string) => /:\/\//.test(q) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(q.trim());
 
 // ---------------------------------------------------------------------------
 // Matching

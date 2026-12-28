@@ -1,7 +1,7 @@
 import snapshot from "./snapshot.json";
 import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
-import { cleanIndex, type ServersIndex } from "./servers";
+import { cleanIndex, findServer, looksLikeUrl, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
 import deadlinesSnapshot from "./deadlines-snapshot.json";
 import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
 
@@ -73,6 +73,75 @@ export async function loadServers(url: string = DEFAULT_SERVERS_URL, now = Date.
   }
   serversMemo.set(url, { at: now, value });
   return value;
+}
+
+// Split layout: registry-wide servers live in part files next to servers.json (see ServersIndex.parts).
+const partMemo = new Map<string, { at: number; value: Promise<unknown> }>();
+
+/** Fetch a JSON file next to servers.json, memoised per isolate for the cache TTL. Rejects on any failure. */
+function fetchSibling(serversUrl: string, rel: string, now: number): Promise<unknown> {
+  const url = new URL(rel, serversUrl).toString();
+  const hit = partMemo.get(url);
+  if (hit && now - hit.at < CACHE_TTL_SECONDS * 1000) return hit.value;
+  const value = (async () => {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  })();
+  value.catch(() => partMemo.delete(url));
+  partMemo.set(url, { at: now, value });
+  return value;
+}
+
+const validFacts = (s: unknown): s is ServerFacts =>
+  !!s && typeof s === "object" && typeof (s as ServerFacts).name === "string" && typeof (s as ServerFacts).url === "string" &&
+  typeof (s as ServerFacts).slug === "string" && Array.isArray((s as ServerFacts).writeTools);
+
+export async function loadServerPart(serversUrl: string, index: ServersIndex, n: number, now = Date.now()): Promise<ServerFacts[]> {
+  if (!index.parts) return [];
+  const raw = (await fetchSibling(serversUrl, partPath(index.parts.path, n), now)) as { servers?: unknown[] };
+  return Array.isArray(raw?.servers) ? raw.servers.filter(validFacts) : [];
+}
+
+export async function loadServerLookup(serversUrl: string, index: ServersIndex, now = Date.now()): Promise<ServersLookup["rows"]> {
+  if (!index.lookup) return [];
+  const raw = (await fetchSibling(serversUrl, index.lookup, now)) as { rows?: unknown[] };
+  return Array.isArray(raw?.rows)
+    ? (raw.rows.filter((r) => Array.isArray(r) && r.length >= 3 && r.slice(0, 3).every((x) => typeof x === "string")) as ServersLookup["rows"])
+    : [];
+}
+
+/**
+ * findServer over the whole index, split or not. Cohort first (always loaded); then, for a URL query, its one
+ * part; for a name query, the name table and the parts of its best candidates. On any fetch failure the
+ * cohort-only answer is returned, so a missing part never breaks a reply.
+ */
+export async function lookupServer(serversUrl: string | undefined, index: ServersIndex, query: string, now = Date.now()): Promise<ServerMatch | null> {
+  const base0 = serversUrl ?? DEFAULT_SERVERS_URL;
+  const base = findServer(index.servers, query);
+  if (!index.parts || (base && base.score >= 1)) return base;
+  try {
+    let parts: number[];
+    if (looksLikeUrl(query)) {
+      parts = [partOf(query, index.parts.count)];
+    } else {
+      const rows = await loadServerLookup(base0, index, now);
+      // Name-only stubs (slug left empty: the final match runs on the full entries from the parts).
+      const stubs = rows.map(([name, registryId, host]) => ({ slug: "", name, registryId, url: `https://${host}/`, tracking: "daily", lastOk: null }) as unknown as ServerFacts);
+      const m = findServer(stubs, query);
+      if (!m || (base && m.score < base.score)) return base;
+      parts = [...new Set([m.server, ...m.others].map((s) => partOf(s.url, index.parts!.count)))];
+    }
+    const extra = (await Promise.all(parts.map((n) => loadServerPart(base0, index, n, now)))).flat();
+    return findServer([...index.servers, ...extra], query) ?? base;
+  } catch (err) {
+    console.log(JSON.stringify({ event: "servers_part_failed", error: String(err) }));
+    return base;
+  }
 }
 
 // ---------------------------------------------------------------------------

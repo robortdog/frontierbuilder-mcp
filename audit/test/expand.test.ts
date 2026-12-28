@@ -192,7 +192,8 @@ describe("buildServerIndex with the registry-wide list", () => {
   it("replaces a once-scanned baseline server by its daily entry, with the advertised auth", () => {
     const o = by("https://once.example/mcp");
     expect(o.length).toBe(1);
-    expect(o[0]).toMatchObject({ slug: "com-example-once", scanList: "registry", lastStatus: "auth_required", httpStatus: 401, auth: "oauth", toolCount: null });
+    expect(o[0]).toMatchObject({ slug: "com-example-once", scanList: "registry", inSample: true, lastStatus: "auth_required", httpStatus: 401, auth: "oauth", toolCount: null });
+    expect(by("https://new.example/mcp")[0].inSample).toBeUndefined();
     expect(o[0].authScheme).toBe("Bearer; OAuth protected-resource metadata lists https://auth.once.example");
     expect(o[0].authEvidence).toContain("no credentials were tried");
   });
@@ -203,5 +204,42 @@ describe("buildServerIndex with the registry-wide list", () => {
   });
   it("still passes the Worker's validator", () => {
     expect(cleanIndex(JSON.parse(JSON.stringify(idx)))?.servers.length).toBe(3);
+  });
+});
+
+describe("splitIndex (servers.json split layout)", async () => {
+  const { splitIndex } = await import("../src/serverindex.ts");
+  const { partOf, cleanIndex: clean } = await import("../../src/servers.ts");
+  const f = (slug: string, url: string, scanList?: "cohort" | "registry") => ({
+    slug, name: slug, registryId: `com.example/${slug}`, url, transport: "streamable-http", tracking: "daily" as const, lastScanned: "2026-12-29",
+    lastStatus: "ok" as const, lastOk: "2026-12-29", auth: "none" as const, authEvidence: "", toolCount: 1, writeTools: [], destructiveTools: [],
+    suspiciousRules: [], recent: null, ...(scanList ? { scanList } : {}),
+  });
+  const idx = { generated: "g", latestRun: "r", latestScan: "2026-12-29", baselineScan: "2026-12-19", methodUrl: "m", servers: [
+    f("old", "https://old.example/mcp"), f("cohort", "https://cohort.example/mcp", "cohort"),
+    { ...f("sampled", "https://sampled.example/mcp", "registry"), inSample: true }, f("r1", "https://www.r1.example/mcp", "registry"), f("r2", "https://r2.example/a", "registry"), f("r3", "https://r2.example/b", "registry"),
+  ] };
+  const sp = splitIndex(idx, 16);
+  it("keeps cohort and baseline entries in servers.json and adds the manifest", () => {
+    expect(sp.index.servers.map((s) => s.slug)).toEqual(["old", "cohort", "sampled"]);
+    expect(sp.index.parts).toEqual({ count: 16, path: "servers/part-{n}.json", total: 3 });
+    expect(sp.index.lookup).toBe("servers/lookup.json");
+    expect(clean(JSON.parse(JSON.stringify(sp.index)))?.parts?.count).toBe(16);
+  });
+  it("puts every registry server in the part of its host, and lists it in the name table", () => {
+    expect(sp.parts.length).toBe(16);
+    expect(sp.parts.flatMap((p) => p.servers).length).toBe(3);
+    for (const p of sp.parts) for (const s of p.servers) expect(partOf(s.url, 16)).toBe(p.part);
+    expect(partOf("https://r2.example/a", 16)).toBe(partOf("r2.example", 16));
+    expect(partOf("https://www.r1.example/mcp", 16)).toBe(partOf("https://r1.example", 16));
+    expect(sp.lookup.rows).toContainEqual(["r1", "com.example/r1", "r1.example"]);
+  });
+  it("ignores a manifest that points outside the data directory", () => {
+    const bad = (path: string, lookup = "servers/lookup.json") => clean({ ...JSON.parse(JSON.stringify(sp.index)), parts: { count: 16, path, total: 3 }, lookup });
+    expect(bad("https://evil.example/{n}.json")?.parts).toBeUndefined();
+    expect(bad("../x/{n}.json")?.parts).toBeUndefined();
+    expect(bad("/abs/{n}.json")?.parts).toBeUndefined();
+    expect(bad("servers/part.json")?.parts).toBeUndefined();
+    expect(bad("servers/part-{n}.json", "https://evil.example/l.json")?.lookup).toBeUndefined();
   });
 });
