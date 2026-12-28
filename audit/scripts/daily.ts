@@ -42,6 +42,8 @@ interface IndexEntry {
   sha?: string; toolCount?: number; serverVersion?: string; protocolVersion?: string;
   /** Last tool list seen while the server answered (carried forward through outages). */
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
+  /** Latest-scan transport facts (added 2026-12-28; not used by the diff). */
+  httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: ServerRecord["auth"];
 }
 interface Index { run: string; prev: string | null; generated: string; servers: Record<string, IndexEntry> }
 
@@ -73,7 +75,7 @@ async function writeIndex(data: string, run: string, scan: string, prev: Index |
   let newObjects = 0;
   for (const [k, r] of recs) {
     const p = prev?.servers[k];
-    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion };
+    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, auth: r.auth };
     const s = snaps.get(k);
     if (r.status === "ok" && s) {
       const canon = canonicalTools(s.tools);
@@ -294,17 +296,21 @@ async function servers() {
   const meta = existsSync(metaPath) ? JSON.parse(await readFile(metaPath, "utf8")) as { run?: string; unstable?: { url: string }[] } : {};
   const latestRun = runs.map((r) => r.run).sort().pop();
   const unstable = new Set(meta.run === latestRun ? (meta.unstable ?? []).map((u) => normalizeUrl(u.url)) : []);
+  // Registry-wide scan list (written by audit/scripts/expand.ts merge), if present.
+  const expPath = join(data, "expand", "state.json.gz");
+  const expanded = existsSync(expPath) ? JSON.parse(gunzipSync(readFileSync(expPath)).toString("utf8")) : null;
   const idx = buildServerIndex({
     baselineDate: base.meta.date,
     baseline: base.servers,
     runs,
     tools: (h) => JSON.parse(gunzipSync(readFileSync(join(data, "objects", `${h}.json.gz`))).toString("utf8")) as McpTool[],
     unstable,
+    expanded,
   });
   await mkdir(join(out, ".."), { recursive: true });
   await writeFile(out, JSON.stringify(idx));
   const okCount = idx.servers.filter((s) => s.lastOk).length;
-  log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan) -> ${out}`);
+  log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan, ${idx.servers.filter((s) => s.scanList === "registry").length} from the registry-wide list) -> ${out}`);
 }
 
 const cmds: Record<string, () => Promise<void>> = { bootstrap, prepare, confirm, publish, servers };

@@ -11,6 +11,8 @@
 import { scanSuspicious, type McpTool } from "./checks.ts";
 import { scanInstructions, writeSignal } from "./drift.ts";
 import { normalizeUrl } from "./registry.ts";
+import { authKind, authSchemeText, type ExpandState } from "./expand.ts";
+import type { AuthAdvertised } from "./probe.ts";
 import type { ServerRecord } from "./report.ts";
 import {
   METHOD_URL,
@@ -26,6 +28,7 @@ export interface DailyIndexEntry {
   url: string; name: string; registryId: string; transport: string; status: string; reason?: string;
   sha?: string; toolCount?: number; serverVersion?: string;
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
+  httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised;
 }
 export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
 
@@ -39,6 +42,20 @@ export interface BuildInput {
   unstable?: Set<string>;
   generated?: string;
   windowDays?: number;
+  /** Registry-wide scan list state (drift-data expand/state.json), appended after the cohort. */
+  expanded?: ExpandState | null;
+}
+
+/** Latest-scan transport facts shared by both lists. */
+function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised } | undefined) {
+  if (!e) return {};
+  return {
+    reachable: status === "ok" || status === "auth_required" || e.httpStatus !== undefined,
+    ...(e.httpStatus !== undefined ? { httpStatus: e.httpStatus } : {}),
+    ...(e.initializeMs !== undefined ? { initializeMs: e.initializeMs } : {}),
+    ...(e.toolsListMs !== undefined ? { toolsListMs: e.toolsListMs } : {}),
+    ...(status === "auth_required" && e.auth ? { authScheme: authSchemeText(e.auth) } : {}),
+  };
 }
 
 const runDate = (run: string) => run.slice(0, 10);
@@ -106,16 +123,22 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
   const days = inp.windowDays ?? 7;
   const runs = [...inp.runs].sort((a, b) => a.run.localeCompare(b.run));
   const latest = runs[runs.length - 1];
-  const latestScan = latest ? runDate(latest.run) : inp.baselineDate;
+  const expRun = inp.expanded?.run;
+  const latestScan = [latest ? runDate(latest.run) : inp.baselineDate, ...(expRun ? [runDate(expRun)] : [])].sort().pop()!;
   const objCache = new Map<string, McpTool[]>();
   const tools = (h: string) => { let t = objCache.get(h); if (!t) { t = inp.tools(h); objCache.set(h, t); } return t; };
 
   const out: ServerFacts[] = [];
   const slugs = new Set<string>();
+  const expandedKeys = new Set(Object.keys(inp.expanded?.servers ?? {}).map(normalizeUrl));
+  const emitted = new Set<string>();
   for (const r of inp.baseline) {
     if (r.isReference) continue;
     const k = normalizeUrl(r.url);
     const history = runs.map((x) => ({ run: x.run, e: x.servers[k] })).filter((x) => x.e);
+    // Scanned once on 2026-12-19 and now on the registry-wide daily list: the daily entry replaces it.
+    if (!history.length && expandedKeys.has(k)) continue;
+    emitted.add(k);
     const snaps: Snap[] = [];
     if (r.status === "ok" && r.metrics) {
       snaps.push({ date: inp.baselineDate, names: r.metrics.friendliness.perTool.map((t) => t.name), version: r.serverInfo?.version });
@@ -167,6 +190,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     slugs.add(slug);
 
     const unstable = !!(last && inp.unstable?.has(k) && last.run === latest?.run);
+    const lastFromLatest = last && last.run === latest?.run ? last.e : undefined;
     out.push({
       slug,
       name: r.name,
@@ -184,6 +208,47 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       recent: history.length ? recentChanges(snaps, latestScan, days) : null,
       ...(unstable ? { unstable } : {}),
       ...snap,
+      scanList: "cohort",
+      trackedSince: inp.baselineDate,
+      ...scanFacts(lastStatus, lastFromLatest),
+    });
+  }
+  for (const st of Object.values(inp.expanded?.servers ?? {}).sort((a, b) => a.url.localeCompare(b.url))) {
+    if (emitted.has(normalizeUrl(st.url))) continue;
+    const lastStatus = asStatus(st.status);
+    const lastPoint = st.okHistory[st.okHistory.length - 1];
+    const lastTools = lastPoint ? tools(lastPoint.sha) : null;
+    const snaps: Snap[] = st.okHistory.map((p) => ({ date: p.date, names: tools(p.sha).map((x) => x.name), version: p.version }));
+    if (lastPoint && st.lastOk && st.lastOk > lastPoint.date) snaps.push({ date: st.lastOk, names: snaps[snaps.length - 1].names, version: lastPoint.version });
+    let slug = slugify(st.registryId || st.name);
+    for (let i = 2; slugs.has(slug); i++) slug = `${slugify(st.registryId || st.name)}-${i}`;
+    slugs.add(slug);
+    const detail = lastStatus === "ok" ? undefined : clip(st.reason);
+    const auth = authFrom(lastStatus, detail, st.lastOk, st.lastScanned);
+    if (lastStatus === "auth_required" && st.auth) {
+      const kind = authKind(st.auth);
+      auth.auth = kind;
+      auth.authEvidence = `credentials required on ${st.lastScanned}${detail ? ` (${detail})` : ""}; advertised: ${authSchemeText(st.auth)}${kind === "oauth" ? " (from the server's own published metadata; no credentials were tried)" : ""}`;
+    }
+    out.push({
+      slug,
+      name: st.name,
+      registryId: st.registryId,
+      url: st.url,
+      transport: st.transport,
+      tracking: "daily",
+      lastScanned: st.lastScanned,
+      lastStatus,
+      ...(detail ? { lastStatusDetail: detail } : {}),
+      lastOk: st.lastOk,
+      ...auth,
+      ...(lastPoint?.version ?? st.serverVersion ? { serverVersion: lastPoint?.version ?? st.serverVersion } : {}),
+      ...(lastTools ? toolFacts(lastTools) : { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] }),
+      recent: recentChanges(snaps, latestScan, days),
+      ...(lastTools ? { snapshot: "full" as const, toolNames: lastTools.map((t) => t.name).sort(), toolsSha: lastPoint!.sha } : { snapshot: "none" as const, toolNames: [] }),
+      scanList: "registry",
+      trackedSince: st.firstScanned,
+      ...scanFacts(lastStatus, st),
     });
   }
   out.sort((a, b) => a.slug.localeCompare(b.slug));

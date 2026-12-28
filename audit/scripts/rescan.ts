@@ -64,6 +64,7 @@ async function main() {
       name: t.name, registryId: t.registryId, version: t.version, url: t.url, transport: t.transport, alsoListedAs: t.alsoListedAs,
       status: p.status, reason: p.reason, httpStatus: p.httpStatus, finalUrl: p.finalUrl, ms: p.ms, protocolVersion: p.protocolVersion,
       serverInfo: p.serverInfo ? { name: p.serverInfo.name, version: p.serverInfo.version } : undefined, pages: p.pages, flags: [],
+      initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth,
     };
     if (p.status === "ok" && p.tools) {
       rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });

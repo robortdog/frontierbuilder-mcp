@@ -136,3 +136,30 @@ npm run audit:drift -- --base <results.json | previous drift-scan dir> --cur aud
 
 Stable public URLs (CORS `*`):
 `https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json` (also `timeline.json`, `meta.json`).
+
+## Registry-wide daily scan (expansion)
+
+`audit/scripts/expand.ts` runs next to the fixed 589-server drift cohort (which it never changes), in the
+`expand-plan` / `expand-scan` / `expand-merge` jobs of `.github/workflows/mcp-drift.yml`:
+
+- **Discovery and growth.** Every run reads the registry (`version=latest`), takes every non-templated remote URL
+  that is not in the cohort and not opted out, and adds up to 1,000 not-yet-scanned ones to the scan list
+  (`drift-data/expand/scanlist.json`), most recently published first, until all are covered.
+- **What is sent.** Same probe as the cohort: `initialize`, `notifications/initialized`, `tools/list`; never a tool
+  call, never credentials. 10 s timeout, 1 retry, concurrency 5 per job, one request per host at a time; jobs are
+  sharded by host (FNV-1a of the hostname), so the per-host rule holds across the matrix. A refusal (401/403 or
+  `WWW-Authenticate`) records the status and the schemes the server advertised; if its own Bearer challenge names a
+  `resource_metadata` URL (RFC 9728), that one document is read (single GET) for its `authorization_servers`. No
+  other paths are tried.
+- **Per server per day** (`drift-data/expand/state.json.gz`): status, reachable, HTTP status, `initialize` and
+  `tools/list` latency, advertised auth, tool count, server version, tool-list history (objects shared with the cohort).
+  These feed `latest/servers.json` with optional fields `scanList`, `trackedSince`, `reachable`, `httpStatus`,
+  `initializeMs`, `toolsListMs`, `authScheme`. `auth` becomes `oauth` only when the server's own published
+  metadata names an authorization server. Servers from the 2026-12-19 sample that were scanned once and then join
+  the daily list keep their slug.
+- **Time budget.** Each shard stops probing after 100 minutes and marks the rest `not_scanned` (previous facts kept);
+  the day's list is ordered least recently scanned first. Shard count = ceil(servers / 4,000), max 20. Each job's
+  runtime is written to the Actions summary and `drift-data/expand/runs/<run>.json`.
+- **Opt-out.** `audit/optout.txt`: a host (covers subdomains), an exact URL, or a registry name per line.
+- **Dry run.** `gh workflow run mcp-drift.yml --ref <branch> -f dry_run=true -f expand_sample=40` probes a small sample
+  of newly discovered servers, skips the drift and registry-stats jobs and pushes nothing (results are an artifact).

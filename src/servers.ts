@@ -65,6 +65,20 @@ export interface ServerFacts {
   toolNames?: string[];
   /** sha256 (hex) of the canonical JSON of the latest stored tool list (snapshot "full" only). */
   toolsSha?: string;
+  // Added 2026-12-28 with the registry-wide expansion. All optional: older indexes lack them.
+  /** Which scan list the server is on: the fixed 2026-12-19 cohort, or the growing registry-wide list. */
+  scanList?: "cohort" | "registry";
+  /** First daily scan (registry list) or the cohort baseline date. */
+  trackedSince?: string;
+  /** The latest scan got an HTTP answer (any status) or a full MCP answer. */
+  reachable?: boolean;
+  /** HTTP status of the last response in the latest scan. */
+  httpStatus?: number;
+  /** Latency of initialize / of all tools/list pages in the latest scan, ms. */
+  initializeMs?: number;
+  toolsListMs?: number;
+  /** When refused: the scheme the server itself advertised (WWW-Authenticate / its published OAuth protected-resource metadata). */
+  authScheme?: string;
 }
 
 export interface ServersIndex {

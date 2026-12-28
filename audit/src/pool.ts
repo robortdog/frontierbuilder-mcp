@@ -8,13 +8,13 @@ export const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerC
  * Concurrency pool that never runs two probes against the same host at once
  * (some publishers list hundreds of URLs on one host).
  */
-export async function hostPool<T extends { url: string }>(items: T[], n: number, fn: (x: T) => Promise<void>): Promise<void> {
+export async function hostPool<T extends { url: string }>(items: T[], n: number, fn: (x: T) => Promise<void>, keyOf: (url: string) => string = hostOf): Promise<void> {
   const queue = [...items];
   const busy = new Set<string>();
   let wake: (() => void) | null = null;
   const take = (): T | undefined | null => {
     if (!queue.length) return undefined;
-    const i = queue.findIndex((x) => !busy.has(hostOf(x.url)));
+    const i = queue.findIndex((x) => !busy.has(keyOf(x.url)));
     return i < 0 ? null : queue.splice(i, 1)[0];
   };
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
@@ -22,7 +22,7 @@ export async function hostPool<T extends { url: string }>(items: T[], n: number,
       const it = take();
       if (it === undefined) return;
       if (it === null) { await new Promise<void>((r) => { wake = r; setTimeout(r, 200); }); continue; }
-      const h = hostOf(it.url);
+      const h = keyOf(it.url);
       busy.add(h);
       try { await fn(it); } finally { busy.delete(h); wake?.(); }
     }

@@ -1,0 +1,7 @@
+# Maintainer opt-out for Frontier Builder's read-only MCP scan (audit/scripts/expand.ts).
+# Servers matching a line here are never probed by the registry-wide daily scan and are dropped from its list.
+# One entry per line:
+#   example.com                      a host; also covers its subdomains
+#   https://example.com/mcp          one exact remote URL
+#   io.github.example/server-name    a registry name
+# To opt out, open an issue or a PR at https://github.com/robortdog/frontierbuilder-mcp, or email hi@frontierbuilder.ai.
