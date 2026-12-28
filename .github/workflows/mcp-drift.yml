@@ -242,16 +242,7 @@ jobs:
       - name: Rebuild per-server index (latest/servers.json, cohort + registry list)
         run: npx tsx audit/scripts/daily.ts servers --data data --baseline audit/results/2026-12-19/sample-1000/results.json
       - name: Sample results
-        run: |
-          node -e '
-            const idx = JSON.parse(require("fs").readFileSync("data/latest/servers.json", "utf8"));
-            const reg = idx.servers.filter((s) => s.scanList === "registry" && s.lastScanned === idx.latestScan).slice(0, 25);
-            const esc = (v) => String(v ?? "").replace(/\|/g, "\|");
-            const rows = reg.map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`);
-            const by = {}; for (const s of idx.servers) by[s.scanList ?? "?"] = (by[s.scanList ?? "?"] ?? 0) + 1;
-            console.log(["### servers.json", "", `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}`, "", "| URL | status | HTTP | initialize ms | tools/list ms | advertised auth | tools |", "|---|---|---:|---:|---:|---|---:|", ...rows].join("
-"));
-          ' >> "$GITHUB_STEP_SUMMARY"
+        run: npx tsx audit/scripts/expand.ts sample --servers data/latest/servers.json --n 25 >> "$GITHUB_STEP_SUMMARY"
       - name: Commit drift-data
         if: ${{ !inputs.dry_run }}
         working-directory: data

@@ -174,7 +174,26 @@ async function merge() {
   process.stdout.write(table + "\n");
 }
 
-const cmds: Record<string, () => Promise<void>> = { plan, scan, merge };
+/** Markdown sample of today's registry-list rows in servers.json (for the Actions summary). */
+async function sample() {
+  const idx = JSON.parse(await readFile(need("servers"), "utf8")) as { latestScan: string; servers: (import("../../src/servers.ts").ServerFacts)[] };
+  const reg = idx.servers.filter((s) => s.scanList === "registry");
+  const today = reg.filter((s) => s.lastScanned === idx.latestScan);
+  const esc = (v: unknown) => String(v ?? "").replace(/\|/g, "\|");
+  const by: Record<string, number> = {};
+  for (const s of idx.servers) by[s.scanList ?? "?"] = (by[s.scanList ?? "?"] ?? 0) + 1;
+  const st: Record<string, number> = {};
+  for (const s of today) st[s.lastStatus] = (st[s.lastStatus] ?? 0) + 1;
+  process.stdout.write([
+    "### servers.json", "",
+    `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}. Registry list scanned today: ${today.length} ${JSON.stringify(st)}.`, "",
+    "| URL | status | HTTP | initialize ms | tools/list ms | advertised auth | tools |", "|---|---|---:|---:|---:|---|---:|",
+    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`),
+    "",
+  ].join("\n"));
+}
+
+const cmds: Record<string, () => Promise<void>> = { plan, scan, merge, sample };
 const cmd = process.argv[2];
 if (!cmds[cmd]) { console.error(`usage: expand.ts <${Object.keys(cmds).join("|")}> ...`); process.exit(2); }
 cmds[cmd]().catch((e) => { console.error(e); process.exit(1); });
