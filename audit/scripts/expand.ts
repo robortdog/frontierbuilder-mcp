@@ -18,7 +18,8 @@
  *
  * Data branch additions (drift-data):
  *   expand/scanlist.json     the scan list (who, since when)
- *   expand/state.json.gz     latest facts per server (status, HTTP status, latencies, advertised auth, tool-list history)
+ *   expand/state.json.gz     latest facts per server (status, HTTP status, latencies, advertised auth, tool-list history,
+ *                            and `days`: one [date, answered 1/0] per day actually scanned, for the 7-day uptime)
  *   expand/runs/<run>.json   per-run totals and shard runtimes
  *   objects/<sha>.json.gz    tool lists, shared with the cohort (same canonical form)
  */
@@ -198,8 +199,8 @@ async function sample() {
   process.stdout.write([
     "### servers.json", "",
     `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}. Registry list scanned today: ${today.length} ${JSON.stringify(st)}.`, "",
-    "| URL | status | HTTP | initialize ms | tools/list ms | advertised auth | tools |", "|---|---|---:|---:|---:|---|---:|",
-    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`),
+    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | tools |", "|---|---|---:|---:|---:|---:|---|---|---:|",
+    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`),
     "",
   ].join("\n"));
 }

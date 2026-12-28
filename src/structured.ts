@@ -133,6 +133,22 @@ export const serverFactsSchema = z.looseObject({
   recent_changes: recentChangesSchema,
   unstable: z.boolean().describe("Tool list differed between two back-to-back calls in the latest daily run."),
   page_url: z.string(),
+  // Added 2026-12-29 (all nullable: older indexes lack them).
+  reachable: z.boolean().nullable().describe("The latest scan got an HTTP answer (any status) or a full MCP answer; null if not recorded."),
+  http_status: z.number().int().nullable().describe("HTTP status of the last response in the latest scan."),
+  initialize_ms: z.number().nullable().describe("initialize latency in ms, median of latency_tries tries, from a GitHub Actions runner in one region (not the user's latency)."),
+  tools_list_ms: z.number().nullable().describe("tools/list latency in ms (all pages), median of latency_tries tries, same runner."),
+  latency_tries: z.number().int().nullable().describe("Tries the latency is the median of: 3 for the daily cohort, 1 for the registry-wide list."),
+  uptime_7d: z
+    .looseObject({
+      from: z.string(),
+      to: z.string(),
+      days_scanned: z.number().int(),
+      days_up: z.number().int(),
+      pct: z.number().nullable().describe("days_up / 7 in percent, only when all 7 days were scanned; otherwise null (say 'n of m days')."),
+    })
+    .nullable()
+    .describe("Share of daily scans in the 7 days ending on the latest scan where the server answered (ok or credentials challenge). Never backfilled."),
 });
 export type ServerFactsOut = z.infer<typeof serverFactsSchema>;
 
@@ -168,6 +184,14 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
       : null,
     unstable: !!s.unstable,
     page_url: `${SERVERS_PAGE_URL}${s.slug}/`,
+    reachable: s.reachable ?? null,
+    http_status: s.httpStatus ?? null,
+    initialize_ms: s.initializeMs ?? null,
+    tools_list_ms: s.toolsListMs ?? null,
+    latency_tries: s.initializeMs !== undefined || s.toolsListMs !== undefined ? s.latencyTries ?? 1 : null,
+    uptime_7d: s.uptime7d
+      ? { from: s.uptime7d.from, to: s.uptime7d.to, days_scanned: s.uptime7d.daysScanned, days_up: s.uptime7d.daysUp, pct: s.uptime7d.pct }
+      : null,
   };
 }
 

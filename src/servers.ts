@@ -76,11 +76,73 @@ export interface ServerFacts {
   reachable?: boolean;
   /** HTTP status of the last response in the latest scan. */
   httpStatus?: number;
-  /** Latency of initialize / of all tools/list pages in the latest scan, ms. */
+  /**
+   * Latency of initialize / of all tools/list pages in the latest scan, ms. Since 2026-12-29: the median of
+   * `latencyTries` back-to-back tries (3 for the cohort, 1 for the registry-wide list), measured from a GitHub
+   * Actions runner (one region); not the latency a user will see.
+   */
   initializeMs?: number;
   toolsListMs?: number;
+  /** How many tries the latency figures are the median of (absent in indexes built before 2026-12-29: 1 try). */
+  latencyTries?: number;
   /** When refused: the scheme the server itself advertised (WWW-Authenticate / its published OAuth protected-resource metadata). */
   authScheme?: string;
+  /** Rolling uptime over the 7 days ending on the index's latestScan, from stored daily scans only (added 2026-12-29). */
+  uptime7d?: Uptime7d;
+}
+
+/**
+ * Up = the server answered our daily scan: tools/list answered ("ok") or it refused with a credentials
+ * challenge ("auth_required"). Down = unreachable (DNS, timeout, connection) or error (HTTP 5xx, protocol error).
+ */
+export interface Uptime7d {
+  /** First and last day of the window (YYYY-MM-DD, UTC), 7 days inclusive. */
+  from: string;
+  to: string;
+  /** Days in the window with a daily scan of this server (at most 7; one per day, the last scan of the day). */
+  daysScanned: number;
+  /** Of those, days on which it answered. */
+  daysUp: number;
+  /** daysUp / 7 as a percentage (one decimal), only when all 7 days were scanned; otherwise null. */
+  pct: number | null;
+}
+
+export const isUp = (status: string) => status === "ok" || status === "auth_required";
+
+/** 7-day uptime from per-day scan outcomes (date -> answered). Never fills days without a scan. */
+export function uptimeFrom(days: { date: string; up: boolean }[], latestScan: string, windowDays = 7): Uptime7d | undefined {
+  const d = new Date(`${latestScan}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - (windowDays - 1));
+  const from = d.toISOString().slice(0, 10);
+  const byDay = new Map<string, boolean>();
+  // Last scan of a day wins (input oldest first).
+  for (const x of days) if (x.date >= from && x.date <= latestScan) byDay.set(x.date, x.up);
+  if (!byDay.size) return undefined;
+  const daysUp = [...byDay.values()].filter(Boolean).length;
+  return {
+    from,
+    to: latestScan,
+    daysScanned: byDay.size,
+    daysUp,
+    pct: byDay.size >= windowDays ? Math.round((daysUp / windowDays) * 1000) / 10 : null,
+  };
+}
+
+export function uptimeText(u: Uptime7d | undefined): string {
+  if (!u) return "not available (no daily scan in the last 7 days)";
+  const span = `${u.from} to ${u.to}`;
+  if (u.pct !== null) return `${u.pct}% (answered on ${u.daysUp} of 7 days, ${span})`;
+  return `answered on ${u.daysUp} of ${u.daysScanned} scanned day(s); only ${u.daysScanned} of 7 days scanned so far (${span}), so no percentage yet`;
+}
+
+export function latencyText(s: Pick<ServerFacts, "initializeMs" | "toolsListMs" | "latencyTries" | "lastScanned">): string | null {
+  if (s.initializeMs === undefined && s.toolsListMs === undefined) return null;
+  const tries = s.latencyTries ?? 1;
+  const parts = [
+    s.initializeMs !== undefined ? `initialize ${s.initializeMs} ms` : null,
+    s.toolsListMs !== undefined ? `tools/list ${s.toolsListMs} ms` : null,
+  ].filter(Boolean);
+  return `${parts.join(", ")} (${tries > 1 ? `median of ${tries} tries` : "1 try"} on ${s.lastScanned}, from a GitHub Actions runner in one region; not your latency)`;
 }
 
 export interface ServersIndex {
@@ -328,6 +390,10 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   );
   L.push(`Last scanned: ${s.lastScanned}, result: ${statusText(s.lastStatus)}${s.lastStatusDetail ? ` (${s.lastStatusDetail})` : ""}`);
   L.push(`Last successful tools/list: ${s.lastOk ?? "never"}`);
+  if (s.httpStatus !== undefined) L.push(`HTTP status (latest scan): ${s.httpStatus}`);
+  const lat = latencyText(s);
+  if (lat) L.push(`Latency: ${lat}`);
+  if (s.tracking === "daily") L.push(`Uptime, last 7 days: ${uptimeText(s.uptime7d)}`);
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
   if (s.serverVersion) L.push(`Server version (serverInfo): ${s.serverVersion}`);
   if (s.toolCount === null) {
