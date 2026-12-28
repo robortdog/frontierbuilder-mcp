@@ -175,7 +175,7 @@ export function rateKey(url: string): string {
 export const shardOf = (url: string, shards: number) => fnv1a(rateKey(url)) % shards;
 
 /** Shards needed so each one probes at most `perShard` servers, capped at `max`. */
-export const shardCount = (n: number, perShard = 4000, max = 20) => Math.max(1, Math.min(max, Math.ceil(n / perShard)));
+export const shardCount = (n: number, perShard = 1500, max = 60) => Math.max(1, Math.min(max, Math.ceil(n / perShard)));
 
 export function splitShards<T extends { url: string }>(items: T[], shards: number): T[][] {
   const out: T[][] = Array.from({ length: shards }, () => []);

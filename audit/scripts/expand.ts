@@ -2,9 +2,9 @@
  * Registry-wide expansion of the daily MCP scan. Runs next to the fixed drift cohort (daily.ts / rescan.ts),
  * which it never changes. Used by .github/workflows/mcp-drift.yml (jobs expand-plan, expand-scan, expand-merge).
  *
- *   plan  --data D --baseline <2026-12-19 results.json> --out P [--optout audit/optout.txt] [--add 1000]
- *         [--sample N] [--per-shard 4000] [--max-shards 20] [--registry <cached listing.json>]
- *         Reads the registry (version=latest), grows the scan list (D/expand/scanlist.json) by up to --add
+ *   plan  --data D --baseline <2026-12-19 results.json> --out P [--optout audit/optout.txt] [--add 5000]
+ *         [--sample N] [--per-shard 1500] [--max-shards 60] [--registry <cached listing.json>]
+ *         Reads the registry (version=latest), grows the scan list (D/expand/scanlist.json) by up to --add (default 5000)
  *         not-yet-scanned remote servers (most recently published first), writes P/scanlist.json, P/plan.json
  *         and P/shard-<i>.json (sharded by host).
  *   scan  --plan P --shard I --out S [--budget-min 100] [--concurrency 5]
@@ -52,7 +52,7 @@ async function plan() {
   const data = need("data"), out = need("out"), baselinePath = need("baseline");
   const run = runId();
   const sample = num("sample", 0);
-  const add = sample > 0 ? Math.min(num("add", 1000), sample) : num("add", 1000);
+  const add = sample > 0 ? Math.min(num("add", 5000), sample) : num("add", 5000);
   await mkdir(out, { recursive: true });
 
   const optPath = arg("optout") ?? "audit/optout.txt";
@@ -78,7 +78,7 @@ async function plan() {
     const addedKeys = new Set(g.added.map((e) => normalizeUrl(e.url)));
     today = today.filter((e) => addedKeys.has(normalizeUrl(e.url))).slice(0, sample);
   }
-  const shards = shardCount(today.length, num("per-shard", 4000), num("max-shards", 20));
+  const shards = shardCount(today.length, num("per-shard", 1500), num("max-shards", 60));
   const parts = splitShards(today, shards);
   for (let i = 0; i < shards; i++) await writeFile(join(out, `shard-${i}.json`), JSON.stringify(parts[i]));
   await writeFile(join(out, "scanlist.json"), JSON.stringify(g.list));
