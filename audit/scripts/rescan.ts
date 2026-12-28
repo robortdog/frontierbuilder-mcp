@@ -6,6 +6,9 @@
  *
  * Read-only, same etiquette as scan.ts: initialize + notifications/initialized + tools/list only,
  * 10 s timeout, 1 retry, concurrency 5, at most one in-flight probe per host.
+ * Latency (2026-12-29): a server that answers gets 2 more back-to-back probes (no retry, 1 s apart, same host slot,
+ * stopped on HTTP 429/503 or no answer); initializeMs / toolsListMs are the median of the tries
+ * (--latency-tries N, default 3; 1 = single probe as before).
  *
  * Output (audit/results/<date>/drift-scan/):
  *   records.jsonl    one ServerRecord per server (status + metrics, same shape as results.json)
@@ -21,7 +24,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { countTokens as o200k } from "gpt-tokenizer/encoding/o200k_base";
 import { analyzeTools, type McpTool, type TokenCounter } from "../src/checks.ts";
-import { probe } from "../src/probe.ts";
+import { latencySample, probe } from "../src/probe.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import { flagsFor, type ServerRecord } from "../src/report.ts";
 import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
@@ -32,7 +35,7 @@ const countTokens: TokenCounter = (s) => {
   try { return o200k(s, { disallowedSpecial: new Set() } as never); } catch { return Math.ceil(s.length / 4); }
 };
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
-const positional = process.argv.slice(2).filter((a) => !a.startsWith("--") && a !== arg("date") && a !== arg("label"));
+const positional = process.argv.slice(2).filter((a) => !a.startsWith("--") && a !== arg("date") && a !== arg("label") && a !== arg("latency-tries"));
 
 
 async function main() {
@@ -60,11 +63,15 @@ async function main() {
   const counts: Record<string, number> = {};
   await hostPool(queue, 5, async (t) => {
     const p = await probe(t.url, t.transport as "streamable-http" | "sse", { timeoutMs: 10_000, retries: 1 });
+    // Latency: median of 3 tries (2 more back-to-back probes, no retry, inside this site's slot; stops on 429/503 or no answer).
+    const lat = arg("latency-tries") === "1" ? null
+      : await latencySample(p, () => probe(t.url, t.transport as "streamable-http" | "sse", { timeoutMs: 10_000, retries: 0 }), Number(arg("latency-tries") ?? 3) - 1);
     const rec: ServerRecord = {
       name: t.name, registryId: t.registryId, version: t.version, url: t.url, transport: t.transport, alsoListedAs: t.alsoListedAs,
       status: p.status, reason: p.reason, httpStatus: p.httpStatus, finalUrl: p.finalUrl, ms: p.ms, protocolVersion: p.protocolVersion,
       serverInfo: p.serverInfo ? { name: p.serverInfo.name, version: p.serverInfo.version } : undefined, pages: p.pages, flags: [],
-      initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth,
+      initializeMs: lat ? lat.initializeMs : p.initializeMs, toolsListMs: lat ? lat.toolsListMs : p.toolsListMs,
+      latencyTries: lat ? lat.tries : 1, auth: p.auth,
     };
     if (p.status === "ok" && p.tools) {
       rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });

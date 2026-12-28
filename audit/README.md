@@ -157,6 +157,20 @@ Stable public URLs (CORS `*`):
   `initializeMs`, `toolsListMs`, `authScheme`. `auth` becomes `oauth` only when the server's own published
   metadata names an authorization server. Servers from the 2026-12-19 sample that were scanned once and then join
   the daily list keep their slug.
+- **Uptime and latency** (2026-12-29). *Up* on a day = the server answered that day's scan: `tools/list` answered
+  (`ok`) or it refused with a credentials challenge (`auth_required`). *Down* = `unreachable` (DNS, timeout,
+  connection) or `error` (HTTP 5xx, invalid MCP answer). `skipped` and `not_scanned` days do not count. One day = the
+  last scan of that UTC day. `uptime7d` in servers.json covers the 7 days ending on `latestScan`: `daysScanned`,
+  `daysUp`, and `pct` (daysUp / 7) only when all 7 days were scanned; otherwise "n of m days". Cohort history comes
+  from `index/<run>.json`; registry-list history from `days` in `expand/state.json.gz`, recorded from 2026-12-29 on
+  and never backfilled. Latency: `initialize` (includes DNS, TCP and TLS setup of the first request) and all
+  `tools/list` pages, ms, from a GitHub Actions `ubuntu-latest` runner (one region, chosen by GitHub). Cohort: a
+  server that answers gets 2 more back-to-back probes (no retry, 1 s apart, same host slot, stopped on HTTP 429/503
+  or no answer) and the median of the tries is stored with `latencyTries`; tries 2 and 3 may reuse the open
+  connection. Registry list: 1 try (no extra load). This is our runner's latency, not a user's.
+- **Publish check.** `audit/scripts/checkservers.ts` fails the job if `latest/servers.json`, its `parts` manifest,
+  `servers/lookup.json` or any `servers/part-NNN.json` is missing or inconsistent: once on the local files before
+  the push and once against raw.githubusercontent.com after it (6 tries, 30 s apart, for the CDN cache).
 - **Time budget.** Each shard stops probing after 100 minutes and marks the rest `not_scanned` (previous facts kept);
   the day's list is ordered least recently scanned first. Shard count = ceil(servers / 4,000), max 20. Each job's
   runtime is written to the Actions summary and `drift-data/expand/runs/<run>.json`.

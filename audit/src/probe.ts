@@ -521,3 +521,48 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Latency: median of several tries (cohort only)
+// ---------------------------------------------------------------------------
+
+/** Median of the numbers (mean of the middle two for an even count), rounded to whole ms; undefined if empty. */
+export function median(xs: number[]): number | undefined {
+  if (!xs.length) return undefined;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
+}
+
+export interface LatencySample { initializeMs?: number; toolsListMs?: number; tries: number; initializeTries: number[]; toolsListTries: number[] }
+
+/**
+ * After a successful probe, run up to `extra` more back-to-back probes (same read-only requests, no retry) and
+ * return the median initialize / tools/list latency over the tries that answered. Stops early when a try does not
+ * answer or the server says slow down (HTTP 429 / 503), so a struggling server gets no extra load. Callers keep
+ * the per-site slot for the whole sequence (one request per site at a time).
+ */
+export async function latencySample(
+  first: ProbeResult,
+  again: () => Promise<ProbeResult>,
+  extra = 2,
+  pauseMs = 1000,
+): Promise<LatencySample> {
+  const init: number[] = [], list: number[] = [];
+  const add = (p: ProbeResult) => {
+    if (p.initializeMs !== undefined) init.push(p.initializeMs);
+    if (p.toolsListMs !== undefined) list.push(p.toolsListMs);
+  };
+  add(first);
+  let tries = 1;
+  if (first.status === "ok") {
+    for (let i = 0; i < extra; i++) {
+      if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
+      const p = await again();
+      if (p.status !== "ok" || p.httpStatus === 429 || p.httpStatus === 503) break;
+      add(p);
+      tries++;
+    }
+  }
+  return { initializeMs: median(init), toolsListMs: median(list), tries, initializeTries: init, toolsListTries: list };
+}

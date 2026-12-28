@@ -19,6 +19,8 @@ import {
   SERVER_PARTS,
   partOf,
   slugify,
+  uptimeFrom,
+  isUp,
   urlKey,
   type ServersLookup,
   type ServersPart,
@@ -33,7 +35,7 @@ export interface DailyIndexEntry {
   url: string; name: string; registryId: string; transport: string; status: string; reason?: string;
   sha?: string; toolCount?: number; serverVersion?: string;
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
-  httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised;
+  httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised; latencyTries?: number;
 }
 export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
 
@@ -44,6 +46,7 @@ export interface BuildInput {
   runs: DailyIndex[];
   tools: (sha: string) => McpTool[];
   /** Normalised URLs flagged unstable in the latest run. */
+  // (uptime: cohort from the daily index runs, registry list from expand state `days`; see uptimeFrom)
   unstable?: Set<string>;
   generated?: string;
   windowDays?: number;
@@ -52,18 +55,21 @@ export interface BuildInput {
 }
 
 /** Latest-scan transport facts shared by both lists. */
-function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised } | undefined) {
+function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: number; toolsListMs?: number; latencyTries?: number; auth?: AuthAdvertised } | undefined) {
   if (!e) return {};
+  const hasLatency = e.initializeMs !== undefined || e.toolsListMs !== undefined;
   return {
     reachable: status === "ok" || status === "auth_required" || e.httpStatus !== undefined,
     ...(e.httpStatus !== undefined ? { httpStatus: e.httpStatus } : {}),
     ...(e.initializeMs !== undefined ? { initializeMs: e.initializeMs } : {}),
     ...(e.toolsListMs !== undefined ? { toolsListMs: e.toolsListMs } : {}),
+    ...(hasLatency ? { latencyTries: e.latencyTries ?? 1 } : {}),
     ...(status === "auth_required" && e.auth ? { authScheme: authSchemeText(e.auth) } : {}),
   };
 }
 
 const runDate = (run: string) => run.slice(0, 10);
+const withUptime = (u: ReturnType<typeof uptimeFrom>) => (u ? { uptime7d: u } : {});
 const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "unreachable" ? s : "error");
 
 interface Snap { date: string; names: string[]; version?: string }
@@ -218,6 +224,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       inSample: true,
       trackedSince: inp.baselineDate,
       ...scanFacts(lastStatus, lastFromLatest),
+      ...withUptime(history.length ? uptimeFrom(history.filter((h) => h.e.status !== "skipped").map((h) => ({ date: runDate(h.run), up: isUp(h.e.status) })), latestScan) : undefined),
     });
   }
   for (const st of Object.values(inp.expanded?.servers ?? {}).sort((a, b) => a.url.localeCompare(b.url))) {
@@ -257,6 +264,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...(baselineKeys.has(normalizeUrl(st.url)) ? { inSample: true } : {}),
       trackedSince: st.firstScanned,
       ...scanFacts(lastStatus, st),
+      ...withUptime(uptimeFrom((st.days ?? []).map(([date, up]) => ({ date, up: up === 1 })), latestScan)),
     });
   }
   out.sort((a, b) => a.slug.localeCompare(b.slug));

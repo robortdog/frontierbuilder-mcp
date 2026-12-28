@@ -1,7 +1,8 @@
 # Daily MCP Schema Drift Radar.
 # Re-scans the fixed cohort of 589 servers that answered tools/list on 2026-12-19 (read-only:
 # initialize + notifications/initialized + tools/list, 10 s timeout, 1 retry, concurrency 5,
-# one probe per host at a time), diffs against the previous run stored on the `drift-data` branch,
+# one probe per host at a time; a server that answers gets 2 more back-to-back probes in the same host slot for a
+# median-of-3 latency, stopped on HTTP 429/503), diffs against the previous run stored on the `drift-data` branch,
 # commits the hash index + new tool-list objects + reports there, and opens an issue on
 # breaking / new destructive / new suspicious changes. No secrets: GITHUB_TOKEN only.
 #
@@ -86,6 +87,9 @@ jobs:
       - name: Build per-server index (latest/servers.json)
         run: npx tsx audit/scripts/daily.ts servers --data data --baseline audit/results/2026-12-19/sample-1000/results.json
 
+      - name: Check servers.json and the parts manifest (local, before the push)
+        run: npx tsx audit/scripts/checkservers.ts --dir data/latest
+
       - name: Commit drift-data
         working-directory: data
         run: |
@@ -94,6 +98,9 @@ jobs:
           git add -A
           git commit -q -m "drift: ${{ steps.run.outputs.run }}"
           git push origin HEAD:drift-data
+
+      - name: Check the published servers.json and parts manifest
+        run: npx tsx audit/scripts/checkservers.ts --url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/drift-data/latest" --tries 6 --wait-s 30
 
       - name: Open alert issue
         if: steps.pub.outputs.alert == 'true'
@@ -241,6 +248,8 @@ jobs:
         run: npx tsx audit/scripts/expand.ts merge --data data --plan tmp/plan --scans tmp/scans
       - name: Rebuild per-server index (latest/servers.json, cohort + registry list)
         run: npx tsx audit/scripts/daily.ts servers --data data --baseline audit/results/2026-12-19/sample-1000/results.json
+      - name: Check servers.json and the parts manifest (local, before the push)
+        run: npx tsx audit/scripts/checkservers.ts --dir data/latest
       - name: Sample results
         run: npx tsx audit/scripts/expand.ts sample --servers data/latest/servers.json --n 25 >> "$GITHUB_STEP_SUMMARY"
       - name: Commit drift-data
@@ -256,13 +265,9 @@ jobs:
             git pull -q --rebase origin drift-data && git push -q origin HEAD:drift-data && break
             sleep 10
           done
-      - name: Check the published servers.json
+      - name: Check the published servers.json and parts manifest
         if: ${{ !inputs.dry_run }}
-        run: |
-          sleep 30
-          code=$(curl -s -o /dev/null -w "%{http_code}" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/drift-data/latest/servers.json")
-          echo "latest/servers.json on drift-data: HTTP $code" >> "$GITHUB_STEP_SUMMARY"
-          [ "$code" = "200" ]
+        run: npx tsx audit/scripts/checkservers.ts --url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/drift-data/latest" --tries 6 --wait-s 30
       - uses: actions/upload-artifact@v4
         if: ${{ inputs.dry_run }}
         with:

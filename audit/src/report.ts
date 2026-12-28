@@ -22,6 +22,8 @@ export interface ServerRecord {
   flags: string[];
   initializeMs?: number;
   toolsListMs?: number;
+  /** Tries initializeMs / toolsListMs are the median of (cohort re-scan: up to 3; absent = 1). */
+  latencyTries?: number;
   auth?: import("./probe.ts").AuthAdvertised;
 }
 

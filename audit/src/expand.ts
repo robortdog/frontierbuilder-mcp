@@ -220,11 +220,17 @@ export interface ServerState {
   lastOk: string | null;
   /** Successful tool lists, one point per change ("this list from this date on"), oldest first, at most HISTORY_MAX. */
   okHistory: OkPoint[];
+  /**
+   * One entry per day this server was actually scanned (added 2026-12-29, never backfilled), oldest first, at most
+   * DAYS_MAX: [date, 1 = answered (ok or credentials challenge) / 0 = did not answer]. Feeds the 7-day uptime.
+   */
+  days?: [string, 0 | 1][];
 }
 
 export interface ExpandState { version: 1; run: string; servers: Record<string, ServerState> }
 
 export const HISTORY_MAX = 12;
+export const DAYS_MAX = 14;
 
 /** Fold one day's records into the state. Servers not scanned today keep their previous facts. */
 export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: string): ExpandState {
@@ -259,9 +265,18 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
       ...(r.status === "ok" ? { toolCount: r.toolCount, serverVersion: r.serverVersion } : { toolCount: p?.toolCount, serverVersion: p?.serverVersion }),
       lastOk: r.status === "ok" ? date : p?.lastOk ?? null,
       okHistory,
+      days: r.status === "skipped" ? p?.days ?? [] : pushDay(p?.days ?? [], date, r.status === "ok" || r.status === "auth_required"),
     };
   }
   return { version: 1, run, servers };
+}
+
+/** Append (or, same day, replace) one day's outcome; keep the newest DAYS_MAX days. */
+function pushDay(days: [string, 0 | 1][], date: string, up: boolean): [string, 0 | 1][] {
+  const out = days.filter(([d]) => d !== date);
+  out.push([date, up ? 1 : 0]);
+  out.sort((a, b) => a[0].localeCompare(b[0]));
+  return out.slice(-DAYS_MAX);
 }
 
 /** Never-scanned first, then oldest lastScanned; stable otherwise. */
