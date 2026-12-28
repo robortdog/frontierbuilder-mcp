@@ -60,6 +60,10 @@ npm run deploy         # = wrangler deploy -> https://frontierbuilder-mcp.<your-
 curl https://frontierbuilder-mcp.<your-subdomain>.workers.dev/
 ```
 
+After a new deep test is published on the site (`data/deep-tests/*.json`), run `npm run deeptests:snapshot` and redeploy (`npm run deploy`): deep tests are bundled, not fetched live.
+
+Output schemas use `z.looseObject` (no `additionalProperties: false`), so adding a reply field stays compatible with clients that cached an older `tools/list`; `test/outputschema.test.ts` enforces this.
+
 ### Optional custom domain `mcp.frontierbuilder.ai` / 可选自定义域名
 
 The `frontierbuilder.ai` zone must be on the same Cloudflare account. It already is if the site's DNS is managed there for Pages. Do one of the following:

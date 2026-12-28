@@ -212,7 +212,7 @@ export function formatAlternativesNotFound(query: string): string {
 // Structured output
 // ---------------------------------------------------------------------------
 
-const serverSide = z.object({
+const serverSide = z.looseObject({
   name: z.string(),
   url: z.string(),
   slug: z.string(),
@@ -229,7 +229,7 @@ const serverSide = z.object({
   upcoming_deadlines: z.array(deadlineSchema),
 });
 
-export const alternativesOutput = z.object({
+export const alternativesOutput = z.looseObject({
   query: z.string(),
   kind: z.enum(["mcp_server", "ai_tool", "not_found"]),
   match_confidence: z.number().nullable(),
