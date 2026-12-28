@@ -20,6 +20,9 @@ export interface ServerRecord {
   pages?: number;
   metrics?: AuditMetrics;
   flags: string[];
+  initializeMs?: number;
+  toolsListMs?: number;
+  auth?: import("./probe.ts").AuthAdvertised;
 }
 
 export function flagsFor(m: AuditMetrics): string[] {

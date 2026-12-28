@@ -11,12 +11,24 @@
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/meta.json
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json  (per-server facts,
 #     read by the MCP tool check_mcp_server and the frontierbuilder.ai/mcp/servers/ pages)
+#
+# Registry-wide expansion (jobs expand-*, audit/scripts/expand.ts, see audit/README.md): the same read-only probe for
+# every remote server in the official registry, growing by up to 1,000 servers per run, sharded by host.
 name: MCP drift radar
 
 on:
   schedule:
     - cron: "0 2 * * *"   # 02:00 UTC daily
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Registry expansion only, on a small sample; skips the drift and registry-stats jobs and pushes nothing"
+        type: boolean
+        default: false
+      expand_sample:
+        description: "Dry run sample size (newly discovered servers to probe)"
+        type: string
+        default: "40"
 
 permissions:
   contents: write
@@ -28,6 +40,7 @@ concurrency:
 
 jobs:
   drift:
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -96,7 +109,7 @@ jobs:
 
   registry-stats:
     needs: drift
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -127,3 +140,146 @@ jobs:
       - name: Report elapsed time
         if: always()
         run: echo "Registry job ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"
+
+  # Registry-wide expansion (2026-12-28). Separate from the fixed cohort above, whose daily diff it does not touch.
+  # plan: read the registry, grow the scan list by up to 1,000 servers (newest first), shard by host.
+  # scan: one job per shard, read-only initialize + tools/list, concurrency 5, one request per host at a time.
+  # merge: fold the day into drift-data/expand/, rebuild latest/servers.json with both lists, push.
+  expand-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      today: ${{ steps.plan.outputs.today }}
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: drift-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Discover and plan
+        id: plan
+        run: >-
+          npx tsx audit/scripts/expand.ts plan --data data
+          --baseline audit/results/2026-12-19/sample-1000/results.json
+          --optout audit/optout.txt --add 1000 --out tmp/plan
+          --sample "${{ inputs.dry_run && inputs.expand_sample || '' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expand-plan
+          path: tmp/plan
+          retention-days: 7
+      - name: Report elapsed time
+        if: always()
+        run: echo "Expand plan ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"
+
+  expand-scan:
+    needs: expand-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.expand-plan.outputs.shards) }}
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: expand-plan
+          path: tmp/plan
+      - name: Scan shard (read-only)
+        run: npx tsx audit/scripts/expand.ts scan --plan tmp/plan --shard ${{ matrix.shard }} --out tmp/scan --budget-min 100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expand-scan-${{ matrix.shard }}
+          path: tmp/scan
+          retention-days: 7
+      - name: Report elapsed time
+        if: always()
+        run: echo "Expand shard ${{ matrix.shard }} ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"
+
+  expand-merge:
+    needs: [drift, expand-plan, expand-scan]
+    if: ${{ !cancelled() && needs.expand-plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: drift-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: expand-plan
+          path: tmp/plan
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: expand-scan-*
+          path: tmp/scans
+      - name: Merge shards
+        run: npx tsx audit/scripts/expand.ts merge --data data --plan tmp/plan --scans tmp/scans
+      - name: Rebuild per-server index (latest/servers.json, cohort + registry list)
+        run: npx tsx audit/scripts/daily.ts servers --data data --baseline audit/results/2026-12-19/sample-1000/results.json
+      - name: Sample results
+        run: |
+          node -e '
+            const idx = JSON.parse(require("fs").readFileSync("data/latest/servers.json", "utf8"));
+            const reg = idx.servers.filter((s) => s.scanList === "registry" && s.lastScanned === idx.latestScan).slice(0, 25);
+            const esc = (v) => String(v ?? "").replace(/\|/g, "\|");
+            const rows = reg.map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`);
+            const by = {}; for (const s of idx.servers) by[s.scanList ?? "?"] = (by[s.scanList ?? "?"] ?? 0) + 1;
+            console.log(["### servers.json", "", `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}`, "", "| URL | status | HTTP | initialize ms | tools/list ms | advertised auth | tools |", "|---|---|---:|---:|---:|---|---:|", ...rows].join("
+"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit drift-data
+        if: ${{ !inputs.dry_run }}
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "expand: $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull -q --rebase origin drift-data && git push -q origin HEAD:drift-data && break
+            sleep 10
+          done
+      - name: Check the published servers.json
+        if: ${{ !inputs.dry_run }}
+        run: |
+          sleep 30
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/drift-data/latest/servers.json")
+          echo "latest/servers.json on drift-data: HTTP $code" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = "200" ]
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.dry_run }}
+        with:
+          name: expand-dry-run
+          path: |
+            data/latest/servers.json
+            data/expand/
+          retention-days: 7
+      - name: Report elapsed time
+        if: always()
+        run: echo "Expand merge ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"

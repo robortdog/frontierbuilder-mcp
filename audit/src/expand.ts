@@ -1,0 +1,283 @@
+/**
+ * Registry-wide expansion of the daily scan (pure: no I/O, so it is unit-tested directly).
+ *
+ * The fixed drift cohort (589 servers, audit/results/2026-12-19 sample) is untouched. On top of it, each daily run:
+ *   1. discovery: reads the official registry (version=latest) and lists every remote server that is not templated,
+ *      not in the cohort and not opted out;
+ *   2. growth: adds up to `add` of the not-yet-scanned ones to the scan list, most recently published first;
+ *   3. scans the whole scan list read-only (initialize + tools/list), sharded by host so the
+ *      one-request-per-host rule holds across parallel jobs;
+ *   4. merges the day's records into a compact per-server state that feeds latest/servers.json.
+ */
+import type { McpTool } from "./checks.ts";
+import { normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
+import type { AuthAdvertised, ProbeStatus } from "./probe.ts";
+
+// ---------------------------------------------------------------------------
+// Scan list
+// ---------------------------------------------------------------------------
+
+export interface ScanEntry {
+  url: string;
+  transport: "streamable-http" | "sse";
+  registryId: string;
+  name: string;
+  /** Registry publishedAt of the listed version when it was added (ISO), used for ordering only. */
+  publishedAt?: string;
+  /** Run id on which it joined the scan list. */
+  added: string;
+  /** Run id on which it was last seen in the registry listing. */
+  listed: string;
+}
+
+export interface ScanList { version: 1; updated: string; servers: ScanEntry[] }
+
+export const emptyScanList = (): ScanList => ({ version: 1, updated: "", servers: [] });
+
+/** Opt-out list: one entry per line, `#` comments. A host (`example.com`, also covers subdomains), a URL, or a registry name. */
+export function parseOptOut(text: string): { hosts: string[]; urls: Set<string>; names: Set<string> } {
+  const hosts: string[] = [], urls = new Set<string>(), names = new Set<string>();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    if (!line) continue;
+    if (/^https?:\/\//i.test(line)) urls.add(normalizeUrl(line));
+    else if (line.includes("/")) names.add(line.toLowerCase());
+    else hosts.push(line.toLowerCase().replace(/^\*\./, "").replace(/\.$/, ""));
+  }
+  return { hosts, urls, names };
+}
+
+export const hostOfUrl = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ""; } };
+
+export function isOptedOut(o: ReturnType<typeof parseOptOut>, t: { url: string; registryId: string; alsoListedAs?: string[] }): boolean {
+  if (o.urls.has(normalizeUrl(t.url))) return true;
+  if ([t.registryId, ...(t.alsoListedAs ?? [])].some((n) => o.names.has(n.toLowerCase()))) return true;
+  const h = hostOfUrl(t.url);
+  return o.hosts.some((x) => h === x || h.endsWith("." + x));
+}
+
+/** Registry publishedAt per server name (latest version). */
+export function publishedAtByName(latest: RegistryEntry[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const e of latest) {
+    const off = e._meta?.["io.modelcontextprotocol.registry/official"];
+    const p = off?.publishedAt ?? off?.updatedAt;
+    if (typeof p === "string") m.set(e.server.name, p);
+  }
+  return m;
+}
+
+export interface GrowthInput {
+  list: ScanList;
+  /** Registry targets from selectTargets (one per unique URL). */
+  targets: Target[];
+  publishedAt: Map<string, string>;
+  /** Normalised URLs of the fixed drift cohort: never added here (they are scanned by the drift job). */
+  cohort: Set<string>;
+  optOut: ReturnType<typeof parseOptOut>;
+  /** Max new servers this run. */
+  add: number;
+  run: string;
+}
+
+export interface GrowthResult {
+  list: ScanList;
+  added: ScanEntry[];
+  /** Servers on today's scan list (listed today, not opted out). */
+  today: ScanEntry[];
+  /** Eligible remote servers not yet on the list after this run. */
+  pending: number;
+  eligible: number;
+  removedOptOut: number;
+  delisted: number;
+}
+
+export function growScanList(g: GrowthInput): GrowthResult {
+  const byUrl = new Map(g.list.servers.map((s) => [normalizeUrl(s.url), { ...s }]));
+  let removedOptOut = 0;
+  // Opt-outs apply to servers already on the list too.
+  for (const [k, s] of byUrl) if (isOptedOut(g.optOut, s)) { byUrl.delete(k); removedOptOut++; }
+  const listedToday = new Set<string>();
+  const fresh: (ScanEntry & { k: string })[] = [];
+  let eligible = 0;
+  for (const t of g.targets) {
+    if (t.templated) continue;
+    const k = normalizeUrl(t.url);
+    if (g.cohort.has(k) || isOptedOut(g.optOut, t)) continue;
+    eligible++;
+    listedToday.add(k);
+    const cur = byUrl.get(k);
+    if (cur) {
+      // Keep the URL as listed today (transport or display name may change between versions).
+      Object.assign(cur, { listed: g.run, transport: t.transport, registryId: t.registryId, name: t.name });
+      continue;
+    }
+    fresh.push({ k, url: t.url, transport: t.transport, registryId: t.registryId, name: t.name, publishedAt: g.publishedAt.get(t.registryId), added: g.run, listed: g.run });
+  }
+  // Most recently published first; ties broken by URL so the order is deterministic.
+  fresh.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || a.k.localeCompare(b.k));
+  const added = fresh.slice(0, Math.max(0, g.add)).map(({ k: _k, ...e }) => e);
+  for (const e of added) byUrl.set(normalizeUrl(e.url), e);
+  const servers = [...byUrl.values()].sort((a, b) => a.added.localeCompare(b.added) || a.url.localeCompare(b.url));
+  const today = servers.filter((s) => listedToday.has(normalizeUrl(s.url)));
+  return {
+    list: { version: 1, updated: g.run, servers },
+    added,
+    today,
+    pending: fresh.length - added.length,
+    eligible,
+    removedOptOut,
+    delisted: servers.length - today.length,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sharding
+// ---------------------------------------------------------------------------
+
+/** FNV-1a 32-bit. */
+export function fnv1a(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+
+/** Shard by host, so every URL on one host lands in the same job (one request per host at a time, globally). */
+export const shardOf = (url: string, shards: number) => fnv1a(hostOfUrl(url) || url) % shards;
+
+/** Shards needed so each one probes at most `perShard` servers, capped at `max`. */
+export const shardCount = (n: number, perShard = 4000, max = 20) => Math.max(1, Math.min(max, Math.ceil(n / perShard)));
+
+export function splitShards<T extends { url: string }>(items: T[], shards: number): T[][] {
+  const out: T[][] = Array.from({ length: shards }, () => []);
+  for (const it of items) out[shardOf(it.url, shards)].push(it);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Daily records and per-server state
+// ---------------------------------------------------------------------------
+
+/** One probe of one server on one day (records.jsonl of a shard). */
+export interface DayRecord {
+  url: string; transport: string; registryId: string; name: string;
+  status: ProbeStatus | "not_scanned";
+  reason?: string;
+  httpStatus?: number;
+  ms?: number;
+  initializeMs?: number;
+  toolsListMs?: number;
+  auth?: AuthAdvertised;
+  toolCount?: number;
+  sha?: string;
+  serverVersion?: string;
+  protocolVersion?: string;
+}
+
+export interface OkPoint { date: string; sha: string; version?: string }
+
+export interface ServerState {
+  url: string; transport: string; registryId: string; name: string;
+  firstScanned: string;
+  lastScanned: string;
+  status: ProbeStatus;
+  reason?: string;
+  httpStatus?: number;
+  initializeMs?: number;
+  toolsListMs?: number;
+  auth?: AuthAdvertised;
+  toolCount?: number;
+  serverVersion?: string;
+  lastOk: string | null;
+  /** Successful tool lists, one point per change ("this list from this date on"), oldest first, at most HISTORY_MAX. */
+  okHistory: OkPoint[];
+}
+
+export interface ExpandState { version: 1; run: string; servers: Record<string, ServerState> }
+
+export const HISTORY_MAX = 12;
+
+/** Fold one day's records into the state. Servers not scanned today keep their previous facts. */
+export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: string): ExpandState {
+  const date = run.slice(0, 10);
+  const servers: Record<string, ServerState> = { ...(prev?.servers ?? {}) };
+  for (const r of records) {
+    if (r.status === "not_scanned") continue;
+    const k = normalizeUrl(r.url);
+    const p = servers[k];
+    const okHistory = [...(p?.okHistory ?? [])];
+    if (r.status === "ok" && r.sha) {
+      const last = okHistory[okHistory.length - 1];
+      const point = { date, sha: r.sha, ...(r.serverVersion ? { version: r.serverVersion } : {}) };
+      // Change points only: a point means "this list (and version) from this date on".
+      const same = last && last.sha === r.sha && (last.version ?? "") === (r.serverVersion ?? "");
+      if (!same) {
+        if (last && last.date === date) okHistory[okHistory.length - 1] = point;
+        else okHistory.push(point);
+      }
+      while (okHistory.length > HISTORY_MAX) okHistory.shift();
+    }
+    servers[k] = {
+      url: r.url, transport: r.transport, registryId: r.registryId, name: r.name,
+      firstScanned: p?.firstScanned ?? date,
+      lastScanned: date,
+      status: r.status,
+      ...(r.reason ? { reason: r.reason.replace(/\s+/g, " ").slice(0, 160) } : {}),
+      ...(r.httpStatus !== undefined ? { httpStatus: r.httpStatus } : {}),
+      ...(r.initializeMs !== undefined ? { initializeMs: r.initializeMs } : {}),
+      ...(r.toolsListMs !== undefined ? { toolsListMs: r.toolsListMs } : {}),
+      ...(r.auth ? { auth: r.auth } : {}),
+      ...(r.status === "ok" ? { toolCount: r.toolCount, serverVersion: r.serverVersion } : { toolCount: p?.toolCount, serverVersion: p?.serverVersion }),
+      lastOk: r.status === "ok" ? date : p?.lastOk ?? null,
+      okHistory,
+    };
+  }
+  return { version: 1, run, servers };
+}
+
+/** Never-scanned first, then oldest lastScanned; stable otherwise. */
+export function orderByLastScanned<T extends { url: string }>(items: T[], state: ExpandState | null): T[] {
+  const last = (u: string) => state?.servers[normalizeUrl(u)]?.lastScanned ?? "";
+  return items.map((x, i) => ({ x, i, d: last(x.url) })).sort((a, b) => a.d.localeCompare(b.d) || a.i - b.i).map((y) => y.x);
+}
+
+// ---------------------------------------------------------------------------
+// Auth wording for servers.json
+// ---------------------------------------------------------------------------
+
+/** Short text for the advertised scheme, e.g. "Bearer; OAuth protected-resource metadata lists https://auth.example". */
+export function authSchemeText(a: AuthAdvertised | undefined): string | undefined {
+  if (!a) return undefined;
+  const parts: string[] = [];
+  if (a.schemes.length) parts.push(a.schemes.join(", "));
+  if (a.authorizationServers?.length) parts.push(`OAuth protected-resource metadata lists ${a.authorizationServers.join(", ")}`);
+  else if (a.resourceMetadata) parts.push(`advertises OAuth protected-resource metadata${a.metadataError ? ` (not readable: ${a.metadataError})` : ""}`);
+  return parts.length ? parts.join("; ").slice(0, 240) : "no scheme advertised";
+}
+
+/** OAuth only when the server's own published metadata names an authorization server. Otherwise unknown. */
+export function authKind(a: AuthAdvertised | undefined): "oauth" | "unknown" {
+  return a?.authorizationServers?.length ? "oauth" : "unknown";
+}
+
+// ---------------------------------------------------------------------------
+// Runtime summary
+// ---------------------------------------------------------------------------
+
+export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number> }
+
+export function runtimeTable(metas: ShardMeta[]): string {
+  const rows = [...metas].sort((a, b) => a.shard - b.shard);
+  const total = rows.reduce((a, m) => a + m.scanned, 0);
+  const max = rows.reduce((a, m) => Math.max(a, m.seconds), 0);
+  return [
+    "| shard | planned | scanned | not scanned (time budget) | seconds | ok | auth_required | unreachable | error | skipped |",
+    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ...rows.map((m) => `| ${m.shard} | ${m.planned} | ${m.scanned} | ${m.notScanned} | ${m.seconds} | ${m.counts.ok ?? 0} | ${m.counts.auth_required ?? 0} | ${m.counts.unreachable ?? 0} | ${m.counts.error ?? 0} | ${m.counts.skipped ?? 0} |`),
+    "",
+    `${rows.length} shards, ${total} servers scanned; slowest shard ${max} s.`,
+  ].join("\n");
+}
+
+/** Tool names of a stored list (used by the index builder). */
+export const toolNames = (t: McpTool[]) => t.map((x) => x.name).sort();

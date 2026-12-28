@@ -27,12 +27,79 @@ export interface ProbeResult {
   tools?: McpTool[];
   pages?: number;
   ms: number;
+  /** Time for the initialize request (and, for legacy SSE, opening the stream), ms. */
+  initializeMs?: number;
+  /** Time for all tools/list pages, ms. */
+  toolsListMs?: number;
+  /** Only when refused (401/403 or WWW-Authenticate): what the server itself advertised. */
+  auth?: AuthAdvertised;
+}
+
+/** Auth the server advertised when it refused us. We never send credentials. */
+export interface AuthAdvertised {
+  /** Challenge schemes from WWW-Authenticate, e.g. ["Bearer"]. */
+  schemes: string[];
+  /** resource_metadata URL from the Bearer challenge (RFC 9728), if any. */
+  resourceMetadata?: string;
+  /** authorization_servers (origins) from that published protected-resource metadata, if it was fetched. */
+  authorizationServers?: string[];
+  /** Why the metadata could not be read, if it was advertised but not usable. */
+  metadataError?: string;
 }
 
 class ProbeError extends Error {
+  wwwAuthenticate?: string;
   constructor(public status: ProbeStatus, message: string, public httpStatus?: number, public retryable = false) {
     super(message);
   }
+}
+
+const authError = (msg: string, res: Response) => {
+  const e = new ProbeError("auth_required", msg, res.status);
+  e.wwwAuthenticate = res.headers.get("www-authenticate") ?? undefined;
+  return e;
+};
+
+/**
+ * Parse a WWW-Authenticate header into challenges (RFC 9110 11.6.1), lenient.
+ * `Bearer realm="x", resource_metadata="https://..", Basic` -> [{scheme:"Bearer",params:{realm,resource_metadata}},{scheme:"Basic",params:{}}]
+ */
+export function parseWwwAuthenticate(h: string): { scheme: string; params: Record<string, string> }[] {
+  const out: { scheme: string; params: Record<string, string> }[] = [];
+  const tok = /[A-Za-z0-9!#$%&'*+.^_`|~-]+/y;
+  let i = 0;
+  const skip = () => { while (i < h.length && /[\s,]/.test(h[i])) i++; };
+  for (;;) {
+    skip();
+    if (i >= h.length) break;
+    tok.lastIndex = i;
+    const m = tok.exec(h);
+    if (!m) { i++; continue; }
+    i = tok.lastIndex;
+    let j = i;
+    while (j < h.length && h[j] === " ") j++;
+    if (h[j] === "=" && out.length && h[j + 1] !== "=") {
+      i = j + 1;
+      while (i < h.length && h[i] === " ") i++;
+      let v = "";
+      if (h[i] === '"') {
+        i++;
+        while (i < h.length && h[i] !== '"') { if (h[i] === "\\" && i + 1 < h.length) i++; v += h[i++]; }
+        i++;
+      } else {
+        const st = i;
+        while (i < h.length && !/[\s,]/.test(h[i])) i++;
+        v = h.slice(st, i);
+      }
+      out[out.length - 1].params[m[0].toLowerCase()] = v;
+    } else if (h[j] === "=") {
+      // token68 (e.g. `Negotiate abc==`): skip it
+      i = j; while (i < h.length && h[i] === "=") i++;
+    } else {
+      out.push({ scheme: m[0], params: {} });
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -232,7 +299,7 @@ async function streamableSession(url: string, timeoutMs: number): Promise<Sessio
       s.httpStatus = res.status;
       if (authFromResponse(res)) {
         await res.body?.cancel().catch(() => {});
-        throw new ProbeError("auth_required", `${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res.status);
+        throw authError(`${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res);
       }
       if (!res.ok) {
         const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
@@ -285,7 +352,7 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
   const { res, url: final } = await guardedFetch(url, { method: "GET", headers: { accept: "text/event-stream" }, timeoutMs: timeoutMs * 6 });
   if (authFromResponse(res)) {
     await res.body?.cancel().catch(() => {});
-    throw new ProbeError("auth_required", `GET sse: HTTP ${res.status}`, res.status);
+    throw authError(`GET sse: HTTP ${res.status}`, res);
   }
   if (!res.ok || !res.body) {
     const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
@@ -312,7 +379,7 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
     const { res: r } = await guardedFetch(endpoint, {
       method: "POST", headers: { "content-type": "application/json" }, timeoutMs, body: JSON.stringify(body),
     });
-    if (authFromResponse(r)) throw new ProbeError("auth_required", `POST sse endpoint: HTTP ${r.status}`, r.status);
+    if (authFromResponse(r)) { await r.body?.cancel().catch(() => {}); throw authError(`POST sse endpoint: HTTP ${r.status}`, r); }
     const text = await readCapped(r).catch(() => "");
     if (!r.ok) throw new ProbeError("error", `POST sse endpoint: HTTP ${r.status} ${text.slice(0, 120)}`, r.status);
     return text;
@@ -342,7 +409,56 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
 // Probe
 // ---------------------------------------------------------------------------
 
-export interface ProbeOptions { timeoutMs?: number; retries?: number }
+export interface ProbeOptions {
+  timeoutMs?: number;
+  retries?: number;
+  /**
+   * When refused with a Bearer challenge that names its own resource_metadata URL (RFC 9728), read that one
+   * published document (single GET, no credentials) to record its authorization_servers. Never guesses paths.
+   */
+  readAuthMetadata?: boolean;
+}
+
+const MAX_META_BYTES = 64 * 1024;
+
+/** Read the protected-resource metadata the server itself advertised. One GET, no credentials, public hosts only. */
+async function readResourceMetadata(url: string, timeoutMs: number): Promise<{ authorizationServers?: string[]; error?: string }> {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:") return { error: "resource_metadata is not https" };
+    const { res } = await guardedFetch(url, { method: "GET", headers: { accept: "application/json" }, timeoutMs });
+    if (!res.ok) { await res.body?.cancel().catch(() => {}); return { error: `HTTP ${res.status}` }; }
+    const len = Number(res.headers.get("content-length") ?? 0);
+    if (len > MAX_META_BYTES) { await res.body?.cancel().catch(() => {}); return { error: "metadata too large" }; }
+    const text = await readCapped(res);
+    if (text.length > MAX_META_BYTES) return { error: "metadata too large" };
+    const j = JSON.parse(text) as { authorization_servers?: unknown };
+    const as = Array.isArray(j.authorization_servers)
+      ? [...new Set(j.authorization_servers.filter((x): x is string => typeof x === "string").map((x) => { try { return new URL(x).origin; } catch { return null; } }).filter((x): x is string => !!x && x !== "null"))].slice(0, 5)
+      : [];
+    return as.length ? { authorizationServers: as } : { error: "no authorization_servers" };
+  } catch (e) {
+    return { error: (e as Error).message.slice(0, 120) };
+  }
+}
+
+export async function describeAuth(wwwAuthenticate: string | undefined, opts: { readAuthMetadata?: boolean; timeoutMs: number }): Promise<AuthAdvertised> {
+  const ch = wwwAuthenticate ? parseWwwAuthenticate(wwwAuthenticate) : [];
+  const seen = new Set<string>();
+  const schemes: string[] = [];
+  for (const c of ch) { const k = c.scheme.toLowerCase(); if (!seen.has(k)) { seen.add(k); schemes.push(k === "bearer" ? "Bearer" : k === "basic" ? "Basic" : c.scheme); } }
+  const rm = ch.find((c) => c.params.resource_metadata)?.params.resource_metadata;
+  const out: AuthAdvertised = { schemes };
+  if (rm) {
+    try { out.resourceMetadata = new URL(rm).toString(); } catch { out.metadataError = "invalid resource_metadata URL"; }
+    if (out.resourceMetadata && opts.readAuthMetadata) {
+      const m = await readResourceMetadata(out.resourceMetadata, opts.timeoutMs);
+      if (m.authorizationServers) out.authorizationServers = m.authorizationServers;
+      if (m.error) out.metadataError = m.error;
+    }
+  }
+  return out;
+}
 
 export async function probe(url: string, transport: "streamable-http" | "sse", opts: ProbeOptions = {}): Promise<ProbeResult> {
   const timeoutMs = opts.timeoutMs ?? 10_000;
@@ -352,13 +468,16 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
   for (;;) {
     let session: Session | undefined;
     const out: ProbeResult = { status: "error", transport, ms: 0 };
+    const tAttempt = Date.now();
     try {
       session = transport === "sse" ? await sseSession(url, timeoutMs) : await streamableSession(url, timeoutMs);
-      const init = checkRpc(await session.request("initialize", {
+      const initRes = await session.request("initialize", {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: {},
         clientInfo: { name: "frontierbuilder-mcp-audit", version: "0.1.0" },
-      }, 1), "initialize");
+      }, 1);
+      out.initializeMs = Date.now() - tAttempt;
+      const init = checkRpc(initRes, "initialize");
       out.protocolVersion = init?.protocolVersion;
       out.serverInfo = init?.serverInfo;
       out.instructionsChars = typeof init?.instructions === "string" ? init.instructions.length : undefined;
@@ -368,6 +487,7 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
       const tools: McpTool[] = [];
       let cursor: string | undefined;
       let pages = 0;
+      const tList = Date.now();
       do {
         const r = checkRpc(await session.request("tools/list", cursor ? { cursor } : {}, 2 + pages), "tools/list");
         pages++;
@@ -376,6 +496,7 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
         cursor = typeof r.nextCursor === "string" && r.nextCursor ? r.nextCursor : undefined;
       } while (cursor && pages < MAX_PAGES);
 
+      out.toolsListMs = Date.now() - tList;
       return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0 };
     } catch (e) {
       const pe = e instanceof ProbeError ? e : new ProbeError("error", (e as Error).message ?? String(e));
@@ -385,8 +506,10 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
         await new Promise((r) => setTimeout(r, 1500));
         continue;
       }
+      const refused = pe.status === "auth_required" && (pe.httpStatus === 401 || pe.httpStatus === 403 || !!pe.wwwAuthenticate);
       return {
         ...out,
+        ...(refused ? { auth: await describeAuth(pe.wwwAuthenticate, { readAuthMetadata: opts.readAuthMetadata, timeoutMs }) } : {}),
         status: pe.status,
         reason: pe.message.slice(0, 300),
         httpStatus: pe.httpStatus ?? session?.httpStatus,
