@@ -1,0 +1,2 @@
+{"t":1798465577135,"kind":"lookup","tool":"sap__get_day_rate_benchmark","found":true}
+{"t":1798465578227,"kind":"call","tool":"sap__get_day_rate_benchmark","found":true,"args":{"country":"DE","specialisation":"datasphere","seniority":"senior"}}

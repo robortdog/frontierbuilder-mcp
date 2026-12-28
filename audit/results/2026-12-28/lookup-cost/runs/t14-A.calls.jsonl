@@ -1,0 +1,2 @@
+{"t":1798465687203,"kind":"call","tool":"sniff__variant_lookup","args":{"position":"5:56189113"}}
+{"t":1798465687218,"kind":"call","tool":"sniff__breed_variant_frequency","args":{"breed":"golden_retriever","variant":"5:56189113"}}

@@ -1,0 +1,4 @@
+{"t":1798465681006,"kind":"lookup","tool":"sniff__variant_lookup","found":true}
+{"t":1798465681018,"kind":"lookup","tool":"sniff__breed_variant_frequency","found":true}
+{"t":1798465682867,"kind":"call","tool":"sniff__variant_lookup","found":true,"args":{"position":"5:56189113"}}
+{"t":1798465683225,"kind":"call","tool":"sniff__breed_variant_frequency","found":true,"args":{"breed":"golden_retriever","variant":"5:56189113"}}

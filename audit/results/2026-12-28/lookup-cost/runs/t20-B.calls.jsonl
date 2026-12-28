@@ -1,0 +1,10 @@
+{"t":1798465743845,"kind":"lookup","tool":"deals__search_deals","found":true}
+{"t":1798465744080,"kind":"lookup","tool":"sniff__disease_lookup","found":true}
+{"t":1798465744342,"kind":"lookup","tool":"sniff__nearest_breeds","found":true}
+{"t":1798465744653,"kind":"lookup","tool":"curity__search_curity_docs","found":true}
+{"t":1798465744780,"kind":"lookup","tool":"rasero__table_changes","found":true}
+{"t":1798465745971,"kind":"call","tool":"deals__search_deals","found":true,"args":{"q":"dog beds"}}
+{"t":1798465746374,"kind":"call","tool":"sniff__disease_lookup","found":true,"args":{"query":"hip dysplasia"}}
+{"t":1798465746841,"kind":"call","tool":"sniff__nearest_breeds","found":true,"args":{"breed":"Labrador Retriever"}}
+{"t":1798465747302,"kind":"call","tool":"curity__search_curity_docs","found":true,"args":{"query":"DPoP demonstrating proof of possession"}}
+{"t":1798465747601,"kind":"call","tool":"rasero__table_changes","found":true,"args":{"since":"2026-11-01"}}

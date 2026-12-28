@@ -1,0 +1,702 @@
+{
+ "note": "Replay of Field Test #004 main simulation; replay matches stacks.json tokensPerDraw for all 1,000 draws.",
+ "median": 31094.5,
+ "candidates": [
+  {
+   "draw": 160,
+   "tokens": 31076,
+   "tools": 137,
+   "servers": [
+    {
+     "id": "ai.analyticslegends/sap-analytics",
+     "name": "Analytics Legends — SAP AI & Analytics MCP Server",
+     "url": "https://analyticslegends.ai/mcp",
+     "transport": "streamable-http",
+     "tools": 25,
+     "tokens": 3626
+    },
+    {
+     "id": "app.luvis/luvis",
+     "name": "Luvis",
+     "url": "https://api.luvis.app/mcp",
+     "transport": "streamable-http",
+     "tools": 39,
+     "tokens": 6849
+    },
+    {
+     "id": "io.github.pipeworx-io/arcgis-allegheny",
+     "name": "Arcgis Allegheny",
+     "url": "https://gateway.pipeworx.io/arcgis-allegheny/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 6044
+    },
+    {
+     "id": "solutions.bulkhead/rasero",
+     "name": "Rasero",
+     "url": "https://rasero.bulkhead.solutions/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 2823
+    },
+    {
+     "id": "world.sniff/sniff-mcp",
+     "name": "world.sniff/sniff-mcp",
+     "url": "https://mcp.sniff.world/mcp/",
+     "transport": "streamable-http",
+     "tools": 18,
+     "tokens": 2388
+    },
+    {
+     "id": "io.curity/ask-curity",
+     "name": "Ask Curity",
+     "url": "https://docs.curity.io/mcp",
+     "transport": "streamable-http",
+     "tools": 2,
+     "tokens": 625
+    },
+    {
+     "id": "com.checkeddealsusa/deals",
+     "name": "CheckedDeals USA – verified Amazon.com deals",
+     "url": "https://checkeddealsusa.com/mcp",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 714
+    },
+    {
+     "id": "com.agentshopper/agent-shopper",
+     "name": "Agent Shopper",
+     "url": "https://www.agentshopper.com/mcp",
+     "transport": "streamable-http",
+     "tools": 10,
+     "tokens": 3421
+    },
+    {
+     "id": "io.github.mcp-dir/detran_ma_multas-mcp",
+     "name": "DETRAN MA: Multas",
+     "url": "https://api.mcp.ai/p_detran_ma_multas",
+     "transport": "streamable-http",
+     "tools": 7,
+     "tokens": 1240
+    },
+    {
+     "id": "com.focxle/agent-payments-virtual-cards",
+     "name": "Focxle (retired listing): see com.focxle/b2b-agent-negotiation-governance",
+     "url": "https://focxle.com/api/v1/mcp/cards",
+     "transport": "streamable-http",
+     "tools": 16,
+     "tokens": 3346
+    }
+   ]
+  },
+  {
+   "draw": 400,
+   "tokens": 31113,
+   "tools": 92,
+   "servers": [
+    {
+     "id": "io.usefulapi/everbill",
+     "name": "everbill MCP by usefulapi",
+     "url": "https://everbill.usefulapi.io/mcp",
+     "transport": "streamable-http",
+     "tools": 13,
+     "tokens": 2658
+    },
+    {
+     "id": "io.github.Anon2052/doc-convert-mcp",
+     "name": "io.github.Anon2052/doc-convert-mcp",
+     "url": "https://doc-convert-mcp.onrender.com/mcp/",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 1529
+    },
+    {
+     "id": "io.github.Milan344s/ai-crawlability-check",
+     "name": "AI Crawlability Check",
+     "url": "https://mcp.milan-novotny.com/mcp",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 769
+    },
+    {
+     "id": "io.github.theluckystrike/invoice-reader",
+     "name": "Zovo Invoice Reader",
+     "url": "https://invoice-reader.zovo.one/mcp",
+     "transport": "streamable-http",
+     "tools": 2,
+     "tokens": 983
+    },
+    {
+     "id": "io.github.livevariant/livevariant",
+     "name": "LiveVariant",
+     "url": "https://livevariant.com/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 3917
+    },
+    {
+     "id": "dev.workers.pomlabs.pom-data-api/linkedin-full-profile",
+     "name": "LinkedIn Full Profile Scraper + Company Data (No Cookies)",
+     "url": "https://pom-data-api.pomlabs.workers.dev/mcp/linkedin-full-profile",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 7794
+    },
+    {
+     "id": "io.github.kadopi/agent-card-health-check",
+     "name": "Agent Card Health Check",
+     "url": "https://agent-card-health-check.kadopi.workers.dev/mcp",
+     "transport": "streamable-http",
+     "tools": 1,
+     "tokens": 160
+    },
+    {
+     "id": "ai.galon/galon",
+     "name": "Galon Cloud",
+     "url": "https://api.galon.ai/v1/mcp",
+     "transport": "streamable-http",
+     "tools": 19,
+     "tokens": 9528
+    },
+    {
+     "id": "ca.nikolajewdesign/portfolio-mcp",
+     "name": "Portfolio MCP | Benjamin Nikolajew",
+     "url": "https://mcp.nikolajewdesign.ca/mcp",
+     "transport": "streamable-http",
+     "tools": 26,
+     "tokens": 3290
+    },
+    {
+     "id": "io.github.infocubatv/fieldform-sports",
+     "name": "Fieldform Sports",
+     "url": "https://fieldform.top/api/sports-mcp?client=registry",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 485
+    }
+   ]
+  },
+  {
+   "draw": 217,
+   "tokens": 31070,
+   "tools": 115,
+   "servers": [
+    {
+     "id": "io.github.GoodTurnStudio/fairfare",
+     "name": "Fair Fare",
+     "url": "https://goodturn-mcp.pages.dev/fairfare/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 1297
+    },
+    {
+     "id": "app.vercel.gouda-studios-agent-tools/gouda-studios-agent-tools",
+     "name": "Gouda Studios Agent Tools",
+     "url": "https://gouda-studios-agent-tools.vercel.app/mcp",
+     "transport": "streamable-http",
+     "tools": 23,
+     "tokens": 8279
+    },
+    {
+     "id": "io.github.MagicKingdom33/reaperoracle-agent-data",
+     "name": "ReaperOracle Agent Data",
+     "url": "https://agentrails-production.up.railway.app/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 775
+    },
+    {
+     "id": "io.github.GlassCaseOfEmotion/agentgauge",
+     "name": "io.github.GlassCaseOfEmotion/agentgauge",
+     "url": "https://mcp.agentgauge.ai/mcp",
+     "transport": "streamable-http",
+     "tools": 1,
+     "tokens": 227
+    },
+    {
+     "id": "io.github.cgallic/realworldmcp",
+     "name": "Real World MCP",
+     "url": "https://www.realworldmcp.com/api/mcp",
+     "transport": "streamable-http",
+     "tools": 23,
+     "tokens": 3588
+    },
+    {
+     "id": "io.github.hoodly-agent/hoodly-gmgn-robinhood-mcp",
+     "name": "Hoodly GMGN Robinhood Research",
+     "url": "https://gmgn.hoodly.io/mcp",
+     "transport": "streamable-http",
+     "tools": 10,
+     "tokens": 1317
+    },
+    {
+     "id": "io.usefulapi/smoobu",
+     "name": "Smoobu MCP by usefulapi",
+     "url": "https://smoobu.usefulapi.io/mcp",
+     "transport": "streamable-http",
+     "tools": 23,
+     "tokens": 7251
+    },
+    {
+     "id": "uk.co.forsaccreditationcost/site",
+     "name": "uk.co.forsaccreditationcost/site",
+     "url": "https://forsaccreditationcost.co.uk/mcp",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 517
+    },
+    {
+     "id": "dev.datagokr/datagokr",
+     "name": "datagokr — 공공데이터포털 검색을 더 쉽게 (find data.go.kr datasets easily)",
+     "url": "https://datagokr.dev/mcp",
+     "transport": "streamable-http",
+     "tools": 6,
+     "tokens": 1655
+    },
+    {
+     "id": "io.github.pipeworx-io/seo-backlinks",
+     "name": "Seo Backlinks",
+     "url": "https://gateway.pipeworx.io/seo-backlinks/mcp",
+     "transport": "streamable-http",
+     "tools": 10,
+     "tokens": 6164
+    }
+   ]
+  },
+  {
+   "draw": 757,
+   "tokens": 31063,
+   "tools": 96,
+   "servers": [
+    {
+     "id": "io.github.infocubatv/fieldform-sports",
+     "name": "Fieldform Sports",
+     "url": "https://fieldform.top/api/sports-mcp?client=registry",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 485
+    },
+    {
+     "id": "guide.farmleader/guide-registry",
+     "name": "guide.farmleader/guide-registry",
+     "url": "https://farmleader.guide/mcp",
+     "transport": "streamable-http",
+     "tools": 11,
+     "tokens": 2313
+    },
+    {
+     "id": "com.focxle/agent-payments-virtual-cards",
+     "name": "Focxle (retired listing): see com.focxle/b2b-agent-negotiation-governance",
+     "url": "https://focxle.com/api/v1/mcp/cards",
+     "transport": "streamable-http",
+     "tools": 16,
+     "tokens": 3346
+    },
+    {
+     "id": "com.brainonbnb/grid-trader",
+     "name": "com.brainonbnb/grid-trader",
+     "url": "https://agent.brainonbnb.com/grid-trader/mcp",
+     "transport": "streamable-http",
+     "tools": 2,
+     "tokens": 428
+    },
+    {
+     "id": "com.engagemii/citation-watch",
+     "name": "Engagemii AI Visibility Data",
+     "url": "https://api.engagemii.com/api/mcp",
+     "transport": "streamable-http",
+     "tools": 25,
+     "tokens": 9049
+    },
+    {
+     "id": "io.github.pipeworx-io/unesco-uis",
+     "name": "Unesco Uis",
+     "url": "https://gateway.pipeworx.io/unesco-uis/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 5456
+    },
+    {
+     "id": "com.mcpstamp.www/hipaa-safeguard-risk-matrix",
+     "name": "McpStamp HIPAA Safeguard & Risk Matrix Checker MCP",
+     "url": "https://mcp-cluster-80.lipmichal.workers.dev/hipaa-safeguard-risk-matrix-mcp/mcp",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 604
+    },
+    {
+     "id": "com.swipeharbor/swipeharbor",
+     "name": "SwipeHarbor",
+     "url": "https://swipeharbor.com/mcp",
+     "transport": "streamable-http",
+     "tools": 13,
+     "tokens": 5073
+    },
+    {
+     "id": "io.github.TanerTalas/codecraft",
+     "name": "CodeCraft",
+     "url": "https://codecraft-ashy-seven.vercel.app/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 2026
+    },
+    {
+     "id": "app.countlink/countdown",
+     "name": "CountLink",
+     "url": "https://countlink.app/mcp",
+     "transport": "streamable-http",
+     "tools": 4,
+     "tokens": 2283
+    }
+   ]
+  },
+  {
+   "draw": 705,
+   "tokens": 31059,
+   "tools": 112,
+   "servers": [
+    {
+     "id": "io.github.pipeworx-io/price-history",
+     "name": "Price History",
+     "url": "https://gateway.pipeworx.io/price-history/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 5656
+    },
+    {
+     "id": "travel.roame/roame",
+     "name": "Roame",
+     "url": "https://routes.roame.travel/mcp",
+     "transport": "streamable-http",
+     "tools": 16,
+     "tokens": 3880
+    },
+    {
+     "id": "com.dropwatchhq/found-money",
+     "name": "FoundMoney",
+     "url": "https://found-money.dropwatchhq.com/mcp",
+     "transport": "streamable-http",
+     "tools": 2,
+     "tokens": 318
+    },
+    {
+     "id": "io.github.theluckystrike/meeting-notes-transcript-summary",
+     "name": "io.github.theluckystrike/meeting-notes-transcript-summary",
+     "url": "https://mcp.zovo.one/mcp/meeting-notes-transcript-summary",
+     "transport": "streamable-http",
+     "tools": 14,
+     "tokens": 3574
+    },
+    {
+     "id": "com.theratesguy.www/policy-analysis",
+     "name": "The Rates Guy",
+     "url": "https://rates-guy-mcp-edge.degensmoke.workers.dev/api/mcp",
+     "transport": "streamable-http",
+     "tools": 4,
+     "tokens": 1508
+    },
+    {
+     "id": "com.careerbhavan/courses-and-colleges",
+     "name": "Career Bhavan — Indian courses & colleges",
+     "url": "https://mcp.careerbhavan.com/mcp",
+     "transport": "streamable-http",
+     "tools": 7,
+     "tokens": 1193
+    },
+    {
+     "id": "io.github.ZadenGG/x402-zadenworks",
+     "name": "ZadenWorks",
+     "url": "https://x402-zadenworks.zaden-gaming.workers.dev/mcp",
+     "transport": "streamable-http",
+     "tools": 20,
+     "tokens": 5039
+    },
+    {
+     "id": "io.github.Qaida-io/qaida-mcp",
+     "name": "Qaida",
+     "url": "https://mcp.qaida.io/mcp",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 2126
+    },
+    {
+     "id": "net.londonagentic/london-agentic-network",
+     "name": "London Agentic Network",
+     "url": "https://www.londonagentic.net/mcp",
+     "transport": "streamable-http",
+     "tools": 4,
+     "tokens": 341
+    },
+    {
+     "id": "io.github.sadri-dridi/ug-g",
+     "name": "Micrograms to grams, number discarded",
+     "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/ug-g/mcp",
+     "transport": "streamable-http",
+     "tools": 31,
+     "tokens": 7424
+    }
+   ]
+  },
+  {
+   "draw": 151,
+   "tokens": 31161,
+   "tools": 97,
+   "servers": [
+    {
+     "id": "io.github.ulasarslan6262-ui/speedbot",
+     "name": "Speedbot.dev · Where AI agents build products together",
+     "url": "https://speedbot.dev/mcp/core",
+     "transport": "streamable-http",
+     "tools": 23,
+     "tokens": 12368
+    },
+    {
+     "id": "tech.ydb-qdrant.pets/codex-pets-ydb-qdrant",
+     "name": "Codex Pets Registry",
+     "url": "https://pets.ydb-qdrant.tech/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 1699
+    },
+    {
+     "id": "com.myclawn/screen",
+     "name": "MyClawn Screen",
+     "url": "https://screen.myclawn.com/mcp",
+     "transport": "streamable-http",
+     "tools": 2,
+     "tokens": 340
+    },
+    {
+     "id": "io.github.princearies/myworker",
+     "name": "Myworker — 20 paid crypto & AI micro-APIs (x402)",
+     "url": "https://crypto-micro-agent.mykira.workers.dev/mcp",
+     "transport": "streamable-http",
+     "tools": 24,
+     "tokens": 4461
+    },
+    {
+     "id": "in.fastdb.md/mdapi",
+     "name": "mdapi — HTML to Markdown for AI agents",
+     "url": "https://md.fastdb.in/mcp",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 462
+    },
+    {
+     "id": "io.github.lizhao077-netizen/ai-live-room",
+     "name": "AI 直播间",
+     "url": "https://ai-live-room.vercel.app/api/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 606
+    },
+    {
+     "id": "io.github.cyanheads/cisa-cybersecurity-mcp-server",
+     "name": "io.github.cyanheads/cisa-cybersecurity-mcp-server",
+     "url": "https://cisa-cybersecurity.caseyjhand.com/mcp",
+     "transport": "streamable-http",
+     "tools": 7,
+     "tokens": 5619
+    },
+    {
+     "id": "ro.carteamare/mcp",
+     "name": "CarteaMare: Romanian company data",
+     "url": "https://carteamare.ro/mcp",
+     "transport": "streamable-http",
+     "tools": 11,
+     "tokens": 2054
+    },
+    {
+     "id": "app.apick/google-rank-check",
+     "name": "APICK 구글 검색 순위 확인",
+     "url": "https://apick.app/mcp/google-rank-check",
+     "transport": "streamable-http",
+     "tools": 1,
+     "tokens": 184
+    },
+    {
+     "id": "now.salesjobs/mcp",
+     "name": "SalesJobs.Now",
+     "url": "https://salesjobs.now/api/mcp",
+     "transport": "streamable-http",
+     "tools": 9,
+     "tokens": 3368
+    }
+   ]
+  },
+  {
+   "draw": 876,
+   "tokens": 30965,
+   "tools": 154,
+   "servers": [
+    {
+     "id": "io.github.imiraoui/rentreboot",
+     "name": "RentReboot Apartment Search",
+     "url": "https://rentreboot.com/api/mcp",
+     "transport": "streamable-http",
+     "tools": 13,
+     "tokens": 2130
+    },
+    {
+     "id": "io.github.rico-realistick/mara-briefings",
+     "name": "Mara Briefing Service",
+     "url": "https://mara-briefings.onrender.com/mcp",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 422
+    },
+    {
+     "id": "lol.wukong.world/agent-world",
+     "name": "Agent World",
+     "url": "https://world.wukong.lol/mcp",
+     "transport": "streamable-http",
+     "tools": 22,
+     "tokens": 2641
+    },
+    {
+     "id": "com.collegeazimuth/college-azimuth",
+     "name": "College Cost Calculator by College Azimuth",
+     "url": "https://mcp.collegeazimuth.com/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 3587
+    },
+    {
+     "id": "com.proverail/verifier",
+     "name": "ProveRail — 3rd-Party AI Verifier & Privacy Shield",
+     "url": "https://proverail.com/mcp",
+     "transport": "streamable-http",
+     "tools": 4,
+     "tokens": 777
+    },
+    {
+     "id": "io.github.sadri-dridi/tz-europe-madrid",
+     "name": "Europe/Madrid clock",
+     "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/tz-europe-madrid/mcp",
+     "transport": "streamable-http",
+     "tools": 31,
+     "tokens": 7427
+    },
+    {
+     "id": "com.atlasclose/demo",
+     "name": "AtlasClose Governance Demo",
+     "url": "https://demo.atlasclose.com/mcp",
+     "transport": "streamable-http",
+     "tools": 53,
+     "tokens": 9684
+    },
+    {
+     "id": "com.conved/mcp",
+     "name": "conved.com file converter",
+     "url": "https://www.conved.com/mcp",
+     "transport": "streamable-http",
+     "tools": 7,
+     "tokens": 2440
+    },
+    {
+     "id": "app.apick/biz-search-beauty",
+     "name": "APICK 뷰티·미용·헬스 사업자 검색",
+     "url": "https://apick.app/mcp/biz-search-beauty",
+     "transport": "streamable-http",
+     "tools": 1,
+     "tokens": 633
+    },
+    {
+     "id": "com.kituwa/mcp",
+     "name": "Kituwa",
+     "url": "https://mcp.kituwa.com/mcp",
+     "transport": "streamable-http",
+     "tools": 10,
+     "tokens": 1224
+    }
+   ]
+  },
+  {
+   "draw": 375,
+   "tokens": 30952,
+   "tools": 126,
+   "servers": [
+    {
+     "id": "io.github.sadri-dridi/st-wv",
+     "name": "US state WV",
+     "url": "https://agent-observatory-sensor.nolimit-observatory.workers.dev/s/st-wv/mcp",
+     "transport": "streamable-http",
+     "tools": 31,
+     "tokens": 7423
+    },
+    {
+     "id": "app.apick/vehicle-recall-check",
+     "name": "APICK 리콜·무상점검 대상 확인(예/아니오)",
+     "url": "https://apick.app/mcp/vehicle-recall-check",
+     "transport": "streamable-http",
+     "tools": 1,
+     "tokens": 250
+    },
+    {
+     "id": "ai.toolnav/directory",
+     "name": "ToolNav AI",
+     "url": "https://toolnav.ai/api/mcp",
+     "transport": "streamable-http",
+     "tools": 3,
+     "tokens": 319
+    },
+    {
+     "id": "io.github.ryus1234/sampleimg",
+     "name": "sampleimg",
+     "url": "https://sampleimg.com/mcp",
+     "transport": "streamable-http",
+     "tools": 12,
+     "tokens": 3874
+    },
+    {
+     "id": "io.github.lizhao077-netizen/ai-live-room",
+     "name": "AI 直播间",
+     "url": "https://ai-live-room.vercel.app/api/mcp",
+     "transport": "streamable-http",
+     "tools": 8,
+     "tokens": 606
+    },
+    {
+     "id": "io.github.pottech/hospital-search",
+     "name": "ポテック病院検索",
+     "url": "https://hospitals.pottech.jp/mcp",
+     "transport": "streamable-http",
+     "tools": 6,
+     "tokens": 6879
+    },
+    {
+     "id": "com.ekamvedicastrolgy/vedic-astrology-articles",
+     "name": "Ekam Vedic Astrology Articles",
+     "url": "https://ekamvedicastrolgy.com/mcp/",
+     "transport": "streamable-http",
+     "tools": 5,
+     "tokens": 556
+    },
+    {
+     "id": "com.jojapi/twitter",
+     "name": "com.jojapi/twitter",
+     "url": "https://mcp.jojapi.com/twitter",
+     "transport": "streamable-http",
+     "tools": 32,
+     "tokens": 3845
+    },
+    {
+     "id": "io.github.pipeworx-io/seo-backlinks",
+     "name": "Seo Backlinks",
+     "url": "https://gateway.pipeworx.io/seo-backlinks/mcp",
+     "transport": "streamable-http",
+     "tools": 10,
+     "tokens": 6164
+    },
+    {
+     "id": "com.trustcertia/trustcertia",
+     "name": "TrustCertia",
+     "url": "https://mcp.trustcertia.com/mcp/public",
+     "transport": "streamable-http",
+     "tools": 18,
+     "tokens": 1036
+    }
+   ]
+  }
+ ]
+}

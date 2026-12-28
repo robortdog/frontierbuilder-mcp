@@ -1,0 +1,4 @@
+{"t":1798465647910,"kind":"lookup","tool":"focxle__payment_heads_up","found":true}
+{"t":1798465647926,"kind":"lookup","tool":"focxle__payment_record","found":true}
+{"t":1798465649437,"kind":"call","tool":"focxle__payment_heads_up","found":true,"args":{"payee":{"name":"Acme Ltd","ref":"acme-ltd","category":"printing"},"amount":{"value":500,"currency":"EUR"},"what_for":"printing","idempotency_key":"acme-ltd-500-eur-2026-12-28"}}
+{"t":1798465650887,"kind":"call","tool":"focxle__payment_record","found":true,"args":{"payee":{"name":"Acme Ltd","ref":"acme-ltd","category":"printing"},"amount":{"value":500,"currency":"EUR"},"intent":"printing","platform":"bank_transfer","idempotency_key":"acme-ltd-500-eur-2026-12-28"}}

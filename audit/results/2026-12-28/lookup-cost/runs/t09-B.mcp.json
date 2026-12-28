@@ -1,0 +1,15 @@
+{
+ "mcpServers": {
+  "catalog": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "names"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t09-B.calls.jsonl"
+   }
+  }
+ }
+}

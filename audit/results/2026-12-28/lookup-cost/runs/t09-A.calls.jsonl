@@ -1,0 +1,2 @@
+{"t":1798465615039,"kind":"call","tool":"rasero__find_agreement","args":{"query":"seguridad privada"}}
+{"t":1798465616661,"kind":"call","tool":"rasero__salary_on","args":{"agreement":"seguridad privada","category":"vigilante de seguridad","pay_date":"2026-06-01"}}

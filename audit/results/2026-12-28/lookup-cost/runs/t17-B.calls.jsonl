@@ -1,0 +1,2 @@
+{"t":1798465713922,"kind":"lookup","tool":"sap__search_news","found":true}
+{"t":1798465714983,"kind":"call","tool":"sap__search_news","found":true,"args":{"query":"Business Data Cloud"}}
