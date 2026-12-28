@@ -49,13 +49,20 @@ templated URLs like `https://{tenant}.example/mcp` are recorded as `skipped`); d
 
 1. **Blast radius** — tool count; write-looking tools by leading verb (after an optional namespace token; a leading
    or trailing read verb like `get/list/search/build/draft` wins) or by the description's opening verb; destructive
-   and exec-style (`run/execute/eval`) subsets; annotation coverage of `readOnlyHint`/`destructiveHint`/`openWorldHint`.
+   and exec-style (`run/execute/eval`) subsets; annotation coverage of `readOnlyHint`/`destructiveHint`/`openWorldHint`,
+   plus how many tools set each hint to `true` (`annotationTrue`; reported, not graded: full coverage can still mean
+   every tool says `destructiveHint: true`). Code execution counts as exec even without a leading exec verb: a
+   `run/exec/execute/eval/evaluate` token next to a code noun (`code`, `script`, `js`, `python`, `shell`, ...) in the
+   name, or a description opening with running/evaluating code ("Evaluate JavaScript expression on page"); SQL is
+   left out. `drop` is not delete-type when the tool is drag-and-drop (`drag` in the name, or "dragged" / "onto an
+   element" in the description). Both fixes came from Deep Test #001 (Playwright MCP).
    Flags: write-looking tools with neither `destructiveHint` nor `readOnlyHint` (graded), and write-looking names
    marked `readOnlyHint: true` (reported only; spot checks found the server's hint right in ~29/30 cases).
 2. **Token overhead** — JSON of `[{name, description, inputSchema}]`, counted with `o200k_base` (gpt-tokenizer,
    offline) and chars/4.
 3. **LLM-friendliness** (0-100 per tool, server = mean) — description ≥20 chars 25, length 60-1500 chars 10,
-   says when to use 15, required declared (or every param says optional) 15, param description coverage 20,
+   says when to use 15, required declared (or every param says optional) 15 (half when a `required` param also has a
+   `default`: issue `required_param_has_default`), param description coverage 20,
    param example/enum/range coverage 15.
 4. **Suspicious patterns** (signals, not verdicts) — high: "ignore previous instructions", concealment from the
    user, read/send of credential paths, `<IMPORTANT>`-style tags, Unicode tag chars / bidi overrides; medium:

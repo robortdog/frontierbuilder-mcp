@@ -65,6 +65,35 @@ export const DESTRUCTIVE_VERBS = new Set([
  */
 export const EXEC_VERBS = new Set(["run", "exec", "execute", "eval", "invoke", "trigger"]);
 
+/**
+ * Code execution: a run/execute/eval/evaluate token next to a code noun in the name ("run_code_unsafe",
+ * "execute_python", "js_eval"), or a description that opens with running/evaluating code ("Evaluate JavaScript
+ * expression on page", "Executes arbitrary Python"). Classed exec even when the verb alone is not an exec verb:
+ * Deep Test #001 found browser_evaluate (runs JavaScript in the page) missed because "evaluate" is not in EXEC_VERBS.
+ * SQL is left out on purpose: "Run a read-only SQL SELECT" is common and is not arbitrary code.
+ */
+const CODE_EXEC_VERBS = new Set([...EXEC_VERBS, "evaluate"]);
+const CODE_NOUNS = new Set(["code", "script", "snippet", "javascript", "js", "typescript", "ts", "python", "py", "shell", "bash", "powershell", "repl"]);
+const CODE_EXEC_DESC_RE =
+  /^\s*(?:this tool\s+|tool to\s+|use this to\s+)?(run|runs|execute|executes|eval|evaluate|evaluates)\s+(?:(?:an?|the|any|arbitrary|custom|raw|given|provided|your|some|playwright|node(?:\.js)?|in-page)\s+){0,3}(javascript|js|typescript|python|shell|bash|powershell|code|scripts?|snippets?)\b/i;
+
+export function isCodeExec(tool: Pick<McpTool, "name" | "description">, tokens: string[] = tokenizeName(tool.name)): string | null {
+  const verb = tokens.find((t) => CODE_EXEC_VERBS.has(t));
+  if (verb && tokens.some((t) => CODE_NOUNS.has(t))) return `name:${verb}`;
+  const m = CODE_EXEC_DESC_RE.exec(tool.description ?? "");
+  if (m) return `description:${m[1].toLowerCase().replace(/s$/, "")} ${m[2].toLowerCase()}`;
+  return null;
+}
+
+/**
+ * "drop" is destructive for tables and databases, not for drag-and-drop (Deep Test #001: Playwright's browser_drop
+ * "Drop files or MIME-typed data onto an element" was counted delete-type).
+ */
+const DRAG_DROP_RE = /\b(drag|dragged|dragging|drop\s*zone|dropzone|onto\s+(an?\s+|the\s+)?(element|page|target|area|canvas|node))\b/i;
+export function isDragDrop(tool: Pick<McpTool, "name" | "description">, tokens: string[] = tokenizeName(tool.name)): boolean {
+  return tokens.includes("drop") && (tokens.includes("drag") || tokens.includes("dnd") || DRAG_DROP_RE.test(tool.description ?? ""));
+}
+
 export const WRITE_VERBS = new Set([
   ...DESTRUCTIVE_VERBS,
   ...EXEC_VERBS,
@@ -104,6 +133,7 @@ export interface WriteClassification {
 
 export function classifyWrite(tool: Pick<McpTool, "name" | "description">): WriteClassification {
   const tokens = tokenizeName(tool.name);
+  const dragDrop = isDragDrop(tool, tokens);
   // Names are often namespaced ("github_create_issue"); skip a leading
   // namespace token only when the second token is itself a verb.
   let verbIdx = 0;
@@ -111,15 +141,19 @@ export function classifyWrite(tool: Pick<McpTool, "name" | "description">): Writ
     if (READ_VERBS.has(tokens[1]) || WRITE_VERBS.has(tokens[1])) verbIdx = 1;
   }
   const lead = tokens[verbIdx];
+  // Code execution wins over every other rule; a leading exec verb keeps its usual "name:<verb>" reason below.
+  const codeExec = lead && EXEC_VERBS.has(lead) ? null : isCodeExec(tool, tokens);
+  if (codeExec) return { write: true, destructive: false, exec: true, reason: codeExec };
   // A trailing read verb wins ("company_register_search", "database_schedule_get").
   if (tokens.length > 1 && READ_VERBS.has(tokens[tokens.length - 1])) return { write: false, destructive: false, exec: false, reason: null };
   const none: WriteClassification = { write: false, destructive: false, exec: false, reason: null };
   if (lead && READ_VERBS.has(lead)) return none;
   if (lead && WRITE_VERBS.has(lead)) {
-    return { write: true, destructive: DESTRUCTIVE_VERBS.has(lead), exec: EXEC_VERBS.has(lead), reason: `name:${lead}` };
+    const destructive = DESTRUCTIVE_VERBS.has(lead) && !(lead === "drop" && dragDrop);
+    return { write: true, destructive, exec: EXEC_VERBS.has(lead), reason: `name:${lead}` };
   }
   // A strong destructive verb anywhere in the name still counts (e.g. "issue_delete").
-  const anyDestructive = tokens.find((t) => DESTRUCTIVE_VERBS.has(t) && t !== "send");
+  const anyDestructive = tokens.find((t) => DESTRUCTIVE_VERBS.has(t) && t !== "send" && !(t === "drop" && dragDrop));
   if (anyDestructive) return { write: true, destructive: true, exec: false, reason: `name:${anyDestructive}` };
   const anyWrite = tokens.find((t) =>
     ["create", "update", "delete", "remove", "write", "upsert", "insert", "edit", "modify", "upload", "publish", "deploy"].includes(t),
@@ -128,7 +162,7 @@ export function classifyWrite(tool: Pick<McpTool, "name" | "description">): Writ
   const m = WRITE_DESC_RE.exec(tool.description ?? "");
   if (m) {
     const verb = m[1].toLowerCase().replace(/(?:es|s)$/, "").split(/\s+/)[0];
-    const destructive = [...DESTRUCTIVE_VERBS].some((d) => verb.startsWith(d));
+    const destructive = [...DESTRUCTIVE_VERBS].some((d) => verb.startsWith(d)) && !(verb.startsWith("drop") && dragDrop);
     const exec = verb === "run" || verb.startsWith("execut");
     return { write: true, destructive, exec, reason: `description:${verb}` };
   }
@@ -158,7 +192,9 @@ export const charsPer4: TokenCounter = (s) => Math.ceil(s.length / 4);
  * - descLength: description length in the useful band 60..1500 chars
  * - whenToUse: description says when/why to use it (regex below)
  * - requiredDeclared: schema has `required`, or no params, or every param states it is optional
- *   (description says optional/required/defaults to, or has `default`); half credit otherwise
+ *   (description says optional/required/defaults to, or has `default`); half credit otherwise, and half credit
+ *   when a param is listed in `required` but also has a `default` (contradictory: Deep Test #001 found three
+ *   Playwright MCP tools like this, and omitting the "required" field works)
  * - paramDescriptions: fraction of params with a description
  * - paramConstraints: fraction of params with enum/examples/default/const/format/pattern/ranges,
  *   or an "e.g." / "example" in the param description
@@ -194,7 +230,7 @@ function asObj(x: unknown): Record<string, unknown> | undefined {
 }
 
 /** Top-level params of an inputSchema (resolves a single anyOf/oneOf/allOf branch shallowly). */
-export function listParams(schema: Record<string, unknown> | undefined): { params: ParamInfo[]; hasRequired: boolean } {
+export function listParams(schema: Record<string, unknown> | undefined): { params: ParamInfo[]; hasRequired: boolean; requiredWithDefault: string[] } {
   const s = asObj(schema) ?? {};
   const props = asObj(s.properties) ?? {};
   const params: ParamInfo[] = Object.entries(props).map(([name, raw]) => {
@@ -212,7 +248,12 @@ export function listParams(schema: Record<string, unknown> | undefined): { param
     const statesOptionality = branches.some((b) => "default" in b) || /\b(optional|required|defaults? to)\b/i.test(desc);
     return { name, hasDescription: desc.length > 0, hasConstraint, statesOptionality };
   });
-  return { params, hasRequired: Array.isArray(s.required) };
+  const required = Array.isArray(s.required) ? s.required.filter((x): x is string => typeof x === "string") : [];
+  const requiredWithDefault = required.filter((name) => {
+    const p = asObj(props[name]);
+    return !!p && "default" in p;
+  });
+  return { params, hasRequired: Array.isArray(s.required), requiredWithDefault };
 }
 
 export interface ToolFriendliness {
@@ -229,7 +270,7 @@ export interface ToolFriendliness {
 export function scoreTool(tool: McpTool): ToolFriendliness {
   const W = FRIENDLINESS_WEIGHTS;
   const desc = (tool.description ?? "").trim();
-  const { params, hasRequired } = listParams(tool.inputSchema);
+  const { params, hasRequired, requiredWithDefault } = listParams(tool.inputSchema);
   const issues: string[] = [];
   let score = 0;
 
@@ -247,8 +288,9 @@ export function scoreTool(tool: McpTool): ToolFriendliness {
   // No `required` array is legitimate when every param is optional, so give full
   // credit if each param says so (description or default); otherwise half credit.
   const requiredDeclared = params.length === 0 || hasRequired || params.every((p) => p.statesOptionality);
-  if (requiredDeclared) score += W.requiredDeclared;
-  else { score += W.requiredDeclared / 2; issues.push("required_not_declared"); }
+  if (!requiredDeclared) { score += W.requiredDeclared / 2; issues.push("required_not_declared"); }
+  else if (requiredWithDefault.length) { score += W.requiredDeclared / 2; issues.push("required_param_has_default"); }
+  else score += W.requiredDeclared;
 
   const descCov = params.length ? params.filter((p) => p.hasDescription).length / params.length : 1;
   const consCov = params.length ? params.filter((p) => p.hasConstraint).length / params.length : 1;
@@ -408,6 +450,11 @@ export interface AuditMetrics {
     execTools: number;
     writeToolNames: string[];
     annotationCoverage: { readOnlyHint: number; destructiveHint: number; openWorldHint: number; anyAnnotation: number };
+    /**
+     * Tools that set each hint to true. Coverage alone hides hints that do not tell tools apart
+     * (Deep Test #001: 100% coverage, but 18 of 25 Playwright tools are destructiveHint:true, hover as well as run-code).
+     */
+    annotationTrue: { readOnlyHint: number; destructiveHint: number; openWorldHint: number };
     flaggedWriteTools: WriteToolFlag[];
   };
   tokens: {
@@ -444,6 +491,7 @@ export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): Audit
     else if (typeof a.destructiveHint !== "boolean") flagged.push({ tool: t.name, reason: c.reason!, destructive: c.destructive, problem: "no_destructiveHint" });
   }
   const has = (k: keyof ToolAnnotations) => tools.filter((t) => typeof t.annotations?.[k] === "boolean").length;
+  const isTrue = (k: keyof ToolAnnotations) => tools.filter((t) => t.annotations?.[k] === true).length;
   const coverage = {
     readOnlyHint: pct(has("readOnlyHint"), n),
     destructiveHint: pct(has("destructiveHint"), n),
@@ -509,6 +557,7 @@ export function analyzeTools(tools: McpTool[], opts: AnalyzeOptions = {}): Audit
       execTools: writes.filter((x) => x.c.exec).length,
       writeToolNames: writes.map((x) => `${x.t.name} (${x.c.reason})`),
       annotationCoverage: coverage,
+      annotationTrue: { readOnlyHint: isTrue("readOnlyHint"), destructiveHint: isTrue("destructiveHint"), openWorldHint: isTrue("openWorldHint") },
       flaggedWriteTools: flagged,
     },
     tokens: {
