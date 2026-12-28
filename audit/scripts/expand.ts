@@ -33,7 +33,7 @@ import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import {
-  emptyScanList, growScanList, orderByLastScanned, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
+  emptyScanList, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
   type DayRecord, type ExpandState, type ScanEntry, type ScanList, type ShardMeta,
 } from "../src/expand.ts";
 
@@ -109,7 +109,7 @@ async function scan() {
   const queue = items.filter((t) => !done.has(normalizeUrl(t.url)));
   log(`shard ${shard}/${info.shards}: ${items.length} servers, ${queue.length} to probe, budget ${budgetMs / 60_000} min`);
   const counts: Record<string, number> = {};
-  let n = 0, notScanned = 0;
+  let n = 0, notScanned = 0, backoffs = 0;
   await hostPool(queue, num("concurrency", 5), async (t) => {
     const base = { url: t.url, transport: t.transport, registryId: t.registryId, name: t.name };
     if (Date.now() > deadline) {
@@ -131,10 +131,12 @@ async function scan() {
       if (!existsSync(obj)) await writeFile(obj, gzipSync(canon, { level: 9 }));
     }
     await appendSerial(recPath, JSON.stringify(rec) + "\n");
+    // Told to slow down: hold this site's slot for 30 s before its next server.
+    if (p.httpStatus === 429 || p.httpStatus === 503) { backoffs++; await new Promise((r) => setTimeout(r, 30_000)); }
     counts[p.status] = (counts[p.status] ?? 0) + 1;
     if (++n % 100 === 0) log(`${n}/${queue.length} ${JSON.stringify(counts)}`);
-  });
-  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts };
+  }, rateKey);
+  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs };
   await writeFile(join(out, "meta.json"), JSON.stringify(meta, null, 1));
   await ghSummary(`Shard ${shard}/${info.shards}: ${meta.scanned} scanned, ${notScanned} not scanned (time budget), ${meta.seconds} s, ${JSON.stringify(counts)}`);
   log(`shard ${shard} done: ${JSON.stringify(meta)}`);

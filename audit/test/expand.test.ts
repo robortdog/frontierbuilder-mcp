@@ -7,7 +7,7 @@ import { buildServerIndex, type DailyIndex } from "../src/serverindex.ts";
 import { cleanIndex } from "../../src/servers.ts";
 import {
   authKind, authSchemeText, emptyScanList, growScanList, isOptedOut, mergeDay, parseOptOut, publishedAtByName,
-  orderByLastScanned, runtimeTable, shardCount, shardOf, splitShards, type DayRecord,
+  orderByLastScanned, rateKey, runtimeTable, shardCount, shardOf, splitShards, type DayRecord,
 } from "../src/expand.ts";
 
 const target = (url: string, o: Partial<Target> = {}): Target => ({
@@ -104,7 +104,7 @@ describe("growScanList", () => {
 });
 
 describe("sharding", () => {
-  it("keeps every URL of one host in the same shard and is stable", () => {
+  it("keeps every URL of one site in the same shard and is stable", () => {
     const urls = Array.from({ length: 200 }, (_, i) => ({ url: `https://h${i % 37}.example/mcp/${i}` }));
     const parts = splitShards(urls, 7);
     expect(parts.flat().length).toBe(200);
@@ -113,6 +113,15 @@ describe("sharding", () => {
     parts.forEach((p, i) => p.forEach((u) => { const h = new URL(u.url).hostname; byHost.set(h, (byHost.get(h) ?? new Set()).add(i)); }));
     for (const s of byHost.values()) expect(s.size).toBe(1);
     expect(shardOf("https://Same.example/a", 7)).toBe(shardOf("https://same.example/b", 7));
+  });
+  it("groups subdomains of one site, but not tenants of shared platforms", () => {
+    expect(rateKey("https://cinc.usefulapi.io/mcp")).toBe("usefulapi.io");
+    expect(rateKey("https://mcp.example.co.uk/x")).toBe("example.co.uk");
+    expect(rateKey("https://a.b.workers.dev/mcp")).toBe("b.workers.dev");
+    expect(rateKey("https://c.workers.dev/mcp")).toBe("c.workers.dev");
+    expect(rateKey("https://svc-123.a.run.app/")).toBe("svc-123.a.run.app");
+    expect(rateKey("https://1.2.3.4:8080/mcp")).toBe("1.2.3.4");
+    expect(shardOf("https://cinc.usefulapi.io/mcp", 9)).toBe(shardOf("https://odoo.usefulapi.io/mcp", 9));
   });
   it("sizes shards", () => {
     expect(shardCount(0)).toBe(1);

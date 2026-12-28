@@ -142,8 +142,37 @@ export function fnv1a(s: string): number {
   return h >>> 0;
 }
 
-/** Shard by host, so every URL on one host lands in the same job (one request per host at a time, globally). */
-export const shardOf = (url: string, shards: number) => fnv1a(hostOfUrl(url) || url) % shards;
+// Platforms where each subdomain is a different tenant: keep the tenant name as the rate key there.
+const MULTI_TENANT = [
+  "workers.dev", "pages.dev", "vercel.app", "netlify.app", "github.io", "onrender.com", "fly.dev", "herokuapp.com",
+  "up.railway.app", "railway.app", "a.run.app", "run.app", "azurewebsites.net", "azurecontainerapps.io", "amazonaws.com",
+  "on.aws", "cloudfront.net", "ngrok-free.app", "ngrok.app", "ngrok.io", "deno.dev", "deno.net", "replit.app", "repl.co",
+  "glitch.me", "supabase.co", "firebaseapp.com", "web.app", "appspot.com", "koyeb.app", "modal.run", "hf.space",
+  "trycloudflare.com", "web.val.run", "val.run", "loca.lt", "sevalla.app", "zeabur.app", "fastmcp.app",
+  "manus.space", "lovable.app", "bolt.host", "ondigitalocean.app",
+];
+// Two-label public suffixes (co.uk, com.au, ...).
+const SLD = /^(co|com|net|org|gov|edu|ac|or|ne|go)$/;
+
+/**
+ * Rate-limit key: the registrable domain (approximate eTLD+1), so many subdomains served by one backend
+ * (a.example.io, b.example.io) are probed one at a time. On multi-tenant platforms the tenant label is kept
+ * (x.workers.dev and y.workers.dev are different operators).
+ */
+export function rateKey(url: string): string {
+  const h = hostOfUrl(url) || url;
+  if (/^[\d.]+$/.test(h) || h.includes(":") || h.startsWith("[")) return h;
+  const labels = h.split(".");
+  for (const suf of MULTI_TENANT) {
+    if (h === suf) return h;
+    if (h.endsWith("." + suf)) return labels.slice(-(suf.split(".").length + 1)).join(".");
+  }
+  const n = labels.length >= 3 && SLD.test(labels[labels.length - 2]) && labels[labels.length - 1].length === 2 ? 3 : 2;
+  return labels.slice(-n).join(".");
+}
+
+/** Shard by rate key, so every URL behind one site lands in the same job (one request at a time, globally). */
+export const shardOf = (url: string, shards: number) => fnv1a(rateKey(url)) % shards;
 
 /** Shards needed so each one probes at most `perShard` servers, capped at `max`. */
 export const shardCount = (n: number, perShard = 4000, max = 20) => Math.max(1, Math.min(max, Math.ceil(n / perShard)));
@@ -264,7 +293,7 @@ export function authKind(a: AuthAdvertised | undefined): "oauth" | "unknown" {
 // Runtime summary
 // ---------------------------------------------------------------------------
 
-export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number> }
+export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number>; backoffs?: number }
 
 export function runtimeTable(metas: ShardMeta[]): string {
   const rows = [...metas].sort((a, b) => a.shard - b.shard);
