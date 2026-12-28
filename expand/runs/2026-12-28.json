@@ -1,0 +1,48 @@
+{
+ "run": "2026-12-28",
+ "plan": {
+  "run": "2026-12-28",
+  "registryEntries": 109322,
+  "latestNames": 109322,
+  "withRemotes": 79536,
+  "uniqueRemoteUrls": 77758,
+  "eligible": 76638,
+  "cohort": 589,
+  "onList": 1000,
+  "today": 1000,
+  "added": 1000,
+  "pending": 75638,
+  "removedOptOut": 0,
+  "delisted": 0,
+  "shards": 1,
+  "shardSizes": [
+   1000
+  ],
+  "optOutEntries": 0,
+  "seconds": 41
+ },
+ "scanned": 1000,
+ "counts": {
+  "ok": 663,
+  "auth_required": 290,
+  "error": 47
+ },
+ "newObjects": 661,
+ "missingShards": [],
+ "shards": [
+  {
+   "shard": 0,
+   "shards": 1,
+   "planned": 1000,
+   "scanned": 1000,
+   "notScanned": 0,
+   "seconds": 1535,
+   "counts": {
+    "ok": 663,
+    "auth_required": 290,
+    "error": 47
+   },
+   "backoffs": 47
+  }
+ ]
+}
