@@ -68,6 +68,8 @@ export interface ServerFacts {
   // Added 2026-12-28 with the registry-wide expansion. All optional: older indexes lack them.
   /** Which scan list the server is on: the fixed 2026-12-19 cohort, or the growing registry-wide list. */
   scanList?: "cohort" | "registry";
+  /** In the 2026-12-19 sample of 1,000 (kept in servers.json and on the site even after joining the registry list). */
+  inSample?: boolean;
   /** First daily scan (registry list) or the cohort baseline date. */
   trackedSince?: string;
   /** The latest scan got an HTTP answer (any status) or a full MCP answer. */

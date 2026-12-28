@@ -135,6 +135,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
 
   const out: ServerFacts[] = [];
   const slugs = new Set<string>();
+  const baselineKeys = new Set(inp.baseline.filter((r) => !r.isReference).map((r) => normalizeUrl(r.url)));
   const expandedKeys = new Set(Object.keys(inp.expanded?.servers ?? {}).map(normalizeUrl));
   const emitted = new Set<string>();
   for (const r of inp.baseline) {
@@ -214,6 +215,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...(unstable ? { unstable } : {}),
       ...snap,
       scanList: "cohort",
+      inSample: true,
       trackedSince: inp.baselineDate,
       ...scanFacts(lastStatus, lastFromLatest),
     });
@@ -252,6 +254,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       recent: recentChanges(snaps, latestScan, days),
       ...(lastTools ? { snapshot: "full" as const, toolNames: lastTools.map((t) => t.name).sort(), toolsSha: lastPoint!.sha } : { snapshot: "none" as const, toolNames: [] }),
       scanList: "registry",
+      ...(baselineKeys.has(normalizeUrl(st.url)) ? { inSample: true } : {}),
       trackedSince: st.firstScanned,
       ...scanFacts(lastStatus, st),
     });
@@ -268,13 +271,15 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
 }
 
 /**
- * Split layout for drift-data/latest/: servers.json keeps the cohort and the 2026-12-19 sample (same shape as
+ * Split layout for drift-data/latest/: servers.json keeps the whole 2026-12-19 sample, daily cohort included (same shape as
  * before, so older readers keep working) plus `parts` / `lookup`; registry-wide servers go to
  * servers/part-NNN.json by partOf(url), and servers/lookup.json holds [name, registryId, host] for name matching.
  */
 export function splitIndex(idx: ServersIndex, count = SERVER_PARTS): { index: ServersIndex; parts: ServersPart[]; lookup: ServersLookup } {
-  const main = idx.servers.filter((s) => s.scanList !== "registry");
-  const reg = idx.servers.filter((s) => s.scanList === "registry");
+  // The 2026-12-19 sample stays in servers.json even after it joins the registry-wide list (stable pages).
+  const inMain = (s: ServerFacts) => s.scanList !== "registry" || !!s.inSample;
+  const main = idx.servers.filter(inMain);
+  const reg = idx.servers.filter((s) => !inMain(s));
   const parts: ServersPart[] = Array.from({ length: count }, (_, part) => ({ part, latestScan: idx.latestScan, servers: [] }));
   for (const s of reg) parts[partOf(s.url, count)].servers.push(s);
   return {
