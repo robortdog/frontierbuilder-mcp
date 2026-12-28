@@ -125,9 +125,11 @@ describe("sharding", () => {
   });
   it("sizes shards", () => {
     expect(shardCount(0)).toBe(1);
-    expect(shardCount(4000)).toBe(1);
-    expect(shardCount(4001)).toBe(2);
-    expect(shardCount(78_000)).toBe(20);
+    expect(shardCount(1500)).toBe(1);
+    expect(shardCount(1501)).toBe(2);
+    expect(shardCount(6000)).toBe(4);
+    expect(shardCount(78_000)).toBe(52);
+    expect(shardCount(100_000)).toBe(60);
     expect(shardCount(10, 4000, 20)).toBe(1);
   });
   it("renders the runtime table", () => {

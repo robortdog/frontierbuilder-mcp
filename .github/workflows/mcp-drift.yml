@@ -14,7 +14,7 @@
 #     read by the MCP tool check_mcp_server and the frontierbuilder.ai/mcp/servers/ pages)
 #
 # Registry-wide expansion (jobs expand-*, audit/scripts/expand.ts, see audit/README.md): the same read-only probe for
-# every remote server in the official registry, growing by up to 1,000 servers per run, sharded by host.
+# every remote server in the official registry, growing by up to 5,000 servers per run, sharded by site (1,500 servers per shard, max 60 shards).
 name: MCP drift radar
 
 on:
@@ -149,7 +149,8 @@ jobs:
         run: echo "Registry job ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"
 
   # Registry-wide expansion (2026-12-28). Separate from the fixed cohort above, whose daily diff it does not touch.
-  # plan: read the registry, grow the scan list by up to 1,000 servers (newest first), shard by host.
+  # plan: read the registry, grow the scan list by up to 5,000 servers (newest first), shard by site: ceil(n / 1,500) shards, max 60.
+  #   Measured 2026-12-28: 1,000 servers in one shard took 1,535 s (1.5 s per server per shard), so a 1,500 shard is ~40 min.
   # scan: one job per shard, read-only initialize + tools/list, concurrency 5, one request per host at a time.
   # merge: fold the day into drift-data/expand/, rebuild latest/servers.json with both lists, push.
   expand-plan:
@@ -175,7 +176,7 @@ jobs:
         run: >-
           npx tsx audit/scripts/expand.ts plan --data data
           --baseline audit/results/2026-12-19/sample-1000/results.json
-          --optout audit/optout.txt --add 1000 --out tmp/plan
+          --optout audit/optout.txt --add 5000 --per-shard 1500 --max-shards 60 --out tmp/plan
           --sample "${{ inputs.dry_run && inputs.expand_sample || '' }}"
       - uses: actions/upload-artifact@v4
         with:
