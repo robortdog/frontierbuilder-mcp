@@ -1,0 +1,4 @@
+{"t":1798465621403,"kind":"lookup","tool":"rasero__find_agreement","found":true}
+{"t":1798465621417,"kind":"lookup","tool":"rasero__salary_on","found":true}
+{"t":1798465622561,"kind":"call","tool":"rasero__find_agreement","found":true,"args":{"query":"seguridad privada"}}
+{"t":1798465623930,"kind":"call","tool":"rasero__salary_on","found":true,"args":{"agreement":"seguridad privada","category":"vigilante de seguridad","pay_date":"2026-06-01"}}

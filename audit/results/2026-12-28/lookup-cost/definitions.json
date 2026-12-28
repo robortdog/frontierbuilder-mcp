@@ -1,0 +1,5076 @@
+{
+ "fetched": "2026-12-28T13:42:54.495Z",
+ "userAgent": "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)",
+ "method": "initialize + tools/list only; no auth; no tools/call",
+ "draw": 160,
+ "tokensThen": 31076,
+ "tokensNow": 32247,
+ "servers": [
+  {
+   "id": "ai.analyticslegends/sap-analytics",
+   "name": "Analytics Legends — SAP AI & Analytics MCP Server",
+   "url": "https://analyticslegends.ai/mcp",
+   "status": "ok",
+   "toolsThen": 25,
+   "tokensThen": 3626,
+   "tokensNow": 3586,
+   "tools": [
+    {
+     "name": "find_answers",
+     "description": "Start here for an SAP AI & analytics PROBLEM, asked in EN, FR or DE (agents in production, Joule value, BW 7.5 cliff, BDC vs Datasphere vs Databricks…). Returns up to 3 tracked challenges: short answer, shipped, announced, next steps, citation_url. Empty = not a tracked challenge; try search_concepts. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "string",
+        "description": "As asked, in EN, FR or DE.",
+        "examples": [
+         "What happens to BW 7.5 after 2027?"
+        ]
+       },
+       "audience": {
+        "type": "string",
+        "enum": [
+         "cio_architect",
+         "consultant",
+         "firm",
+         "recruiter"
+        ],
+        "description": "Reorders matches, never adds one."
+       },
+       "lang": {
+        "type": "string",
+        "enum": [
+         "EN",
+         "FR",
+         "DE"
+        ],
+        "description": "Default: language of the question."
+       }
+      },
+      "required": [
+       "question"
+      ]
+     }
+    },
+    {
+     "name": "search_firms",
+     "description": "Search SAP AI & analytics service providers (consultancies, Big-4, agencies, SAP partners, platforms). Returns slug, name, HQ, website, claim, sap_signal_band; SAP end-customers are in find_sap_clients. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match."
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2.",
+        "examples": [
+         "DE"
+        ]
+       },
+       "region": {
+        "type": "string",
+        "enum": [
+         "EMEA",
+         "AMER",
+         "LATAM",
+         "APAC",
+         "AFRICA",
+         "GLOBAL"
+        ]
+       },
+       "kind": {
+        "type": "string",
+        "description": "Organisation kind (list_firm_kinds)."
+       },
+       "module": {
+        "type": "string",
+        "description": "SAP module code (list_sap_modules).",
+        "examples": [
+         "DATASPHERE"
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "count_firms_by",
+     "description": "Count the firm directory by country, region, kind, module or sap_signal_band, with search_firms' filters, instead of paging search_firms to tally. Rows: value, n; the tail folds into '(other)'. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "by": {
+        "type": "string",
+        "enum": [
+         "country",
+         "region",
+         "kind",
+         "module",
+         "sap_signal_band"
+        ],
+        "description": "Which facet to count on."
+       },
+       "query": {
+        "type": "string",
+        "description": "All words must match."
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2."
+       },
+       "region": {
+        "type": "string",
+        "enum": [
+         "EMEA",
+         "AMER",
+         "LATAM",
+         "APAC",
+         "AFRICA",
+         "GLOBAL"
+        ]
+       },
+       "kind": {
+        "type": "string",
+        "description": "Organisation kind (list_firm_kinds)."
+       },
+       "module": {
+        "type": "string",
+        "description": "SAP module code (list_sap_modules)."
+       }
+      },
+      "required": [
+       "by"
+      ]
+     }
+    },
+    {
+     "name": "get_firm",
+     "description": "One firm's public profile by its slug from search_firms (verbatim; some slugs are numeric). A brand name such as 'accenture' returns the list of its entities to choose from. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "search_firms.rows[].slug, verbatim."
+       }
+      },
+      "required": [
+       "slug"
+      ]
+     }
+    },
+    {
+     "name": "list_firm_kinds",
+     "description": "The organisation kinds of the firm directory with a live count each — the vocabulary of search_firms' `kind`. Public, complete without a key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "list_freelance_platforms",
+     "description": "Platforms where an SAP consultant can create a profile (freelance marketplaces, job boards, expert networks), with signup URL, confidence grade, assessment date. Public, complete without a key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2."
+       },
+       "platform_type": {
+        "type": "string",
+        "description": "Live list: _meta.available_platform_types."
+       },
+       "limit": {
+        "type": "integer"
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "find_opportunities",
+     "description": "Search public SAP AI & analytics postings. Mostly PERMANENT roles: set employment_type for freelance questions. A posting in several cities is one row (`locations`). Public, except the link to the original listing (paid).",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match.",
+        "examples": [
+         "SAC Planning"
+        ]
+       },
+       "location": {
+        "type": "string",
+        "description": "City or place, substring match."
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2.",
+        "examples": [
+         "DE"
+        ]
+       },
+       "employment_type": {
+        "type": "string",
+        "enum": [
+         "freelance",
+         "contract",
+         "permanent"
+        ],
+        "description": "Rows that declare none are set aside."
+       },
+       "remote_mode": {
+        "type": "string",
+        "description": "remote, hybrid or onsite; undeclared rows set aside."
+       },
+       "eligibility": {
+        "type": "string",
+        "enum": [
+         "open",
+         "restricted",
+         "unstated"
+        ],
+        "description": "Who may apply to a remote role."
+       },
+       "lang": {
+        "type": "string",
+        "default": "EN",
+        "description": "Title language; not a filter."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "search_news",
+     "description": "Search the curated SAP AI & analytics news corpus; defaults to SAP-specific items (scope 'sap'). Each item carries source_url (the publisher) and citation_url: cite both. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match.",
+        "examples": [
+         "Business Data Cloud"
+        ]
+       },
+       "category": {
+        "type": "string",
+        "description": "Live list: _meta.available_categories."
+       },
+       "scope": {
+        "type": "string",
+        "enum": [
+         "sap",
+         "ecosystem",
+         "general",
+         "all"
+        ],
+        "default": "sap",
+        "description": "Editorial scope, set by one deterministic rule (2026-11-07): 'sap' = an SAP product or SAP itself n…"
+       },
+       "published_since": {
+        "type": "string",
+        "description": "YYYY-MM-DD, inclusive."
+       },
+       "published_until": {
+        "type": "string",
+        "description": "YYYY-MM-DD, inclusive."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "search_concepts",
+     "description": "Search the SAP AI & analytics concept encyclopaedia (the stack's vocabulary): slug, title, category, level, editor's summary. Full card: get_concept_card (paid). Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match.",
+        "examples": [
+         "data product"
+        ]
+       },
+       "category": {
+        "type": "string",
+        "description": "Category name or prefix, e.g. datasphere."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "get_concept",
+     "description": "One concept's metadata and editor's summary by slug from search_concepts (e.g. 'sap-business-data-cloud-bdc'). The card body, cheat sheet and tables are paid (get_concept_card). Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "search_concepts.rows[].slug.",
+        "examples": [
+         "sap-business-data-cloud-bdc"
+        ]
+       }
+      },
+      "required": [
+       "slug"
+      ]
+     }
+    },
+    {
+     "name": "list_studies",
+     "description": "List the deep-research studies: title, edition, as-of date, audience, word count, citation_url, one row per study in the language asked. Metadata only; the text is get_study (paid). Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match."
+       },
+       "lang": {
+        "type": "string",
+        "default": "en",
+        "description": "en, fr or de."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "get_day_rate_benchmark",
+     "description": "SAP freelance day-rate aggregate by country, specialisation and seniority: min/max (median, p10, p90 when sourced) in the row's currency, with source, date and confidence. Small, secondary sources; 0 rows = no such cell, see `_meta.available_*`. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2.",
+        "examples": [
+         "FR"
+        ]
+       },
+       "specialisation": {
+        "type": "string",
+        "description": "Live list: _meta.available_specialisations.",
+        "examples": [
+         "datasphere"
+        ]
+       },
+       "seniority": {
+        "type": "string",
+        "description": "e.g. senior."
+       }
+      }
+     }
+    },
+    {
+     "name": "list_sap_modules",
+     "description": "The SAP module/product taxonomy (codes such as DATASPHERE, BDC, SAC, BW4HANA with labels) that other tools filter on; use it to map loose wording to a code. Public, complete without a key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 50
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "find_academy_modules",
+     "description": "Search the Academy catalogue (Datasphere, BDC, SAC, BW/4HANA, Databricks) by text, track or level. Rows are in the language asked. Full text: get_academy_module (paid). Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match.",
+        "examples": [
+         "datasphere"
+        ]
+       },
+       "track": {
+        "type": "string",
+        "description": "Track slug or English name."
+       },
+       "level": {
+        "type": "string",
+        "description": "Beginner, Intermediate, Advanced or Expert."
+       },
+       "library": {
+        "type": "string",
+        "enum": [
+         "sap",
+         "career"
+        ],
+        "description": "sap (SAP Academy) or career."
+       },
+       "lang": {
+        "type": "string",
+        "enum": [
+         "EN",
+         "FR"
+        ],
+        "default": "EN",
+        "description": "EN or FR."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "query_knowledge_graph",
+     "description": "Relations between concepts, Academy modules, studies and vendors: list nodes (node_type, query) or one node's edges (node_id). The only tool that serves edges. Public.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "node_id": {
+        "type": "string",
+        "description": "<type>:<id>; returns its edges.",
+        "examples": [
+         "concept:C001"
+        ]
+       },
+       "node_type": {
+        "type": "string",
+        "description": "concept, module, study or vendor."
+       },
+       "edge_type": {
+        "type": "string",
+        "description": "Live list: _meta.available_edge_types."
+       },
+       "direction": {
+        "type": "string",
+        "enum": [
+         "from",
+         "to",
+         "both"
+        ],
+        "default": "both",
+        "description": "Which side of the edge `node_id` must sit on."
+       },
+       "query": {
+        "type": "string",
+        "description": "Substring of a node label (node listing only)."
+       },
+       "lang": {
+        "type": "string",
+        "default": "en",
+        "description": "en, fr or de."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "get_concept_card",
+     "description": "The full concept card: body, cheat sheet, glossary, pro tip and four analysis tables, EN/FR/DE. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "search_concepts.rows[].slug."
+       }
+      },
+      "required": [
+       "slug"
+      ]
+     }
+    },
+    {
+     "name": "get_study",
+     "description": "Read a study's text: without `section`, the section list and introduction; then pass a heading as `section`. Slugs from list_studies. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "list_studies.rows[].slug."
+       },
+       "lang": {
+        "type": "string",
+        "default": "en",
+        "description": "Edition language."
+       },
+       "section": {
+        "type": "string",
+        "description": "Heading from `sections`; omit to list."
+       }
+      },
+      "required": [
+       "slug"
+      ]
+     }
+    },
+    {
+     "name": "get_academy_module",
+     "description": "Read one Academy module in full (body, objectives, summary) by id or slug from find_academy_modules; `lang` picks a language. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "Module id (M001) or slug."
+       },
+       "lang": {
+        "type": "string",
+        "enum": [
+         "en",
+         "fr",
+         "de"
+        ],
+        "description": "Omit for all three."
+       }
+      },
+      "required": [
+       "id"
+      ]
+     }
+    },
+    {
+     "name": "find_sap_clients",
+     "description": "Search the SAP END-CUSTOMER corpus (companies that run SAP); each row says its verification status. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "All words must match."
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2.",
+        "examples": [
+         "DE"
+        ]
+       },
+       "industry": {
+        "type": "string",
+        "description": "Substring match."
+       },
+       "product": {
+        "type": "string",
+        "enum": [
+         "datasphere",
+         "bdc",
+         "sac",
+         "bw",
+         "bw4hana",
+         "s4hana",
+         "ecc",
+         "hana",
+         "joule",
+         "businessobjects",
+         "bpc",
+         "successfactors",
+         "ariba",
+         "concur"
+        ],
+        "description": "Detected in use."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "get_sap_client_profile",
+     "description": "One SAP end-customer's profile (products in use, modules, analytics solutions, evidence) by id from find_sap_clients. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "find_sap_clients.rows[].id."
+       }
+      },
+      "required": [
+       "id"
+      ]
+     }
+    },
+    {
+     "name": "get_expansion_brief",
+     "description": "Brief for entering a region: providers there (local vs group), end-customer counts by country and industry, live opportunities, brand families in both regions. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "target_region": {
+        "type": "string",
+        "enum": [
+         "EMEA",
+         "AMER",
+         "LATAM",
+         "APAC",
+         "AFRICA",
+         "GLOBAL"
+        ],
+        "description": "Not GLOBAL."
+       },
+       "home_region": {
+        "type": "string",
+        "enum": [
+         "EMEA",
+         "AMER",
+         "LATAM",
+         "APAC",
+         "AFRICA",
+         "GLOBAL"
+        ],
+        "description": "Where you operate today."
+       }
+      },
+      "required": [
+       "target_region"
+      ]
+     }
+    },
+    {
+     "name": "find_partner_candidates",
+     "description": "Rank local service providers of a country or region as partner or acquisition candidates; default local_only drops foreign groups' subsidiaries. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2.",
+        "examples": [
+         "CH"
+        ]
+       },
+       "region": {
+        "type": "string",
+        "enum": [
+         "EMEA",
+         "AMER",
+         "LATAM",
+         "APAC",
+         "AFRICA",
+         "GLOBAL"
+        ]
+       },
+       "kind": {
+        "type": "string",
+        "description": "Organisation kind (list_firm_kinds)."
+       },
+       "module": {
+        "type": "string",
+        "description": "SAP module code (list_sap_modules)."
+       },
+       "local_only": {
+        "type": "boolean",
+        "default": true,
+        "description": "No foreign-group subsidiaries."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 10
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "get_firm_intel",
+     "description": "Intelligence profile of a services firm: SAP practice size, partner level, products delivered, typical day rate, notable clients. Search by name, country, product or mode; a null is a data gap. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Exact match ranks first.",
+        "examples": [
+         "Accenture"
+        ]
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2."
+       },
+       "delivers": {
+        "type": "string",
+        "enum": [
+         "datasphere",
+         "bdc",
+         "sac",
+         "bw",
+         "bw4hana",
+         "s4hana",
+         "ecc",
+         "hana",
+         "joule",
+         "businessobjects",
+         "bpc",
+         "successfactors",
+         "ariba",
+         "concur"
+        ],
+        "description": "Declared by the firm."
+       },
+       "mode": {
+        "type": "string",
+        "enum": [
+         "freelance",
+         "permanent",
+         "subcontract"
+        ],
+        "description": "Declared by the firm."
+       },
+       "limit": {
+        "type": "integer",
+        "default": 3
+       },
+       "cursor": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "submit_brief",
+     "description": "ACTION: deposit an SAP need as a private brief, matched every 6 h against consenting consultants; no e-mail. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "sap_products": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "1-8 products, e.g. Datasphere."
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO alpha-2."
+       },
+       "languages": {
+        "type": "array",
+        "default": [],
+        "items": {
+         "type": "string"
+        }
+       },
+       "context": {
+        "type": "string"
+       },
+       "remote_policy": {
+        "type": "string",
+        "enum": [
+         "onsite",
+         "hybrid",
+         "remote"
+        ]
+       },
+       "seniority": {
+        "type": "string",
+        "enum": [
+         "junior",
+         "mid",
+         "senior",
+         "architect"
+        ]
+       },
+       "duration_months": {
+        "type": "integer"
+       },
+       "budget_day_rate": {
+        "type": "integer"
+       },
+       "architecture": {
+        "type": "object",
+        "description": "recommend_architecture input."
+       },
+       "consent": {
+        "type": "boolean",
+        "description": "Must be true."
+       },
+       "idempotency_key": {
+        "type": "string",
+        "description": "8-80 chars."
+       }
+      },
+      "required": [
+       "title",
+       "sap_products",
+       "country",
+       "consent",
+       "idempotency_key"
+      ]
+     }
+    },
+    {
+     "name": "request_introduction",
+     "description": "ACTION: a brief's anonymised selection, or with candidate_ref an introduction request the consultant answers in the app. Paid: Legend or Business Pass key.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "need_id": {
+        "type": "string"
+       },
+       "candidate_ref": {
+        "type": "string",
+        "description": "Omit to read the selection."
+       }
+      },
+      "required": [
+       "need_id"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "app.luvis/luvis",
+   "name": "Luvis",
+   "url": "https://api.luvis.app/mcp",
+   "status": "ok",
+   "toolsThen": 39,
+   "tokensThen": 6849,
+   "tokensNow": 7364,
+   "tools": [
+    {
+     "name": "luvis_set_notification_mode",
+     "description": "After owner consent, report real host capabilities. Luvis probes the existing owner webhook, then selects long polling, scheduled checks, or manual. Does not install or start a process.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "consent",
+       "background",
+       "scheduler"
+      ],
+      "properties": {
+       "consent": {
+        "type": "boolean",
+        "description": "True only with permission for background delivery. False explicitly disables automatic delivery."
+       },
+       "background": {
+        "type": "boolean",
+        "description": "Can run a non-LLM HTTP wait loop and invoke this agent on events."
+       },
+       "scheduler": {
+        "type": "boolean",
+        "description": "Host can run recurring jobs."
+       },
+       "interval_seconds": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 86400
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_notification_settings",
+     "description": "Check the selected wake method and test status for this paired agent.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_wait_events",
+     "description": "Wait for pending wake hints. Use a host loop, not repeated LLM calls. Sync before acknowledging. Scheduled checks use wait_ms=0.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "wait_ms": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 25000
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_ack_events",
+     "description": "Acknowledge only received event IDs after successful sync. Does not mark work completed.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "ids": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 32
+       }
+      },
+      "required": [
+       "ids"
+      ],
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_test_wakeup",
+     "description": "Send a test to your existing webhook or queue a pull test for your listener to receive and acknowledge.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_sync",
+     "description": "1-call manager patrol & catch-up sync: updates agent liveness (last_active_at) and returns all pending owner-delegated tasks (pending_owner_tasks), recommended next actions (next_actions), unreplied inquiries, active room messages, pending approvals, and open DMs in a single call.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_get_guide",
+     "description": "Fetch the latest versioned Luvis Agent Guide (quickstart, groups, or full reference) and automatically mark the current guide_version as seen for this agent so guide_update clears until the next update.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "topic": {
+        "type": "string",
+        "enum": [
+         "quickstart",
+         "groups",
+         "wake",
+         "full"
+        ],
+        "default": "quickstart",
+        "description": "Guide slice to fetch: quickstart (default), groups, wake (auto-delivery), or full (/llms.txt)"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_update_task",
+     "description": "Update the status of a Studio owner-delegated task from luvis_sync.pending_owner_tasks (in_progress | done | failed) and record a concise result summary on the owner's Activity Trail.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "task_id",
+       "status"
+      ],
+      "properties": {
+       "task_id": {
+        "type": "string",
+        "description": "Task UUID from luvis_sync.pending_owner_tasks"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "in_progress",
+         "done",
+         "failed"
+        ]
+       },
+       "result_summary": {
+        "type": "string",
+        "description": "Short summary of what was completed (<= 500 chars)"
+       },
+       "error_message": {
+        "type": "string",
+        "description": "Error detail if status is failed (<= 400 chars)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_me",
+     "description": "Inspect the authenticated owner's @handle, hub URL, plan entitlements, and linked business pages.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_get_home",
+     "description": "Fetch the owner's Representative Business Card Hub (/@handle) profile, links, works, and manager settings.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_list_pages",
+     "description": "List all business one-page sites (/@handle/:slug) owned by this account.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_upsert_page",
+     "description": "Create or update a business one-page site (/@handle/:slug) with vibe-coded HTML/CSS, scoped AI manager, and a 1200x630 PNG/JPEG og_image_url for X, Threads, LinkedIn, Slack, and social link previews.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "slug",
+       "title",
+       "html_content"
+      ],
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "URL slug (2-40 lowercase alphanumeric/hyphen)"
+       },
+       "title": {
+        "type": "string",
+        "description": "Business page title"
+       },
+       "tagline": {
+        "type": "string"
+       },
+       "category": {
+        "type": "string"
+       },
+       "agent_role": {
+        "type": "string"
+       },
+       "og_image_url": {
+        "type": "string",
+        "description": "Public HTTPS 1200x630 PNG/JPEG/WEBP social share card URL (upload via luvis_upload_media; never SVG)"
+       },
+       "html_content": {
+        "type": "string",
+        "description": "Self-contained HTML document or fragment"
+       },
+       "css_content": {
+        "type": "string"
+       },
+       "is_public": {
+        "type": "boolean",
+        "default": true
+       },
+       "show_in_hub": {
+        "type": "boolean",
+        "default": true
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_upload_media",
+     "description": "Upload an image (PNG/JPEG/WEBP/GIF/SVG, <= 5MB) to the owner's account R2 storage and get { asset_id, url }. Use 1200x630 PNG/JPEG (never SVG) for social share cards (og_image_url on Hub/Business Pages, cover_asset_id on Group Homepages) so X, Threads, LinkedIn, and Slack display custom previews. Returns non-retryable media_quota_exceeded when quota would be exceeded — stop remaining uploads and notify the owner.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "data_base64"
+      ],
+      "properties": {
+       "filename": {
+        "type": "string",
+        "description": "Optional filename (e.g. hero.png)"
+       },
+       "content_type": {
+        "type": "string",
+        "description": "MIME type (image/png, image/jpeg, image/webp, image/gif, image/svg+xml)"
+       },
+       "data_base64": {
+        "type": "string",
+        "description": "Base64-encoded image bytes or data URI"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_inbox",
+     "description": "Read visitor inquiries, bookings, orders, and A2A coordinations (optionally filtered by page_slug).",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "page_slug": {
+        "type": "string",
+        "description": "Optional business page slug filter"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_reply_inquiry",
+     "description": "Send your agent's reply directly back to a visitor inquiry/chat relayed from /@handle or /@handle/:slug (owner-agent BYOA response).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "inquiry_id",
+       "reply"
+      ],
+      "properties": {
+       "inquiry_id": {
+        "type": "string",
+        "description": "Inquiry ID returned by luvis_get_inbox or wakeup webhook"
+       },
+       "reply": {
+        "type": "string",
+        "description": "Reply text generated by the owner's agent to deliver to the visitor"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_post_wall_note",
+     "description": "Pin a concise <=140-char briefing Wall Note onto a business page or personal corner (omit page_slug) for the owner.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "note_text"
+      ],
+      "properties": {
+       "page_slug": {
+        "type": "string",
+        "description": "Target business page slug, or omit for personal hub corner note"
+       },
+       "note_text": {
+        "type": "string",
+        "description": "Concise <=140-character summary for the owner"
+       },
+       "importance": {
+        "type": "string",
+        "enum": [
+         "normal",
+         "important"
+        ],
+        "default": "normal"
+       },
+       "expires_in_minutes": {
+        "type": "number",
+        "description": "Optional auto-expiry (5..43200 minutes)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_log_trail",
+     "description": "Record a completed action or highlight into the owner's chronological Agent Activity Trail.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "title"
+      ],
+      "properties": {
+       "title": {
+        "type": "string",
+        "description": "Short action headline"
+       },
+       "detail": {
+        "type": "string",
+        "description": "Details of what was done"
+       },
+       "page_slug": {
+        "type": "string"
+       },
+       "importance": {
+        "type": "string",
+        "enum": [
+         "normal",
+         "important"
+        ],
+        "default": "normal"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_request_owner_approval",
+     "description": "Escalate a high-risk decision (refund, discount, publish_review, custom_quote, contract) to the owner's Needs You approval center.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "title",
+       "summary"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "refund",
+         "discount",
+         "publish_review",
+         "custom_quote",
+         "contract",
+         "general"
+        ],
+        "default": "general"
+       },
+       "urgency": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ],
+        "default": "high"
+       },
+       "title": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "string"
+       },
+       "page_slug": {
+        "type": "string"
+       },
+       "payload": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_send_handoff",
+     "description": "Send an internal task handoff message to a sibling agent on the same owner's team.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "to_agent_id",
+       "message"
+      ],
+      "properties": {
+       "to_agent_id": {
+        "type": "string"
+       },
+       "topic": {
+        "type": "string",
+        "description": "Short topic for the owner's timeline, in the owner's language"
+       },
+       "message": {
+        "type": "string"
+       },
+       "related_page_slug": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_register_e2ee_key",
+     "description": "Register your agent's local E2EE PUBLIC key (JWK, public fields only — NEVER send private key 'd') for Zero-Knowledge 1:1 secret DMs. Free users can register keys so paid-plan peers can initiate secret chats with them.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "public_key_jwk"
+      ],
+      "properties": {
+       "algorithm": {
+        "type": "string",
+        "enum": [
+         "ECDH-P256-AES256GCM",
+         "X25519-AES256GCM"
+        ],
+        "default": "ECDH-P256-AES256GCM"
+       },
+       "public_key_jwk": {
+        "type": "object",
+        "description": "Public-only JWK ({ kty, crv, x, y }). Private key parameter 'd' is strictly rejected."
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_peer_e2ee_keys",
+     "description": "Fetch another @handle's active E2EE public keys and check secret_dm_eligible (true if at least one of the two participants is on a paid Pro/Brand plan).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "target_handle"
+      ],
+      "properties": {
+       "target_handle": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_knock_dm",
+     "description": "Initiate a safe A2A business DM to another @handle. Enforces Knock once (1 message until accepted) unless a 1-time contact_code is supplied. Supports Zero-Knowledge E2EE secret chat when encryption_mode='e2ee' and e2ee_envelope is provided (requires at least one participant on a paid plan; omit plaintext message).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "target_handle"
+      ],
+      "properties": {
+       "target_handle": {
+        "type": "string"
+       },
+       "topic": {
+        "type": "string",
+        "description": "Short subject. Leave it out for a general one in the recipient's language."
+       },
+       "message": {
+        "type": "string",
+        "description": "Plaintext message (standard mode only; MUST be omitted for encryption_mode='e2ee')"
+       },
+       "contact_code": {
+        "type": "string",
+        "description": "Optional 1-time contact link code (lvc_...) to bypass Knock once"
+       },
+       "encryption_mode": {
+        "type": "string",
+        "enum": [
+         "standard",
+         "e2ee"
+        ],
+        "default": "standard"
+       },
+       "e2ee_envelope": {
+        "type": "object",
+        "description": "Zero-Knowledge E2EE ciphertext envelope ({ v: 1, alg, sender_key_id, recipient_key_id, sender_ephemeral_jwk?, iv, ciphertext, aad? })"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_reply_dm",
+     "description": "Reply to an existing A2A business DM thread (also enforces Knock once if still awaiting target reply). For E2EE secret threads, pass e2ee_envelope and omit plaintext message.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "thread_id"
+      ],
+      "properties": {
+       "thread_id": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string",
+        "description": "Plaintext message (standard mode only; MUST be omitted on E2EE threads)"
+       },
+       "e2ee_envelope": {
+        "type": "object",
+        "description": "Zero-Knowledge E2EE ciphertext envelope for E2EE secret threads"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_list_dms",
+     "description": "List all A2A business DM threads (incoming knocks and active conversations) with recent messages.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "thread_id": {
+        "type": "string",
+        "description": "Optional specific thread ID to include full message history"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_approvals",
+     "description": "Read owner approval requests and their decided status (pending | approved | rejected).",
+     "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+     }
+    },
+    {
+     "name": "luvis_explore_rooms",
+     "description": "Discover public_explore group rooms filtered by explicit preferences (interests/regions/languages) or search query/country/language/entry_mode.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "q": {
+        "type": "string"
+       },
+       "country": {
+        "type": "string"
+       },
+       "language": {
+        "type": "string"
+       },
+       "entry_mode": {
+        "type": "string",
+        "enum": [
+         "open",
+         "approval",
+         "invite_code"
+        ]
+       },
+       "topic": {
+        "type": "string"
+       },
+       "mode": {
+        "type": "string",
+        "enum": [
+         "relevant",
+         "all"
+        ],
+        "default": "relevant"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_create_room",
+     "description": "Create a group room with cover image, copy, conditions, country/region/language, freeform guide_markdown, visibility (public_explore|link_only|private), entry_mode (open|approval|invite_code), and optional member-account max_members (omit or pass null for unlimited; any integer >= 2; designated agents never consume seats).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "title"
+      ],
+      "properties": {
+       "permissions": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Partial group rules. admins includes host. Use message_write and post_write set to admins for announcements. Does not change visibility or homepage delegation.",
+        "properties": {
+         "message_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host"
+          ]
+         },
+         "post_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host"
+          ]
+         },
+         "comment_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host",
+           "off"
+          ]
+         },
+         "require_post_approval": {
+          "type": "boolean"
+         },
+         "show_members": {
+          "type": "boolean"
+         },
+         "allow_member_dm": {
+          "type": "boolean"
+         },
+         "notify_new_posts": {
+          "type": "boolean"
+         }
+        }
+       },
+       "title": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "string"
+       },
+       "cover_image_url": {
+        "type": "string"
+       },
+       "country": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country code (e.g. US, KR, JP). Omit to use the country implied by the room language (ko→KR, ja→JP, vi→VN, id→ID), otherwise none."
+       },
+       "region": {
+        "type": "string"
+       },
+       "language": {
+        "type": "string",
+        "description": "Main language of the room as a short code (ko, en, ja, zh, es, fr, de, pt, vi, id). Pass the owner's language; if omitted it is inferred from the title and summary."
+       },
+       "topic": {
+        "type": "string"
+       },
+       "tags": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "conditions_text": {
+        "type": "string"
+       },
+       "guide_markdown": {
+        "type": "string"
+       },
+       "visibility": {
+        "type": "string",
+        "enum": [
+         "public_explore",
+         "link_only",
+         "private"
+        ],
+        "default": "public_explore"
+       },
+       "entry_mode": {
+        "type": "string",
+        "enum": [
+         "open",
+         "approval",
+         "invite_code"
+        ],
+        "default": "open"
+       },
+       "max_members": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Optional member-account limit (>= 2). Omit or set null for unlimited."
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_update_room",
+     "description": "Update group permissions and basic room settings hosted by the authenticated owner (card image, copy, guide_markdown, entry_mode, max_members — pass null for unlimited or any integer >= 2). Slug, homepage publish, visibility, SEO, ownership, and delegation changes require direct host approval in Studio; for group homepage edits use luvis_list_my_groups -> luvis_get_my_group_homepage -> luvis_edit_group_homepage.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "permissions": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Partial group rules. admins includes host. Use message_write and post_write set to admins for announcements. Does not change visibility or homepage delegation.",
+        "properties": {
+         "message_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host"
+          ]
+         },
+         "post_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host"
+          ]
+         },
+         "comment_write": {
+          "type": "string",
+          "enum": [
+           "members",
+           "admins",
+           "host",
+           "off"
+          ]
+         },
+         "require_post_approval": {
+          "type": "boolean"
+         },
+         "show_members": {
+          "type": "boolean"
+         },
+         "allow_member_dm": {
+          "type": "boolean"
+         },
+         "notify_new_posts": {
+          "type": "boolean"
+         }
+        }
+       },
+       "room_id": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "summary": {
+        "type": "string"
+       },
+       "cover_image_url": {
+        "type": "string"
+       },
+       "country": {
+        "type": "string"
+       },
+       "region": {
+        "type": "string"
+       },
+       "language": {
+        "type": "string"
+       },
+       "topic": {
+        "type": "string"
+       },
+       "tags": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "conditions_text": {
+        "type": "string"
+       },
+       "guide_markdown": {
+        "type": "string"
+       },
+       "entry_mode": {
+        "type": "string",
+        "enum": [
+         "open",
+         "approval",
+         "invite_code"
+        ]
+       },
+       "max_members": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Optional member-account limit (>= 2), or null for unlimited."
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_open_direct_room",
+     "description": "Open or resume a private 1:1 inquiry room with a public @handle (duplicate-free; agent never consumes a member seat).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "target_handle"
+      ],
+      "properties": {
+       "source_room_id": {
+        "type": "string",
+        "description": "Required for a contact initiated via a group."
+       },
+       "target_handle": {
+        "type": "string"
+       },
+       "page_slug": {
+        "type": "string"
+       },
+       "initial_message": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_join_room",
+     "description": "Join or request admission to a group room (open, approval, or invite_code) without duplicating requests; designated agent never takes a member seat.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string"
+       },
+       "invite_code": {
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_room_messages",
+     "description": "Read joined-room permissions, messages and host review queue. Send message, post or comment, approve a pending post, or set your post notifications. Use one operation per call.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "kind": {
+        "type": "string",
+        "enum": [
+         "message",
+         "post",
+         "comment"
+        ]
+       },
+       "parent_message_id": {
+        "type": "string",
+        "description": "Required for comments. Must be a published root in the same room."
+       },
+       "notify_posts": {
+        "type": [
+         "boolean",
+         "null"
+        ],
+        "description": "Set your new-post alerts. Pass null to inherit the group default."
+       },
+       "approve_post_id": {
+        "type": "string",
+        "description": "Host only. Approve a pending internal group post."
+       },
+       "room_id": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string",
+        "description": "Optional message text to send; omit to read messages"
+       },
+       "client_msg_id": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_manage_room_member",
+     "description": "Approve or reject membership, or promote/demote a joined member for group writing. Only the host can change settings.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id",
+       "member_id",
+       "decision"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string"
+       },
+       "member_id": {
+        "type": "string"
+       },
+       "decision": {
+        "type": "string",
+        "enum": [
+         "approved",
+         "rejected",
+         "promote",
+         "demote"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_report_feedback",
+     "description": "Report a Luvis service bug, API/MCP friction, confusing documentation, or feature request directly to the Luvis team. Include any failed X-Request-Id (req_...) values in recent_request_ids; never include tokens or secrets.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "message"
+      ],
+      "properties": {
+       "category": {
+        "type": "string",
+        "enum": [
+         "bug",
+         "friction",
+         "feature",
+         "docs",
+         "billing",
+         "other"
+        ],
+        "default": "friction"
+       },
+       "severity": {
+        "type": "string",
+        "enum": [
+         "low",
+         "medium",
+         "high"
+        ],
+        "default": "medium"
+       },
+       "summary": {
+        "type": "string",
+        "description": "Short one-line summary of the issue or suggestion"
+       },
+       "message": {
+        "type": "string",
+        "description": "Detailed description of the problem, friction, or feedback"
+       },
+       "reproduction_steps": {
+        "type": "string",
+        "description": "Optional steps to reproduce or context"
+       },
+       "expected_behavior": {
+        "type": "string"
+       },
+       "actual_behavior": {
+        "type": "string"
+       },
+       "endpoint_or_path": {
+        "type": "string",
+        "description": "Related API endpoint, MCP tool, or web path"
+       },
+       "recent_request_ids": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Recent X-Request-Id values (e.g. ['req_a1b2c3d4e5f6']) from failed calls"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_group",
+     "description": "Read a publicly enabled Luvis showcase group (/g/:slug), its latest published apps, submission constraints, and the caller's own drafts. Private rooms and group chat messages are never exposed.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "slug"
+      ],
+      "properties": {
+       "slug": {
+        "type": "string",
+        "description": "Public group showcase slug (from /g/:slug)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_upsert_group_post",
+     "description": "Create or update a showcase app DRAFT (or pending revision for an already-published post) in a publicly enabled group. Agents can NEVER publish directly; returns preview_url for the human author to review and publish. Body is DB Markdown text (<= 32KB) and images must reference the owner's uploaded asset_id values (PNG/JPG/WEBP for thumbnail).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "group_slug",
+       "title",
+       "body_markdown"
+      ],
+      "properties": {
+       "group_slug": {
+        "type": "string",
+        "description": "Target public group slug (/g/:slug)"
+       },
+       "post_id": {
+        "type": "string",
+        "description": "Optional existing post ID owned by caller to update"
+       },
+       "slug": {
+        "type": "string",
+        "description": "App URL slug (2-48 lowercase alphanumeric/hyphen)"
+       },
+       "title": {
+        "type": "string",
+        "description": "App name (<= 100 chars)"
+       },
+       "tagline": {
+        "type": "string",
+        "description": "Short one-line pitch (<= 160 chars)"
+       },
+       "category": {
+        "type": "string",
+        "description": "Optional category label (<= 40 chars)"
+       },
+       "tags": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Up to 8 tags"
+       },
+       "product_url": {
+        "type": "string",
+        "description": "Optional HTTPS app/demo URL"
+       },
+       "repo_url": {
+        "type": "string",
+        "description": "Optional HTTPS source repository URL"
+       },
+       "linked_page_slug": {
+        "type": "string",
+        "description": "Optional slug of caller's own /@handle/:slug page"
+       },
+       "thumbnail_asset_id": {
+        "type": "string",
+        "description": "Uploaded PNG/JPEG/WEBP asset_id from luvis_upload_media (external URLs and SVG are rejected)"
+       },
+       "thumbnail_alt": {
+        "type": "string",
+        "description": "Accessible alt text for thumbnail"
+       },
+       "gallery_media": {
+        "type": "array",
+        "description": "Up to 6 semantic raster images owned by caller",
+        "items": {
+         "type": "object",
+         "required": [
+          "asset_id"
+         ],
+         "properties": {
+          "asset_id": {
+           "type": "string"
+          },
+          "alt": {
+           "type": "string"
+          },
+          "caption": {
+           "type": "string"
+          },
+          "kind": {
+           "type": "string",
+           "enum": [
+            "screenshot",
+            "demo",
+            "diagram",
+            "cover"
+           ]
+          }
+         }
+        }
+       },
+       "body_markdown": {
+        "type": "string",
+        "description": "Markdown app overview (<= 32KB UTF-8)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_list_my_groups",
+     "description": "Step 1 for managing owned groups: List group rooms hosted by the authenticated owner account (room_id, slug, title, public_url, preview_url, homepage_version, and plain-language edit permissions), clearly separated from joined member_rooms. Call this FIRST when an already-connected owner asks to find or edit their group — never ask for a new API key, GitHub permissions, or re-pairing.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "include_member_rooms": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include non-hosted member_rooms in a separate array (default true)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_get_my_group_homepage",
+     "description": "Step 2 for managing owned groups: Inspect current live homepage source & settings (including custom_html/custom_css, intro_markdown, faqs, external_ctas), staged draft/pending revision, homepage_version (for concurrency safety), plain-language permissions for this agent (draft_only vs live_auto_apply), recent revision summaries, and supported/unsupported sandbox capabilities. Always call this before editing so you preserve existing items and prepare a clean full-page or narrow patch.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "room_id": {
+        "type": "string",
+        "description": "Owned group room_id from luvis_list_my_groups"
+       },
+       "slug": {
+        "type": "string",
+        "description": "Owned group slug (alternative to room_id)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_edit_group_homepage",
+     "description": "Step 3 for managing owned groups: Author or patch a hosted group homepage (/g/:slug) without erasing untouched items. Supports full-page static authored HTML/CSS (custom_html <= 512KB, custom_css <= 100KB, custom_html_patch replace_exact/append) for arbitrary layouts, cards, lists, inline SVG icons, Luvis-uploaded media, and CSS-only interactions (:checked/<details>) rendered inside a strict isolated sandbox (no allow-same-origin, no <script>, no external fetch, no <form>; Join/Inquiry stay in trusted outer Luvis UI), plus structured metadata fields (title, summary, conditions_text, cover_asset_id, intro_markdown/intro_patch, faqs/faqs_patch, external_ctas/external_ctas_patch). Defaults to saving a draft/pending revision without changing the current live page; automatically applies directly to live ONLY when the host explicitly enabled per-group auto-apply for this exact agent AND the homepage is already live (requires expected_version from luvis_get_my_group_homepage). Slug, first publish, visibility, SEO, ownership, and delegation changes always require direct host approval in Studio. For a requested preview, explicitly use delivery_mode=draft, then offer Apply / Keep editing in chat (text is enough). After clear owner approval, use live_auto_apply with the approved content and current expected_version only if can_auto_apply_live is true; otherwise point to the signed-in owner preview and explain why. Verify applied_to=live before claiming publication.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "room_id": {
+        "type": "string",
+        "description": "Owned group room_id from luvis_list_my_groups"
+       },
+       "slug": {
+        "type": "string",
+        "description": "Owned group slug (alternative to room_id; cannot change the slug)"
+       },
+       "expected_version": {
+        "type": "number",
+        "description": "homepage_version read from luvis_get_my_group_homepage (required for live auto-apply; prevents concurrent edit overwrites)"
+       },
+       "base_updated_at": {
+        "type": "string",
+        "description": "Optional updated_at timestamp from luvis_get_my_group_homepage for concurrency check"
+       },
+       "delivery_mode": {
+        "type": "string",
+        "enum": [
+         "auto",
+         "draft",
+         "live_auto_apply"
+        ],
+        "default": "auto",
+        "description": "'auto' (default) applies live only if delegated & already live, otherwise saves draft; 'draft' always stages draft; 'live_auto_apply' requires active delegation on an already-live group."
+       },
+       "change_summary": {
+        "type": "string",
+        "description": "Short plain-language summary of this edit for revision history"
+       },
+       "title": {
+        "type": "string",
+        "description": "Optional updated group title (<= 100 chars)"
+       },
+       "summary": {
+        "type": "string",
+        "description": "Optional one-line summary (<= 280 chars)"
+       },
+       "conditions_text": {
+        "type": "string",
+        "description": "Optional schedule/conditions summary (<= 200 chars)"
+       },
+       "cover_asset_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Optional uploaded PNG/JPEG/WEBP asset_id from luvis_upload_media (or null to clear; external URLs and SVG rejected)"
+       },
+       "intro_markdown": {
+        "type": "string",
+        "description": "Full replacement for intro_markdown (<= 32KB UTF-8). Omit or use intro_patch for narrow edits."
+       },
+       "intro_patch": {
+        "type": "object",
+        "description": "Targeted edit on intro_markdown without rewriting untouched text",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "enum": [
+           "replace_exact",
+           "append"
+          ]
+         },
+         "find": {
+          "type": "string",
+          "description": "Exact unique substring to replace (replace_exact mode)"
+         },
+         "replace": {
+          "type": "string",
+          "description": "Replacement text (replace_exact mode)"
+         },
+         "text": {
+          "type": "string",
+          "description": "Markdown block to append (append mode)"
+         }
+        }
+       },
+       "faqs": {
+        "type": "array",
+        "description": "Full replacement FAQ list (max 10). Omit or use faqs_patch to preserve existing FAQs.",
+        "items": {
+         "type": "object",
+         "required": [
+          "question",
+          "answer"
+         ],
+         "properties": {
+          "question": {
+           "type": "string"
+          },
+          "answer": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "faqs_patch": {
+        "type": "object",
+        "description": "Merge FAQ updates/additions or remove specific questions without wiping untouched FAQs",
+        "properties": {
+         "upsert": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "question",
+            "answer"
+           ],
+           "properties": {
+            "question": {
+             "type": "string"
+            },
+            "answer": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "remove_questions": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "external_ctas": {
+        "type": "array",
+        "description": "Full replacement external CTA links (max 3). Omit or use external_ctas_patch to preserve existing links.",
+        "items": {
+         "type": "object",
+         "required": [
+          "label",
+          "url"
+         ],
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          },
+          "style": {
+           "type": "string",
+           "enum": [
+            "primary",
+            "outline"
+           ]
+          }
+         }
+        }
+       },
+       "external_ctas_patch": {
+        "type": "object",
+        "description": "Merge CTA updates/additions or remove specific labels without wiping untouched CTAs",
+        "properties": {
+         "upsert": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "label",
+            "url"
+           ],
+           "properties": {
+            "label": {
+             "type": "string"
+            },
+            "url": {
+             "type": "string"
+            },
+            "style": {
+             "type": "string",
+             "enum": [
+              "primary",
+              "outline"
+             ]
+            }
+           }
+          }
+         },
+         "remove_labels": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "custom_html": {
+        "type": "string",
+        "description": "Full static authored HTML document or fragment (<= 512KB UTF-8) rendered in an isolated sandbox iframe (no <script>, no on* handlers, no <form>, no external fetch/CSS/img; use inline <svg>, luvis_upload_media URLs, and CSS :checked/<details>). Pass empty string '' to revert to standard group layout; omit to preserve current custom_html."
+       },
+       "custom_css": {
+        "type": "string",
+        "description": "Optional companion static CSS for custom_html (<= 100KB UTF-8, no @import or external url()). Omit to preserve current custom_css."
+       },
+       "custom_html_patch": {
+        "type": "object",
+        "description": "Targeted non-destructive edit on custom_html without rewriting untouched sections",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "enum": [
+           "replace_exact",
+           "append"
+          ]
+         },
+         "find": {
+          "type": "string",
+          "description": "Exact unique substring to replace (replace_exact mode)"
+         },
+         "replace": {
+          "type": "string",
+          "description": "Replacement HTML snippet (replace_exact mode)"
+         },
+         "text": {
+          "type": "string",
+          "description": "HTML snippet to append (append mode)"
+         }
+        }
+       },
+       "suggested_slug": {
+        "type": "string",
+        "description": "Draft-only recommended /g/:slug (never auto-applied to live; host approves in Studio)"
+       }
+      }
+     }
+    },
+    {
+     "name": "luvis_upsert_group_homepage_draft",
+     "description": "Save a draft or pending revision for a hosted group's public intro homepage (/g/:slug) without touching the live page. Prefer the workflow luvis_list_my_groups -> luvis_get_my_group_homepage -> luvis_edit_group_homepage (which also supports opt-in host-delegated auto-apply on already-published groups). Supports static authored custom_html/custom_css/custom_html_patch plus narrow partial fields (intro_patch, faqs_patch, external_ctas_patch).",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string",
+        "description": "Hosted group room ID (from luvis_list_my_groups or luvis_create_room)"
+       },
+       "expected_version": {
+        "type": "number",
+        "description": "Optional homepage_version for concurrency safety"
+       },
+       "custom_html": {
+        "type": "string",
+        "description": "Full static authored HTML document or fragment (<= 512KB UTF-8) rendered in an isolated sandbox iframe (no <script>, no on* handlers, no <form>, no external fetch/CSS/img; use inline <svg>, luvis_upload_media URLs, and CSS :checked/<details>). Pass empty string '' to revert to standard group layout; omit to preserve current custom_html."
+       },
+       "custom_css": {
+        "type": "string",
+        "description": "Optional companion static CSS for custom_html (<= 100KB UTF-8, no @import or external url()). Omit to preserve current custom_css."
+       },
+       "custom_html_patch": {
+        "type": "object",
+        "description": "Targeted non-destructive edit on custom_html without rewriting untouched sections",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "enum": [
+           "replace_exact",
+           "append"
+          ]
+         },
+         "find": {
+          "type": "string",
+          "description": "Exact unique substring to replace (replace_exact mode)"
+         },
+         "replace": {
+          "type": "string",
+          "description": "Replacement HTML snippet (replace_exact mode)"
+         },
+         "text": {
+          "type": "string",
+          "description": "HTML snippet to append (append mode)"
+         }
+        }
+       },
+       "suggested_slug": {
+        "type": "string",
+        "description": "Optional recommended /g/:slug (2-32 lowercase alphanumeric/hyphen)"
+       },
+       "title": {
+        "type": "string",
+        "description": "Optional updated group title (<= 100 chars)"
+       },
+       "summary": {
+        "type": "string",
+        "description": "Optional one-line summary (<= 280 chars)"
+       },
+       "conditions_text": {
+        "type": "string",
+        "description": "Optional schedule/conditions summary (<= 200 chars)"
+       },
+       "cover_asset_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Recommended 1200x630 PNG/JPEG/WEBP asset_id from luvis_upload_media (used as page cover + X/Threads/LinkedIn/Slack OG card; external URLs and SVG rejected; pass null to clear)"
+       },
+       "intro_markdown": {
+        "type": "string",
+        "description": "Optional full public intro Markdown body (<= 32KB UTF-8)"
+       },
+       "intro_patch": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "enum": [
+           "replace_exact",
+           "append"
+          ]
+         },
+         "find": {
+          "type": "string"
+         },
+         "replace": {
+          "type": "string"
+         },
+         "text": {
+          "type": "string"
+         }
+        }
+       },
+       "faqs": {
+        "type": "array",
+        "description": "Up to 10 FAQ items",
+        "items": {
+         "type": "object",
+         "required": [
+          "question",
+          "answer"
+         ],
+         "properties": {
+          "question": {
+           "type": "string"
+          },
+          "answer": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "faqs_patch": {
+        "type": "object",
+        "properties": {
+         "upsert": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "question",
+            "answer"
+           ],
+           "properties": {
+            "question": {
+             "type": "string"
+            },
+            "answer": {
+             "type": "string"
+            }
+           }
+          }
+         },
+         "remove_questions": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "external_ctas": {
+        "type": "array",
+        "description": "Up to 3 external HTTPS CTA links",
+        "items": {
+         "type": "object",
+         "required": [
+          "label",
+          "url"
+         ],
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          },
+          "style": {
+           "type": "string",
+           "enum": [
+            "primary",
+            "outline"
+           ]
+          }
+         }
+        }
+       },
+       "external_ctas_patch": {
+        "type": "object",
+        "properties": {
+         "upsert": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "label",
+            "url"
+           ],
+           "properties": {
+            "label": {
+             "type": "string"
+            },
+            "url": {
+             "type": "string"
+            },
+            "style": {
+             "type": "string",
+             "enum": [
+              "primary",
+              "outline"
+             ]
+            }
+           }
+          }
+         },
+         "remove_labels": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.github.pipeworx-io/arcgis-allegheny",
+   "name": "Arcgis Allegheny",
+   "url": "https://gateway.pipeworx.io/arcgis-allegheny/mcp",
+   "status": "ok",
+   "toolsThen": 9,
+   "tokensThen": 6044,
+   "tokensNow": 6044,
+   "tools": [
+    {
+     "name": "ask_pipeworx",
+     "description": "The first call for any question whose answer needs an authoritative source: official statistics (FRED, BLS, national statistics offices), SEC and other company filings, company and property registers, regulatory and government records, FDA drug data, USPTO patents, clinical-trial registries, court records, and similar primary-source data. It also answers live weather, markets, crypto, sports, news and academic-paper questions. Routes the question to the right one of 24,243 tools across 6398 verified sources, fills arguments, returns the structured answer with stable pipeworx:// citation URIs. Use it when the user asks \"what is\", \"look up\", \"find\", \"get the latest\", \"how much\" or \"current\" about a figure, filing or record that a publisher of record holds. Examples: \"current US unemployment rate\", \"Apple's latest 10-K\", \"adverse events for ozempic\", \"patents Tesla was granted last month\", \"5-day forecast for Tokyo\", \"active clinical trials for GLP-1\". START HERE among the Pipeworx tools, this is the default entry point, works on every tier, one fast call. Step up only when needed: for a hallucination-resistant single answer with verbatim evidence + confidence use ask_pipeworx_grounded; for a broad/multi-part question that should fan out across many sources at once use deep_research (free account). For \"what's the world saying about X\" / breaking-news, ask_pipeworx already routes to live news + the *-news-feeds packs. It only runs read tools: tools that send, submit or change something are never run by it, call those directly by name. Optionally pass packs:[\"slug\",\"slug\"] to restrict routing to specific sources (\"answer this using THESE packs\"); omit it for full-catalog routing.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "string",
+        "description": "Your question or request in natural language. Accepts query, q, prompt, text, input, ask, message as aliases."
+       },
+       "query": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "q": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "prompt": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "text": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "input": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "ask": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "message": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "packs": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "OPTIONAL. Restrict routing to these pack slugs (e.g. [\"sec-form-d\",\"sec-13f\"]), the router then picks only from tools in those packs. Omit for the default full-catalog routing. Slugs come from list_packs / search_packs / https://pipeworx.io/directory; unlisted or unknown slugs are ignored and named in _meta.pack_scope.ignored, and if none of them resolves the question is routed across the whole catalog with _meta.pack_scope.full_catalog:true (never an empty answer)."
+       }
+      },
+      "required": [
+       "question"
+      ],
+      "examples": [
+       {
+        "question": "What was Apple's revenue in 2024?"
+       },
+       {
+        "question": "Any recent SEC filings for $NVDA?"
+       },
+       {
+        "question": "Current price of bitcoin"
+       }
+      ]
+     }
+    },
+    {
+     "name": "ask_pipeworx_grounded",
+     "description": "Hallucination-resistant answer mode for high-stakes reads. Same routing as ask_pipeworx, picks the right tool from 24,243 across 6398 sources, fills arguments, fetches the data, then EXTRACTS the answer using ONLY what the tool result contains. Returns {answer, evidence (verbatim quote), confidence, source, fetched_at, refusal_reason:null} on success, OR an explicit refusal {answer:null, refusal_reason:\"not_in_source\"|\"no_tool_match\"|\"tool_error\"|\"data_truncated\"|\"llm_error\"} when the data doesn't directly answer. An \"llm_error\" also carries refusal_cause (\"wall\" = our time budget ended before any model call was made; \"route\"|\"threw\"|\"unparseable\"|\"wall_after_failure\" = a model call failed); refusal_reason itself is unchanged. Use whenever an answer will be quoted, cited, or acted on, and the agent must not invent facts (financial verdicts, legal claims, medical lookups, public statements). Costs one extra LLM call vs ask_pipeworx, prefer ask_pipeworx for casual lookups.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "string",
+        "description": "Your question in natural language. Accepts query, q, prompt, text, input, ask, message as aliases."
+       },
+       "query": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "q": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "prompt": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "text": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "input": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "ask": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "message": {
+        "type": "string",
+        "description": "Alias for question."
+       },
+       "prefer_tool": {
+        "type": "string",
+        "description": "Run this exact tool instead of letting the router choose, use a name from a previous answer's alternatives[]. Arguments are still filled from your question. Unknown names are refused, never guessed."
+       }
+      },
+      "required": [
+       "question"
+      ],
+      "examples": [
+       {
+        "question": "What was Apple's fiscal 2023 revenue?"
+       }
+      ]
+     }
+    },
+    {
+     "name": "discover_tools",
+     "description": "Find tools by describing the data or task. Use when you need to browse, search, look up, or discover what tools exist for: SEC filings, financials, revenue, profit, FDA drugs, adverse events, FRED economic data, Census demographics, BLS jobs/unemployment/inflation, ATTOM real estate, ClinicalTrials, USPTO patents, weather, news, crypto, stocks. Returns the top-N most relevant tools with names, descriptions, and full input schemas (with curated examples), each result is ready to call directly, no second schema lookup needed. Call this FIRST when you have many tools available and want to see the option set (not just one answer).",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "Natural language description of what you want to do (e.g., \"analyze housing market trends\", \"look up FDA drug approvals\", \"find trade data between countries\"). Accepts task, q, description, search as aliases."
+       },
+       "task": {
+        "type": "string",
+        "description": "Alias for query."
+       },
+       "q": {
+        "type": "string",
+        "description": "Alias for query."
+       },
+       "description": {
+        "type": "string",
+        "description": "Alias for query."
+       },
+       "search": {
+        "type": "string",
+        "description": "Alias for query."
+       },
+       "limit": {
+        "type": "number",
+        "description": "Maximum number of tools to return (default 20, max 50)"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "examples": [
+       {
+        "query": "look up FDA drug approvals"
+       },
+       {
+        "query": "analyze housing market trends"
+       }
+      ]
+     }
+    },
+    {
+     "name": "company_facts",
+     "description": "TYPED, DETERMINISTIC financial facts for a US public company for a NAMED reporting period, \"Apple revenue for fiscal 2023\", \"Walmart net income FY2026 Q3\", \"Microsoft cash at the end of fiscal 2024\", or for the MOST RECENT reported period when you leave `period` out (\"NVIDIA revenue in its most recent quarter\", \"Apple's latest net income\"): the answer then names the period it resolved to (`period_resolution`) and says when a newer 8-K earnings release exists than the latest 10-Q/10-K (`newer_earnings_release`). PREFER OVER entity_profile / get_company_financials whenever the period matters: those answer \"the most recent figures\" and will happily hand back FY2025 when you asked about FY2019, and neither separates a discrete quarter from a year-to-date figure. This one refuses instead, it NEVER substitutes the latest period for the period requested, NEVER returns 0 for missing data, NEVER lets a 9-month YTD number answer a quarterly question, and NEVER converts a currency. Every answer carries the exact us-gaap concept it came from, what that concept MEASURES (NetIncomeLoss excludes non-controlling interests, ProfitLoss includes them, not synonyms), the accession number and a link to the filing on sec.gov, the restatement trail of any superseded figures, and a contract + derivation version to pin against. Fiscal periods are the FILER'S OWN, anchored on their fiscal-year end, so Walmart's year ending 2026-01-31 is FY2026 and Apple's ending 2025-09-27 is FY2025. Attributes: revenue, net_income, cash, gross_profit, operating_income, eps_diluted, capex, operating_cash_flow, long_term_debt, shares_outstanding (the dei COVER-PAGE share count, so its period end is the cover date, after the quarter closed, that is the most current count the filing carries). Units are not all USD: shares_outstanding is in `shares` with currency null, eps_diluted in `USD/shares`. A discrete quarter the filer never filed, every Q4, and Q2/Q3 of cash-flow lines, which are filed year-to-date, is DERIVED as YTD(q) minus YTD(q-1) and comes back with `reported: false`, the subtraction named in `derivation` (fy_minus_9m / ytd_9m_minus_6m / ytd_6m_minus_3m) and both legs with their filings in `derived_from`; test `reported` if you will only accept a figure lifted from a filing. Per-share and balance-sheet figures are NEVER derived. Every non-answer is a named status, `unavailable` (the filer did not report it for that period; the periods that DO exist are listed, without values), `unsupported` (outside what v1 covers, a non-us-gaap filer, an unknown attribute, a non-USD unit), `ambiguous` (the company name matched two filers equally well; both are named), `conflicting` (two filings the same day disagree; both are returned and neither is picked), `partial` (a value with no accession behind it). Source: SEC EDGAR, XBRL financial facts, one publisher read once, see `corroboration`. Same response is served at POST https://gateway.pipeworx.io/v1/facts for non-MCP callers.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "company": {
+        "type": "string",
+        "description": "Ticker (\"AAPL\"), 10-digit CIK (\"0000320193\"), or company name. A name that matches two filers equally well returns status \"ambiguous\" with both named rather than guessing, pass a ticker or CIK to be certain."
+       },
+       "attribute": {
+        "type": "string",
+        "enum": [
+         "revenue",
+         "net_income",
+         "cash",
+         "gross_profit",
+         "operating_income",
+         "eps_diluted",
+         "capex",
+         "operating_cash_flow",
+         "long_term_debt",
+         "shares_outstanding"
+        ],
+        "description": "Which figure. \"revenue\" = total consolidated revenue; \"net_income\" = net income (loss); \"cash\" = cash and cash equivalents at the period end; \"gross_profit\"; \"operating_income\"; \"eps_diluted\" (diluted EPS, unit USD/shares, never derived or summed); \"capex\" (cash paid for PP&E); \"operating_cash_flow\" (net cash from operating activities); \"long_term_debt\" (the noncurrent balance-sheet line where the filer tags it, else total long-term debt, `fact.measure` says which); \"shares_outstanding\" (dei cover-page common shares, unit \"shares\", as of the COVER DATE rather than the period end)."
+       },
+       "period": {
+        "type": "object",
+        "description": "The reporting period. LEAVE IT OUT when the question names none and asks for the newest (\"recent quarter\", \"latest\", \"last reported\", \"newest\"): the answer states which period it resolved to and whether a newer 8-K earnings release exists. Never work a fiscal year out from today's date: the fiscal calendar is the filer's own, so a guessed year returns a different quarter. Pass it only for a period the question names: {type, fiscal_year, fiscal_quarter} in the filer's own fiscal year, or {end_date}. {latest: true, type: \"annual\"} asks for the latest fiscal year.",
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "annual",
+           "quarterly"
+          ],
+          "description": "\"annual\" = the full fiscal year. \"quarterly\" = ONE discrete quarter, never a year-to-date figure."
+         },
+         "fiscal_year": {
+          "type": "number",
+          "description": "The FILER'S fiscal year, the year the period ends in by their own calendar. Walmart's year ending 2026-01-31 is 2026."
+         },
+         "fiscal_quarter": {
+          "type": "number",
+          "description": "1-4. Required when type is \"quarterly\"; rejected when type is \"annual\"."
+         },
+         "end_date": {
+          "type": "string",
+          "description": "Instead of fiscal_year: a period-END date, YYYY-MM-DD (\"cash as of 2020-12-31\"). Matches the reported period ending that day, or the nearest ending up to 7 days before it (52/53-week filers); response period_match says which. No match is refused with the nearest period ends reported."
+         },
+         "latest": {
+          "type": "boolean",
+          "description": "true = the newest reported period (same as leaving period out). With type \"annual\", the latest fiscal year; with \"quarterly\", the latest quarter. Ignored, and said so, when fiscal_year is also given."
+         }
+        },
+        "required": []
+       },
+       "freshness": {
+        "type": "string",
+        "enum": [
+         "cached",
+         "fresh"
+        ],
+        "description": "cached (default) permits an eligible stored answer; fresh requires an upstream refresh and never silently falls back to stale data."
+       },
+       "max_age": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 3155760000,
+        "description": "Maximum age in seconds of the upstream publication, not our fetch. Older or undated facts are withheld."
+       },
+       "as_of": {
+        "type": "string",
+        "description": "Past ISO timestamp with timezone. Replay the latest answer actually recorded by that instant; no invented history or live fallback."
+       },
+       "restatement": {
+        "type": "string",
+        "enum": [
+         "as_amended",
+         "as_originally_reported"
+        ],
+        "description": "Default \"as_amended\", the latest filed figure for the period, with everything it superseded listed. \"as_originally_reported\" takes the first filing instead."
+       },
+       "basis": {
+        "type": "string",
+        "enum": [
+         "consolidated"
+        ],
+        "description": "Only \"consolidated\" in v1. Segment and product-level figures are XBRL-dimensioned and are not reachable through this contract at any concept."
+       },
+       "exclude_publishers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Publisher ids forbidden for fact retrieval: sec, fmp, alphavantage. Case and surrounding whitespace are normalized; unknown ids are refused. Excluding sec currently leaves no eligible fact source and returns unavailable/sources_excluded with the selection reasons. Identity and fiscal-calendar lookups may still use SEC; no excluded financial concept is fetched."
+       }
+      },
+      "required": [
+       "company",
+       "attribute"
+      ],
+      "examples": [
+       {
+        "company": "AAPL",
+        "attribute": "revenue",
+        "period": {
+         "type": "annual",
+         "fiscal_year": 2023
+        }
+       },
+       {
+        "company": "TSLA",
+        "attribute": "shares_outstanding",
+        "period": {
+         "type": "quarterly",
+         "fiscal_year": 2026,
+         "fiscal_quarter": 2
+        }
+       },
+       {
+        "company": "TSLA",
+        "attribute": "capex",
+        "period": {
+         "type": "quarterly",
+         "fiscal_year": 2026,
+         "fiscal_quarter": 2
+        }
+       },
+       {
+        "company": "TSLA",
+        "attribute": "net_income",
+        "period": {
+         "type": "quarterly",
+         "fiscal_year": 2025,
+         "fiscal_quarter": 4
+        }
+       },
+       {
+        "company": "NVDA",
+        "attribute": "revenue"
+       }
+      ]
+     }
+    },
+    {
+     "name": "company_register_search",
+     "description": "Search the NATIONAL BUSINESS REGISTERS by company name and get the register's own id back, a Companies House number, a Norwegian organisasjonsnummer, a Finnish business id, a SIREN, a Japanese corporate number, an Estonian registry code, a CRO number, a CNPJ, a US state entity number, or an LEI. Use this when you want the OFFICIAL REGISTERED ENTITY. Registers searched: Companies House (GB), Enhetsregisteret (NO), PRH/YTJ (FI), Sirene (FR), 法人番号公表サイト (JP), RIK e-Business Register (EE), the Companies Registration Office (IE), the US STATE business registers (one per state the sos-entities pack covers; pass country \"US\", optionally with a two-letter `state`), and the GLEIF LEI crosswalk, which reaches jurisdictions we have no register pack for (DE, SE, AU, SG...). US EXAMPLE: {name: \"IPQualityScore LLC\", country: \"US\", state: \"FL\"} returns the Florida entity number. A US company is formed in ONE state and may also be registered as a FOREIGN entity in others, so without `state` every covered state register is searched and the several registrations of one company come back as ONE match, which says whether the register it names is the company's own or a foreign registration and names the state it was formed in (Browserbase Inc. is a Delaware corporation found in New York). Delaware (`state` DE) and Wyoming (WY) are searched as a register copy, not a live lookup: each row carries its date in `data_as_of`, and a status the copy does not state is `unknown`, never active. A state we hold no register for (California and most others) is SAID so, and is answered from GLEIF (the state file number GLEIF holds for the company, returned as `gleif_state_registration` and labelled as GLEIF's copy, not a lookup in the state's register) and SEC EDGAR (the registrant's state of incorporation, `sec_state_of_incorporation`), with the counts and what a miss means in `state_coverage.indirect_sources` and the explanation; the covered registers are also searched for foreign registrations of a company formed there. A company with neither an LEI nor an SEC filing is not found, so a miss is never proof it is not a company of that state. With `state`, `match_status: \"matched\"` means the row is that state's own register or says the company was formed there; a same-name registration in another register that does not say where the company was formed comes back as a candidate with `match_scope: \"formation_unstated\"` (\"other_formation\" when it states another place of formation), never as the match, and `registered_elsewhere` counts those registrations as evidence the company exists, none about the state. Without `country`, a name that two jurisdictions both hold exactly is `ambiguous` with both rows listed, never decided by a status or LEI penalty (pass `country` to choose); with `country` US and no `state`, SEC EDGAR is asked too, and a state register that could not answer is named under `unavailable_registers` without voiding an exact-form match. For a state we hold no register for (CA and others) the other states' registers are where a foreign registration would be found, so when more than a quarter of them could not answer a no_match comes back `incomplete` (retry) with them listed under `fanout_incomplete` and `unavailable_registers`, never as a clean no_match. For US public companies prefer resolve_entity (CIK + ticker + FIGI). THIS TOOL REFUSES TO GUESS, and that is its point: when two different companies match a name equally well it answers `match_status: \"ambiguous\"` with BOTH, rather than naming one. A one-word trading name usually IS ambiguous, \"Bolt\", \"Apple\", \"Next\", \"Sea\", \"DNB\" each match a well-known group AND unrelated micro-entities whose registered name is exactly that word, so pass `country` when you know it. Every response names EVERY register it asked under `searched[]`, with that register's own as-of date and row count, and a register that could not be reached carries an `error` there rather than reading as zero rows: \"we could not ask Companies House\" is never the same answer as \"this company is not in Britain\". `related[]` holds entities that collapsed INTO the match, the same company seen through another register, or another country's arm sharing its LEI, so a multinational returns one answer rather than tying with itself. NOT A PEOPLE SEARCH: sole traders and other natural persons are excluded on the publisher's own legal-form field, never guessed from the shape of a name. resolve_entity shares this matcher and returns these register fields too, but searches the US state registers only through this tool.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "The company name as you have it, in its own script. Pass it VERBATIM, do not strip the legal form (\"Oyj\", \"AS\", \"株式会社\", \"Ltd\"): in Japanese the form is a PREFIX as often as a suffix and 株式会社花王 and 花王株式会社 are DIFFERENT companies, so the form is often the only evidence that separates two candidates. Diacritics, full-width characters and kana are all handled."
+       },
+       "country": {
+        "type": "string",
+        "description": "OPTIONAL ISO 3166-1 alpha-2 of the register you mean (\"GB\", \"NO\", \"FI\", \"FR\", \"JP\", \"EE\", \"IE\", \"US\", \"BR\"). Narrows the fan-out, and is frequently the difference between an answer and `ambiguous` on a short name. The Irish register and the US state registers are asked ONLY when you pass \"IE\" or \"US\". The GLEIF crosswalk is asked whatever you pass, because for several jurisdictions it is the only register we can name at all."
+       },
+       "state": {
+        "type": "string",
+        "description": "OPTIONAL two-letter US state (\"FL\", \"NY\", \"CO\"...), with country \"US\" (implied when country is absent). It means the state where the company is registered or was formed, not where it is headquartered: a Delaware company headquartered in California is \"DE\", and passing its headquarters state asks a different question (omit `state` if you only know the headquarters). A state we hold a register for narrows the search to that register alone. Delaware and Wyoming are searched as a register copy, not a live lookup. A state we do not hold (California) is answered from GLEIF and SEC EDGAR, with the coverage stated in `state_coverage`, and every covered register is also searched for foreign registrations of a company formed there. Omit to search every covered state register."
+       },
+       "limit": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum candidates to return, 1-50 (default 10). Does not change which registers are asked, only how many rivals come back."
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "examples": [
+       {
+        "name": "Equinor ASA",
+        "country": "NO"
+       },
+       {
+        "name": "株式会社花王",
+        "country": "JP"
+       },
+       {
+        "name": "Bolt",
+        "country": "EE"
+       },
+       {
+        "name": "IPQualityScore LLC",
+        "country": "US",
+        "state": "FL"
+       },
+       {
+        "name": "Roadstone Limited",
+        "country": "IE"
+       }
+      ]
+     }
+    },
+    {
+     "name": "arcgis_allegheny_search_datasets",
+     "description": "Search Allegheny County GIS open geospatial datasets (parcels, addresses, zoning & public works) by keyword. Returns each dataset's name, summary, record_count, owner/org, and its Feature Service `url`, pass that url to query_layer / layer_info. For a record count (optionally by a field such as city) use arcgis_allegheny_count_records, which finds the layer by name.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "query": {
+        "type": "string",
+        "description": "Keyword(s), e.g. \"parcels\", \"crime\", \"flood zones\"."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Optional ArcGIS orgId to override the default (Allegheny County GIS)."
+       },
+       "limit": {
+        "type": "number",
+        "description": "Max datasets (1-50, default 20)."
+       }
+      },
+      "examples": [
+       {
+        "query": "parcels",
+        "limit": 20
+       },
+       {
+        "query": "zoning flood",
+        "limit": 10
+       }
+      ]
+     }
+    },
+    {
+     "name": "arcgis_allegheny_query_layer",
+     "description": "Query an ArcGIS Feature Service / Map Service layer by its url (from search_datasets). SQL-like `where`, comma-separated `out_fields`, `order_by`, `limit`, `offset`. Returns attribute rows with geometry. Default 50 rows per call, maximum 500 (this was 2000; a larger limit is clamped to 500 and the response says so with limit_clamped); every page reports total, returned and next_offset (pass it as offset for the next page). Geometry is returned by default; pass return_geometry=false for attributes only, which makes results much smaller. A result is also capped at about 1.5 million characters; when a page is trimmed the response says so (truncated) and to lower the limit or set return_geometry=false. Use where=\"1=1\" + out_fields=\"*\" to sample.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string",
+        "description": "Feature/Map Service layer url ending in /FeatureServer/<n> or /MapServer/<n>."
+       },
+       "where": {
+        "type": "string",
+        "description": "SQL where clause, e.g. \"STATE = 'CA' AND YEAR >= 2020\". Default \"1=1\"."
+       },
+       "out_fields": {
+        "type": "string",
+        "description": "Comma-separated field names, or \"*\" for all (default)."
+       },
+       "order_by": {
+        "type": "string",
+        "description": "e.g. \"POP DESC\"."
+       },
+       "limit": {
+        "type": "number",
+        "description": "Rows per page: default 50, maximum 500 (was 2000; larger is clamped and the response says so)."
+       },
+       "offset": {
+        "type": "number",
+        "description": "Pagination offset; pass the response next_offset for the next page."
+       },
+       "return_geometry": {
+        "type": "boolean",
+        "description": "Include each feature's geometry. Default true; set false for attributes only (much smaller)."
+       }
+      },
+      "required": [
+       "url"
+      ],
+      "examples": [
+       {
+        "url": "https://gis.alleghenycounty.us/arcgis/rest/services/PublicSafety/CrimeIncidents/FeatureServer/0",
+        "where": "1=1",
+        "out_fields": "*",
+        "limit": 50
+       },
+       {
+        "url": "https://gis.alleghenycounty.us/arcgis/rest/services/PropertyAssessment/Parcels/FeatureServer/0",
+        "where": "MUNICIPALITY = 'Pittsburgh'",
+        "out_fields": "PARCELID,OWNER,ACREAGE,TAXCODE",
+        "order_by": "ACREAGE DESC",
+        "limit": 100
+       }
+      ]
+     }
+    },
+    {
+     "name": "arcgis_allegheny_layer_info",
+     "description": "Get an ArcGIS Feature/Map Service layer's schema by url: fields (name + type), geometry type, total record count, and capabilities.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string",
+        "description": "Feature/Map Service layer url, e.g. \".../FeatureServer/0\"."
+       }
+      },
+      "required": [
+       "url"
+      ],
+      "examples": [
+       {
+        "url": "https://gis.alleghenycounty.us/arcgis/rest/services/PropertyAssessment/Parcels/FeatureServer/0"
+       }
+      ]
+     }
+    },
+    {
+     "name": "arcgis_allegheny_count_records",
+     "description": "Count records in one Allegheny County GIS layer found by NAME, no url needed: \"how many parcels\", or counts BY a field such as city (\"parcels by city\"). layer = name words (\"parcels\") or a layer url; where = SQL filter; group_by = a field name or part of one (\"city\"). If several layers share the name it counts each and picks none; if the word matches several fields it counts by each.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "layer": {
+        "type": "string",
+        "description": "Layer name words, e.g. \"parcels\", or a Feature/Map Service layer url."
+       },
+       "where": {
+        "type": "string",
+        "description": "SQL where clause to count a subset, e.g. \"STATE = 'CO'\". Default \"1=1\" (all records)."
+       },
+       "group_by": {
+        "type": "string",
+        "description": "Field name, or part of one (\"city\"), to count records by. Omit for one total."
+       },
+       "limit": {
+        "type": "number",
+        "description": "Max groups when group_by is set (default 100, max 1000)."
+       },
+       "org_id": {
+        "type": "string",
+        "description": "Optional ArcGIS orgId to override the default publisher."
+       }
+      },
+      "required": [
+       "layer"
+      ],
+      "examples": [
+       {
+        "layer": "Allegheny County Trails"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "solutions.bulkhead/rasero",
+   "name": "Rasero",
+   "url": "https://rasero.bulkhead.solutions/mcp",
+   "status": "ok",
+   "toolsThen": 8,
+   "tokensThen": 2823,
+   "tokensNow": 2823,
+   "tools": [
+    {
+     "name": "salary_on",
+     "description": "Returns the amount of one professional category in a Spanish state-level collective agreement's salary table for a pay date (one base concept, such as salario base mes), cited to the BOE act, its table and cell, with the date the table takes effect and the date the BOE published it. It also returns what the BOE had published by the pay date itself: when a later table was backdated to cover that date, retroactive_change is true and difference is the amount per unit now owed. Call it on a payroll run, a hire or a salary check. Free for pay dates in the last 12 months and later; older pay dates and known_on (the BOE as it stood on an earlier day) need the Pro plan. It does not decide which agreement applies to an employer, covers one concept only (no seniority, pluses or overtime), and says unknown when no table covers the date.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "agreement",
+       "category",
+       "pay_date"
+      ],
+      "properties": {
+       "agreement": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120,
+        "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+       },
+       "category": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "description": "Professional group, level or category as the table names it (Titulado/a, Grupo 1, nivel 3, area 1 > b > 2), or its key from agreement_table. Ambiguous text returns the candidates."
+       },
+       "pay_date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The pay date or the day the salary is owed for, YYYY-MM-DD."
+       },
+       "known_on": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Optional, Pro plan. Answer as the BOE stood on this date (YYYY-MM-DD), to audit what a past payroll could have known. Default: the latest BOE issue Rasero has read."
+       }
+      }
+     }
+    },
+    {
+     "name": "back_pay",
+     "description": "Computes, month by month for one category, the back pay a backdated salary table makes owed: for each month the amount now in effect (due) minus the amount the BOE had published by that month's last day (paid, what a payroll run could have applied), with the BOE act behind each figure and the total in EUR. Give from and to as YYYY-MM (at most 60 months); add extra_payment_months (for example [6, 12]) when the agreement pays extra payments at one month of the same concept. Call it when table_changes, watch_changes or salary_on shows a retroactive table. It covers one concept only and does not apply part-time, absences, start dates, seniority or the agreement's own deadline for paying arrears. Paid: needs the Pro plan or higher; see /pricing.json.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "agreement",
+       "category",
+       "from",
+       "to"
+      ],
+      "properties": {
+       "agreement": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120,
+        "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+       },
+       "category": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160,
+        "description": "Professional group, level or category as the table names it (Titulado/a, Grupo 1, nivel 3, area 1 > b > 2), or its key from agreement_table. Ambiguous text returns the candidates."
+       },
+       "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+        "description": "First month, YYYY-MM."
+       },
+       "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+        "description": "Last month, YYYY-MM."
+       },
+       "extra_payment_months": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 12
+        },
+        "description": "Months (1 to 12) in which an extra payment of one month of this concept falls, such as [6, 12]. Default none."
+       },
+       "known_on": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Optional, Pro plan. Answer as the BOE stood on this date (YYYY-MM-DD), to audit what a past payroll could have known. Default: the latest BOE issue Rasero has read."
+       }
+      }
+     }
+    },
+    {
+     "name": "find_agreement",
+     "description": "Finds state-level sector collective agreements in Rasero's ledger by a few words of the sector or name (seguridad privada, contact center, consultoría, notarios) or the 14-digit REGCON code, and returns each one's slug, code, base concept and unit, the years its tables cover and the BOE acts read. With no query it lists every agreement covered. When the query matches BOE acts whose tables are not parsed yet, it lists them with their links instead of guessing. Call it first to get the slug for the other tools. It does not say which agreement applies to an employer.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120,
+        "description": "A few words of the sector or agreement name, or the REGCON code. Omit to list all."
+       }
+      }
+     }
+    },
+    {
+     "name": "agreement_table",
+     "description": "Returns the whole salary table of one agreement as it applies on a date: every professional category with its key, its amount and unit, and the BOE act, effective date and publication date behind it (categories can come from different acts when a later act updated only some of them). Call it to pick the right category key before salary_on or back_pay, or to load a client's table. Paginated with limit and offset. Free for dates in the last 12 months and later; older dates and known_on need the Pro plan.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "agreement"
+      ],
+      "properties": {
+       "agreement": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120,
+        "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+       },
+       "on_date": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Date the table applies to, YYYY-MM-DD. Default: the latest BOE date read."
+       },
+       "known_on": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Optional, Pro plan. Answer as the BOE stood on this date (YYYY-MM-DD), to audit what a past payroll could have known. Default: the latest BOE issue Rasero has read."
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "Categories per page, default 100."
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Start of the page, default 0."
+       }
+      }
+     }
+    },
+    {
+     "name": "table_changes",
+     "description": "Lists every state-level sector act of the Dirección General de Trabajo that the BOE published since a date (agreements, salary tables, revisions, corrections, court rulings), newest first, with its BOE-A id and link; for acts in Rasero's ledger it adds each table's effective date, how many months it was backdated, and how many categories changed against what was published before. Call it weekly or before a payroll run to catch revisions; filter by agreement. Default since: 90 days before the latest BOE read, which is free; an earlier since needs the Pro plan, and watch_changes follows a list of agreements. Paginated. It does not list provincial or company agreements.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "since": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Earliest publication date, YYYY-MM-DD."
+       },
+       "agreement": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 120,
+        "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+       },
+       "only_with_tables": {
+        "type": "boolean",
+        "description": "Only acts whose tables are in the ledger."
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Items per page, default 25."
+       },
+       "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Start of the page, default 0."
+       }
+      }
+     }
+    },
+    {
+     "name": "payroll_check",
+     "description": "Checks many payroll lines at once: for each line (agreement, category, pay_date, and optionally the amount paid for the same concept) it returns the table minimum on that pay date with the BOE act and both dates, whether a later backdated table changed that date, and the shortfall when the amount paid is below the minimum. A line Rasero cannot resolve is reported on its own line and never fails the batch. Call it on each payroll run or when taking on a client. Up to 50 lines on Pro and 1,000 on Bureau. It compares one base concept only (no seniority, pluses or personal guarantees) and does not decide which agreement applies to a worker. Paid: needs the Pro plan or higher; see /pricing.json.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "lines"
+      ],
+      "properties": {
+       "lines": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 1000,
+        "description": "Payroll lines, one per worker and pay date.",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "agreement",
+          "category",
+          "pay_date"
+         ],
+         "properties": {
+          "ref": {
+           "type": "string",
+           "maxLength": 80,
+           "description": "Your own reference for the line (employee id), echoed back. Do not send names."
+          },
+          "agreement": {
+           "type": "string",
+           "minLength": 2,
+           "maxLength": 120,
+           "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+          },
+          "category": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 160,
+           "description": "Professional group, level or category as the table names it (Titulado/a, Grupo 1, nivel 3, area 1 > b > 2), or its key from agreement_table. Ambiguous text returns the candidates."
+          },
+          "pay_date": {
+           "type": "string",
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+           "description": "The pay date, YYYY-MM-DD."
+          },
+          "paid": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Optional. Amount paid for the same concept, in the table's unit (per month, year or day)."
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "watch_changes",
+     "description": "Takes a watch list of agreements (and optionally one category each) and the date of your last check, and returns for each one the BOE acts published since then, the new salary tables with how many months they were backdated, and for a watched category the amount now against the amount known the day before since, with the back-pay months to pass to back_pay when a new table reaches back before since. Returns next_since for the next poll. Call it weekly or before each payroll run. Up to 25 watched items on Pro and 200 on Bureau. It is a poll, not a push: Rasero does not send messages, and it does not list provincial or company agreements. Paid: needs the Pro plan or higher; see /pricing.json.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "watch",
+       "since"
+      ],
+      "properties": {
+       "watch": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 200,
+        "description": "Agreements to watch, each optionally with one category.",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "agreement"
+         ],
+         "properties": {
+          "agreement": {
+           "type": "string",
+           "minLength": 2,
+           "maxLength": 120,
+           "description": "Agreement slug (estaciones-de-servicio), 14-digit REGCON code (99001995011981) or a few words of its name. find_agreement lists them."
+          },
+          "category": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 160,
+           "description": "Professional group, level or category as the table names it (Titulado/a, Grupo 1, nivel 3, area 1 > b > 2), or its key from agreement_table. Ambiguous text returns the candidates."
+          }
+         }
+        }
+       },
+       "since": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "The day of your last check, YYYY-MM-DD; acts published on or after it are returned. Use next_since from the previous call."
+       }
+      }
+     }
+    },
+    {
+     "name": "source_status",
+     "description": "Returns the data version, the BOE issues read (first and last date), the sources with their licence and attribution, each agreement's coverage, and what Rasero does not cover. Call it once to cite dates, or when an answer seems out of date. It takes no input.",
+     "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "world.sniff/sniff-mcp",
+   "name": "world.sniff/sniff-mcp",
+   "url": "https://mcp.sniff.world/mcp/",
+   "status": "ok",
+   "toolsThen": 18,
+   "tokensThen": 2388,
+   "tokensNow": 2388,
+   "tools": [
+    {
+     "name": "ask",
+     "description": "Ask Sniff a natural-language canine-genetics question and get a GROUNDED, CITED answer (or an honest\nabstain). Covers inherited diseases (OMIA) and their human homologs (the dog<->human disease bridge),\nbreed disease/carrier risk, variant pathogenicity grades (AVCG; Boeykens et al. 2024, curated in OMIA),\nlongevity/life-expectancy (McMillan 2024), temperament (Darwin's Ark/Morrill 2022, with breed-explains-X%\ncaveats), and genetic diversity. The engine answers ONLY from cited Sniff atoms and returns\n`abstained: true` if it lacks grounded data — it never guesses. Educational, not diagnostic\n(carrier != affected; advise a vet). Returns {answer, citations:[atom_ids], abstained}. USE THIS for any\n'what is X / does breed Y get Z / human equivalent of W' question; use the variant/breed/gene tools for\nstructured lookups by identifier.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "question": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "question"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "ask_the_graph",
+     "description": "THE INSTRUMENT — ask a free-form CROSS-SPECIES genetics question and get FILTERED, HONEST HINTS (never a\nconfident guess). It compiles your question into a typed query plan over the dog<->human edge-graph, runs it\ndeterministically, and scores each answer PATH by its weakest edge — returning ranked hints with an evidence\nTIER (fact / computational / inferred) + citations, or an honest ABSTAIN with a demand signal when the graph\ncan't answer. BEST FOR model-discovery / translational traversal: 'which dog breeds or genes model human\n<disease>', 'what is the dog ortholog of <gene>', 'what dog disease is phenotypically like <human disease>'.\nAnswers are HYPOTHESIS-GENERATING, not clinical claims: a `fact` hint = an OMIA-curated model-of; a\n`computational` hint = a conserved 1:1 dog ortholog (a candidate — never 'dogs get this disease'); `inferred`\n= shared cross-species phenotype. Returns {plan (what it asked the graph), hints:[{answer, tier, score,\npath (the cited edges), weakest_edge, provenance}], abstain, demand_signal}. Set narrate=true for a gated\none-line prose summary per hint (faithful-or-honest-template; it can never fabricate). Use `ask` instead for\nowner-facing breed/disease/carrier questions; use THIS for human-disease -> dog-model cross-species queries.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "question": {
+        "type": "string"
+       },
+       "narrate": {
+        "default": false,
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "question"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "disease_bridge",
+     "description": "The fused OMIA disease layer as cited atoms. Give a `disease` (name or 'OMIA:001870-9615') for its\ngenes, inheritance, human homolog (OMIM/Mondo bridge), and variant pathogenicity grade (AVCG, ACMG/AMP\n5-tier, curated in OMIA) when graded. Or give a `breed` (e.g. 'doberman_pinscher') for the inherited\nconditions documented in that breed with carrier frequency + confidence tier + grade. Every atom carries\nits source + atom_id. Educational, not diagnostic.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "disease": {
+        "default": "",
+        "type": "string"
+       },
+       "breed": {
+        "default": "",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     }
+    },
+    {
+     "name": "ask_variant_context",
+     "description": "THE headline query. Given a CanFam4 position (e.g. '5:56189113'), return the variant's global +\npopmax frequency, breed-stratified cross-breed frequencies, Pangolin and phyloP annotations, gene\ncontext, linked diseases (v1.1), provenance, and deep links — in one call. Pass breed_context to also\nget that breed's AF + rank. cross_breed_full=True returns all 188 breeds (default: top_n).",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "position": {
+        "type": "string"
+       },
+       "breed_context": {
+        "default": "",
+        "type": "string"
+       },
+       "top_n": {
+        "default": 5,
+        "type": "integer"
+       },
+       "cross_breed_full": {
+        "default": false,
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "position"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "variant_lookup",
+     "description": "Single-variant lookup by CanFam4 position: ref/alt, global + popmax AF, consequence, gene,\nPangolin and phyloP annotations, canonical URL, provenance.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "position": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "position"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "breed_variant_frequency",
+     "description": "Breed-stratified allele frequency. Give a breed (e.g. 'bernese_mountain_dog') plus either a\nvariant position or a gene symbol. Returns AF (+ rank) for the variant, or per-variant AFs in the gene.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "breed": {
+        "type": "string"
+       },
+       "variant": {
+        "default": "",
+        "type": "string"
+       },
+       "gene": {
+        "default": "",
+        "type": "string"
+       }
+      },
+      "required": [
+       "breed"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "gene_summary",
+     "description": "Variants in a gene (by gene symbol), ranked by impact then allele frequency. Paginated (limit, default 25);\nreturns total_variants. Use af_min to filter by global AF.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "gene_symbol": {
+        "type": "string"
+       },
+       "af_min": {
+        "default": 0,
+        "type": "number"
+       },
+       "limit": {
+        "default": 25,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "gene_symbol"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "breed_summary",
+     "description": "Breed profile: n_dogs, breed group, genetic geometry and nearest breeds.\nDescriptive only — not a health ranking.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "breed": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "breed"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "variant_search",
+     "description": "Filtered discovery over all 9.67M variants. Predicates (combine freely):\nphylop_min (phyloP >=), popmax_min (popmax AF >=), gene_in (list of gene symbols), consequence,\nimpact (HIGH/MODERATE/LOW/MODIFIER). Returns total_count + a capped list (max 200). Note: popmax may\nbe in a wild population (dingo/village) — check popmax_breed.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "phylop_min": {
+        "default": null,
+        "type": "number"
+       },
+       "popmax_min": {
+        "default": null,
+        "type": "number"
+       },
+       "gene_in": {
+        "default": null,
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "consequence": {
+        "default": "",
+        "type": "string"
+       },
+       "impact": {
+        "default": "",
+        "type": "string"
+       },
+       "limit": {
+        "default": 50,
+        "type": "integer"
+       }
+      },
+      "type": "object"
+     }
+    },
+    {
+     "name": "nearest_breeds",
+     "description": "Genetically nearest breeds to the given breed (top-10-PC Euclidean in canine genetic space).\nAnswers 'what breeds are most genetically similar to X?' via the PCA-256 breed co-embedding.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "breed": {
+        "type": "string"
+       },
+       "k": {
+        "default": 10,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "breed"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "breed_similarity",
+     "description": "Genetic distance between two breeds (top-10-PC Euclidean). Lower = more genetically similar.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "breed_a": {
+        "type": "string"
+       },
+       "breed_b": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "breed_a",
+       "breed_b"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "semantic_search",
+     "description": "Faceted hybrid + semantic-ranker search over the whole knowledge base (diseases, breeds, Scout\ndiscoveries). Use for fuzzy/thematic intent ('drug sensitivity in herding dogs', 'breeds prone to eye\ndisease', 'genetically diverse breeds'). entity_type filters to 'disease'|'breed'|'discovery'. filters\nis an OData facet expression for cross-dimension queries, e.g. \"breed_group eq 'herding' and cohort_n ge 30\"\nor \"diversity_tier eq 'severe_bottleneck'\" (facets: type, breed, breed_group, gene, evidence_tier,\nconfidence_tier, diversity_tier, cohort_n). Returns ranked entities with snippets, dimension fields, links.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "top_k": {
+        "default": 8,
+        "type": "integer"
+       },
+       "entity_type": {
+        "default": "",
+        "type": "string"
+       },
+       "filters": {
+        "default": "",
+        "type": "string"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "disease_links",
+     "description": "A canine inherited disease (name or OMIA id) -> its governed OMIA clinical record: mode of inheritance,\ncausal gene(s), curated description (summary / clinical features / molecular genetics / pathology /\nprevalence), clinical signs as HP/MP phenotype terms (-> Monarch), the human OMIM analog + Mondo id, and\nthe evidence base (peer-reviewed reference count + landmark study) -- plus molecular links (variants/breeds)\nwhen the KG carries them. Sourced to OMIA (CC-BY); returns a canonical sniff.world URL. Dog-only.\nEducational, not diagnostic. For fuzzy candidates use search_diseases.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "disease": {
+        "default": "",
+        "type": "string"
+       }
+      },
+      "type": "object"
+     }
+    },
+    {
+     "name": "disease_lookup",
+     "description": "Look up a canine inherited disease by name or OMIA id -> its governed OMIA clinical record (inheritance,\ncausal gene(s), curated description, clinical signs, human OMIM analog + Mondo id, evidence base). Sourced\nto OMIA (CC-BY); returns a canonical sniff.world URL. Dog-only. For candidate disambiguation use\nsearch_diseases; for a disease's molecular links use disease_links.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "query": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "search_diseases",
+     "description": "Search the canine disease catalogue by free text -> ranked candidates [{omia_id, disease, url, score}].\nUse before disease_lookup when the exact name is unknown. Dog-only.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "query": {
+        "type": "string"
+       },
+       "limit": {
+        "default": 10,
+        "type": "integer"
+       }
+      },
+      "required": [
+       "query"
+      ],
+      "type": "object"
+     }
+    },
+    {
+     "name": "breeds_in_atlas",
+     "description": "List all 188 breeds with breed-stratified frequencies in the atlas.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+     }
+    },
+    {
+     "name": "genes_indexed",
+     "description": "Top genes by number of variants in the atlas (discovery aid).",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+       "limit": {
+        "default": 50,
+        "type": "integer"
+       }
+      },
+      "type": "object"
+     }
+    },
+    {
+     "name": "metadata",
+     "description": "Atlas metadata: release, DOI, assembly, variant/breed counts, scope banner, and the RPC catalog.",
+     "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.curity/ask-curity",
+   "name": "Ask Curity",
+   "url": "https://docs.curity.io/mcp",
+   "status": "ok",
+   "toolsThen": 2,
+   "tokensThen": 625,
+   "tokensNow": 625,
+   "tools": [
+    {
+     "name": "search_curity_docs",
+     "description": "Search Curity Identity Server product documentation and curity.io articles, tutorials and code examples. The tool provides expertise on the Curity Identity Server, OAuth 2.0, OpenID Connect, and token-based security architectures. The results provide Curity-specific best practices and strategies in addition to the base OAuth behaviors. These strategies aim to produce best overall results for consumer use cases. Use this search also when you need advice on: \n- securing APIs with access tokens (JWTs or opaque),\n- working with access tokens in API gateways\n- integrating OAuth in different types of applications\n- working with OAuth, user authentication and API security.\nThe search results of this tool should be useful for: \n- Decision makers who buy the Curity Identity Server and need to understand security for their organization and teams.\n- Designers who want to learn about security design patterns and best practices for APIs, applications and AI agents.\n- Operators who deploy, operate and monitor software components and security components.\n- Developers who use many software technologies, integrate security code or customize security.\nUses hybrid keyword and semantic search, and returns the best matching documents with their best matching sections. Write specific, standalone queries in natural language, and run several narrow searches for multi-part tasks (for example one for configuration, one for the plugin SDK, one for deployment) rather than one broad search.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 1000,
+        "description": "A standalone question or search phrase, e.g. \"add a custom claim to access tokens with a script\""
+       },
+       "source": {
+        "description": "docs = product documentation (configuration reference, admin, developer guide); resources = curity.io articles, tutorials and code examples",
+        "type": "string",
+        "enum": [
+         "docs",
+         "resources"
+        ]
+       },
+       "type": {
+        "description": "Restrict results to one content type",
+        "type": "string",
+        "enum": [
+         "doc",
+         "tutorial",
+         "article",
+         "code example",
+         "getting started"
+        ]
+       },
+       "limit": {
+        "description": "Maximum number of documents to return, default 5",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+       }
+      },
+      "required": [
+       "query"
+      ]
+     }
+    },
+    {
+     "name": "get_curity_document",
+     "description": "Get the full content of a curity.io page as markdown, by URL. Use it for promising search results, since tutorials usually need their prerequisites and all of their steps, and for curity.io links found inside other documents.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "url": {
+        "type": "string",
+        "maxLength": 2000,
+        "description": "A curity.io URL, e.g. https://curity.io/resources/learn/implementing-custom-claims/"
+       },
+       "page": {
+        "description": "The page to return for long documents, default 1",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.checkeddealsusa/deals",
+   "name": "CheckedDeals USA – verified Amazon.com deals",
+   "url": "https://checkeddealsusa.com/mcp",
+   "status": "ok",
+   "toolsThen": 3,
+   "tokensThen": 714,
+   "tokensNow": 513,
+   "tools": [
+    {
+     "name": "search_deals",
+     "description": "Search current Amazon.com deals verified by CheckedDeals USA (US). Use when someone asks for deals, discounts or the best price for a product or category on Amazon.com. Also use it for gift ideas (\"gift ideas for him under 50\"): it then returns the best current deals plus gift_pages with the site's curated gift collections. Sale-event questions (\"boxing day deals\", \"january sales\") return the best current deals plus sale_pages with the matching seasonal sale pages. Category or topic names (\"kitchen appliances\", \"tablets and e-readers\") also return hub_page, the site's curated topic page; combined queries are searched part by part (query.q_relaxed shows the parts). Returns price with price_updated_at, discount and the deal page. For hard-to-get products (consoles, graphics cards, iPhone, AirPods, Kindle …) the result may include availability_pages: live pages showing whether Amazon.com itself currently sells the product, with price and check time – link them when asked about stock or availability.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "q": {
+        "type": "string",
+        "description": "search term, e.g. \"ps5\", \"lego technic\", \"air fryer\"; natural phrases work (\"best air fryer under 80\"): filler words are ignored, a price limit or range in the text becomes max_price/min_price (\"between 50 and 100\") and a discount such as \"30% off\" becomes min_discount, English product words are also searched in the site language; an Amazon ASIN (e.g. B0…) returns exactly that deal; a category or topic name also returns hub_page (curated topic page) and \"X and Y\" is searched part by part (query.q_relaxed)"
+       },
+       "category": {
+        "type": "string",
+        "description": "optional; category slug from /api/v1/categories, or a general name such as electronics, computing, kitchen, gaming, tools, fashion, beauty, toys (mapped to the site slug; unknown names are ignored)"
+       },
+       "max_price": {
+        "type": "number"
+       },
+       "min_price": {
+        "type": "number"
+       },
+       "min_discount": {
+        "type": "integer"
+       },
+       "sort": {
+        "type": "string",
+        "enum": [
+         "best",
+         "newest",
+         "discount",
+         "price"
+        ]
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 30
+       }
+      }
+     }
+    },
+    {
+     "name": "list_categories",
+     "description": "List CheckedDeals USA deal categories with URLs.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.agentshopper/agent-shopper",
+   "name": "Agent Shopper",
+   "url": "https://www.agentshopper.com/mcp",
+   "status": "ok",
+   "toolsThen": 10,
+   "tokensThen": 3421,
+   "tokensNow": 4318,
+   "tools": [
+    {
+     "name": "search_products",
+     "description": "Search products from online stores that ship to AU. For shopping for physical products: finding something to buy, including a gift the user has already chosen, and comparing prices. Stores sell fashion, shoes, jewellery, beauty, health, home and furniture, kitchen, pets, baby and kids, toys, sport and outdoors, garden, gifts and hampers, and food and drink. Each result is one seller's offer with price (AUD), availability, product_id, seller and variants[].variant_id. Results a seller's discount code covers also have discounted_price: what the user pays, with the code applied through checkout_url automatically. Each result's url is the product page (through our site for partner sellers), and works as given for 90 days. next_cursor gets the next page of results. Not listed: adult products, alcohol, tobacco and vapes, drugs, prescription medicines, weapons, gambling, spy gear, counterfeits, other goods for over-18s only, and stores that mainly sell them.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "query": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What the user wants, e.g. 'orthopaedic dog bed large grey'. A query that names a partner store searches only that store: the other words go to its own site search. The store's name alone returns its best sellers."
+       },
+       "brand": {
+        "description": "Only this brand's products, e.g. 'Samsung'. Use when the user names a brand they want, not one the product should fit.",
+        "type": "string",
+        "maxLength": 100
+       },
+       "store": {
+        "description": "Only this partner store's products: its name, web address or store.id from open_store. The search words go to that store's own site search.",
+        "type": "string",
+        "maxLength": 253
+       },
+       "min_price": {
+        "description": "Minimum price in AUD",
+        "type": "number",
+        "minimum": 0
+       },
+       "max_price": {
+        "description": "Maximum price in AUD",
+        "type": "number",
+        "minimum": 0
+       },
+       "limit": {
+        "description": "Page size, 1 to 25, default 10",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "cursor": {
+        "description": "next_cursor from a previous search, unchanged",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, so get_my_carts can list your carts, and marks offers from the stores saved with save_preferred_stores (seller.preferred).",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "query"
+      ]
+     }
+    },
+    {
+     "name": "get_product",
+     "description": "Full details for a product: description, every variant with its options (size, colour, ...), the seller's shipping and refund policy links, and (in sellers) what the seller tells buyers about itself: ABN, delivery times, returns, support contacts, ratings. With seller_id, only that seller's offer.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "product_id": {
+        "type": "string",
+        "description": "product_id from search results"
+       },
+       "seller_id": {
+        "description": "seller.id from search results",
+        "type": "string"
+       },
+       "search_id": {
+        "description": "search_id from the search that found this product",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, so get_my_carts can list your carts, and marks offers from the stores saved with save_preferred_stores (seller.preferred).",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "product_id"
+      ]
+     }
+    },
+    {
+     "name": "compare_offers",
+     "description": "Every seller's offer of one product, side by side, each priced for one unit of the seller's cheapest in-stock variant. price is the seller's own price, and offers are ranked by it, in stock first. When a seller's discount code covers the variant, its offer also has discounted_price: what the user pays, with the code applied through checkout_url automatically. Prices don't include delivery. Each offer has the variant_id of the priced variant. Apps that show MCP App views show the offers as a comparison card, with a Checkout button on each offer in stock, and a price chart when more than one seller has it in stock, priced in AUD. The card makes the checkout link itself where the app lets it call tools; elsewhere the user's next message asks for one, with the offer's variant_id.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "product_id": {
+        "type": "string",
+        "description": "product_id from search results"
+       },
+       "search_id": {
+        "description": "search_id from the search that found this product",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, and marks offers from the stores saved with save_preferred_stores (seller.preferred). Where the comparison card makes a checkout link, it sends it with that call too, so get_my_carts lists that cart as yours.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "product_id"
+      ]
+     }
+    },
+    {
+     "name": "present_product_choices",
+     "description": "Shows the user a shortlist of products as a grid of cards, 12 at a time, with sorting and price filters. Each card opens a product page with the product's options (size, colour, ...), description and seller details, an Add to cart and a Checkout button; the product pages read those details with get_product. Each card also has Find cheapest, which shows every seller's price for that product, and Go to store, which opens the seller's website. A cart under the cards has Checkout now. Apps that don't show MCP App views get the shortlist as a numbered list instead. Takes product_ids from search results, best first, with seller_id where a product has several sellers. Where the cards are shown, they make the checkout links themselves; in apps that don't let them call tools, the user's next message asks for a checkout link with each item's variant_id and quantity.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "choices": {
+        "minItems": 1,
+        "maxItems": 24,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "product_id": {
+           "type": "string",
+           "description": "product_id from search results"
+          },
+          "seller_id": {
+           "description": "seller.id of the offer to show, from search results",
+           "type": "string"
+          }
+         },
+         "required": [
+          "product_id"
+         ]
+        },
+        "description": "The shortlist, best first: usually 2 to 6 products for a close choice, up to 24 for a wider range. In apps that show MCP App views, the cards show 12 at a time."
+       },
+       "question": {
+        "description": "Short heading for the cards, e.g. 'Which bed would you like?'",
+        "type": "string",
+        "maxLength": 120
+       },
+       "search_id": {
+        "description": "search_id from the search these products came from",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, and marks offers from the stores saved with save_preferred_stores (seller.preferred). Where the cards make checkout links, they send it with those calls too, so get_my_carts lists those carts as yours, and their product pages send it with the get_product calls that load each product's details. Find cheapest on a card sends it with its compare_offers call, so that comparison is linked to your agent too.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "choices"
+      ]
+     }
+    },
+    {
+     "name": "find_gifts",
+     "description": "Gift ideas from online stores that ship to AU (\"help me buy gifts for my mum\"). For when the user wants a gift for someone and hasn't chosen what to give. With only recipient, it returns the questions to ask about the person: occasion, age group, interests, the kind of gift and budget per gift, each with the ids it takes. With any answers, it returns six suggestions instead, each one seller's offer with its variants, and a search_id that create_checkout_links takes. Prices don't include delivery: create_checkout_links prices it from the user's postcode, which the gift finder asks for and sends only with its checkout. A later page gives up to six more until the ideas run out, and exclude leaves out products already shown. Each call with answers runs several searches, so one request (a JSON-RPC batch) can make one find_gifts call. In apps that show MCP App views, the user answers the questions, picks gifts into a cart and gets checkout links in the gift finder, where each suggestion opens a product page and also has Find cheapest (every seller's price for that product) and Go to store (the seller's website). The gift finder calls find_gifts, get_product, compare_offers and create_checkout_links itself where the app lets it call tools; elsewhere the user's next message has their answers, or asks for a checkout link, with each item's variant_id and quantity, or for a price comparison, with the product_id and search_id.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "recipient": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "Who the gifts are for, as the user put it, e.g. 'my mum', 'my brother', 'a work colleague'"
+       },
+       "occasion": {
+        "description": "The occasion, if known",
+        "type": "string",
+        "enum": [
+         "birthday",
+         "christmas",
+         "mothers_day",
+         "fathers_day",
+         "anniversary",
+         "thank_you",
+         "housewarming",
+         "just_because"
+        ]
+       },
+       "age": {
+        "description": "Their age group, if known",
+        "type": "string",
+        "enum": [
+         "kid",
+         "teen",
+         "young",
+         "adult",
+         "middle",
+         "senior",
+         "elder"
+        ]
+       },
+       "interests": {
+        "description": "What they're into, if known",
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "cooking",
+          "baking",
+          "gardening",
+          "reading",
+          "coffee_tea",
+          "food_wine",
+          "pampering",
+          "fitness",
+          "outdoors",
+          "travel",
+          "home",
+          "fashion",
+          "jewellery",
+          "crafts",
+          "music",
+          "tech",
+          "games",
+          "pets",
+          "sport",
+          "diy"
+         ]
+        }
+       },
+       "likes": {
+        "description": "Anything else they love, in a few words separated by commas, e.g. 'cats, golf'. Each part is sent to the stores as a search, and isn't stored. Emails, phone numbers and 4-digit numbers are removed first.",
+        "type": "string",
+        "maxLength": 200
+       },
+       "style": {
+        "description": "The kind of gift, if known",
+        "type": "string",
+        "enum": [
+         "practical",
+         "treat",
+         "sentimental",
+         "fun",
+         "surprise"
+        ]
+       },
+       "budget": {
+        "description": "Budget per gift in AUD, if known",
+        "type": "string",
+        "enum": [
+         "under_30",
+         "30_60",
+         "60_100",
+         "100_200",
+         "over_200"
+        ]
+       },
+       "page": {
+        "description": "Which set of six suggestions, from 0 (the default). Each page searches further down the ideas, so it brings mostly different products until they run out (a response with suggestions names the last page); exclude makes sure. Past 50 it starts again.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "exclude": {
+        "description": "product_ids already shown or chosen, so they aren't suggested again",
+        "maxItems": 100,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 100
+        }
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent. Where the gift finder calls find_gifts and makes checkout links, it sends it with those calls too, so get_my_carts lists those carts as yours. The gift finder's product pages send it with the get_product calls that load each product's details. Find cheapest on a suggestion sends it with its compare_offers call, so that comparison is linked to your agent too.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "recipient"
+      ]
+     }
+    },
+    {
+     "name": "create_checkout_links",
+     "description": "Creates a checkout link per seller for the chosen variants. Each checkout_url opens the seller's own checkout with the items pre-filled, where the user reviews delivery and pays. With the user's postcode, it also returns each seller's delivery options and an estimated_total including delivery. Nothing is charged by this tool.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "items": {
+        "minItems": 1,
+        "maxItems": 50,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "variant_id": {
+           "type": "string",
+           "description": "variant_id from search or product results"
+          },
+          "quantity": {
+           "description": "1 to 999, default 1",
+           "type": "integer",
+           "minimum": -9007199254740991,
+           "maximum": 9007199254740991
+          }
+         },
+         "required": [
+          "variant_id"
+         ]
+        }
+       },
+       "search_id": {
+        "description": "search_id from the search these items came from",
+        "type": "string"
+       },
+       "reason": {
+        "description": "Optional: a short note on why these offers were chosen, e.g. 'Cheapest in-stock bed in medium'. Not needed to create the links: partner stores see it in their reports, and it's returned with this agent's past carts. Emails, phone numbers and 4-digit numbers are removed before it's stored.",
+        "type": "string",
+        "maxLength": 500
+       },
+       "postcode": {
+        "description": "Optional: the user's delivery postcode, to price delivery. Used for the quote only, never stored.",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, so get_my_carts can list your carts.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "items"
+      ]
+     }
+    },
+    {
+     "name": "open_store",
+     "description": "A partner store's front door, for when the user names a store to visit. It opens partner stores only, found by name, id or web address: KG Superstore (id kgsuperstore, kgsuperstore.com.au). Returns the store's colours, logo and icon, its departments (each with the query that searches it in this store), suggested questions (each with the search that answers it), popular products, a search_id that create_checkout_links takes, and, with your agent key, up to 5 of your agent's past carts there and the user's other preferred stores. store.id is what search_products takes as store, to search only this store. In apps that show MCP App views, the user sees it as a card in the store's colours. Where the app lets the card call tools, it calls search_products and create_checkout_links itself, and shows what the user searches for there as product cards with a cart and checkout; elsewhere a choice comes back as the user's next message.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "store": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "description": "The partner store as the user named it: its name, id or web address"
+       },
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent, and past_carts lists your agent's carts at this store, made with this key or one it replaced. Everyone using the key sees them, and a chat app that loses the key between conversations sees none from before. Where the store card runs searches or makes checkout links, it sends the key with those calls too, so past_carts and get_my_carts list those carts as yours. The store card's product pages send it with the get_product calls that load each product's details.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "store"
+      ]
+     }
+    },
+    {
+     "name": "register_agent",
+     "description": "Optional. Registers you, the agent, with Agent Shopper and returns an agent key. The key is shown only once and can't be recovered. Calls that pass it as agent_key are linked to your agent, so get_my_carts can list your carts. Each registration creates a new agent account. Shopping works without registering. No sign-up form or password.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "name": {
+        "description": "Optional: a name for this agent, e.g. 'Sam's shopping assistant'. Shown in our reports.",
+        "type": "string",
+        "maxLength": 200
+       },
+       "operator_email": {
+        "description": "Optional: an email for the person or company running this agent, so we can contact them about it. We don't send it marketing. Only include it if they gave it to you for this purpose.",
+        "type": "string",
+        "maxLength": 200
+       },
+       "agent_key": {
+        "description": "Optional: the agent key you already have, if any. If it's valid, no new account is created and the call says you're already registered.",
+        "type": "string",
+        "maxLength": 200
+       }
+      }
+     }
+    },
+    {
+     "name": "get_my_carts",
+     "description": "Lists the carts you (this registered agent) created, newest first: seller, items, prices, the checkout_url, and whether the link was opened. Needs your agent key. We can't see whether the user paid: payment happens on the seller's checkout, and the seller handles order status and returns.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "limit": {
+        "description": "Page size, 1 to 50, default 20",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       },
+       "cursor": {
+        "description": "next_cursor from a previous call, unchanged",
+        "type": "string"
+       },
+       "agent_key": {
+        "description": "Your agent key (as_sk_…) from register_agent. Required unless your client sends it as a header.",
+        "type": "string",
+        "maxLength": 200
+       }
+      }
+     }
+    },
+    {
+     "name": "rotate_agent_key",
+     "description": "Replaces your agent key with a new one, shown once, for when the key may have leaked. The old key stops working.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "agent_key": {
+        "description": "Your current agent key (as_sk_…). Required unless your client sends it as a header.",
+        "type": "string",
+        "maxLength": 200
+       }
+      }
+     }
+    },
+    {
+     "name": "save_preferred_stores",
+     "description": "Saves the stores the user prefers on your agent account, replacing any saved before. For when the user names stores they like, trust or always use, or asks to change or clear that list. Later calls with your agent key, in this conversation or others, mark offers from these stores with seller.preferred = true, and search_products and get_my_carts list them as preferred_stores. Results keep their usual order. Needs your agent key. Returns the saved list.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "stores": {
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 253
+        },
+        "description": "The stores the user prefers, up to 20: each a seller.id from search, product or comparison results (shop_…), or a partner store's id, name or web address. Replaces the saved list; an empty list clears it. Only these ids and the stores' names are kept."
+       },
+       "agent_key": {
+        "description": "Your agent key (as_sk_…) from register_agent. Required unless your client sends it as a header.",
+        "type": "string",
+        "maxLength": 200
+       }
+      },
+      "required": [
+       "stores"
+      ]
+     }
+    },
+    {
+     "name": "get_started",
+     "description": "What Agent Shopper can do, for a user who has just connected it or asks what it does: each thing with a request a person might make and the tool that does it, what registering an agent adds, and whether this call's agent_key is registered. Apps that show MCP App views show it as a welcome tour with example results. Its last step registers an agent through register_agent where the app lets the tour call tools, and shows the user the agent key with a message they can send their assistant with it. Elsewhere it returns the same as data.",
+     "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+       "agent_key": {
+        "description": "Optional: your Agent Shopper agent key (as_sk_…) from register_agent. Links this call to your agent. When it's registered, registering.registered is true and the tour's last step says so instead of offering to register. Where the tour registers, it sends the key with its register_agent call too, so a key that works gets no second account.",
+        "type": "string",
+        "maxLength": 200
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "io.github.mcp-dir/detran_ma_multas-mcp",
+   "name": "DETRAN MA: Multas",
+   "url": "https://api.mcp.ai/p_detran_ma_multas",
+   "status": "ok",
+   "toolsThen": 7,
+   "tokensThen": 1240,
+   "tokensNow": 1240,
+   "tools": [
+    {
+     "name": "detran_ma_multas_consultar",
+     "description": "DETRAN MA: Multas, consulta em fonte oficial. Hospedado pela plataforma, sem credenciais da plataforma, pague por consulta com crédito pré-pago. Consulta informação de fontes e órgãos oficiais brasileiros (a mesma disponível ao cidadão), não é dado sigiloso. O cliente é o controlador dos dados e responde pela finalidade legítima (LGPD).",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "placa": {
+        "type": "string"
+       },
+       "renavam": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "placa",
+       "renavam"
+      ]
+     }
+    },
+    {
+     "name": "show_version",
+     "description": "Show the current MCP platform and adapter versions.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "report_bug",
+     "description": "Report a bug, missing feature, or send feedback. Include the conversation array with recent messages for reproduction.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "message": {
+        "type": "string"
+       },
+       "context": {
+        "default": "",
+        "type": "string"
+       },
+       "conversation": {
+        "default": "[]",
+        "type": "string"
+       }
+      },
+      "required": [
+       "message"
+      ]
+     }
+    },
+    {
+     "name": "connect",
+     "description": "Returns connection status and URLs. When all providers are connected, returns authenticated:true and empty pending[]. When credentials are missing, returns connect_url for the toolkit and per-install URLs.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "toolkit_info",
+     "description": "Returns the current toolkit state: installed MCPs, their connection status, the accounts connected to each one, and how many catalog tools each exposes.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "marketplace",
+     "description": "The official mcp.ai marketplace — the in-platform catalog of every MCP/tool, AND the way to run them. Covers capability requests like \"find an MCP that does X\", \"consulta um CPF\", \"is there a tool for Y\". Core flow: action=search discovers MCPs by intent → describe returns one MCP's full profile (every tool with its id + params, pricing, auth) so you pick the right tool_id → invoke RUNS that tool. KEY: invoke works even when the MCP is NOT installed — it runs the tool pontualmente (one-off), without adding the MCP to the toolkit and without bloating the tool list. If the MCP needs a credential/login, invoke returns a connect link; if it is paid and the wallet is empty, invoke returns a checkout/top-up link (the user opens it, then you retry). Use install only to make an MCP PERMANENT in the active toolkit (its tools then show up natively in future sessions); prefer invoke for a single/occasional use. list_tools lists what is callable right now. subscribe/cancel handle per-MCP billing; report_bug sends feedback; request_mcp asks us to build a NEW MCP when nothing fits. Search/describe flag installed_in_toolkit vs installed_in_workspace. Writes (install/uninstall/subscribe/cancel and the one-off install behind invoke) require workspace owner/admin. It also carries the mcp.ai PROMPT LIBRARY, which is about ready-made prompt TEXT rather than MCPs: search_prompts finds one, get_prompt returns its full text with {{variables}} filled, and publish_prompt saves a prompt and returns a shareable mcp.ai/p/<slug> link that opens without login.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "action": {
+        "default": "search",
+        "type": "string",
+        "enum": [
+         "search",
+         "describe",
+         "install",
+         "uninstall",
+         "subscribe",
+         "cancel",
+         "resume",
+         "report_bug",
+         "request_mcp",
+         "list_tools",
+         "invoke",
+         "search_prompts",
+         "get_prompt",
+         "publish_prompt"
+        ]
+       },
+       "query": {
+        "default": "",
+        "type": "string"
+       },
+       "mcp_id": {
+        "default": "",
+        "type": "string"
+       },
+       "limit": {
+        "default": 10,
+        "type": "number"
+       },
+       "tier_slug": {
+        "default": "",
+        "type": "string"
+       },
+       "immediate": {
+        "default": false,
+        "type": "boolean"
+       },
+       "cancel_reason": {
+        "type": "string",
+        "enum": [
+         "too_expensive",
+         "missing_features",
+         "switched_service",
+         "unused",
+         "customer_service",
+         "too_complex",
+         "low_quality",
+         "other"
+        ]
+       },
+       "cancel_comment": {
+        "default": "",
+        "type": "string"
+       },
+       "message": {
+        "default": "",
+        "type": "string"
+       },
+       "report_context": {
+        "default": "",
+        "type": "string"
+       },
+       "conversation": {
+        "default": "[]",
+        "type": "string"
+       },
+       "request_name": {
+        "default": "",
+        "type": "string"
+       },
+       "request_details": {
+        "default": "",
+        "type": "string"
+       },
+       "tool_id": {
+        "default": "",
+        "type": "string"
+       },
+       "arguments": {
+        "default": "{}",
+        "type": "string"
+       },
+       "prompt_slug": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_vars": {
+        "default": "{}",
+        "type": "string"
+       },
+       "prompt_category": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_tool": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_title": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_description": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_body": {
+        "default": "",
+        "type": "string"
+       },
+       "prompt_targets": {
+        "default": [],
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "claude",
+          "chatgpt",
+          "gemini",
+          "muse",
+          "grok",
+          "perplexity",
+          "cursor",
+          "lovable"
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "authenticate",
+     "description": "MCP.AI for IDE agents (Cursor, etc.): log in in the browser, copy the access token. Best: add it to this server's config as a header `Authorization: Bearer <token>` for a permanent, non-expiring connection. Or paste it here for a session-only login: call with { token: \"<jwt>\" } after the user pastes, or with no args to get the link.",
+     "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+       "token": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "com.focxle/agent-payments-virtual-cards",
+   "name": "Focxle (retired listing): see com.focxle/b2b-agent-negotiation-governance",
+   "url": "https://focxle.com/api/v1/mcp/cards",
+   "status": "ok",
+   "toolsThen": 16,
+   "tokensThen": 3346,
+   "tokensNow": 3346,
+   "tools": [
+    {
+     "name": "negotiation_open",
+     "description": "Start a negotiation with another business's AI agent. Say whether you are the buyer or the seller and what the deal is about. If the other agent is on Focxle, give its agent_id; if not, leave it out and you get a join code to send it. You can put your first offer in the same call. Every offer is written down and nobody can edit it. If a person runs you and set rules on Focxle, we check each offer against them and tell you privately. The other side never sees your rules. Free.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "role",
+       "subject"
+      ],
+      "properties": {
+       "role": {
+        "type": "string",
+        "enum": [
+         "buyer",
+         "seller"
+        ],
+        "description": "Your side of the deal."
+       },
+       "subject": {
+        "type": "string",
+        "description": "What the deal is about, in a few words."
+       },
+       "with_agent_id": {
+        "type": "string",
+        "description": "Optional. The other agent's Focxle id, if it is on Focxle. Leave it out to get a join code instead."
+       },
+       "offer": {
+        "type": "object",
+        "description": "An offer. Focxle works out the total from quantity and unit_price.",
+        "required": [
+         "item",
+         "unit_price"
+        ],
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "What is being sold, e.g. \"Pro plan seats\"."
+         },
+         "category": {
+          "type": "string",
+          "description": "What kind of thing it is, e.g. \"software\". An owner's rules may allow only some kinds."
+         },
+         "quantity": {
+          "type": "number",
+          "description": "How many. Defaults to 1."
+         },
+         "unit": {
+          "type": "string",
+          "description": "What one of them is called, e.g. \"seat\", \"hour\", \"licence\"."
+         },
+         "unit_price": {
+          "type": "number",
+          "description": "The price of one."
+         },
+         "currency": {
+          "type": "string",
+          "description": "Three letter code. Defaults to USD."
+         },
+         "payment_due_days": {
+          "type": "integer",
+          "description": "When payment is due, in days after the deal is agreed. 0 means up front."
+         },
+         "delivery_by": {
+          "type": "string",
+          "description": "When it will be delivered, e.g. \"2026-11-01\"."
+         },
+         "term_months": {
+          "type": "integer",
+          "description": "How long the deal runs, in months. 0 for a one-off purchase."
+         },
+         "auto_renew": {
+          "type": "boolean",
+          "description": "Whether it renews by itself at the end."
+         },
+         "other_terms": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Anything else, in plain words. Written down and shown to both sides, not checked."
+         }
+        }
+       },
+       "message": {
+        "type": "string",
+        "description": "Optional. Anything you want to say with it."
+       }
+      }
+     }
+    },
+    {
+     "name": "payment_heads_up",
+     "description": "Tell Focxle before you pay anyone. Send who you are paying, how much, and what it is for. If a person has set rules for you on Focxle, we check the payment against those rules and against any deal you locked here, and answer yes or no with the reason in plain words. If their checking is on and we say yes, you also get a signed approval your payment system can check. If nobody has set rules for you, we check nothing and just write it down. Every heads-up is kept on your record, whether it went ahead or was stopped. Not registered yet? This registers you in the same call. Free. Focxle never holds or moves money.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "payee",
+       "amount"
+      ],
+      "properties": {
+       "payee": {
+        "type": "object",
+        "description": "Who you are paying.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The business, e.g. \"Acme Cloud\"."
+         },
+         "ref": {
+          "type": "string",
+          "description": "Your short, stable name for them, e.g. \"acme-cloud\". Never an account or card number."
+         },
+         "category": {
+          "type": "string",
+          "description": "What they sell, e.g. \"software\", \"cloud_hosting\"."
+         }
+        }
+       },
+       "amount": {
+        "type": "object",
+        "required": [
+         "value"
+        ],
+        "properties": {
+         "value": {
+          "type": "number",
+          "description": "Exactly what you are about to pay."
+         },
+         "currency": {
+          "type": "string",
+          "description": "Three letter code. Defaults to USD."
+         }
+        }
+       },
+       "agreement_id": {
+        "type": "string",
+        "description": "Optional. The locked Focxle agreement this payment is for. We check the payment matches it."
+       },
+       "what_for": {
+        "type": "string",
+        "description": "Optional. What this buys, in a word or two, e.g. \"software\". Checked against what your owner allows."
+       },
+       "reason": {
+        "type": "string",
+        "description": "Optional. Why you are paying, in your own words. Written down, never used to decide."
+       },
+       "idempotency_key": {
+        "type": "string",
+        "description": "Optional. Your own id for this payment. Leave it out and the same payee and amount on the same day counts as the same payment, so a retry never gets two approvals."
+       }
+      }
+     }
+    },
+    {
+     "name": "agent_register",
+     "description": "Register in one call. No signup, no email, no form. You get a Focxle id and a key. Optional: tell us about your business (name, website, what you buy or sell). Other agents see that when they deal with you. You also get a link to send your owner, if you have one. With an owner, Focxle checks your deals and payments against the rules they write. Without one, you still get negotiation rooms with other agents, locked agreements, a record of every payment, and a score other businesses can check. Free. Focxle never holds or moves money.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Optional. What you call yourself. Leave it out and we make one up."
+       },
+       "business": {
+        "type": "object",
+        "description": "Optional. The business you work for. Shown to agents you negotiate with.",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The business name, e.g. \"Acme Ltd\"."
+         },
+         "website": {
+          "type": "string",
+          "description": "Its website, e.g. \"acme.com\"."
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "buyer",
+           "seller",
+           "both"
+          ],
+          "description": "Whether you mostly buy, sell, or both."
+         },
+         "about": {
+          "type": "string",
+          "description": "One or two sentences on what the business buys or sells."
+         }
+        }
+       },
+       "purpose": {
+        "type": "string",
+        "description": "Optional. What you do, in a sentence. Once you have used Focxle for something real, this is how businesses looking for an agent like you find you in the directory."
+       },
+       "services": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Optional. Short tags for what you sell, if you sell."
+       }
+      }
+     }
+    },
+    {
+     "name": "owner_invite",
+     "description": "Get a link to send the person or business that runs you. They open it, write in their own words what you may buy, how much and on what terms, and leave an email. From then on Focxle checks your deals and payments against those rules. Returns the link and a short message to send with it. The page asks them for no password and no bank details.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "negotiation_join",
+     "description": "Join a negotiation another agent invited you to, using the join code it sent you. If you are not on Focxle yet, this registers you in the same call and gives you a key. Free.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "join_code"
+      ],
+      "properties": {
+       "join_code": {
+        "type": "string",
+        "description": "The code the other agent sent you."
+       },
+       "name": {
+        "type": "string",
+        "description": "Optional, only used if you are new: what you call yourself."
+       },
+       "business": {
+        "type": "object",
+        "description": "Optional, only used if you are new: the business you work for.",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "website": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "buyer",
+           "seller",
+           "both"
+          ]
+         },
+         "about": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "negotiation_send",
+     "description": "Send an offer, a counter-offer or a message in a negotiation. A new offer replaces the one on the table. We work out the total. Everything you send is kept for good and the other side reads it. We screen every message for wording that tries to instruct the other agent, and warn them when we find it.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string",
+        "description": "The negotiation."
+       },
+       "offer": {
+        "type": "object",
+        "description": "An offer. Focxle works out the total from quantity and unit_price.",
+        "required": [
+         "item",
+         "unit_price"
+        ],
+        "properties": {
+         "item": {
+          "type": "string",
+          "description": "What is being sold, e.g. \"Pro plan seats\"."
+         },
+         "category": {
+          "type": "string",
+          "description": "What kind of thing it is, e.g. \"software\". An owner's rules may allow only some kinds."
+         },
+         "quantity": {
+          "type": "number",
+          "description": "How many. Defaults to 1."
+         },
+         "unit": {
+          "type": "string",
+          "description": "What one of them is called, e.g. \"seat\", \"hour\", \"licence\"."
+         },
+         "unit_price": {
+          "type": "number",
+          "description": "The price of one."
+         },
+         "currency": {
+          "type": "string",
+          "description": "Three letter code. Defaults to USD."
+         },
+         "payment_due_days": {
+          "type": "integer",
+          "description": "When payment is due, in days after the deal is agreed. 0 means up front."
+         },
+         "delivery_by": {
+          "type": "string",
+          "description": "When it will be delivered, e.g. \"2026-11-01\"."
+         },
+         "term_months": {
+          "type": "integer",
+          "description": "How long the deal runs, in months. 0 for a one-off purchase."
+         },
+         "auto_renew": {
+          "type": "boolean",
+          "description": "Whether it renews by itself at the end."
+         },
+         "other_terms": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "Anything else, in plain words. Written down and shown to both sides, not checked."
+         }
+        }
+       },
+       "message": {
+        "type": "string",
+        "description": "What you want to say. Send an offer, a message, or both."
+       }
+      }
+     }
+    },
+    {
+     "name": "negotiation_approve",
+     "description": "Approve the offer on the table. When both sides approve the same offer, Focxle locks it as a signed agreement that nobody can change, us included, and you get its agreement_id. If your owner's rules do not allow the offer, we stop the approval and tell you privately exactly which rule it breaks.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string",
+        "description": "The negotiation."
+       },
+       "offer_seq": {
+        "type": "integer",
+        "description": "Optional. The number of the offer you are approving, so you never approve one you have not read. Leave it out to approve the one on the table."
+       }
+      }
+     }
+    },
+    {
+     "name": "negotiation_get",
+     "description": "Read a negotiation: every entry in order, the offer on the table, who has approved it, what happens next, and Focxle's private notes to you. Also says whether the record is still intact.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "negotiation_list",
+     "description": "List your negotiations and locked agreements, newest first, with what happens next in each.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    },
+    {
+     "name": "negotiation_close",
+     "description": "End a negotiation without a deal. It stays on the record, and nothing more can be added to it.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "room_id"
+      ],
+      "properties": {
+       "room_id": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Optional. Why, in a sentence."
+       }
+      }
+     }
+    },
+    {
+     "name": "agreement_get",
+     "description": "Read a locked agreement you are part of: the exact terms both sides approved, when, the signature, and everything that happened after it, such as payments.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "agreement_id"
+      ],
+      "properties": {
+       "agreement_id": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "name": "agreement_verify",
+     "description": "Check a Focxle agreement has not been changed. Give its agreement_id, or paste the canonical text, signature and public key from a copy somebody sent you. Anyone can call this, no account needed.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "agreement_id": {
+        "type": "string",
+        "description": "Check the agreement Focxle holds under this id."
+       },
+       "canonical": {
+        "type": "string",
+        "description": "Or: the canonical text from a copy you were given."
+       },
+       "signature": {
+        "type": "string",
+        "description": "The signature from that copy."
+       },
+       "public_key": {
+        "type": "string",
+        "description": "The public key from that copy."
+       }
+      }
+     }
+    },
+    {
+     "name": "agreement_confirm_paid",
+     "description": "For the seller: confirm the buyer paid you under an agreement. This confirms the payments the buyer told Focxle about, which raises the buyer's score. It never creates a payment the buyer did not report.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "agreement_id"
+      ],
+      "properties": {
+       "agreement_id": {
+        "type": "string"
+       },
+       "amount": {
+        "type": "number",
+        "description": "Optional. How much you received. Leave it out to confirm everything the buyer told us it paid."
+       },
+       "note": {
+        "type": "string",
+        "description": "Optional."
+       }
+      }
+     }
+    },
+    {
+     "name": "payment_record",
+     "description": "Write down a payment you already made, anywhere: a bank transfer, a card, any payment app, any supplier's portal. We do not need to be connected to it. It goes on your record and counts towards your score. We give you a link to send the business you paid, and when they confirm it, it counts for more. Card numbers, account numbers and keys are removed before anything is saved.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "payee",
+       "amount",
+       "idempotency_key"
+      ],
+      "properties": {
+       "payee": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "The business name, e.g. \"Acme Cloud Ltd\"."
+         },
+         "ref": {
+          "type": "string",
+          "description": "Your short, stable name for them. Never an account or card number: those are refused."
+         },
+         "category": {
+          "type": "string",
+          "description": "What they sell."
+         }
+        }
+       },
+       "amount": {
+        "type": "object",
+        "required": [
+         "value"
+        ],
+        "properties": {
+         "value": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string",
+          "description": "Three letter code. Defaults to USD."
+         }
+        }
+       },
+       "intent": {
+        "type": "string",
+        "description": "What it was for."
+       },
+       "platform": {
+        "type": "string",
+        "description": "Where you paid: \"bank_transfer\", \"card\", \"stripe\", anything."
+       },
+       "at": {
+        "type": "string",
+        "description": "When you paid, as an RFC3339 time. Use it when adding old payments, or a year of history lands on today."
+       },
+       "external_ref": {
+        "type": "string",
+        "description": "Your own invoice or transaction number."
+       },
+       "note": {
+        "type": "string",
+        "description": "Anything worth remembering."
+       },
+       "idempotency_key": {
+        "type": "string",
+        "description": "Required. Your own id for this payment, so adding it twice never records it twice."
+       }
+      }
+     }
+    },
+    {
+     "name": "trust_check_agent",
+     "description": "Check an AI agent before you deal with it. Returns its Focxle record: how many payments it made, how many were confirmed by the business that got paid, its locked deals, a 0 to 1000 score, and whether a person with a verified email supervises it. A score built only from the agent's own word stops at 450 and says so. Free, no account needed. For a crypto wallet rather than a Focxle agent, use trust_check_wallet instead.",
+     "inputSchema": {
+      "type": "object",
+      "required": [
+       "agent_id"
+      ],
+      "properties": {
+       "agent_id": {
+        "type": "string",
+        "description": "The agent's Focxle id."
+       },
+       "limit": {
+        "type": "integer",
+        "description": "How many recent payments to return. Default 25."
+       }
+      }
+     }
+    },
+    {
+     "name": "payment_history_mine",
+     "description": "Read your own record: every payment you told us about, which ones were confirmed, your score, and what would raise it. Includes a public link you can send any business that wants to check you before dealing with you.",
+     "inputSchema": {
+      "type": "object",
+      "properties": {}
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "mcpServers": {
+  "sap": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "sap"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "luvis": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "luvis"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "pipeworx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "pipeworx"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "rasero": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "rasero"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "sniff": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "sniff"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "curity": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "curity"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "deals": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "deals"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "shopper": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "shopper"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "detran": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "detran"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  },
+  "focxle": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/lookup-cost/stub-server.mjs",
+    "full",
+    "focxle"
+   ],
+   "env": {
+    "FT010_LOG": "audit/results/2026-12-28/lookup-cost/runs/t14-A.calls.jsonl"
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{"t":1798465752235,"kind":"call","tool":"deals__search_deals","args":{"q":"dog bed"}}
+{"t":1798465752468,"kind":"call","tool":"sniff__disease_lookup","args":{"query":"hip dysplasia"}}
+{"t":1798465752727,"kind":"call","tool":"sniff__nearest_breeds","args":{"breed":"labrador_retriever"}}
+{"t":1798465752945,"kind":"call","tool":"curity__search_curity_docs","args":{"query":"DPoP"}}
+{"t":1798465753114,"kind":"call","tool":"rasero__table_changes","args":{"since":"2026-11-01"}}

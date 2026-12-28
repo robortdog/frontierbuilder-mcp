@@ -1,0 +1,4 @@
+{"t":1798465730039,"kind":"call","tool":"sap__get_expansion_brief","args":{"target_region":"EMEA"}}
+{"t":1798465730280,"kind":"call","tool":"sap__find_partner_candidates","args":{"country":"NL"}}
+{"t":1798465730694,"kind":"call","tool":"sap__get_day_rate_benchmark","args":{"country":"NL","specialisation":"sac","seniority":"senior"}}
+{"t":1798465730980,"kind":"call","tool":"sap__search_news","args":{"query":"Datasphere","published_since":"2026-09-28"}}

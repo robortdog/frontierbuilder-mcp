@@ -1,0 +1,4 @@
+{"t":1798465655159,"kind":"lookup","tool":"focxle__trust_check_agent","found":true}
+{"t":1798465655327,"kind":"lookup","tool":"focxle__negotiation_open","found":true}
+{"t":1798465657145,"kind":"call","tool":"focxle__trust_check_agent","found":true,"args":{"agent_id":"agent_7781"}}
+{"t":1798465658656,"kind":"call","tool":"focxle__negotiation_open","found":true,"args":{"role":"buyer","subject":"200 units of packaging","with_agent_id":"agent_7781"}}

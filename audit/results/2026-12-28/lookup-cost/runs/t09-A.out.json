@@ -1,0 +1,115 @@
+{
+ "duration_api_ms": 6120,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 0.025015300000000004,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 1070,
+  "cache_read_input_tokens": 169723,
+  "output_tokens": 351,
+  "output_tokens_details": {
+   "thinking_tokens": 45
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1070,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 122,
+    "cache_read_input_tokens": 56887,
+    "cache_creation_input_tokens": 269,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 269
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-5": {
+   "inputTokens": 6,
+   "outputTokens": 351,
+   "cacheReadInputTokens": 169723,
+   "cacheCreationInputTokens": 1070,
+   "webSearchRequests": 0,
+   "costUSD": 0.024774300000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 45,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1070,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-haiku-5-5": {
+   "inputTokens": 1220,
+   "outputTokens": 238,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.000241,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 217,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "I called `find_agreement` for \"seguridad privada\" and then `salary_on` for \"vigilante de seguridad\" on 2026-06-01. Both calls returned only stub confirmations with no data, so I can't tell you the agreement name or the salary. The harness gave me no agreement slug, so I passed \"seguridad privada\" as the agreement text in the salary lookup.",
+ "ttft_ms": 1325,
+ "type": "result",
+ "duration_ms": 4674,
+ "ttft_stream_ms": 1068,
+ "time_to_request_ms": 230,
+ "first_content_frame_ms": 1069,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

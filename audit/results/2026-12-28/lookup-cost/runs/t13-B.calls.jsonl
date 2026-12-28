@@ -1,0 +1,3 @@
+{"t":1798465674725,"kind":"lookup","tool":"sap__search_firms","found":true}
+{"t":1798465674912,"kind":"lookup","tool":"sap__get_firm","found":true}
+{"t":1798465676238,"kind":"call","tool":"sap__search_firms","found":true,"args":{"query":"SAP Analytics Cloud","country":"FR"}}

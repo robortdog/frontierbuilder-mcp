@@ -1,0 +1,2 @@
+{"t":1798465700415,"kind":"lookup","tool":"shopper__search_products","found":true}
+{"t":1798465701790,"kind":"call","tool":"shopper__search_products","found":true,"args":{"query":"waterproof hiking jacket"}}

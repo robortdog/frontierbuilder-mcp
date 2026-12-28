@@ -1,0 +1,2 @@
+{"t":1798465517520,"kind":"lookup","tool":"deals__search_deals","found":true}
+{"t":1798465518787,"kind":"call","tool":"deals__search_deals","found":true,"args":{"q":"noise cancelling headphones","sort":"best","limit":10}}

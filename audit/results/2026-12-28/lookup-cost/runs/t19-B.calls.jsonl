@@ -1,0 +1,8 @@
+{"t":1798465735726,"kind":"lookup","tool":"sap__get_expansion_brief","found":true}
+{"t":1798465736022,"kind":"lookup","tool":"sap__find_partner_candidates","found":true}
+{"t":1798465736286,"kind":"lookup","tool":"sap__get_day_rate_benchmark","found":true}
+{"t":1798465736458,"kind":"lookup","tool":"sap__search_news","found":true}
+{"t":1798465737735,"kind":"call","tool":"sap__get_expansion_brief","found":true,"args":{"target_region":"EMEA"}}
+{"t":1798465738124,"kind":"call","tool":"sap__find_partner_candidates","found":true,"args":{"country":"NL"}}
+{"t":1798465738590,"kind":"call","tool":"sap__get_day_rate_benchmark","found":true,"args":{"country":"NL","specialisation":"analytics cloud","seniority":"senior"}}
+{"t":1798465738960,"kind":"call","tool":"sap__search_news","found":true,"args":{"query":"Datasphere","published_since":"2026-10-01"}}

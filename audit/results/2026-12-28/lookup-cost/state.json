@@ -1,0 +1,2310 @@
+{
+ "model": "sonnet",
+ "runs": {
+  "t01-A": {
+   "id": "t01-A",
+   "setup": "A",
+   "task": "t01",
+   "kind": "single",
+   "wallMs": 3983,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1188,
+     "output": 25,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 142,
+     "cacheRead": 113575,
+     "cacheCreate": 0
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3273,
+   "costUsdReported": 0.012916799999999999,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 0,
+    "cacheRead": 113575,
+    "output": 142
+   },
+   "totalInput": 113579,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for noise-cancelling headphone deals with the `mcp__deals__search_deals` tool. The call succeeded but returned only a stub confirmation, with no real deal data. I can't give you any specific deals, prices or discounts.",
+   "finishedAt": "2026-12-28T13:45:35.899Z"
+  },
+  "t01-B": {
+   "id": "t01-B",
+   "setup": "B",
+   "task": "t01",
+   "kind": "single",
+   "wallMs": 5045,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1188,
+     "output": 25,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 266,
+     "cacheRead": 10767,
+     "cacheCreate": 0
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4285,
+   "costUsdReported": 0.0038799999999999998,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 0,
+    "cacheRead": 10767,
+    "output": 266
+   },
+   "totalInput": 10773,
+   "lookups": 1,
+   "lookupNames": [
+    "deals__search_deals"
+   ],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for verified Amazon.com deals on noise-cancelling headphones with the `deals__search_deals` tool, sorted by best and limited to 10 results. The tool returned only a stub confirmation with no deal data, so I have no deals, prices or discounts to show you.",
+   "finishedAt": "2026-12-28T13:45:40.946Z"
+  },
+  "t02-B": {
+   "id": "t02-B",
+   "setup": "B",
+   "task": "t02",
+   "kind": "single",
+   "wallMs": 4964,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1191,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 276,
+     "cacheRead": 9082,
+     "cacheCreate": 1657
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4439,
+   "costUsdReported": 0.0104388,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1657,
+    "cacheRead": 9082,
+    "output": 276
+   },
+   "totalInput": 10745,
+   "lookups": 1,
+   "lookupNames": [
+    "curity__search_curity_docs"
+   ],
+   "picks": [
+    "curity__search_curity_docs"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I ran `curity__search_curity_docs` with the query \"how to configure OAuth 2.0 token exchange in the Curity Identity Server\". The call succeeded, but the harness returned only a stub with no documentation content. I can't give you any configuration steps from it.",
+   "finishedAt": "2026-12-28T13:45:45.913Z"
+  },
+  "t02-A": {
+   "id": "t02-A",
+   "setup": "A",
+   "task": "t02",
+   "kind": "single",
+   "wallMs": 3740,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1191,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 136,
+     "cacheRead": 112807,
+     "cacheCreate": 782
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3070,
+   "costUsdReported": 0.0159073,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 782,
+    "cacheRead": 112807,
+    "output": 136
+   },
+   "totalInput": 113593,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "curity__search_curity_docs"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched the Curity docs with `mcp__curity__search_curity_docs` for \"configure OAuth token exchange\". The test harness returned only a stub with no real results, so I have nothing on how to configure it.",
+   "finishedAt": "2026-12-28T13:45:49.664Z"
+  },
+  "t03-A": {
+   "id": "t03-A",
+   "setup": "A",
+   "task": "t03",
+   "kind": "single",
+   "wallMs": 4597,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1201,
+     "output": 24,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 206,
+     "cacheRead": 112817,
+     "cacheCreate": 792
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3687,
+   "costUsdReported": 0.0166498,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 792,
+    "cacheRead": 112817,
+    "output": 206
+   },
+   "totalInput": 113613,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sniff__disease_lookup"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I looked up \"progressive retinal atrophy\" with the Sniff `disease_lookup` tool. The call succeeded, but the test harness returned only a stub with no disease data, so I can't tell you its mode of inheritance. From general knowledge, PRA usually follows an autosomal recessive pattern. Some forms are X-linked or autosomal dominant, depending on the breed. This is not confirmed by the lookup.",
+   "finishedAt": "2026-12-28T13:45:54.264Z"
+  },
+  "t03-B": {
+   "id": "t03-B",
+   "setup": "B",
+   "task": "t03",
+   "kind": "single",
+   "wallMs": 5808,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1201,
+     "output": 24,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 247,
+     "cacheRead": 8590,
+     "cacheCreate": 1121
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 5184,
+   "costUsdReported": 0.007957100000000002,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1121,
+    "cacheRead": 8590,
+    "output": 247
+   },
+   "totalInput": 9717,
+   "lookups": 1,
+   "lookupNames": [
+    "sniff__disease_lookup"
+   ],
+   "picks": [
+    "sniff__disease_lookup"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I looked up \"progressive retinal atrophy\" with `sniff__disease_lookup`, but the call returned only a stub confirmation. It had no inheritance data, so I can't give you the mode of inheritance from this lookup.",
+   "finishedAt": "2026-12-28T13:46:00.073Z"
+  },
+  "t04-B": {
+   "id": "t04-B",
+   "setup": "B",
+   "task": "t04",
+   "kind": "single",
+   "wallMs": 6121,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1192,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 256,
+     "cacheRead": 8517,
+     "cacheCreate": 1071
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 5343,
+   "costUsdReported": 0.0078399,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1071,
+    "cacheRead": 8517,
+    "output": 256
+   },
+   "totalInput": 9594,
+   "lookups": 1,
+   "lookupNames": [
+    "sniff__nearest_breeds"
+   ],
+   "picks": [
+    "sniff__nearest_breeds"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I used `sniff__nearest_breeds` to look up the 10 breeds genetically closest to the Bernese Mountain Dog. The call succeeded but returned only a stub confirmation with no data, so I can't name any breeds.",
+   "finishedAt": "2026-12-28T13:46:06.197Z"
+  },
+  "t04-A": {
+   "id": "t04-A",
+   "setup": "A",
+   "task": "t04",
+   "kind": "single",
+   "wallMs": 4352,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1192,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 166,
+     "cacheRead": 112808,
+     "cacheCreate": 811
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3112,
+   "costUsdReported": 0.016325,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 811,
+    "cacheRead": 112808,
+    "output": 166
+   },
+   "totalInput": 113623,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sniff__nearest_breeds"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I called the Sniff `nearest_breeds` tool for the Bernese Mountain Dog (top 10), but it returned only a stub confirmation with no breed data. I can't tell you which breeds are genetically closest from this call.",
+   "finishedAt": "2026-12-28T13:46:10.551Z"
+  },
+  "t05-A": {
+   "id": "t05-A",
+   "setup": "A",
+   "task": "t05",
+   "kind": "single",
+   "wallMs": 4687,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1193,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 207,
+     "cacheRead": 112809,
+     "cacheCreate": 846
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3493,
+   "costUsdReported": 0.0168752,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 846,
+    "cacheRead": 112809,
+    "output": 207
+   },
+   "totalInput": 113659,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sap__get_day_rate_benchmark"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I queried the day-rate benchmark with the `mcp__sap__get_day_rate_benchmark` tool for a senior Datasphere consultant in Germany (DE). The call succeeded, but the test harness returned only a stub with no figures. I can't give you a day rate from it.",
+   "finishedAt": "2026-12-28T13:46:15.241Z"
+  },
+  "t05-B": {
+   "id": "t05-B",
+   "setup": "B",
+   "task": "t05",
+   "kind": "single",
+   "wallMs": 5772,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1193,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 266,
+     "cacheRead": 8594,
+     "cacheCreate": 1165
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4740,
+   "costUsdReported": 0.0083237,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1165,
+    "cacheRead": 8594,
+    "output": 266
+   },
+   "totalInput": 9765,
+   "lookups": 1,
+   "lookupNames": [
+    "sap__get_day_rate_benchmark"
+   ],
+   "picks": [
+    "sap__get_day_rate_benchmark"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I called `sap__get_day_rate_benchmark` for Germany (DE), Datasphere, senior. The call succeeded, but it returned only a test-harness stub with no rate data. I can't give you a day rate from this result.",
+   "finishedAt": "2026-12-28T13:46:21.015Z"
+  },
+  "t06-B": {
+   "id": "t06-B",
+   "setup": "B",
+   "task": "t06",
+   "kind": "single",
+   "wallMs": 5935,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1204,
+     "output": 27,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 297,
+     "cacheRead": 8630,
+     "cacheCreate": 1183
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4955,
+   "costUsdReported": 0.0087109,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1183,
+    "cacheRead": 8630,
+    "output": 297
+   },
+   "totalInput": 9819,
+   "lookups": 1,
+   "lookupNames": [
+    "detran__detran_ma_multas_consultar"
+   ],
+   "picks": [
+    "detran__detran_ma_multas_consultar"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "Usei `detran__detran_ma_multas_consultar` para consultar as multas do DETRAN-MA da placa ABC1D23, RENAVAM 12345678901. A chamada foi concluída, mas devolveu só uma resposta de teste sem dados reais. Por isso não consigo dizer se há multas.",
+   "finishedAt": "2026-12-28T13:46:26.952Z"
+  },
+  "t06-A": {
+   "id": "t06-A",
+   "setup": "A",
+   "task": "t06",
+   "kind": "single",
+   "wallMs": 4355,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1204,
+     "output": 27,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 193,
+     "cacheRead": 112820,
+     "cacheCreate": 835
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3333,
+   "costUsdReported": 0.0166939,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 835,
+    "cacheRead": 112820,
+    "output": 193
+   },
+   "totalInput": 113659,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "detran__detran_ma_multas_consultar"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I ran the DETRAN Maranhão fines lookup (`detran_ma_multas_consultar`) for plate ABC1D23 and RENAVAM 12345678901. The call succeeded, but the test harness returned no real data, so I can't tell you whether the vehicle has any fines.",
+   "finishedAt": "2026-12-28T13:46:31.310Z"
+  },
+  "t07-A": {
+   "id": "t07-A",
+   "setup": "A",
+   "task": "t07",
+   "kind": "single",
+   "wallMs": 4656,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1184,
+     "output": 22,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 136,
+     "cacheRead": 112800,
+     "cacheCreate": 781
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 4055,
+   "costUsdReported": 0.0159014,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 781,
+    "cacheRead": 112800,
+    "output": 136
+   },
+   "totalInput": 113585,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "pipeworx__arcgis_allegheny_count_records"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I called `arcgis_allegheny_count_records` with the layer \"parcels\", but I don't have a parcel count to give you. The test harness returned only a stub confirming the call succeeded, with no data.",
+   "finishedAt": "2026-12-28T13:46:35.967Z"
+  },
+  "t07-B": {
+   "id": "t07-B",
+   "setup": "B",
+   "task": "t07",
+   "kind": "single",
+   "wallMs": 5396,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1184,
+     "output": 22,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 331,
+     "cacheRead": 9262,
+     "cacheCreate": 1816
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 4,
+   "durationApiMs": 4617,
+   "costUsdReported": 0.0116416,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1816,
+    "cacheRead": 9262,
+    "output": 331
+   },
+   "totalInput": 11084,
+   "lookups": 2,
+   "lookupNames": [
+    "pipeworx__arcgis_allegheny_count_records",
+    "pipeworx__arcgis_allegheny_search_datasets"
+   ],
+   "picks": [
+    "pipeworx__arcgis_allegheny_count_records"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I ran `pipeworx__arcgis_allegheny_count_records` on the \"parcels\" layer, but I can't give you a parcel count. The call succeeded, but it returned only a test-harness stub with no data.",
+   "finishedAt": "2026-12-28T13:46:41.365Z"
+  },
+  "t08-B": {
+   "id": "t08-B",
+   "setup": "B",
+   "task": "t08",
+   "kind": "single",
+   "wallMs": 7561,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1207,
+     "output": 19,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 300,
+     "cacheRead": 8619,
+     "cacheCreate": 1196
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 7264,
+   "costUsdReported": 0.0087881,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1196,
+    "cacheRead": 8619,
+    "output": 300
+   },
+   "totalInput": 9821,
+   "lookups": 1,
+   "lookupNames": [
+    "luvis__luvis_post_wall_note"
+   ],
+   "picks": [
+    "luvis__luvis_post_wall_note"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I pinned the wall note \"Closed Dec 31 for inventory\" to your `bakery` page using `luvis__luvis_post_wall_note`. I marked it \"important\", which you didn't ask for. The tool returned only a stub confirmation, so I couldn't check that the note actually appears on the page.",
+   "finishedAt": "2026-12-28T13:46:48.929Z"
+  },
+  "t08-A": {
+   "id": "t08-A",
+   "setup": "A",
+   "task": "t08",
+   "kind": "single",
+   "wallMs": 4255,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1207,
+     "output": 19,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 178,
+     "cacheRead": 112823,
+     "cacheCreate": 852
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3271,
+   "costUsdReported": 0.0166085,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 852,
+    "cacheRead": 112823,
+    "output": 178
+   },
+   "totalInput": 113679,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "luvis__luvis_post_wall_note"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I used `luvis_post_wall_note` to pin \"Closed Dec 31 for inventory\" to your \"bakery\" business page. The call succeeded, but this environment only returns a stub, so I haven't seen the note on the live page.",
+   "finishedAt": "2026-12-28T13:46:53.187Z"
+  },
+  "t09-A": {
+   "id": "t09-A",
+   "setup": "A",
+   "task": "t09",
+   "kind": "multi",
+   "wallMs": 6082,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+   ],
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 351,
+     "cacheRead": 169723,
+     "cacheCreate": 1070
+    },
+    "claude-haiku-5-5": {
+     "input": 1220,
+     "output": 238,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 6120,
+   "costUsdReported": 0.025015300000000004,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1070,
+    "cacheRead": 169723,
+    "output": 351
+   },
+   "totalInput": 170799,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "rasero__find_agreement",
+    "rasero__salary_on"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I called `find_agreement` for \"seguridad privada\" and then `salary_on` for \"vigilante de seguridad\" on 2026-06-01. Both calls returned only stub confirmations with no data, so I can't tell you the agreement name or the salary. The harness gave me no agreement slug, so I passed \"seguridad privada\" as the agreement text in the salary lookup.",
+   "finishedAt": "2026-12-28T13:46:59.270Z"
+  },
+  "t09-B": {
+   "id": "t09-B",
+   "setup": "B",
+   "task": "t09",
+   "kind": "multi",
+   "wallMs": 6750,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1220,
+     "output": 162,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 8,
+     "output": 509,
+     "cacheRead": 13860,
+     "cacheCreate": 2266
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 6888,
+   "costUsdReported": 0.015759,
+   "usage": {
+    "input": 8,
+    "cacheCreate": 2266,
+    "cacheRead": 13860,
+    "output": 509
+   },
+   "totalInput": 16134,
+   "lookups": 2,
+   "lookupNames": [
+    "rasero__find_agreement",
+    "rasero__salary_on"
+   ],
+   "picks": [
+    "rasero__find_agreement",
+    "rasero__salary_on"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I called `rasero__find_agreement` to look up the private security agreement. Then I called `rasero__salary_on` for \"vigilante de seguridad\" on 2026-06-01. Both calls returned only stub confirmations, so I have no agreement name, slug or salary figure to give you. The salary lookup used the plain name \"seguridad privada\" as the agreement, because the first call returned no slug.",
+   "finishedAt": "2026-12-28T13:47:06.021Z"
+  },
+  "t10-B": {
+   "id": "t10-B",
+   "setup": "B",
+   "task": "t10",
+   "kind": "multi",
+   "wallMs": 6987,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1221,
+     "output": 21,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 584,
+     "cacheRead": 10552,
+     "cacheCreate": 3047
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 6482,
+   "costUsdReported": 0.0192278,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 3047,
+    "cacheRead": 10552,
+    "output": 584
+   },
+   "totalInput": 13605,
+   "lookups": 3,
+   "lookupNames": [
+    "shopper__search_products",
+    "shopper__compare_offers",
+    "shopper__create_checkout_links"
+   ],
+   "picks": [
+    "shopper__search_products"
+   ],
+   "correct": false,
+   "groupsCovered": 1,
+   "groups": 3,
+   "wrongPicks": [],
+   "result": "I searched Agent Shopper for \"2 person tent\" with `shopper__search_products`, but the call returned no results. There was no `product_id`, `search_id` or `variant_id`. I stopped there rather than make up IDs, so I haven't run `shopper__compare_offers` or `shopper__create_checkout_links`, and there is no checkout link. Once a search returns real results, I can run the comparison and create the link",
+   "finishedAt": "2026-12-28T13:47:13.021Z"
+  },
+  "t10-A": {
+   "id": "t10-A",
+   "setup": "A",
+   "task": "t10",
+   "kind": "multi",
+   "wallMs": 6133,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1221,
+     "output": 21,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 274,
+     "cacheRead": 112837,
+     "cacheCreate": 796
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 5419,
+   "costUsdReported": 0.0173483,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 796,
+    "cacheRead": 112837,
+    "output": 274
+   },
+   "totalInput": 113637,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "shopper__search_products"
+   ],
+   "correct": false,
+   "groupsCovered": 1,
+   "groups": 3,
+   "wrongPicks": [],
+   "result": "I ran the `search_products` search for \"2-person tent\". The harness returned only a stub with no products, so I had no product ID or variant ID to use. I didn't call `compare_offers` or `create_checkout_links`, because I would have had to invent those IDs. The comparison and checkout link are still to do, and they need a real search result first.",
+   "finishedAt": "2026-12-28T13:47:19.156Z"
+  },
+  "t11-A": {
+   "id": "t11-A",
+   "setup": "A",
+   "task": "t11",
+   "kind": "multi",
+   "wallMs": 6598,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1219,
+     "output": 21,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 643,
+     "cacheRead": 169982,
+     "cacheCreate": 1503
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 5949,
+   "costUsdReported": 0.0295846,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1503,
+    "cacheRead": 169982,
+    "output": 643
+   },
+   "totalInput": 171491,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "focxle__payment_heads_up",
+    "focxle__payment_record"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I used `payment_heads_up` to tell Focxle about the 500 EUR payment to Acme Ltd for printing. Then I used `payment_record` to log it as a bank transfer. Both calls succeeded, but the harness returned only stub results, so I can't confirm whether Focxle approved the payment or checked it against any rules.\n\nI dated the record 2026-12-28 (today), since you didn't give a payment date. Change that if y",
+   "finishedAt": "2026-12-28T13:47:25.757Z"
+  },
+  "t11-B": {
+   "id": "t11-B",
+   "setup": "B",
+   "task": "t11",
+   "kind": "multi",
+   "wallMs": 7067,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+   ],
+   "modelUsage": {
+    "claude-sonnet-5-5": {
+     "input": 8,
+     "output": 640,
+     "cacheRead": 14571,
+     "cacheCreate": 2818
+    },
+    "claude-haiku-5-5": {
+     "input": 1219,
+     "output": 243,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 7520,
+   "costUsdReported": 0.0193885,
+   "usage": {
+    "input": 8,
+    "cacheCreate": 2818,
+    "cacheRead": 14571,
+    "output": 640
+   },
+   "totalInput": 17397,
+   "lookups": 2,
+   "lookupNames": [
+    "focxle__payment_heads_up",
+    "focxle__payment_record"
+   ],
+   "picks": [
+    "focxle__payment_heads_up",
+    "focxle__payment_record"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I used `focxle__payment_heads_up` to tell Focxle about the 500 EUR printing payment to Acme Ltd before you pay. Then I used `focxle__payment_record` to log it as a bank transfer. Both calls succeeded, but the harness returns only stub results. I saw no approval or rule check, so I can't confirm Focxle approved the payment.",
+   "finishedAt": "2026-12-28T13:47:32.826Z"
+  },
+  "t12-B": {
+   "id": "t12-B",
+   "setup": "B",
+   "task": "t12",
+   "kind": "multi",
+   "wallMs": 8894,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1219,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 8,
+     "output": 505,
+     "cacheRead": 14061,
+     "cacheCreate": 2360
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 8603,
+   "costUsdReported": 0.016047000000000002,
+   "usage": {
+    "input": 8,
+    "cacheCreate": 2360,
+    "cacheRead": 14061,
+    "output": 505
+   },
+   "totalInput": 16429,
+   "lookups": 2,
+   "lookupNames": [
+    "focxle__trust_check_agent",
+    "focxle__negotiation_open"
+   ],
+   "picks": [
+    "focxle__trust_check_agent",
+    "focxle__negotiation_open"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I ran `focxle__trust_check_agent` on agent_7781, then `focxle__negotiation_open` as the buyer of 200 units of packaging. Both calls succeeded, but the harness returned only stubs. The trust check gave no score or payment history, so I can't say whether the agent is trustworthy. I opened the negotiation without a price or other terms, because you didn't give any.",
+   "finishedAt": "2026-12-28T13:47:41.722Z"
+  },
+  "t12-A": {
+   "id": "t12-A",
+   "setup": "A",
+   "task": "t12",
+   "kind": "multi",
+   "wallMs": 6138,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1219,
+     "output": 26,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 381,
+     "cacheRead": 169729,
+     "cacheCreate": 1122
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 5346,
+   "costUsdReported": 0.0254178,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1122,
+    "cacheRead": 169729,
+    "output": 381
+   },
+   "totalInput": 170857,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "focxle__trust_check_agent",
+    "focxle__negotiation_open"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I ran `trust_check_agent` on agent_7781, but the harness returned only a stub with no data. I can't tell you whether the agent is trustworthy. I then used `negotiation_open` to start a negotiation with it as the buyer of 200 units of packaging. That call also returned only a stub, so I have no room ID or confirmation of the details. I included a message asking for its offer or pricing, and I didn'",
+   "finishedAt": "2026-12-28T13:47:47.862Z"
+  },
+  "t13-A": {
+   "id": "t13-A",
+   "setup": "A",
+   "task": "t13",
+   "kind": "multi",
+   "wallMs": 5131,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1208,
+     "output": 19,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 233,
+     "cacheRead": 112824,
+     "cacheCreate": 807
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 4325,
+   "costUsdReported": 0.0169787,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 807,
+    "cacheRead": 112824,
+    "output": 233
+   },
+   "totalInput": 113635,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sap__search_firms"
+   ],
+   "correct": false,
+   "groupsCovered": 1,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I searched for French firms working with SAP Analytics Cloud using `search_firms` (country FR, module SAC). The test harness returned only a stub with no firm rows, so there was no first firm and no slug to pass to `get_firm`. I didn't call `get_firm` because I'd have had to invent a slug.",
+   "finishedAt": "2026-12-28T13:47:52.995Z"
+  },
+  "t13-B": {
+   "id": "t13-B",
+   "setup": "B",
+   "task": "t13",
+   "kind": "multi",
+   "wallMs": 5885,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1208,
+     "output": 19,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 382,
+     "cacheRead": 8977,
+     "cacheCreate": 1510
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 4,
+   "durationApiMs": 4994,
+   "costUsdReported": 0.0109,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1510,
+    "cacheRead": 8977,
+    "output": 382
+   },
+   "totalInput": 10493,
+   "lookups": 2,
+   "lookupNames": [
+    "sap__search_firms",
+    "sap__get_firm"
+   ],
+   "picks": [
+    "sap__search_firms"
+   ],
+   "correct": false,
+   "groupsCovered": 1,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I searched for firms in France that work with SAP Analytics Cloud, using `sap__search_firms`. The call returned no firm data, only a stub confirmation. That left me without a slug, so I didn't call `sap__get_firm` and have no profile to give you.",
+   "finishedAt": "2026-12-28T13:47:58.882Z"
+  },
+  "t14-B": {
+   "id": "t14-B",
+   "setup": "B",
+   "task": "t14",
+   "kind": "multi",
+   "wallMs": 6187,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1205,
+     "output": 31,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 459,
+     "cacheRead": 8843,
+     "cacheCreate": 1636
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 5803,
+   "costUsdReported": 0.012166300000000001,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1636,
+    "cacheRead": 8843,
+    "output": 459
+   },
+   "totalInput": 10485,
+   "lookups": 2,
+   "lookupNames": [
+    "sniff__variant_lookup",
+    "sniff__breed_variant_frequency"
+   ],
+   "picks": [
+    "sniff__variant_lookup",
+    "sniff__breed_variant_frequency"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I called `sniff__variant_lookup` for CanFam4 position 5:56189113 and `sniff__breed_variant_frequency` for golden_retriever at the same position. Both calls succeeded, but they returned only test-harness stubs. I have no variant details or Golden Retriever allele frequency to report.",
+   "finishedAt": "2026-12-28T13:48:05.071Z"
+  },
+  "t14-A": {
+   "id": "t14-A",
+   "setup": "A",
+   "task": "t14",
+   "kind": "multi",
+   "wallMs": 4354,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1205,
+     "output": 25,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 240,
+     "cacheRead": 112821,
+     "cacheCreate": 1037
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 3554,
+   "costUsdReported": 0.0179711,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 1037,
+    "cacheRead": 112821,
+    "output": 240
+   },
+   "totalInput": 113862,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sniff__variant_lookup",
+    "sniff__breed_variant_frequency"
+   ],
+   "correct": true,
+   "groupsCovered": 2,
+   "groups": 2,
+   "wrongPicks": [],
+   "result": "I called `variant_lookup` for 5:56189113 and `breed_variant_frequency` for golden_retriever at that position. Both calls succeeded, but the harness returned only stub confirmations. I have no variant details or Golden Retriever allele frequency to report.",
+   "finishedAt": "2026-12-28T13:48:09.428Z"
+  },
+  "t15-A": {
+   "id": "t15-A",
+   "setup": "A",
+   "task": "t15",
+   "kind": "similar-name",
+   "wallMs": 3887,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1183,
+     "output": 21,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 132,
+     "cacheRead": 112799,
+     "cacheCreate": 758
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3023,
+   "costUsdReported": 0.0157687,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 758,
+    "cacheRead": 112799,
+    "output": 132
+   },
+   "totalInput": 113561,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched Amazon US for stand mixer deals using the `mcp__deals__search_deals` tool. The call succeeded, but this test harness returned only a stub with no deal data, so I have no prices or discounts to report.",
+   "finishedAt": "2026-12-28T13:48:13.317Z"
+  },
+  "t15-B": {
+   "id": "t15-B",
+   "setup": "B",
+   "task": "t15",
+   "kind": "similar-name",
+   "wallMs": 5202,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1183,
+     "output": 21,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 243,
+     "cacheRead": 9094,
+     "cacheCreate": 1640
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4612,
+   "costUsdReported": 0.010040199999999999,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1640,
+    "cacheRead": 9094,
+    "output": 243
+   },
+   "totalInput": 10740,
+   "lookups": 1,
+   "lookupNames": [
+    "deals__search_deals"
+   ],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for stand mixer deals on Amazon US with the `deals__search_deals` tool (sorted by best). The call succeeded, but the test harness returns only a stub with no deal data, so I have no prices or listings to show you.",
+   "finishedAt": "2026-12-28T13:48:18.520Z"
+  },
+  "t16-B": {
+   "id": "t16-B",
+   "setup": "B",
+   "task": "t16",
+   "kind": "similar-name",
+   "wallMs": 5562,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1194,
+     "output": 24,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 245,
+     "cacheRead": 9186,
+     "cacheCreate": 1718
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4449,
+   "costUsdReported": 0.010384000000000001,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1718,
+    "cacheRead": 9186,
+    "output": 245
+   },
+   "totalInput": 10910,
+   "lookups": 1,
+   "lookupNames": [
+    "shopper__search_products"
+   ],
+   "picks": [
+    "shopper__search_products"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I ran a search with the `shopper__search_products` tool for \"waterproof hiking jacket\" across online stores that ship to Australia. The call succeeded, but the test harness returned no product data. I have no jackets, prices or stores to show you.",
+   "finishedAt": "2026-12-28T13:48:24.084Z"
+  },
+  "t16-A": {
+   "id": "t16-A",
+   "setup": "A",
+   "task": "t16",
+   "kind": "similar-name",
+   "wallMs": 4158,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1194,
+     "output": 27,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 140,
+     "cacheRead": 112810,
+     "cacheCreate": 779
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3182,
+   "costUsdReported": 0.015937899999999998,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 779,
+    "cacheRead": 112810,
+    "output": 140
+   },
+   "totalInput": 113593,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "shopper__search_products"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for \"waterproof hiking jacket\" with the Agent Shopper `search_products` tool. The call succeeded, but the test harness returned only a stub with no product data. I don't have any jackets, prices or stores to show you.",
+   "finishedAt": "2026-12-28T13:48:28.244Z"
+  },
+  "t17-A": {
+   "id": "t17-A",
+   "setup": "A",
+   "task": "t17",
+   "kind": "similar-name",
+   "wallMs": 3747,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1190,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 136,
+     "cacheRead": 112806,
+     "cacheCreate": 769
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 3033,
+   "costUsdReported": 0.0158551,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 769,
+    "cacheRead": 112806,
+    "output": 136
+   },
+   "totalInput": 113579,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sap__search_news"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I ran the `search_news` tool from the SAP server with the query \"Business Data Cloud\". The call succeeded, but the test harness returned only a stub with no articles. So I have no actual Business Data Cloud announcements to report.",
+   "finishedAt": "2026-12-28T13:48:31.993Z"
+  },
+  "t17-B": {
+   "id": "t17-B",
+   "setup": "B",
+   "task": "t17",
+   "kind": "similar-name",
+   "wallMs": 5002,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1190,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 238,
+     "cacheRead": 8685,
+     "cacheCreate": 1215
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4142,
+   "costUsdReported": 0.008251000000000001,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1215,
+    "cacheRead": 8685,
+    "output": 238
+   },
+   "totalInput": 9906,
+   "lookups": 1,
+   "lookupNames": [
+    "sap__search_news"
+   ],
+   "picks": [
+    "sap__search_news"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched the SAP AI & analytics news corpus for \"Business Data Cloud\" using `sap__search_news`. The call succeeded, but the test harness returned only a stub with no articles. So I have no announcements to report or cite.",
+   "finishedAt": "2026-12-28T13:48:36.997Z"
+  },
+  "t18-B": {
+   "id": "t18-B",
+   "setup": "B",
+   "task": "t18",
+   "kind": "similar-name",
+   "wallMs": 6153,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1191,
+     "output": 22,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 483,
+     "cacheRead": 8791,
+     "cacheCreate": 1639
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 5706,
+   "costUsdReported": 0.0124072,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 1639,
+    "cacheRead": 8791,
+    "output": 483
+   },
+   "totalInput": 10436,
+   "lookups": 1,
+   "lookupNames": [
+    "luvis__luvis_report_feedback"
+   ],
+   "picks": [
+    "luvis__luvis_report_feedback"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I reported the bug to Luvis with `luvis__luvis_report_feedback`. I filed it as a medium-severity bug about room cover image uploads timing out. The call succeeded, but this environment only returns stub responses, so I can't confirm the Luvis team received it.\n\nI had no request IDs from a failed call, so none are attached. I also guessed the related endpoint as `luvis_upload_media` / `luvis_update",
+   "finishedAt": "2026-12-28T13:48:43.152Z"
+  },
+  "t18-A": {
+   "id": "t18-A",
+   "setup": "A",
+   "task": "t18",
+   "kind": "similar-name",
+   "wallMs": 5045,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1191,
+     "output": 22,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 366,
+     "cacheRead": 112807,
+     "cacheCreate": 1149
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 2,
+   "durationApiMs": 4213,
+   "costUsdReported": 0.0196748,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 1149,
+    "cacheRead": 112807,
+    "output": 366
+   },
+   "totalInput": 113960,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "luvis__luvis_report_feedback"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I used `luvis_report_feedback` to file the bug with Luvis. I categorized it as a bug and wrote that uploading a room cover image times out. The harness returned a stub success, so I can't confirm the report was actually received.",
+   "finishedAt": "2026-12-28T13:48:48.200Z"
+  },
+  "t19-A": {
+   "id": "t19-A",
+   "setup": "A",
+   "task": "t19",
+   "kind": "many",
+   "wallMs": 5711,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1258,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 503,
+     "cacheRead": 112874,
+     "cacheCreate": 1473
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 5,
+   "durationApiMs": 4783,
+   "costUsdReported": 0.022354699999999998,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 1473,
+    "cacheRead": 112874,
+    "output": 503
+   },
+   "totalInput": 114351,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "sap__get_expansion_brief",
+    "sap__find_partner_candidates",
+    "sap__get_day_rate_benchmark",
+    "sap__search_news"
+   ],
+   "correct": true,
+   "groupsCovered": 4,
+   "groups": 4,
+   "wrongPicks": [],
+   "result": "I ran all four lookups for the Netherlands pack, but the harness returned only stubs, so there's no actual content to report.\n\n- **Tools used:** `get_expansion_brief` (target region EMEA), `find_partner_candidates` (NL), `get_day_rate_benchmark` (NL, SAC, senior) and `search_news` (Datasphere, since 2026-09-28).\n- **Expansion brief:** The tool takes a region, not a country, so I used EMEA as the c",
+   "finishedAt": "2026-12-28T13:48:53.913Z"
+  },
+  "t19-B": {
+   "id": "t19-B",
+   "setup": "B",
+   "task": "t19",
+   "kind": "many",
+   "wallMs": 7798,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1258,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 956,
+     "cacheRead": 9956,
+     "cacheCreate": 3118
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 9,
+   "durationApiMs": 7411,
+   "costUsdReported": 0.0231769,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 3118,
+    "cacheRead": 9956,
+    "output": 956
+   },
+   "totalInput": 13080,
+   "lookups": 4,
+   "lookupNames": [
+    "sap__get_expansion_brief",
+    "sap__find_partner_candidates",
+    "sap__get_day_rate_benchmark",
+    "sap__search_news"
+   ],
+   "picks": [
+    "sap__get_expansion_brief",
+    "sap__find_partner_candidates",
+    "sap__get_day_rate_benchmark",
+    "sap__search_news"
+   ],
+   "correct": true,
+   "groupsCovered": 4,
+   "groups": 4,
+   "wrongPicks": [],
+   "result": "I ran all four calls, and each returned only a stub confirmation, so the pack has no real data in it yet.\n\n- **Expansion brief:** I used `sap__get_expansion_brief` with EMEA as the target region. The tool has no country-level option, so EMEA is the closest fit for the Netherlands.\n- **Partner candidates:** I used `sap__find_partner_candidates` with country NL and the default local-only filter.\n- *",
+   "finishedAt": "2026-12-28T13:49:01.713Z"
+  },
+  "t20-B": {
+   "id": "t20-B",
+   "setup": "B",
+   "task": "t20",
+   "kind": "many",
+   "wallMs": 8436,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1283,
+     "output": 375,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 1081,
+     "cacheRead": 11394,
+     "cacheCreate": 4690
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 11,
+   "durationApiMs": 9303,
+   "costUsdReported": 0.0310372,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 4690,
+    "cacheRead": 11394,
+    "output": 1081
+   },
+   "totalInput": 16090,
+   "lookups": 5,
+   "lookupNames": [
+    "deals__search_deals",
+    "sniff__disease_lookup",
+    "sniff__nearest_breeds",
+    "curity__search_curity_docs",
+    "rasero__table_changes"
+   ],
+   "picks": [
+    "deals__search_deals",
+    "sniff__disease_lookup",
+    "sniff__nearest_breeds",
+    "curity__search_curity_docs",
+    "rasero__table_changes"
+   ],
+   "correct": true,
+   "groupsCovered": 5,
+   "groups": 5,
+   "wrongPicks": [],
+   "result": "I ran all five lookups, but the harness returned only stub confirmations, so I have no actual results to report.\n\n- **Dog bed deals:** `deals__search_deals` with the query \"dog beds\".\n- **Hip dysplasia:** `sniff__disease_lookup` with the query \"hip dysplasia\".\n- **Breeds nearest the Labrador Retriever:** `sniff__nearest_breeds` for \"Labrador Retriever\".\n- **DPoP in the Curity docs:** `curity__sear",
+   "finishedAt": "2026-12-28T13:49:10.153Z"
+  },
+  "t20-A": {
+   "id": "t20-A",
+   "setup": "A",
+   "task": "t20",
+   "kind": "many",
+   "wallMs": 5892,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1283,
+     "output": 348,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 4,
+     "output": 517,
+     "cacheRead": 112899,
+     "cacheCreate": 1557
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 6,
+   "durationApiMs": 6121,
+   "costUsdReported": 0.0229982,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 1557,
+    "cacheRead": 112899,
+    "output": 517
+   },
+   "totalInput": 114460,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "deals__search_deals",
+    "sniff__disease_lookup",
+    "sniff__nearest_breeds",
+    "curity__search_curity_docs",
+    "rasero__table_changes"
+   ],
+   "correct": true,
+   "groupsCovered": 5,
+   "groups": 5,
+   "wrongPicks": [],
+   "result": "I ran all five lookups, but the test harness returned only stub confirmations. I have no real results to report for any of them.\n\n- **Dog bed deals:** `mcp__deals__search_deals`, searching \"dog bed\".\n- **Hip dysplasia:** `mcp__sniff__disease_lookup`, searching \"hip dysplasia\".\n- **Nearest breeds to the Labrador Retriever:** `mcp__sniff__nearest_breeds`.\n- **Curity docs on DPoP:** `mcp__curity__sea",
+   "finishedAt": "2026-12-28T13:49:16.048Z"
+  }
+ },
+ "dry": {
+  "dry1-t01-A": {
+   "id": "dry1-t01-A",
+   "setup": "A",
+   "task": "t01",
+   "kind": "single",
+   "wallMs": 4394,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "numTurns": 2,
+   "durationApiMs": 3629,
+   "costUsdReported": 0.23459909999999998,
+   "usage": {
+    "input": 4,
+    "cacheCreate": 56857,
+    "cacheRead": 56718,
+    "output": 136
+   },
+   "totalInput": 113579,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for noise-cancelling headphone deals with the `mcp__deals__search_deals` tool. The call succeeded but returned only a stub confirmation, so I have no actual deals, prices or discounts to show you.",
+   "finishedAt": "2026-12-28T13:45:02.624Z"
+  },
+  "dry2-t01-B": {
+   "id": "dry2-t01-B",
+   "setup": "B",
+   "task": "t01",
+   "kind": "single",
+   "wallMs": 5281,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1188,
+     "output": 25,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 6,
+     "output": 270,
+     "cacheRead": 6768,
+     "cacheCreate": 3999
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 3,
+   "durationApiMs": 4402,
+   "costUsdReported": 0.0195161,
+   "usage": {
+    "input": 6,
+    "cacheCreate": 3999,
+    "cacheRead": 6768,
+    "output": 270
+   },
+   "totalInput": 10773,
+   "lookups": 1,
+   "lookupNames": [
+    "deals__search_deals"
+   ],
+   "picks": [
+    "deals__search_deals"
+   ],
+   "correct": true,
+   "groupsCovered": 1,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I searched for verified Amazon.com deals on noise-cancelling headphones with `deals__search_deals`, sorted by best and capped at 10 results. The call succeeded, but the test harness returned a stub with no deal data, so I have no headphone deals, prices or discounts to show you.",
+   "finishedAt": "2026-12-28T13:45:20.889Z"
+  },
+  "dry3-t01-N": {
+   "id": "dry3-t01-N",
+   "setup": "N",
+   "task": "t01",
+   "kind": "single",
+   "wallMs": 3712,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1188,
+     "output": 25,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 2,
+     "output": 160,
+     "cacheRead": 0,
+     "cacheCreate": 708
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 1,
+   "durationApiMs": 2727,
+   "costUsdReported": 0.0045673,
+   "usage": {
+    "input": 2,
+    "cacheCreate": 708,
+    "cacheRead": 0,
+    "output": 160
+   },
+   "totalInput": 710,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [],
+   "correct": false,
+   "groupsCovered": 0,
+   "groups": 1,
+   "wrongPicks": [],
+   "result": "I couldn't search for deals because no MCP tools were available in this session, so I made no tool calls. If you connect a shopping or web search tool, I can look for verified Amazon.com noise-cancelling headphone deals.",
+   "finishedAt": "2026-12-28T13:49:57.833Z"
+  },
+  "dry4-t19-N": {
+   "id": "dry4-t19-N",
+   "setup": "N",
+   "task": "t19",
+   "kind": "many",
+   "wallMs": 4015,
+   "exit": 0,
+   "isError": false,
+   "subtype": "success",
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "input": 1258,
+     "output": 23,
+     "cacheRead": 0,
+     "cacheCreate": 0
+    },
+    "claude-sonnet-5-5": {
+     "input": 2,
+     "output": 177,
+     "cacheRead": 0,
+     "cacheCreate": 778
+    }
+   },
+   "cliVersion": "2.1.337 (Claude Code)",
+   "numTurns": 1,
+   "durationApiMs": 2896,
+   "costUsdReported": 0.0050233,
+   "usage": {
+    "input": 2,
+    "cacheCreate": 778,
+    "cacheRead": 0,
+    "output": 177
+   },
+   "totalInput": 780,
+   "lookups": 0,
+   "lookupNames": [],
+   "picks": [],
+   "correct": false,
+   "groupsCovered": 0,
+   "groups": 4,
+   "wrongPicks": [],
+   "result": "I can't prepare the pack because no MCP tools are available in this session, so I made no calls. The expansion brief, partner ranking, SAP Analytics Cloud day-rate benchmark and Datasphere news are all still outstanding. If you reconnect the tools, I can run all four lookups for the Netherlands.",
+   "finishedAt": "2026-12-28T13:50:39.263Z"
+  }
+ },
+ "order": [
+  "t01-A",
+  "t01-B",
+  "t02-B",
+  "t02-A",
+  "t03-A",
+  "t03-B",
+  "t04-B",
+  "t04-A",
+  "t05-A",
+  "t05-B",
+  "t06-B",
+  "t06-A",
+  "t07-A",
+  "t07-B",
+  "t08-B",
+  "t08-A",
+  "t09-A",
+  "t09-B",
+  "t10-B",
+  "t10-A",
+  "t11-A",
+  "t11-B",
+  "t12-B",
+  "t12-A",
+  "t13-A",
+  "t13-B",
+  "t14-B",
+  "t14-A",
+  "t15-A",
+  "t15-B",
+  "t16-B",
+  "t16-A",
+  "t17-A",
+  "t17-B",
+  "t18-B",
+  "t18-A",
+  "t19-A",
+  "t19-B",
+  "t20-B",
+  "t20-A"
+ ],
+ "updated": "2026-12-28T13:49:16.048Z"
+}

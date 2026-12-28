@@ -1,0 +1,2 @@
+{"t":1798465663746,"kind":"call","tool":"focxle__trust_check_agent","args":{"agent_id":"agent_7781"}}
+{"t":1798465665290,"kind":"call","tool":"focxle__negotiation_open","args":{"role":"buyer","subject":"Purchase of 200 units of packaging","with_agent_id":"agent_7781","message":"Hello, I'd like to buy 200 units of packaging. Please send your offer or pricing."}}

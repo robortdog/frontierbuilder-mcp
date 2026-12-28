@@ -1,0 +1,2 @@
+{"t":1798465556138,"kind":"lookup","tool":"sniff__disease_lookup","found":true}
+{"t":1798465557247,"kind":"call","tool":"sniff__disease_lookup","found":true,"args":{"query":"progressive retinal atrophy"}}

@@ -1,0 +1,115 @@
+{
+ "duration_api_ms": 5949,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 0.0295846,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 1503,
+  "cache_read_input_tokens": 169982,
+  "output_tokens": 643,
+  "output_tokens_details": {
+   "thinking_tokens": 39
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 1503,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 150,
+    "cache_read_input_tokens": 57147,
+    "cache_creation_input_tokens": 442,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 442
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 1219,
+   "outputTokens": 21,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00013240000000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 6,
+   "outputTokens": 643,
+   "cacheReadInputTokens": 169982,
+   "cacheCreationInputTokens": 1503,
+   "webSearchRequests": 0,
+   "costUSD": 0.029452199999999998,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 39,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 1503,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "I used `payment_heads_up` to tell Focxle about the 500 EUR payment to Acme Ltd for printing. Then I used `payment_record` to log it as a bank transfer. Both calls succeeded, but the harness returned only stub results, so I can't confirm whether Focxle approved the payment or checked it against any rules.\n\nI dated the record 2026-12-28 (today), since you didn't give a payment date. Change that if you pay on a different day.",
+ "ttft_ms": 1415,
+ "type": "result",
+ "duration_ms": 5501,
+ "ttft_stream_ms": 1004,
+ "time_to_request_ms": 240,
+ "first_content_frame_ms": 1004,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,2 @@
+{"t":1798465583408,"kind":"lookup","tool":"detran__detran_ma_multas_consultar","found":true}
+{"t":1798465584492,"kind":"call","tool":"detran__detran_ma_multas_consultar","found":true,"args":{"placa":"ABC1D23","renavam":"12345678901"}}
