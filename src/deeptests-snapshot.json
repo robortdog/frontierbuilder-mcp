@@ -57,7 +57,7 @@
         {
           "id": "static-scan-missed",
           "title": "Our static scan graded it A (86.2) and missed most of the above",
-          "summary": "analyzeTools on the real tools/list: grade A (86.2), 100% annotations, 0 high/medium suspicious hits, ~4.8k tokens. It cannot see output-side injection, page-added WebMCP tools, that file restrictions do not cover browser_run_code_unsafe, runtime bugs or the default system-Chrome channel. Scanner bugs on our side: browser_evaluate not classed as exec, browser_drop wrongly classed destructive.",
+          "summary": "analyzeTools on the real tools/list: grade A (86.2), 100% annotations, 0 high/medium suspicious hits, ~4.8k tokens. It cannot see output-side injection, page-added WebMCP tools, that file restrictions do not cover browser_run_code_unsafe, runtime bugs or the default system-Chrome channel. Scanner bugs on our side, fixed 2026-12-28 (robortdog/frontierbuilder-mcp#24): browser_evaluate was not classed as exec, and browser_drop was wrongly classed destructive. After the fix: grade A (85.8), 2 exec tools, 0 destructive.",
           "evidence": [
             "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_scan-compare.json",
             "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_static-scan.json"
@@ -152,6 +152,78 @@
         "A 2026-07-28-era client (server/discover with _meta)",
         "A model in the loop (tools were called directly over JSON-RPC)",
         "Real tokenizer counts (bytes/4 used)"
+      ]
+    },
+    {
+      "id": "003-chrome-devtools-mcp",
+      "title": "Deep Test #003: We Ran Every Tool in Chrome DevTools MCP (3 Million Weekly Downloads)",
+      "url": "https://frontierbuilder.ai/deep-tests/003-chrome-devtools-mcp/",
+      "md_url": "https://frontierbuilder.ai/deep-tests/003-chrome-devtools-mcp/article.md",
+      "date": "2026-12-28",
+      "card": {
+        "summary": "chrome-devtools-mcp 1.17.0, all 38 tools, 114 cases: 64 ok, 50 clean errors, 0 timeouts. 8 of 8 attempts to write or read outside the temp folder were refused. Page text reaches the agent unlabelled, as documented.",
+        "target": "chrome-devtools-mcp 1.17.0 (npm), stdio, headless Chrome for Testing 160, fresh empty profile",
+        "key_pitfall": "Usage statistics and CrUX URL lookups are on by default (documented; --no-usage-statistics, --no-performance-crux)."
+      },
+      "package": {
+        "name": "chrome-devtools-mcp",
+        "version": "1.17.0",
+        "repo": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+      },
+      "findings": [
+        {
+          "id": "defaults-telemetry",
+          "title": "Usage statistics and CrUX lookups are on by default",
+          "summary": "Usage statistics go to Google unless --no-usage-statistics or env CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS / CI is set. Performance tools may send trace URLs to the CrUX API unless --no-performance-crux. Both documented in the README.",
+          "kind": "documented default"
+        },
+        {
+          "id": "path-guard-held",
+          "title": "File guard held: 8 of 8 outside-path attempts refused",
+          "summary": "take_snapshot, take_screenshot, take_heapsnapshot, get_network_request, performance_stop_trace, lighthouse_audit, screencast_start and upload_file with a path outside the OS temp dir all returned Access denied. Nothing was written outside.",
+          "kind": "observed"
+        },
+        {
+          "id": "js-and-file-on",
+          "title": "JavaScript evaluation and file: navigations on by default",
+          "summary": "evaluate_script, navigate_page initScript and data: URLs run; new_page opens a file:/// URL outside the temp dir. Documented; --no-javascript-evaluation and --no-file-navigations turn them off.",
+          "kind": "documented default"
+        },
+        {
+          "id": "page-text-verbatim",
+          "title": "Page text reaches the agent verbatim, unlabelled",
+          "summary": "Snapshot passes hidden (off-screen, font-size:0, opacity:0, white-on-white), aria-label, alt and placeholder text, plus zero-width and Unicode tag characters; titles, console, response bodies and opt-in WebMCP tool descriptions too. SECURITY.md: web content is returned as-is; the client must guard against prompt injection.",
+          "kind": "documented behaviour"
+        },
+        {
+          "id": "errors-without-iserror",
+          "title": "Three error replies without isError",
+          "summary": "performance_start_trace while a trace is running, and performance_stop_trace / screencast_stop with nothing running, return Error: ... text but no isError flag.",
+          "kind": "observed"
+        },
+        {
+          "id": "scan-missed-exec",
+          "title": "Our scan: grade C 58.6, missed evaluate_script",
+          "summary": "Static scan marks 7 tools write-type by name but not evaluate_script / initScript (run JS) or the 6 tools that write files when given a path. Server-side guards are invisible to a tools/list scan.",
+          "kind": "scan comparison"
+        }
+      ],
+      "other_facts": [
+        "No radar record and not in the 1,000-server remote scan (local stdio server).",
+        "close_page refuses to close the last page.",
+        "fill_form with an empty elements array reports success.",
+        "select_page accepts pageId -1.5 through the schema.",
+        "type_text with 3,000 unicode characters took 8.5 s.",
+        "WebMCP opt-in (--categoryExperimentalWebmcp + --enable-features=WebMCP) raises the list to 42 tools."
+      ],
+      "not_tested": [
+        "--autoConnect / --browserUrl against a real browser",
+        "Extensions, PWA and WebAuthn categories",
+        "--experimentalDevtools, --experimentalVision, memory debugging tools",
+        "MCP roots offered by the client",
+        "URL allow/block patterns",
+        "macOS, Linux",
+        "A model in the loop (tools were called directly)"
       ]
     }
   ]
