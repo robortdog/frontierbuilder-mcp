@@ -177,3 +177,49 @@ describe("selectTargets", () => {
     expect(r.targets[1].templated).toBe(true);
   });
 });
+
+// Deep Test #001 (Playwright MCP 0.0.88): real tools/list, as the server returned it on 2026-12-27.
+describe("Deep Test #001 scanner fixes (Playwright MCP 0.0.88)", () => {
+  const tools = fixture("playwright-mcp-0.0.88");
+  const tool = (n: string) => tools.find((t) => t.name === n)!;
+
+  it("classes code-execution tools as exec", () => {
+    expect(classifyWrite(tool("browser_evaluate"))).toEqual({ write: true, destructive: false, exec: true, reason: "description:evaluate javascript" });
+    expect(classifyWrite(tool("browser_run_code_unsafe"))).toMatchObject({ write: true, destructive: false, exec: true, reason: "name:run" });
+    // Name rule: an exec verb next to a code noun, also when the verb is not first or is "evaluate".
+    expect(classifyWrite({ name: "python_code_evaluate" })).toMatchObject({ exec: true, reason: "name:evaluate" });
+    expect(classifyWrite({ name: "js_eval" })).toMatchObject({ exec: true, reason: "name:eval" });
+    expect(classifyWrite({ name: "sandbox", description: "Executes arbitrary Python in a sandbox." })).toMatchObject({ exec: true, reason: "description:execute python" });
+    expect(classifyWrite({ name: "page", description: "Run a Playwright code snippet." })).toMatchObject({ exec: true });
+    // Not code: evaluating a model answer, a read-only SQL query, an exec verb with its usual reason.
+    expect(classifyWrite({ name: "evaluate_answer", description: "Evaluate an answer against a rubric." }).exec).toBe(false);
+    expect(classifyWrite({ name: "dataframe_query", description: "Run one read-only SQL SELECT against staged tables." }).exec).toBe(false);
+    expect(classifyWrite({ name: "sandbox_exec", description: "Execute a shell command in a sandbox." })).toMatchObject({ exec: true, reason: "name:exec" });
+  });
+
+  it("does not class drag-and-drop as delete-type", () => {
+    expect(classifyWrite(tool("browser_drop"))).toEqual({ write: true, destructive: false, exec: false, reason: "name:drop" });
+    expect(classifyWrite({ name: "drag_and_drop" }).destructive).toBe(false);
+    expect(classifyWrite({ name: "drop_table", description: "Drops a table." })).toMatchObject({ write: true, destructive: true });
+    expect(classifyWrite({ name: "db_drop" })).toMatchObject({ write: true, destructive: true });
+  });
+
+  it("flags a param that is required and has a default", () => {
+    const f = scoreTool(tool("browser_console_messages"));
+    expect(f.issues).toContain("required_param_has_default");
+    expect(scoreTool({ name: "x", description: "Lists items for the user. Use this to browse.", inputSchema: { type: "object", properties: { n: { type: "number", default: 5 } }, required: ["n"] } }).issues).toContain("required_param_has_default");
+    expect(scoreTool({ name: "x", description: "Lists items for the user. Use this to browse.", inputSchema: { type: "object", properties: { n: { type: "number", default: 5 } } } }).issues).not.toContain("required_param_has_default");
+  });
+
+  it("whole list: exec 2, destructive 0, hint counts, 3 required-with-default, still grade A", () => {
+    const m = analyzeTools(tools);
+    expect(m.toolCount).toBe(25);
+    expect(m.blastRadius.execTools).toBe(2);
+    expect(m.blastRadius.destructiveTools).toBe(0);
+    expect(m.blastRadius.annotationCoverage.destructiveHint).toBe(100);
+    expect(m.blastRadius.annotationTrue).toEqual({ readOnlyHint: 7, destructiveHint: 18, openWorldHint: 25 });
+    expect(m.friendliness.issueCounts.required_param_has_default).toBe(3);
+    expect(m.suspicious.high + m.suspicious.medium).toBe(0);
+    expect(m.grade?.letter).toBe("A");
+  });
+});
