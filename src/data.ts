@@ -133,18 +133,20 @@ export async function lookupServer(serversUrl: string | undefined, index: Server
   const base = findServer(index.servers, query);
   if (!index.parts || (base && base.score >= 1)) return base;
   try {
-    let parts: number[];
+    const count = index.parts.count;
+    const load = async (parts: number[]) => (await Promise.all(parts.map((n) => loadServerPart(base0, index, n, now)))).flat();
     if (looksLikeUrl(query)) {
-      parts = [partOf(query, index.parts.count)];
-    } else {
-      const rows = await loadServerLookup(base0, index, now);
-      // Name-only stubs (slug left empty: the final match runs on the full entries from the parts).
-      const stubs = rows.map(([name, registryId, host]) => ({ slug: "", name, registryId, url: `https://${host}/`, tracking: "daily", lastOk: null }) as unknown as ServerFacts);
-      const m = findServer(stubs, query);
-      if (!m || (base && m.score < base.score)) return base;
-      parts = [...new Set([m.server, ...m.others].map((s) => partOf(s.url, index.parts!.count)))];
+      const m = findServer([...index.servers, ...(await load([partOf(query, count)]))], query) ?? base;
+      // A dotted registry ID without a scheme (trade.coil/stock-market-scanner) also looks like a URL: if the URL's
+      // part has no exact match, look it up by name across parts below.
+      if (/:\/\//.test(query) || (m && m.score >= 1)) return m;
     }
-    const extra = (await Promise.all(parts.map((n) => loadServerPart(base0, index, n, now)))).flat();
+    const rows = await loadServerLookup(base0, index, now);
+    // Name-only stubs (slug left empty: the final match runs on the full entries from the parts).
+    const stubs = rows.map(([name, registryId, host]) => ({ slug: "", name, registryId, url: `https://${host}/`, tracking: "daily", lastOk: null }) as unknown as ServerFacts);
+    const m = findServer(stubs, query);
+    if (!m || (base && m.score < base.score)) return base;
+    const extra = await load([...new Set([m.server, ...m.others].map((s) => partOf(s.url, count)))]);
     return findServer([...index.servers, ...extra], query) ?? base;
   } catch (err) {
     console.log(JSON.stringify({ event: "servers_part_failed", error: String(err) }));
