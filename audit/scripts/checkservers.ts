@@ -47,7 +47,15 @@ async function check(): Promise<string> {
   if (missing.length) throw new Error(`${missing.length} part file(s) missing or invalid: ${missing.slice(0, 5).join("; ")}`);
   if (total !== p.total) throw new Error(`part files hold ${total} servers, manifest says ${p.total}`);
   if (lookup.rows.length !== p.total) throw new Error(`lookup has ${lookup.rows.length} rows, manifest says ${p.total}`);
-  return `servers.json OK (${dir ?? base}): ${idx.servers.length} in the index, ${p.count} part files with ${total} servers, lookup ${lookup.rows.length} rows, latestScan ${idx.latestScan}`;
+  // Split name table (lookupParts): every file present, rows add up to the total.
+  const lp = (idx as { lookupParts?: { count: number; path: string; total: number } }).lookupParts;
+  let lpRows = 0;
+  if (lp) {
+    const got = await Promise.all(Array.from({ length: lp.count }, (_, n) => get(lp.path.replace("{n}", String(n).padStart(2, "0"))) as Promise<{ rows?: unknown[] }>));
+    for (const g of got) { if (!Array.isArray(g.rows)) throw new Error("lookup part: no rows"); lpRows += g.rows.length; }
+    if (lpRows !== lp.total || lp.total !== p.total) throw new Error(`lookup parts hold ${lpRows} rows, manifest says ${lp.total}, parts total ${p.total}`);
+  }
+  return `servers.json OK (${dir ?? base}): ${idx.servers.length} in the index, ${p.count} part files with ${total} servers, lookup ${lookup.rows.length} rows${lp ? ` (+ ${lp.count} lookup parts, ${lpRows} rows)` : ""}, latestScan ${idx.latestScan}`;
 }
 
 const tries = Number(arg("tries") ?? (dir ? 1 : 6)), waitS = Number(arg("wait-s") ?? 30);

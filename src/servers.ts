@@ -238,6 +238,11 @@ export interface ServersIndex {
    */
   parts?: { count: number; path: string; total: number };
   lookup?: string;
+  /**
+   * Name table split into `count` files (`path` with {n} = 2-digit number), read in parallel so each stays small
+   * (added 2026-12-29; at 80k servers one lookup.json is ~6 MB). Preferred over `lookup` when present.
+   */
+  lookupParts?: { count: number; path: string; total: number };
 }
 
 /** A part file: the same shape as the index, servers of one URL partition only. */
@@ -247,6 +252,7 @@ export interface ServersPart { part: number; latestScan: string; servers: Server
 export interface ServersLookup { latestScan: string; fields: ["name", "registryId", "host"]; rows: [string, string, string][] }
 
 export const SERVER_PARTS = 128;
+export const LOOKUP_PARTS = 16;
 
 /** FNV-1a 32-bit. */
 export function fnv1a(s: string): number {
@@ -262,6 +268,7 @@ export function partOf(url: string, count = SERVER_PARTS): number {
 }
 
 export const partPath = (path: string, n: number) => path.replace("{n}", String(n).padStart(3, "0"));
+export const lookupPartPath = (path: string, n: number) => path.replace("{n}", String(n).padStart(2, "0"));
 
 /** Validate/clean an untrusted servers.json. Returns null if it is unusable. */
 export function cleanIndex(raw: unknown): ServersIndex | null {
@@ -281,6 +288,10 @@ export function cleanIndex(raw: unknown): ServersIndex | null {
   const split = parts && typeof parts === "object" && Number.isInteger(parts.count) && parts.count > 0 && parts.count <= 4096 && typeof parts.path === "string" && parts.path.includes("{n}") && !/^[a-z]+:|^\/|\.\./i.test(parts.path)
     ? { parts: { count: parts.count, path: parts.path, total: Number(parts.total) || 0 }, ...(typeof o.lookup === "string" && !/^[a-z]+:|^\/|\.\./i.test(o.lookup) ? { lookup: o.lookup } : {}) }
     : {};
+  const lp = o.lookupParts as ServersIndex["lookupParts"] | undefined;
+  if ("parts" in split && lp && typeof lp === "object" && Number.isInteger(lp.count) && lp.count > 0 && lp.count <= 256 && typeof lp.path === "string" && lp.path.includes("{n}") && !/^[a-z]+:|^\/|\.\./i.test(lp.path)) {
+    (split as { lookupParts?: ServersIndex["lookupParts"] }).lookupParts = { count: lp.count, path: lp.path, total: Number(lp.total) || 0 };
+  }
   return {
     ...split,
     generated: String(o.generated ?? ""),
