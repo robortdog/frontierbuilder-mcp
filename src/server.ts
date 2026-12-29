@@ -43,7 +43,7 @@ import {
   toolSideOut,
 } from "./alternatives";
 import { bundledDeepTests, deepTestOut, deepTestsFor, formatDeepTestAppendix, withDeepTests, type DeepTest } from "./deeptests";
-import { brandLabels, findServer, formatServerCheck, type ServerFacts } from "./servers";
+import { brandLabels, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
   canonicalOf,
@@ -595,7 +595,7 @@ export function createServer(
         if (!match) {
           logToolCall("verify_tool_list", { server: clip(query), matched: null, ms: Date.now() - t0 });
           return {
-            content: [{ type: "text" as const, text: formatVerifyNotTracked(query, index.servers.length, index.latestScan, index.methodUrl) }],
+            content: [{ type: "text" as const, text: formatVerifyNotTracked(query, coverageText(index), index.latestScan, index.methodUrl) }],
             structuredContent: verifyOut(query, null, null, null, index.methodUrl, index.latestScan, source),
             [NOT_FOUND]: true,
           };

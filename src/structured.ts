@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { ATTRIBUTION, type RadarRecord } from "./radar";
-import { SERVERS_PAGE_URL, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
+import { SERVERS_PAGE_URL, coverage, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
 
 /** Every structured reply carries this exact string in `source`. */
 export const SOURCE = ATTRIBUTION;
@@ -215,7 +215,7 @@ export function checkMcpServerOut(query: string, idx: ServersIndex, match: Serve
     match_confidence: match ? Math.round(match.score * 100) / 100 : null,
     server: match ? serverFactsOut(match.server) : null,
     other_matches: match ? match.others.map((o) => ({ name: o.name, url: o.url })) : [],
-    servers_tracked: idx.servers.length,
+    servers_tracked: coverage(idx).total,
     data_date: match ? match.server.lastScanned : idx.latestScan,
     method_url: idx.methodUrl,
     loaded_from: loadedFrom,

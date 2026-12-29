@@ -165,7 +165,7 @@ export function formatServerAlternatives(
       L.push("", `${i + 1}. ${a.server.name} (similarity ${Math.round(a.score * 100)}%, shared keywords: ${a.shared.slice(0, 8).join(", ")})`, ...serverRow(a.server, deadlinesOf(a.server)));
     });
   }
-  L.push("", `Tracked: ${idx.servers.length} servers from a fixed random sample of the MCP Registry, so the best option may not be tracked at all.`, "", footer(idx.latestScan, idx.methodUrl));
+  L.push("", `Compared within the ${idx.servers.length.toLocaleString("en-US")} servers of the ${idx.baselineScan || "2026-12-19"} random sample of the official MCP Registry${idx.parts?.total ? ` (alternatives does not yet search the ${idx.parts.total.toLocaleString("en-US")} more on the registry-wide scan list)` : ""}, so the best option may not be among them.`, "", footer(idx.latestScan, idx.methodUrl));
   return L.join("\n");
 }
 

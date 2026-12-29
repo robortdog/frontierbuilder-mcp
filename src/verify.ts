@@ -266,9 +266,10 @@ export function formatVerify(query: string, s: ServerFacts, r: VerifyResult, met
   return L.join("\n");
 }
 
-export function formatVerifyNotTracked(query: string, servers: number, scanDate: string, methodUrl: string): string {
+/** `scanned` is coverageText(index): "N MCP servers Frontier Builder has scanned (...)". */
+export function formatVerifyNotTracked(query: string, scanned: string, scanDate: string, methodUrl: string): string {
   return [
-    `"${query}" is not tracked: it does not match any of the ${servers} MCP servers Frontier Builder has scanned, so we have no snapshot to compare with.`,
+    `"${query}" is not tracked: it does not match any of the ${scanned}, so we have no snapshot to compare with.`,
     "That is not a signal either way.",
     `Browse the scanned servers: ${SERVERS_PAGE_URL}`,
     "",
