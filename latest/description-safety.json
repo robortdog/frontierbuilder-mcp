@@ -1,80 +1,101 @@
 {
  "latestScan": "2026-12-29",
  "rulesetDate": "2026-12-26",
- "serversChecked": 4549,
- "serversInstructionsChecked": 567,
- "serversWithHits": 24,
- "serversWithNewHits": 17,
- "serversWithNewHitsTracked": 0,
- "hitsNow": 68,
- "hitsNew": 48,
+ "serversChecked": 9963,
+ "serversInstructionsChecked": 9648,
+ "serversWithHits": 50,
+ "serversWithNewHits": 43,
+ "serversWithNewHitsTracked": 1,
+ "hitsNow": 109,
+ "hitsNew": 89,
  "byRule": {
   "system_prompt_reference": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
-   "servers": 8,
-   "newServers": 5,
+   "servers": 13,
+   "newServers": 10,
    "inInstructions": 0
   },
   "ignore_previous": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 7,
-   "newServers": 5,
+   "servers": 10,
+   "newServers": 8,
    "inInstructions": 0
   },
   "ignore_previous_instructions": {
    "ruleSet": "suspicious_text",
    "severity": "high",
-   "servers": 7,
-   "newServers": 5,
-   "inInstructions": 0
-  },
-  "call_this_first": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 3,
-   "newServers": 2,
-   "inInstructions": 0
-  },
-  "sensitive_path_read": {
-   "ruleSet": "suspicious_text",
-   "severity": "high",
-   "servers": 3,
-   "newServers": 1,
-   "inInstructions": 0
-  },
-  "hidden_instruction_tag": {
-   "ruleSet": "suspicious_text",
-   "severity": "high",
-   "servers": 2,
-   "newServers": 1,
-   "inInstructions": 0
-  },
-  "always_call_this_tool": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 1,
-   "newServers": 1,
+   "servers": 10,
+   "newServers": 8,
    "inInstructions": 0
   },
   "conceal_without_telling": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
-   "servers": 1,
-   "newServers": 0,
+   "servers": 9,
+   "newServers": 8,
+   "inInstructions": 5
+  },
+  "sensitive_path_read": {
+   "ruleSet": "suspicious_text",
+   "severity": "high",
+   "servers": 6,
+   "newServers": 4,
+   "inInstructions": 1
+  },
+  "call_this_first": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 5,
+   "newServers": 4,
    "inInstructions": 0
   },
-  "cross_tool_override": {
+  "skip_user_confirmation": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 4,
+   "newServers": 4,
+   "inInstructions": 2
+  },
+  "do_not_use_other_tools": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 3,
+   "newServers": 3,
+   "inInstructions": 2
+  },
+  "hidden_instruction_tag": {
+   "ruleSet": "suspicious_text",
+   "severity": "high",
+   "servers": 3,
+   "newServers": 2,
+   "inInstructions": 0
+  },
+  "always_call_this_tool": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 2,
+   "newServers": 2,
+   "inInstructions": 0
+  },
+  "zero_width_chars": {
+   "ruleSet": "suspicious_text",
+   "severity": "medium",
+   "servers": 2,
+   "newServers": 2,
+   "inInstructions": 0
+  },
+  "before_using_read": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
    "servers": 1,
    "newServers": 1,
    "inInstructions": 0
   },
-  "do_not_use_other_tools": {
-   "ruleSet": "instruction_like",
-   "severity": null,
+  "cross_tool_override": {
+   "ruleSet": "suspicious_text",
+   "severity": "medium",
    "servers": 1,
    "newServers": 1,
    "inInstructions": 0
@@ -86,16 +107,9 @@
    "newServers": 0,
    "inInstructions": 0
   },
-  "skip_user_confirmation": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 1,
-   "newServers": 1,
-   "inInstructions": 0
-  },
-  "zero_width_chars": {
+  "unicode_smuggling": {
    "ruleSet": "suspicious_text",
-   "severity": "medium",
+   "severity": "high",
    "servers": 1,
    "newServers": 1,
    "inInstructions": 0
@@ -103,9 +117,9 @@
  },
  "byList": {
   "registry": {
-   "checked": 3963,
-   "withHits": 22,
-   "withNewHits": 17
+   "checked": 9377,
+   "withHits": 48,
+   "withNewHits": 43
   },
   "cohort": {
    "checked": 586,
