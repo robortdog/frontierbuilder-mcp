@@ -381,13 +381,18 @@ export function footer(scanDate: string, methodUrl: string): string {
   return [`Scan date: ${scanDate}. Method: ${methodUrl}`, ATTRIBUTION].join("\n");
 }
 
+export function trackingText(s: Pick<ServerFacts, "tracking" | "scanList" | "trackedSince">): string {
+  const ro = "(read-only: initialize + tools/list)";
+  if (s.tracking !== "daily") return `scanned once, on 2026-12-19 ${ro}; not re-scanned daily`;
+  if (s.scanList === "registry") return `re-scanned daily on the registry-wide scan list since ${s.trackedSince ?? "2026-12-28"} ${ro}`;
+  return `re-scanned daily in the fixed cohort since ${s.trackedSince ?? "2026-12-19"} ${ro}`;
+}
+
 export function formatServer(s: ServerFacts, methodUrl: string): string {
   const L: string[] = [];
   L.push(`MCP server: ${s.name}${s.registryId && s.registryId !== s.name ? ` (registry name: ${s.registryId})` : ""}`);
   L.push(`URL: ${s.url} (${s.transport})`);
-  L.push(
-    `Tracking: ${s.tracking === "daily" ? "re-scanned daily since 2026-12-19 (read-only: initialize + tools/list)" : "scanned once, on 2026-12-19 (read-only: initialize + tools/list); not re-scanned daily"}`,
-  );
+  L.push(`Tracking: ${trackingText(s)}`);
   L.push(`Last scanned: ${s.lastScanned}, result: ${statusText(s.lastStatus)}${s.lastStatusDetail ? ` (${s.lastStatusDetail})` : ""}`);
   L.push(`Last successful tools/list: ${s.lastOk ?? "never"}`);
   if (s.httpStatus !== undefined) L.push(`HTTP status (latest scan): ${s.httpStatus}`);
@@ -419,11 +424,47 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   return L.join("\n");
 }
 
+export interface Coverage {
+  /** Every server in the index: servers.json plus the registry-wide part files. */
+  total: number;
+  /** Fixed 2026-12-19 cohort, re-scanned daily. */
+  cohortDaily: number;
+  /** Registry-wide daily scan list (grows each expansion run). */
+  registry: number;
+  /** 2026-12-19 sample servers scanned once only. */
+  sampleOnce: number;
+}
+
+/** What the index covers. Counts the split layout's part files (parts.total) too, not only servers.json. */
+export function coverage(idx: ServersIndex): Coverage {
+  let cohortDaily = 0, registryInIndex = 0, sampleOnce = 0;
+  for (const s of idx.servers) {
+    if (s.scanList === "registry") registryInIndex++;
+    else if (s.tracking === "daily") cohortDaily++;
+    else sampleOnce++;
+  }
+  const inParts = idx.parts?.total ?? 0;
+  return { total: idx.servers.length + inParts, cohortDaily, registry: registryInIndex + inParts, sampleOnce };
+}
+
+const n = (x: number) => x.toLocaleString("en-US");
+
+/** One sentence on coverage, for "not tracked" replies: "N MCP servers ... (source: official MCP Registry)". */
+export function coverageText(idx: ServersIndex): string {
+  const c = coverage(idx);
+  const base = idx.baselineScan || "2026-12-19";
+  const parts = [
+    `a daily cohort of ${n(c.cohortDaily)} from a fixed random sample taken ${base}`,
+    c.registry ? `${n(c.registry)} on a registry-wide daily scan that grows each run and does not yet cover the whole registry` : null,
+    c.sampleOnce ? `${n(c.sampleOnce)} more from that sample, scanned once on ${base}` : null,
+  ].filter(Boolean);
+  return `${n(c.total)} MCP servers Frontier Builder has scanned (remote servers listed in the official MCP Registry: ${parts.join("; ")})`;
+}
+
 export function formatServerCheck(query: string, idx: ServersIndex, match: ServerMatch | null): string {
   if (!match) {
     return [
-      `"${query}" is not tracked: it does not match any of the ${idx.servers.length} MCP servers Frontier Builder has scanned ` +
-        `(remote servers from a fixed random sample of the official MCP Registry, ${idx.baselineScan || "2026-12-19"}).`,
+      `"${query}" is not tracked: it does not match any of the ${coverageText(idx)}.`,
       "We have no scan data for it. That is not a signal either way.",
       `Browse the scanned servers: ${SERVERS_PAGE_URL}`,
       "",
