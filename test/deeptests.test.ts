@@ -3,6 +3,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DataPointWriter } from "../src/counter";
 import { ATTRIBUTION } from "../src/radar";
+import snapshot from "../src/deeptests-snapshot.json";
 import {
   applyVersions,
   bundledDeepTests,
@@ -186,13 +187,18 @@ describe("check_tool / check_mcp_server show the live version check", () => {
     expect(r.content[0].text).toContain("Version: tested 0.0.88, latest 0.0.90 on npm (since 2026-12-30), re-test pending.");
   });
 
-  it("check_tool: current version says so; tests without a row get null", async () => {
+  it("check_tool: current version says so; tests without a live row fall back to the bundled version_watch", async () => {
     const r = await call("check_tool", { name: "Filesystem MCP" });
     expect(r.structuredContent.deep_tests[0].version_check).toMatchObject({ latest_version: "2.6.0", retest_pending: false });
     expect(r.content[0].text).toContain("Version: tested 2.6.0, still the latest on npm (checked daily).");
     const c = await call("check_mcp_server", { server: "chrome-devtools-mcp" });
-    expect(c.structuredContent.deep_tests[0].version_check).toBeNull();
-    expect(c.content[0].text).not.toContain("Version: ");
+    const bundled = snapshot.deep_tests.find((t: any) => t.id === "003-chrome-devtools-mcp")?.version_watch;
+    if (bundled && bundled.tested_version === snapshot.deep_tests.find((t: any) => t.id === "003-chrome-devtools-mcp")?.package.version) {
+      expect(c.structuredContent.deep_tests[0].version_check).toMatchObject(bundled);
+    } else {
+      expect(c.structuredContent.deep_tests[0].version_check).toBeNull();
+      expect(c.content[0].text).not.toContain("Version: ");
+    }
   });
 });
 
