@@ -1,4 +1,5 @@
-// Prints per-tool, per-day MCP call counts from Workers Analytics Engine.
+// Prints MCP call counts from Workers Analytics Engine: per day and tool,
+// real vs test per day (test = requests with X-FB-Test: 1), and per coarse client name.
 //
 // Usage:
 //   CF_ACCOUNT_ID=<account id> CF_API_TOKEN=<token with Account Analytics: Read> npm run calls [-- days]

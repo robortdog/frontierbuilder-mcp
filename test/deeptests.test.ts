@@ -239,7 +239,7 @@ describe("check_tool / check_mcp_server attach deep tests (bundled data)", () =>
     // The block sits before the footer.
     expect(text.indexOf("Deep test by")).toBeLessThan(text.lastIndexOf("Scan date:"));
     expect(text.endsWith(ATTRIBUTION)).toBe(true);
-    expect(points.map((p) => p.blobs)).toEqual([["check_mcp_server", "not_found"]]);
+    expect(points.map((p) => p.blobs!.slice(0, 2))).toEqual([["check_mcp_server", "not_found"]]);
   });
 
   it("check_tool: attaches on the query whether or not the bundled radar has the tool", async () => {

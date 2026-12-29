@@ -174,7 +174,7 @@ describe("MCP tool verify_tool_list (fixture index and object store)", () => {
     const badSha = await call({ server: "docs.example.com", tools_sha256: "xyz" });
     expect(badSha.isError).toBe(true);
     await call({ server: "docs.example.com", tools_sha256: SHA });
-    expect(points.map((p) => p.blobs)).toEqual([
+    expect(points.map((p) => p.blobs!.slice(0, 2))).toEqual([
       ["verify_tool_list", "not_found"],
       ["verify_tool_list", "error"],
       ["verify_tool_list", "error"],
