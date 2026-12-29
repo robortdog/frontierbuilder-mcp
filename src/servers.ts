@@ -87,8 +87,35 @@ export interface ServerFacts {
   latencyTries?: number;
   /** When refused: the scheme the server itself advertised (WWW-Authenticate / its published OAuth protected-resource metadata). */
   authScheme?: string;
+  /** OAuth discovery check of the latest scan (only for servers that refused with auth_required; added 2026-12-29). */
+  authCheck?: AuthCheckFacts;
   /** Rolling uptime over the 7 days ending on the index's latestScan, from stored daily scans only (added 2026-12-29). */
   uptime7d?: Uptime7d;
+}
+
+/**
+ * OAuth discovery facts for a server that refused the scanner (audit/src/authcheck.ts, added 2026-12-29). Read-only
+ * GETs of the published metadata (RFC 9728 protected-resource metadata, RFC 8414 / OIDC discovery). No login,
+ * no client registration, no tokens. Facts only.
+ */
+export interface AuthCheckFacts {
+  /** Protected-resource metadata parsed and names at least one authorization server. */
+  prmOk: boolean;
+  /** Where the protected-resource metadata URL came from: the WWW-Authenticate hint, or the well-known path. */
+  prmSource: "header" | "well-known" | "none";
+  /** URL the metadata was read from (or the last one tried). */
+  prmUrl?: string;
+  prmError?: string;
+  /** First authorization server (issuer) the metadata names. */
+  authorizationServer?: string;
+  /** Authorization server metadata fetched and parsed; null = not checked (no authorization server named). */
+  asReachable: boolean | null;
+  asMetadataUrl?: string;
+  asError?: string;
+  /** code_challenge_methods_supported includes "S256"; null = not determined (metadata not read). */
+  pkceS256: boolean | null;
+  /** registration_endpoint present (dynamic client registration advertised); null = not determined. */
+  dcr: boolean | null;
 }
 
 /**
@@ -350,6 +377,21 @@ export const AUTH_TEXT: Record<AuthSeen, string> = {
   unknown: "unknown",
 };
 
+/** One-line text for check_mcp_server and the pages. */
+export function authCheckText(c: AuthCheckFacts): string {
+  const yn = (v: boolean | null) => (v === null ? "not determined" : v ? "yes" : "no");
+  const prm = c.prmOk
+    ? `protected-resource metadata read (${c.prmSource === "header" ? "URL from WWW-Authenticate" : "well-known URL"}), names ${c.authorizationServer}`
+    : `protected-resource metadata not usable${c.prmError ? ` (${c.prmError})` : ""}`;
+  if (!c.prmOk) return prm;
+  return [
+    prm,
+    `authorization server metadata ${c.asReachable ? "reachable" : `not reachable${c.asError ? ` (${c.asError})` : ""}`}`,
+    `PKCE S256 advertised: ${yn(c.pkceS256)}`,
+    `dynamic client registration advertised: ${yn(c.dcr)}`,
+  ].join("; ");
+}
+
 export function listNames(names: string[], max = 25): string {
   if (!names.length) return "";
   const shown = names.slice(0, max).join(", ");
@@ -400,6 +442,7 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   if (lat) L.push(`Latency: ${lat}`);
   if (s.tracking === "daily") L.push(`Uptime, last 7 days: ${uptimeText(s.uptime7d)}`);
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
+  if (s.authCheck) L.push(`OAuth discovery (read-only metadata GETs, no login): ${authCheckText(s.authCheck)}`);
   if (s.serverVersion) L.push(`Server version (serverInfo): ${s.serverVersion}`);
   if (s.toolCount === null) {
     L.push("Tools: not seen (tools/list never answered our scanner)");

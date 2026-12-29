@@ -295,20 +295,21 @@ export function authSchemeText(a: AuthAdvertised | undefined): string | undefine
   const parts: string[] = [];
   if (a.schemes.length) parts.push(a.schemes.join(", "));
   if (a.authorizationServers?.length) parts.push(`OAuth protected-resource metadata lists ${a.authorizationServers.join(", ")}`);
+  else if (a.check?.prmOk && a.check.authorizationServer) parts.push(`OAuth protected-resource metadata lists ${a.check.authorizationServer}`);
   else if (a.resourceMetadata) parts.push(`advertises OAuth protected-resource metadata${a.metadataError ? ` (not readable: ${a.metadataError})` : ""}`);
   return parts.length ? parts.join("; ").slice(0, 240) : "no scheme advertised";
 }
 
 /** OAuth only when the server's own published metadata names an authorization server. Otherwise unknown. */
 export function authKind(a: AuthAdvertised | undefined): "oauth" | "unknown" {
-  return a?.authorizationServers?.length ? "oauth" : "unknown";
+  return a?.authorizationServers?.length || a?.check?.prmOk ? "oauth" : "unknown";
 }
 
 // ---------------------------------------------------------------------------
 // Runtime summary
 // ---------------------------------------------------------------------------
 
-export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number>; backoffs?: number }
+export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number>; backoffs?: number; authChecks?: import("./authcheck.ts").AuthCheckCounts }
 
 export function runtimeTable(metas: ShardMeta[]): string {
   const rows = [...metas].sort((a, b) => a.shard - b.shard);

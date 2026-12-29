@@ -149,8 +149,8 @@ Stable public URLs (CORS `*`):
   call, never credentials. 10 s timeout, 1 retry, concurrency 5 per job, one request per host at a time; jobs are
   sharded by host (FNV-1a of the hostname), so the per-host rule holds across the matrix. A refusal (401/403 or
   `WWW-Authenticate`) records the status and the schemes the server advertised; if its own Bearer challenge names a
-  `resource_metadata` URL (RFC 9728), that one document is read (single GET) for its `authorization_servers`. No
-  other paths are tried.
+  `resource_metadata` URL (RFC 9728), that one document is read (single GET) for its `authorization_servers`. Then
+  the OAuth discovery check below runs.
 - **Per server per day** (`drift-data/expand/state.json.gz`): status, reachable, HTTP status, `initialize` and
   `tools/list` latency, advertised auth, tool count, server version, tool-list history (objects shared with the cohort).
   These feed `latest/servers.json` with optional fields `scanList`, `trackedSince`, `reachable`, `httpStatus`,
@@ -168,6 +168,22 @@ Stable public URLs (CORS `*`):
   server that answers gets 2 more back-to-back probes (no retry, 1 s apart, same host slot, stopped on HTTP 429/503
   or no answer) and the median of the tries is stored with `latencyTries`; tries 2 and 3 may reuse the open
   connection. Registry list: 1 try (no extra load). This is our runner's latency, not a user's.
+- **OAuth discovery check** (2026-12-29, `audit/src/authcheck.ts`, cohort and registry list). Only for servers that
+  answered `auth_required` (not after HTTP 429/503). Read-only GETs of published metadata: no login, no client
+  registration, no tokens, no credentials. (1) Protected-resource metadata (RFC 9728): the `resource_metadata` URL from
+  the server's own challenge, else `/.well-known/oauth-protected-resource` path-specific then root (as the MCP
+  authorization spec 2025-11-25 tells clients to try); OK = a JSON object naming an authorization server. (2) The
+  first authorization server's metadata (RFC 8414 `oauth-authorization-server`, then OIDC `openid-configuration`;
+  path-inserted, then path-appended for issuers with a path). Recorded: reachable, `code_challenge_methods_supported`
+  includes `S256`, `registration_endpoint` present (dynamic client registration advertised). At most 2 GETs to the
+  server's site (inside its slot) and at most 3 per authorization server per run (cached by issuer). A request to an
+  authorization server on another site waits for that site's slot (one request per site at a time); if it stays busy
+  for 60 s the fact is recorded as not checked. Stored as `auth.check` in the daily data (`prmOk`, `prmSource`,
+  `prmUrl`, `authorizationServer`, `asReachable`, `asMetadataUrl`, `pkceS256`, `dcr`, plus error text), published as
+  `authCheck` in servers.json and as `auth_check` (`prm_ok`, `as_reachable`, `pkce_s256`, `dcr`, ...) by
+  `check_mcp_server`. Facts, no scores. Totals per run are in the Actions summary and `expand/runs/<run>.json`
+  (`authChecks`). `--no-auth-check` turns it off. Sample dry run (prints totals, publishes nothing):
+  `npx tsx audit/scripts/authcheck.ts --n 60`.
 - **Publish check.** `audit/scripts/checkservers.ts` fails the job if `latest/servers.json`, its `parts` manifest,
   `servers/lookup.json` or any `servers/part-NNN.json` is missing or inconsistent: once on the local files before
   the push and once against raw.githubusercontent.com after it (6 tries, 30 s apart, for the CDN cache).

@@ -65,6 +65,7 @@ function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: 
     ...(e.toolsListMs !== undefined ? { toolsListMs: e.toolsListMs } : {}),
     ...(hasLatency ? { latencyTries: e.latencyTries ?? 1 } : {}),
     ...(status === "auth_required" && e.auth ? { authScheme: authSchemeText(e.auth) } : {}),
+    ...(status === "auth_required" && e.auth?.check ? { authCheck: e.auth.check } : {}),
   };
 }
 
@@ -125,6 +126,16 @@ function authFrom(lastStatus: ScanStatus, lastStatusDetail: string | undefined, 
     authEvidence: lastOk
       ? `not determined on ${lastScanned} (server did not answer); it answered without credentials on ${lastOk}`
       : "not determined (server never answered)",
+  };
+}
+
+/** Refused with an advertised scheme: say what was advertised (OAuth only from the server's own published metadata). */
+function advertisedAuth(base: { auth: AuthSeen; authEvidence: string }, lastStatus: ScanStatus, a: AuthAdvertised | undefined, lastScanned: string, detail: string | undefined) {
+  if (lastStatus !== "auth_required" || !a) return base;
+  const kind = authKind(a);
+  return {
+    auth: kind,
+    authEvidence: `credentials required on ${lastScanned}${detail ? ` (${detail})` : ""}; advertised: ${authSchemeText(a)}${kind === "oauth" ? " (from the server's own published metadata; no credentials were tried)" : ""}`,
   };
 }
 
@@ -214,7 +225,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       lastStatus,
       ...(lastStatusDetail ? { lastStatusDetail } : {}),
       lastOk,
-      ...authFrom(lastStatus, lastStatusDetail, lastOk, lastScanned),
+      ...advertisedAuth(authFrom(lastStatus, lastStatusDetail, lastOk, lastScanned), lastStatus, lastFromLatest?.auth, lastScanned, lastStatusDetail),
       ...(lastVersion ? { serverVersion: lastVersion } : {}),
       ...facts,
       recent: history.length ? recentChanges(snaps, latestScan, days) : null,
@@ -238,12 +249,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     for (let i = 2; slugs.has(slug); i++) slug = `${slugify(st.registryId || st.name)}-${i}`;
     slugs.add(slug);
     const detail = lastStatus === "ok" ? undefined : clip(st.reason);
-    const auth = authFrom(lastStatus, detail, st.lastOk, st.lastScanned);
-    if (lastStatus === "auth_required" && st.auth) {
-      const kind = authKind(st.auth);
-      auth.auth = kind;
-      auth.authEvidence = `credentials required on ${st.lastScanned}${detail ? ` (${detail})` : ""}; advertised: ${authSchemeText(st.auth)}${kind === "oauth" ? " (from the server's own published metadata; no credentials were tried)" : ""}`;
-    }
+    const auth = advertisedAuth(authFrom(lastStatus, detail, st.lastOk, st.lastScanned), lastStatus, st.auth, st.lastScanned, detail);
     out.push({
       slug,
       name: st.name,

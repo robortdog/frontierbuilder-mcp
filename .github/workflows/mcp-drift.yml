@@ -15,6 +15,8 @@
 #
 # Registry-wide expansion (jobs expand-*, audit/scripts/expand.ts, see audit/README.md): the same read-only probe for
 # every remote server in the official registry, growing by up to 5,000 servers per run, sharded by site (1,500 servers per shard, max 60 shards).
+# OAuth discovery check (both lists, audit/src/authcheck.ts): for servers that answer auth_required, read-only GETs of the
+# published RFC 9728 protected-resource and RFC 8414 / OIDC metadata (no login, no registration, no tokens), same per-site limits.
 name: MCP drift radar
 
 on:

@@ -11,7 +11,8 @@
  *         Read-only probe of one shard: initialize + notifications/initialized + tools/list only. Never calls a
  *         tool, never sends credentials. 10 s timeout, 1 retry, one request per host at a time. When refused, it
  *         records the status and what the server advertised (WWW-Authenticate; the protected-resource metadata
- *         document only if the server's own challenge names it). Writes S/records.jsonl, S/objects/, S/meta.json.
+ *         document only if the server's own challenge names it), then runs the OAuth discovery check
+ *         (audit/src/authcheck.ts: read-only GETs of RFC 9728 / RFC 8414 metadata, no login; --no-auth-check skips it). Writes S/records.jsonl, S/objects/, S/meta.json.
  *   merge --data D --plan P --scans <dir of shard outputs> [--run RUN]
  *         Folds the day into D/expand/state.json.gz, copies new tool-list objects to D/objects/, writes
  *         D/expand/scanlist.json and D/expand/runs/<run>.json, and prints the per-shard runtime table.
@@ -30,6 +31,7 @@ import { join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { canonicalTools } from "../src/drift.ts";
 import { probe } from "../src/probe.ts";
+import { authCheckCounts, authCheckLine, checkAuth, type AsFacts } from "../src/authcheck.ts";
 import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
@@ -111,6 +113,8 @@ async function scan() {
   log(`shard ${shard}/${info.shards}: ${items.length} servers, ${queue.length} to probe, budget ${budgetMs / 60_000} min`);
   const counts: Record<string, number> = {};
   let n = 0, notScanned = 0, backoffs = 0;
+  const asCache = new Map<string, Promise<AsFacts>>();
+  const authCheck = !process.argv.includes("--no-auth-check");
   await hostPool(queue, num("concurrency", 5), async (t) => {
     const base = { url: t.url, transport: t.transport, registryId: t.registryId, name: t.name };
     if (Date.now() > deadline) {
@@ -119,6 +123,10 @@ async function scan() {
       return;
     }
     const p = await probe(t.url, t.transport, { timeoutMs: 10_000, retries: 1, readAuthMetadata: true });
+    // Refused: OAuth discovery check (read-only metadata GETs, no login; see audit/src/authcheck.ts). Not after a 429/503.
+    if (authCheck && p.status === "auth_required" && p.httpStatus !== 429 && p.httpStatus !== 503) {
+      p.auth = { ...(p.auth ?? { schemes: [] }), check: await checkAuth(t.url, p.auth, { timeoutMs: 10_000, siteOf: rateKey, heldSite: rateKey(t.url), asCache }) };
+    }
     const rec: DayRecord = {
       ...base, status: p.status, reason: p.reason, httpStatus: p.httpStatus, ms: p.ms,
       initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth,
@@ -137,7 +145,8 @@ async function scan() {
     counts[p.status] = (counts[p.status] ?? 0) + 1;
     if (++n % 100 === 0) log(`${n}/${queue.length} ${JSON.stringify(counts)}`);
   }, rateKey);
-  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs };
+  const authChecks = authCheckCounts(await readJsonl<DayRecord>(recPath));
+  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs, authChecks };
   await writeFile(join(out, "meta.json"), JSON.stringify(meta, null, 1));
   await ghSummary(`Shard ${shard}/${info.shards}: ${meta.scanned} scanned, ${notScanned} not scanned (time budget), ${meta.seconds} s, ${JSON.stringify(counts)}`);
   log(`shard ${shard} done: ${JSON.stringify(meta)}`);
@@ -169,10 +178,11 @@ async function merge() {
   await copyFile(join(planDir, "scanlist.json"), join(data, "expand", "scanlist.json"));
   const counts: Record<string, number> = {};
   for (const r of records) counts[r.status] = (counts[r.status] ?? 0) + 1;
-  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
+  const authChecks = authCheckCounts(records);
+  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, authChecks, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
   await writeFile(join(data, "expand", "runs", `${run}.json`), JSON.stringify(summary, null, 1));
   const table = runtimeTable(metas);
-  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. New tool-list objects: ${newObjects}. ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.`);
+  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. New tool-list objects: ${newObjects}. ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
   log(`merge ${run}: ${records.length} records, ${newObjects} new objects, ${Object.keys(state.servers).length} servers in state; missing shards ${missing.join(",") || "none"}`);
   process.stdout.write(table + "\n");
 }
@@ -199,8 +209,8 @@ async function sample() {
   process.stdout.write([
     "### servers.json", "",
     `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}. Registry list scanned today: ${today.length} ${JSON.stringify(st)}.`, "",
-    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | tools |", "|---|---|---:|---:|---:|---:|---|---|---:|",
-    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.toolCount ?? ""} |`),
+    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | PRM / AS / S256 / DCR | tools |", "|---|---|---:|---:|---:|---:|---|---|---|---:|",
+    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.authCheck ? [s.authCheck.prmOk, s.authCheck.asReachable, s.authCheck.pkceS256, s.authCheck.dcr].map((v) => (v === null ? "-" : v ? "yes" : "no")).join(" / ") : ""} | ${s.toolCount ?? ""} |`),
     "",
   ].join("\n"));
 }

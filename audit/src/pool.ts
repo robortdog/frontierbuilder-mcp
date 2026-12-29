@@ -5,12 +5,36 @@ import { existsSync } from "node:fs";
 export const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return u; } };
 
 /**
+ * Sites with a request in flight, shared by hostPool and withSite, so a side request (e.g. the OAuth discovery
+ * GETs to an authorization server on another site) never runs next to a probe of that site.
+ */
+export const busySites = new Set<string>();
+
+export class SiteBusy extends Error { constructor(key: string) { super(`site ${key} busy`); } }
+
+/**
+ * Run `fn` while holding the slot of site `key` (one request per site at a time). `held` is the slot the caller
+ * already holds (its own probe's site): no wait for that one. Gives up with SiteBusy after `maxWaitMs`
+ * (two callers each holding the other's site would otherwise wait forever).
+ */
+export async function withSite<R>(key: string, fn: () => Promise<R>, held?: string, maxWaitMs = 60_000): Promise<R> {
+  if (key === held) return fn();
+  const until = Date.now() + maxWaitMs;
+  while (busySites.has(key)) {
+    if (Date.now() > until) throw new SiteBusy(key);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  busySites.add(key);
+  try { return await fn(); } finally { busySites.delete(key); }
+}
+
+/**
  * Concurrency pool that never runs two probes against the same host at once
  * (some publishers list hundreds of URLs on one host).
  */
 export async function hostPool<T extends { url: string }>(items: T[], n: number, fn: (x: T) => Promise<void>, keyOf: (url: string) => string = hostOf): Promise<void> {
   const queue = [...items];
-  const busy = new Set<string>();
+  const busy = busySites;
   let wake: (() => void) | null = null;
   const take = (): T | undefined | null => {
     if (!queue.length) return undefined;

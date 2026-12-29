@@ -45,6 +45,8 @@ export interface AuthAdvertised {
   authorizationServers?: string[];
   /** Why the metadata could not be read, if it was advertised but not usable. */
   metadataError?: string;
+  /** OAuth discovery check (authcheck.ts, added 2026-12-29): read-only GETs of the published metadata, no login. */
+  check?: import("./authcheck.ts").AuthCheck;
 }
 
 class ProbeError extends Error {
@@ -155,14 +157,14 @@ export function checkPublicHost(hostname: string): Promise<string | null> {
 // HTTP helpers
 // ---------------------------------------------------------------------------
 
-interface HttpOpts {
+export interface HttpOpts {
   method: "GET" | "POST";
   headers: Record<string, string>;
   body?: string;
   timeoutMs: number;
 }
 
-async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Response; url: string }> {
+export async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Response; url: string }> {
   let current = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const u = new URL(current);
@@ -193,7 +195,7 @@ async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Response; 
   throw new ProbeError("error", "too many redirects");
 }
 
-async function readCapped(res: Response): Promise<string> {
+export async function readCapped(res: Response): Promise<string> {
   if (!res.body) return "";
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];

@@ -149,8 +149,25 @@ export const serverFactsSchema = z.looseObject({
     })
     .nullable()
     .describe("Share of daily scans in the 7 days ending on the latest scan where the server answered (ok or credentials challenge). Never backfilled."),
+  auth_check: z
+    .looseObject({
+      prm_ok: z.boolean().describe("OAuth protected-resource metadata (RFC 9728) parsed and names an authorization server."),
+      prm_source: z.enum(["header", "well-known", "none"]).describe("Where its URL came from: the WWW-Authenticate resource_metadata hint, or the well-known path."),
+      prm_url: z.string().nullable(),
+      authorization_server: z.string().nullable().describe("First authorization server (issuer) the metadata names."),
+      as_reachable: z.boolean().nullable().describe("Authorization server metadata (RFC 8414 / OIDC discovery) fetched and parsed; null = not checked."),
+      as_metadata_url: z.string().nullable(),
+      pkce_s256: z.boolean().nullable().describe("code_challenge_methods_supported includes S256; null = not determined."),
+      dcr: z.boolean().nullable().describe("registration_endpoint present (dynamic client registration advertised); null = not determined."),
+    })
+    .nullable()
+    .describe("OAuth discovery facts from read-only GETs of published metadata (no login, no client registration, no tokens). Only for servers that refused with auth_required in the latest scan; null otherwise. Facts, not a score."),
 });
 export type ServerFactsOut = z.infer<typeof serverFactsSchema>;
+
+// Published data is ours, but read defensively so a malformed field never fails output validation.
+const bool = (v: unknown) => (typeof v === "boolean" ? v : null);
+const str = (v: unknown) => (typeof v === "string" ? v : null);
 
 export function serverFactsOut(s: ServerFacts): ServerFactsOut {
   return {
@@ -191,6 +208,18 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
     latency_tries: s.initializeMs !== undefined || s.toolsListMs !== undefined ? s.latencyTries ?? 1 : null,
     uptime_7d: s.uptime7d
       ? { from: s.uptime7d.from, to: s.uptime7d.to, days_scanned: s.uptime7d.daysScanned, days_up: s.uptime7d.daysUp, pct: s.uptime7d.pct }
+      : null,
+    auth_check: s.authCheck
+      ? {
+          prm_ok: s.authCheck.prmOk === true,
+          prm_source: s.authCheck.prmSource === "header" || s.authCheck.prmSource === "well-known" ? s.authCheck.prmSource : "none",
+          prm_url: str(s.authCheck.prmUrl),
+          authorization_server: str(s.authCheck.authorizationServer),
+          as_reachable: bool(s.authCheck.asReachable),
+          as_metadata_url: str(s.authCheck.asMetadataUrl),
+          pkce_s256: bool(s.authCheck.pkceS256),
+          dcr: bool(s.authCheck.dcr),
+        }
       : null,
   };
 }
