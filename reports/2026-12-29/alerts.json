@@ -1,0 +1,44 @@
+{
+ "run": "2026-12-29",
+ "alerts": [
+  {
+   "run": "2026-12-29",
+   "prev": "2026-12-28.1430",
+   "url": "https://vermarco.com/api/mcp",
+   "name": "Vermarco",
+   "status": "ok",
+   "added": 2,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 1,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 5,
+   "kinds": {
+    "tool_added": 2,
+    "param_added_optional": 3,
+    "description_changed": 1,
+    "param_became_required": 1
+   },
+   "examples": {
+    "newWrite": [
+     "update_space_task"
+    ],
+    "added": [
+     "update_space_task",
+     "read_space_task"
+    ],
+    "breaking": [
+     "param_became_required say_in_space.clientMessageId"
+    ]
+   }
+  }
+ ],
+ "unstable": [
+  {
+   "url": "https://qonav.com/mcp",
+   "reason": "confirm probe: error"
+  }
+ ]
+}
