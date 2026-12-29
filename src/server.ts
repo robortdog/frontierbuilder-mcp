@@ -42,7 +42,17 @@ import {
   similarTools,
   toolSideOut,
 } from "./alternatives";
-import { bundledDeepTests, deepTestOut, deepTestsFor, formatDeepTestAppendix, withDeepTests, type DeepTest } from "./deeptests";
+import {
+  applyVersions,
+  bundledDeepTests,
+  DEFAULT_DEEP_TEST_VERSIONS_URL,
+  deepTestOut,
+  deepTestsFor,
+  formatDeepTestAppendix,
+  loadDeepTestVersions,
+  withDeepTests,
+  type DeepTest,
+} from "./deeptests";
 import { brandLabels, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
@@ -308,6 +318,7 @@ function insertBeforeFooter(text: string, block: string, marker: string = SOURCE
 
 /**
  * @param now Clock for "today" in the deadline calendar (tests pin it).
+ * @param deepTestVersionsUrl The site's data/deep-test-versions.json (daily npm/PyPI check of each tested package).
  */
 export function createServer(
   radarUrl?: string,
@@ -317,7 +328,11 @@ export function createServer(
   now: () => number = Date.now,
   objectsUrl?: string,
   deepTests: () => DeepTest[] = bundledDeepTests,
+  deepTestVersionsUrl: string = DEFAULT_DEEP_TEST_VERSIONS_URL,
 ): McpServer {
+  /** Matched deep tests with the live version check; fetched only when something matched, never throws. */
+  const withVersions = async (tests: DeepTest[]) => (tests.length ? applyVersions(tests, await loadDeepTestVersions(deepTestVersionsUrl, now())) : tests);
+
   /** Deadlines never break the tools they are appended to: loadDeadlines falls back to the bundled snapshot. */
   const appendix = async (pick: (entries: Parameters<typeof deadlinesForTool>[0], today: string) => UpcomingDeadline[]) => {
     const { file } = await loadDeadlines(deadlinesUrl, now());
@@ -422,7 +437,7 @@ export function createServer(
         });
         const dl = match ? await appendix((e, today) => deadlinesForTool(e, match.record.name, today)) : { list: [], text: "" };
         // Deep tests attach on the query or the matched radar name, also when the tool is not on the radar.
-        const dt = deepTestsFor(deepTests(), match ? [name, match.record.name] : [name]);
+        const dt = await withVersions(deepTestsFor(deepTests(), match ? [name, match.record.name] : [name]));
         const text = insertBeforeFooter(insertBeforeFooter(formatCheck(name, match), dl.text), formatDeepTestAppendix(dt));
         return {
           content: [{ type: "text" as const, text }],
@@ -475,7 +490,7 @@ export function createServer(
         // "not tracked" replies count as not_found.
         const dl = match ? await appendix((e, today) => deadlinesForServer(e, brandLabels(match.server), today)) : { list: [], text: "" };
         // Deep tests cover local (stdio) packages our remote scan does not track, so they attach on the query too.
-        const dt = deepTestsFor(deepTests(), match ? [query, match.server.name, match.server.registryId] : [query]);
+        const dt = await withVersions(deepTestsFor(deepTests(), match ? [query, match.server.name, match.server.registryId] : [query]));
         const text = insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: ");
         return {
           content: [{ type: "text" as const, text }],

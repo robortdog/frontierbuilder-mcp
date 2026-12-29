@@ -1,11 +1,16 @@
 import { z } from "zod";
 import snapshot from "./deeptests-snapshot.json";
+import { CACHE_TTL_SECONDS } from "./data";
 
 /**
  * Frontier Builder deep tests (https://frontierbuilder.ai/deep-tests/): one hands-on run of every tool
  * of one MCP server package. Source of truth is the site's data/deep-tests/*.json; a compact copy is
  * bundled as src/deeptests-snapshot.json (npm run deeptests:snapshot). check_tool and check_mcp_server
  * attach the deep tests whose server matches.
+ *
+ * Version check: the site's daily workflow compares each tested package version with the latest release on
+ * npm / PyPI and publishes data/deep-test-versions.json. It is fetched live (Cloudflare cache ~5 min) so a
+ * "re-test pending" shows without a redeploy; the snapshot's version_watch is the fallback.
  */
 
 export interface DeepTestFinding {
@@ -16,6 +21,17 @@ export interface DeepTestFinding {
   readme_quotes?: string[];
   links?: string[];
   evidence: string[];
+}
+
+/** One row of data/deep-test-versions.json. */
+export interface DeepTestVersion {
+  registry: string;
+  tested_version: string;
+  /** Latest release on the registry when last checked; null if never looked up. */
+  latest_version: string | null;
+  /** YYYY-MM-DD the check first saw a release newer than tested_version; null when none. */
+  newer_since: string | null;
+  retest_pending: boolean;
 }
 
 export interface DeepTest {
@@ -35,6 +51,8 @@ export interface DeepTest {
   not_tested: string[];
   /** Normalized identity keys a query must equal (see deepTestKey). */
   keys: string[];
+  /** Daily registry check for this exact tested version; null when unknown. */
+  version: DeepTestVersion | null;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -76,6 +94,73 @@ function keysFor(label: string, pkg: string, repo: string, extra: string[]): str
   return [...keys];
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A version row, or null if it lacks a tested version. */
+export function cleanVersionRow(v: unknown): DeepTestVersion | null {
+  const r = obj(v);
+  const tested = str(r.tested_version);
+  if (!tested) return null;
+  const latest = str(r.latest_version) || null;
+  const since = DAY.test(str(r.newer_since)) ? str(r.newer_since) : null;
+  const pending = r.retest_pending === true && !!latest && !!since;
+  return { registry: str(r.registry) || "npm", tested_version: tested, latest_version: latest, newer_since: pending ? since : null, retest_pending: pending };
+}
+
+/** data/deep-test-versions.json -> id -> row; null if the file has no tests array. */
+export function cleanVersionsFile(v: unknown): Map<string, DeepTestVersion> | null {
+  const rows = obj(v).tests;
+  if (!Array.isArray(rows)) return null;
+  const out = new Map<string, DeepTestVersion>();
+  for (const r of rows) {
+    const row = cleanVersionRow(r);
+    const id = str(obj(r).id);
+    if (id && row) out.set(id, row);
+  }
+  return out;
+}
+
+/** Live rows win when they are for the version the test ran on; otherwise the test keeps what it had. */
+export function applyVersions(tests: DeepTest[], rows: Map<string, DeepTestVersion> | null): DeepTest[] {
+  if (!rows) return tests;
+  return tests.map((t) => {
+    const row = rows.get(t.id);
+    return row && row.tested_version === t.package.version ? { ...t, version: row } : t;
+  });
+}
+
+/** "tested 1.17.0, latest 1.18.0 on npm (since 2026-12-30), re-test pending" (same words as the site). */
+export function versionNote(v: DeepTestVersion): string {
+  if (!v.latest_version) return `tested ${v.tested_version}`;
+  if (v.retest_pending) return `tested ${v.tested_version}, latest ${v.latest_version} on ${v.registry} (since ${v.newer_since}), re-test pending`;
+  return `tested ${v.tested_version}, still the latest on ${v.registry} (checked daily)`;
+}
+
+export const DEFAULT_DEEP_TEST_VERSIONS_URL = "https://frontierbuilder.ai/data/deep-test-versions.json";
+
+const versionsMemo = new Map<string, { at: number; rows: Map<string, DeepTestVersion> | null }>();
+
+/** Live version rows, or null (bundled version_watch is used) when the fetch fails. Never throws. */
+export async function loadDeepTestVersions(url: string = DEFAULT_DEEP_TEST_VERSIONS_URL, now = Date.now()): Promise<Map<string, DeepTestVersion> | null> {
+  const hit = versionsMemo.get(url);
+  if (hit && now - hit.at < CACHE_TTL_SECONDS * 1000) return hit.rows;
+  let rows: Map<string, DeepTestVersion> | null = null;
+  try {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+      cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    rows = cleanVersionsFile(await res.json());
+    if (!rows) throw new Error("invalid deep-test-versions.json");
+  } catch (err) {
+    console.log(JSON.stringify({ event: "deep_test_versions_fetch_failed", url, error: String(err) }));
+  }
+  versionsMemo.set(url, { at: now, rows });
+  return rows;
+}
+
 function cleanFinding(v: unknown): DeepTestFinding | null {
   const f = obj(v);
   const id = str(f.id);
@@ -101,6 +186,7 @@ export function cleanDeepTest(v: unknown): DeepTest | null {
   if (!id || !title || !/^https:\/\//.test(url) || !pkgName) return null;
   const label = str(d.label) || labelFromTitle(title) || pkgName;
   const repo = str(pkg.repo);
+  const vw = cleanVersionRow(d.version_watch);
   return {
     id,
     title,
@@ -116,6 +202,7 @@ export function cleanDeepTest(v: unknown): DeepTest | null {
     other_facts: strs(d.other_facts),
     not_tested: strs(d.not_tested),
     keys: keysFor(label, pkgName, repo, strs(d.aliases)),
+    version: vw && vw.tested_version === str(pkg.version) ? vw : null,
   };
 }
 
@@ -178,6 +265,17 @@ export const deepTestSchema = z.looseObject({
   ),
   other_facts: z.array(z.string()),
   not_tested: z.array(z.string()),
+  version_check: z
+    .looseObject({
+      registry: z.string().describe('"npm" or "pypi".'),
+      tested_version: z.string(),
+      latest_version: z.string().nullable().describe("Latest release on the registry at the last daily check."),
+      newer_since: z.string().nullable().describe("YYYY-MM-DD a newer release than the tested one was first seen; null when none."),
+      retest_pending: z.boolean().describe("A newer release exists; the findings apply to tested_version and a re-test is queued."),
+      note: z.string().describe('e.g. "tested 1.17.0, latest 1.18.0 on npm (since 2026-12-30), re-test pending".'),
+    })
+    .nullable()
+    .describe("Daily registry check of the tested package; null when not checked yet."),
 });
 export type DeepTestOut = z.infer<typeof deepTestSchema>;
 
@@ -210,6 +308,7 @@ export function deepTestOut(t: DeepTest): DeepTestOut {
     })),
     other_facts: t.other_facts,
     not_tested: t.not_tested,
+    version_check: t.version ? { ...t.version, note: versionNote(t.version) } : null,
   };
 }
 
@@ -221,10 +320,17 @@ export function formatDeepTestAppendix(tests: DeepTest[]): string {
       const version = t.package.version ? ` ${t.package.version}` : "";
       const lines = [
         `Deep test by Frontier Builder: ${t.target || `${t.package.name}${version}`}, tested ${t.date}.`,
+      ];
+      if (t.version?.retest_pending) {
+        lines.push(`Version: ${versionNote(t.version)}. The findings below are for ${t.version.tested_version}; ${t.version.latest_version} is not tested yet.`);
+      } else if (t.version?.latest_version) {
+        lines.push(`Version: ${versionNote(t.version)}.`);
+      }
+      lines.push(
         t.summary,
         "Findings:",
         ...t.findings.map((f) => `- ${f.title}: ${f.summary}${f.workaround ? ` Workaround: ${f.workaround}` : ""}`),
-      ];
+      );
       if (t.other_facts.length) lines.push(`Also seen: ${t.other_facts.join(" ")}`);
       if (t.not_tested.length) lines.push(`Not tested: ${t.not_tested.join("; ")}.`);
       lines.push(`Facts apply to ${t.package.name}${version} as tested. Full results: ${t.url}`);
