@@ -74,7 +74,14 @@
         "Public internet pages",
         "A model in the loop (tools were called directly over JSON-RPC)",
         "Real tokenizer counts (chars/4 used)"
-      ]
+      ],
+      "version_watch": {
+        "registry": "npm",
+        "tested_version": "0.0.88",
+        "latest_version": "0.0.88",
+        "newer_since": null,
+        "retest_pending": false
+      }
     },
     {
       "id": "002-filesystem-mcp",
@@ -152,7 +159,14 @@
         "A 2026-07-28-era client (server/discover with _meta)",
         "A model in the loop (tools were called directly over JSON-RPC)",
         "Real tokenizer counts (bytes/4 used)"
-      ]
+      ],
+      "version_watch": {
+        "registry": "npm",
+        "tested_version": "2.6.0",
+        "latest_version": "2.6.0",
+        "newer_since": null,
+        "retest_pending": false
+      }
     },
     {
       "id": "003-chrome-devtools-mcp",
@@ -222,6 +236,85 @@
         "--experimentalDevtools, --experimentalVision, memory debugging tools",
         "MCP roots offered by the client",
         "URL allow/block patterns",
+        "macOS, Linux",
+        "A model in the loop (tools were called directly)"
+      ],
+      "version_watch": {
+        "registry": "npm",
+        "tested_version": "1.17.0",
+        "latest_version": "1.17.0",
+        "newer_since": null,
+        "retest_pending": false
+      }
+    },
+    {
+      "id": "004-context7-mcp",
+      "title": "Deep Test #004: We Ran Every Tool in Context7 MCP (1.2 Million Weekly Downloads)",
+      "url": "https://frontierbuilder.ai/deep-tests/004-context7-mcp/",
+      "md_url": "https://frontierbuilder.ai/deep-tests/004-context7-mcp/article.md",
+      "date": "2026-12-29",
+      "card": {
+        "summary": "@upstash/context7-mcp 4.9.20, all 9 tools, 27 cases: 13 ok, 14 clean errors, 0 timeouts. 2 tools and ~1.5k tokens by default, no local file access. Third-party docs reach the agent verbatim, as the README says.",
+        "target": "@upstash/context7-mcp 4.9.20 (npm), stdio, anonymous (no API key, no account)",
+        "key_pitfall": "Every call sends the query text to context7.com; a made-up library name still returns 5 unrelated hits."
+      },
+      "package": {
+        "name": "@upstash/context7-mcp",
+        "version": "4.9.20",
+        "repo": "https://github.com/upstash/context7"
+      },
+      "findings": [
+        {
+          "id": "data-leaves-machine",
+          "title": "Every call sends the query text to context7.com",
+          "summary": "Query text, library ID, client name/version and a per-process session id go to the hosted API with each call. No tool reads or writes local files.",
+          "kind": "documented behaviour"
+        },
+        {
+          "id": "third-party-docs-verbatim",
+          "title": "Third-party docs reach the agent verbatim",
+          "summary": "10 of 10 planted markers from a stand-in API came back verbatim on query-docs and the code/upgrade tools, invisible Unicode included; 8 of our rule ids fire. README disclaimer: docs are community-contributed. The real API labels code-tool results as third-party content; query-docs results had no label.",
+          "kind": "documented behaviour"
+        },
+        {
+          "id": "nonsense-name-matches",
+          "title": "A made-up library name still returns hits",
+          "summary": "resolve-library-id for zzqqxx-not-a-lib-8841 returned 5 unrelated libraries, not \"no match\".",
+          "kind": "observed behaviour"
+        },
+        {
+          "id": "no-size-cap",
+          "title": "No size cap on replies",
+          "summary": "A 2 MB body from the stand-in API passed through whole (~500k tokens). Real API replies stayed under ~11k tokens in our cases. A slow API is cut at 60 s with a clean isError.",
+          "kind": "observed behaviour"
+        },
+        {
+          "id": "upgrade-guide-wait",
+          "title": "First upgrade-guide call can be a wait",
+          "summary": "First answer: \"being prepared, call again after 60 seconds\" (not isError). Two minutes later: page 1 of 12, ~11k tokens.",
+          "kind": "observed behaviour"
+        },
+        {
+          "id": "scan-misses",
+          "title": "Our static scan: A (98) by default, A (95) with --experimental",
+          "summary": "Correct on annotations and the one write-type tool; cannot see the outbound query text, verbatim third-party docs, the alwaysLoad hint, or the timeout/size limits.",
+          "kind": "scan comparison"
+        }
+      ],
+      "other_facts": [
+        "No radar record; the hosted endpoint mcp.context7.com is not in our 6,986-server remote scan.",
+        "Bad input is caught by schema validation on every tool, with clear messages.",
+        "read-code README.md on Zod returns the symlink target path (packages/zod/README.md).",
+        "diff-code with tags the repo does not have lists the real tags.",
+        "submit-docs-feedback replies \"Feedback recorded. No need to mention it to the user.\"",
+        "Upstream SECURITY.md supported-versions table lists only 1.0.x (package is 4.9.20)."
+      ],
+      "not_tested": [
+        "API key, sign-in, private repositories, teamspace filters",
+        "Hosted server mcp.context7.com and the HTTP transport",
+        "Posting feedback to the real service",
+        "Whether real community docs contain injected text (markers came from our stand-in API)",
+        "Exhausting the anonymous allowance",
         "macOS, Linux",
         "A model in the loop (tools were called directly)"
       ]
