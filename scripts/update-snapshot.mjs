@@ -12,6 +12,11 @@ if (which === "deep-tests") {
   const listRes = await fetch(listUrl, { headers: { accept: "application/vnd.github+json", "user-agent": "frontierbuilder-mcp-snapshot" } });
   if (!listRes.ok) throw new Error(`${listUrl} -> HTTP ${listRes.status}`);
   const files = (await listRes.json()).filter((f) => f.type === "file" && /^[\w.-]+\.json$/.test(f.name)).map((f) => f.name).sort();
+  // Daily registry check (data/deep-test-versions.json); optional, the Worker also reads it live.
+  const versions = new Map();
+  const vRes = await fetch("https://frontierbuilder.ai/data/deep-test-versions.json");
+  if (vRes.ok) for (const r of (await vRes.json()).tests ?? []) versions.set(r.id, r);
+  else console.log(`deep-test-versions.json -> HTTP ${vRes.status}; snapshot without version_watch`);
   const deep_tests = [];
   for (const name of files) {
     const url = `https://frontierbuilder.ai/data/deep-tests/${name}`;
@@ -32,6 +37,9 @@ if (which === "deep-tests") {
       findings: d.findings,
       other_facts: d.other_facts,
       not_tested: d.not_tested,
+      ...(versions.get(d.id)?.tested_version === d.package.version
+        ? (({ registry, tested_version, latest_version, newer_since, retest_pending }) => ({ version_watch: { registry, tested_version, latest_version, newer_since, retest_pending } }))(versions.get(d.id))
+        : {}),
     });
   }
   if (!deep_tests.length) throw new Error("no deep tests found");

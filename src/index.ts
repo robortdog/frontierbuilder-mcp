@@ -1,6 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { SERVER_CARD_PATH, serveServerCard } from "./card";
 import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
+import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -12,6 +13,8 @@ export interface Env {
   DEADLINES_URL?: string;
   /** Base URL of the stored tool lists (drift-data objects/), for verify_tool_list. */
   OBJECTS_URL?: string;
+  /** The site's data/deep-test-versions.json (daily registry check of each deep-tested package). */
+  DEEP_TEST_VERSIONS_URL?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -30,17 +33,17 @@ function withCors(res: Response): Response {
 
 // Handlers are keyed by data URLs so the env vars can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, objectsUrl: string | undefined, counter?: AnalyticsEngineDataset) {
-  const key = `${radarUrl} ${serversUrl} ${deadlinesUrl} ${objectsUrl ?? ""}`;
+function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, objectsUrl: string | undefined, versionsUrl: string, counter?: AnalyticsEngineDataset) {
+  const key = `${radarUrl} ${serversUrl} ${deadlinesUrl} ${objectsUrl ?? ""} ${versionsUrl}`;
   let h = handlers.get(key);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl));
+    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl));
     handlers.set(key, h);
   }
   return h;
 }
 
-async function describe(request: Request, radarUrl: string, serversUrl: string, deadlinesUrl: string): Promise<Response> {
+async function describe(request: Request, radarUrl: string, serversUrl: string, deadlinesUrl: string, versionsUrl: string): Promise<Response> {
   const origin = new URL(request.url).origin;
   const { records, source } = await loadRadar(radarUrl);
   const body = {
@@ -66,6 +69,10 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
         url: deadlinesUrl,
         refresh: "fetched through Cloudflare cache (~5 min); bundled snapshot used if the fetch fails",
       },
+      deep_test_versions: {
+        url: versionsUrl,
+        refresh: "checked daily against npm / PyPI by the site; fetched through Cloudflare cache (~5 min) when a deep test matches; bundled snapshot used if the fetch fails",
+      },
     },
     connect: {
       claude_code: `claude mcp add --transport http frontierbuilder ${origin}/mcp`,
@@ -86,6 +93,7 @@ export default {
     const radarUrl = env.RADAR_URL || DEFAULT_RADAR_URL;
     const serversUrl = env.SERVERS_URL || DEFAULT_SERVERS_URL;
     const deadlinesUrl = env.DEADLINES_URL || DEFAULT_DEADLINES_URL;
+    const versionsUrl = env.DEEP_TEST_VERSIONS_URL || DEFAULT_DEEP_TEST_VERSIONS_URL;
 
     // Server Card (SEP-2127): static metadata, not a tool call, so it bypasses the MCP handler and the counter.
     if (url.pathname === SERVER_CARD_PATH || url.pathname === `${SERVER_CARD_PATH}/`) {
@@ -95,10 +103,10 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, env.CALLS).fetch(request));
+      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
-      return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl));
+      return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl, versionsUrl));
     }
     return withCors(
       new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp` }), {
