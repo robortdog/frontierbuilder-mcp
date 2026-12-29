@@ -75,4 +75,16 @@ describe("lookupServer over the split layout", () => {
     expect(await lookupServer(BASE, plain, "zeta notes", 6_000_000)).toBeNull();
     expect(calls).toEqual([]);
   });
+  it("finds a registry-wide server by its dotted registry ID (looks like a URL without a scheme)", async () => {
+    stub();
+    const dotted = f("trade-coil-scanner", "Coil Live", "https://mcp.coil.example/mcp", { scanList: "registry", registryId: "trade.coil/stock-market-scanner" });
+    reg.push(dotted);
+    try {
+      const idx: ServersIndex = { ...index, parts: { ...index.parts!, total: reg.length } };
+      expect(partOf("trade.coil/stock-market-scanner", COUNT) === partOf(dotted.url, COUNT)).toBe(false);
+      const m = await lookupServer(BASE, idx, "trade.coil/stock-market-scanner", 8_000_000);
+      expect(m?.server.slug).toBe("trade-coil-scanner");
+      expect((await lookupServer(BASE, idx, "https://mcp.coil.example/mcp", 9_000_000))?.server.slug).toBe("trade-coil-scanner");
+    } finally { reg.pop(); }
+  });
 });
