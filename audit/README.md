@@ -143,8 +143,13 @@ Stable public URLs (CORS `*`):
 `expand-plan` / `expand-scan` / `expand-merge` jobs of `.github/workflows/mcp-drift.yml`:
 
 - **Discovery and growth.** Every run reads the registry (`version=latest`), takes every non-templated remote URL
-  that is not in the cohort and not opted out, and adds up to 5,000 not-yet-scanned ones to the scan list
-  (`drift-data/expand/scanlist.json`), most recently published first, until all are covered.
+  that is not in the cohort and not opted out, and adds up to 10,000 (5,000 until 2026-12-29) not-yet-scanned ones to
+  the scan list (`drift-data/expand/scanlist.json`), most recently published first, until all are covered.
+- **Per-site daily cap** (2026-12-30, `--max-per-site`, default 300). At most 300 servers of one site (rate key:
+  registrable domain, or the tenant on multi-tenant platforms) are probed per day, least recently scanned first; the
+  rest keep their previous facts and come first on the next days. Reason: on 2026-12-29 usefulapi.io answered HTTP 429
+  to 47 of its 301 servers even at one request at a time; 10,000 new servers would have put 2,058 of its servers in one
+  job. Skipped servers get no record that day (not `not_scanned`), so their uptime shows fewer scanned days.
 - **What is sent.** Same probe as the cohort: `initialize`, `notifications/initialized`, `tools/list`; never a tool
   call, never credentials. 10 s timeout, 1 retry, concurrency 5 per job, one request per host at a time; jobs are
   sharded by host (FNV-1a of the hostname), so the per-host rule holds across the matrix. A refusal (401/403 or
@@ -203,7 +208,7 @@ Stable public URLs (CORS `*`):
   `servers/lookup.json` or any `servers/part-NNN.json` is missing or inconsistent: once on the local files before
   the push and once against raw.githubusercontent.com after it (6 tries, 30 s apart, for the CDN cache).
 - **Time budget.** Each shard stops probing after 100 minutes and marks the rest `not_scanned` (previous facts kept);
-  the day's list is ordered least recently scanned first. Shard count = ceil(servers / 1,500), max 60 (measured 1.5 s per server per shard on 2026-12-28, so ~40 min a shard; at most 20 run at once). Each job's
+  the day's list is ordered least recently scanned first. Shard count = ceil(servers after the per-site cap / 1,500), max 60 (measured 1.5 s per server per shard on 2026-12-28, so ~40 min a shard; at most 20 run at once). Each job's
   runtime is written to the Actions summary and `drift-data/expand/runs/<run>.json`.
 - **Opt-out.** `audit/optout.txt`: a host (covers subdomains), an exact URL, or a registry name per line.
 - **Dry run.** `gh workflow run mcp-drift.yml --ref <branch> -f dry_run=true -f expand_sample=40` probes a small sample
