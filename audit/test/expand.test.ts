@@ -7,7 +7,7 @@ import { buildServerIndex, type DailyIndex } from "../src/serverindex.ts";
 import { cleanIndex } from "../../src/servers.ts";
 import {
   authKind, authSchemeText, emptyScanList, growScanList, isOptedOut, mergeDay, parseOptOut, publishedAtByName,
-  orderByLastScanned, rateKey, runtimeTable, shardCount, shardOf, splitShards, type DayRecord,
+  capPerSite, orderByLastScanned, rateKey, runtimeTable, shardCount, shardOf, splitShards, type DayRecord,
 } from "../src/expand.ts";
 
 const target = (url: string, o: Partial<Target> = {}): Target => ({
@@ -131,6 +131,22 @@ describe("sharding", () => {
     expect(shardCount(78_000)).toBe(52);
     expect(shardCount(100_000)).toBe(60);
     expect(shardCount(10, 4000, 20)).toBe(1);
+  });
+  it("caps one site per day, keeping order, and leaves other sites alone", () => {
+    const items = [
+      ...Array.from({ length: 5 }, (_, i) => ({ url: `https://t${i}.big.example/mcp` })),
+      { url: "https://other.example/mcp" },
+      ...Array.from({ length: 3 }, (_, i) => ({ url: `https://a.workers.dev/${i}` })),
+      { url: "https://b.workers.dev/mcp" },
+    ];
+    const c = capPerSite(items, 2);
+    expect(c.kept.map((x) => x.url)).toEqual([
+      "https://t0.big.example/mcp", "https://t1.big.example/mcp", "https://other.example/mcp",
+      "https://a.workers.dev/0", "https://a.workers.dev/1", "https://b.workers.dev/mcp",
+    ]);
+    expect(c.deferred).toBe(4);
+    expect(c.sites).toEqual([["big.example", 3], ["a.workers.dev", 1]]);
+    expect(capPerSite(items, 0).kept).toBe(items);
   });
   it("renders the runtime table", () => {
     const t = runtimeTable([{ shard: 1, shards: 2, planned: 5, scanned: 5, notScanned: 0, seconds: 9, counts: { ok: 3, auth_required: 2 } }, { shard: 0, shards: 2, planned: 4, scanned: 3, notScanned: 1, seconds: 12, counts: { ok: 3 } }]);

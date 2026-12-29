@@ -3,10 +3,11 @@
  * which it never changes. Used by .github/workflows/mcp-drift.yml (jobs expand-plan, expand-scan, expand-merge).
  *
  *   plan  --data D --baseline <2026-12-19 results.json> --out P [--optout audit/optout.txt] [--add 5000]
- *         [--sample N] [--per-shard 1500] [--max-shards 60] [--registry <cached listing.json>]
- *         Reads the registry (version=latest), grows the scan list (D/expand/scanlist.json) by up to --add (default 5000)
- *         not-yet-scanned remote servers (most recently published first), writes P/scanlist.json, P/plan.json
- *         and P/shard-<i>.json (sharded by host).
+ *         [--sample N] [--per-shard 1500] [--max-shards 60] [--max-per-site 300] [--registry <cached listing.json>]
+ *         Reads the registry (version=latest), grows the scan list (D/expand/scanlist.json) by up to --add (default 5000;
+ *         the workflow passes 10000) not-yet-scanned remote servers (most recently published first), keeps at most
+ *         --max-per-site (default 300) servers of one site in today's scan (least recently scanned first), writes
+ *         P/scanlist.json, P/plan.json and P/shard-<i>.json (sharded by host).
  *   scan  --plan P --shard I --out S [--budget-min 100] [--concurrency 5]
  *         Read-only probe of one shard: initialize + notifications/initialized + tools/list only. Never calls a
  *         tool, never sends credentials. 10 s timeout, 1 retry, one request per host at a time. When refused, it
@@ -37,7 +38,7 @@ import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import {
-  emptyScanList, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
+  capPerSite, emptyScanList, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
   type DayRecord, type ExpandState, type ScanEntry, type ScanList, type ShardMeta,
 } from "../src/expand.ts";
 
@@ -76,6 +77,10 @@ async function plan() {
   const statePath = join(data, "expand", "state.json.gz");
   const state = existsSync(statePath) ? JSON.parse(gunzipSync(await readFile(statePath)).toString("utf8")) as ExpandState : null;
   let today = orderByLastScanned(g.today, state);
+  // Per-site daily cap (default 300, about what usefulapi.io got on 2026-12-29 with 47 HTTP 429s): the rest of a
+  // big site waits for the next days, least recently scanned first.
+  const cap = capPerSite(today, num("max-per-site", 300));
+  today = cap.kept;
   if (sample > 0) {
     // Dry run: only the newly added sample (never persisted by the workflow).
     const addedKeys = new Set(g.added.map((e) => normalizeUrl(e.url)));
@@ -88,7 +93,8 @@ async function plan() {
   const info = {
     run, sample: sample || undefined, registryEntries: entries.length, latestNames: latest.length, withRemotes, uniqueRemoteUrls: targets.length,
     eligible: g.eligible, cohort: cohort.size, onList: g.list.servers.length, today: today.length, added: g.added.length,
-    pending: g.pending, removedOptOut: g.removedOptOut, delisted: g.delisted, shards, shardSizes: parts.map((p) => p.length),
+    pending: g.pending, siteCap: num("max-per-site", 300), deferredSiteCap: cap.deferred, cappedSites: cap.sites.slice(0, 10),
+    removedOptOut: g.removedOptOut, delisted: g.delisted, shards, shardSizes: parts.map((p) => p.length),
     optOutEntries: optOut.hosts.length + optOut.urls.size + optOut.names.size, seconds: Math.round((Date.now() - t0) / 1000),
   };
   await writeFile(join(out, "plan.json"), JSON.stringify(info, null, 1));

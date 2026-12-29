@@ -295,6 +295,26 @@ export function orderByLastScanned<T extends { url: string }>(items: T[], state:
   return items.map((x, i) => ({ x, i, d: last(x.url) })).sort((a, b) => a.d.localeCompare(b.d) || a.i - b.i).map((y) => y.x);
 }
 
+/**
+ * At most `max` servers per rate key (site) in one day's scan, keeping the input order (least recently scanned
+ * first), so a site with thousands of listings gets the same daily load as before and rotates through its list
+ * over several days instead of taking one job's whole time budget. 0 or less = no cap.
+ */
+export function capPerSite<T extends { url: string }>(items: T[], max: number, keyOf: (url: string) => string = rateKey): { kept: T[]; deferred: number; sites: [string, number][] } {
+  if (!(max > 0)) return { kept: items, deferred: 0, sites: [] };
+  const seen = new Map<string, number>();
+  const over = new Map<string, number>();
+  const kept: T[] = [];
+  for (const it of items) {
+    const k = keyOf(it.url);
+    const n = (seen.get(k) ?? 0) + 1;
+    seen.set(k, n);
+    if (n <= max) kept.push(it);
+    else over.set(k, (over.get(k) ?? 0) + 1);
+  }
+  return { kept, deferred: items.length - kept.length, sites: [...over].sort((a, b) => b[1] - a[1]) };
+}
+
 // ---------------------------------------------------------------------------
 // Auth wording for servers.json
 // ---------------------------------------------------------------------------
