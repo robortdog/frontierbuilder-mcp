@@ -1,0 +1,100 @@
+{
+ "run": "2026-12-29",
+ "plan": {
+  "run": "2026-12-29",
+  "registryEntries": 110317,
+  "latestNames": 110317,
+  "withRemotes": 80384,
+  "uniqueRemoteUrls": 78602,
+  "eligible": 77481,
+  "cohort": 589,
+  "onList": 6000,
+  "today": 5998,
+  "added": 5000,
+  "pending": 71483,
+  "removedOptOut": 0,
+  "delisted": 2,
+  "shards": 4,
+  "shardSizes": [
+   1468,
+   1934,
+   1301,
+   1295
+  ],
+  "optOutEntries": 0,
+  "seconds": 41
+ },
+ "scanned": 5998,
+ "counts": {
+  "auth_required": 1920,
+  "ok": 3959,
+  "error": 109,
+  "unreachable": 9,
+  "skipped": 1
+ },
+ "newObjects": 3364,
+ "missingShards": [],
+ "shards": [
+  {
+   "shard": 0,
+   "shards": 4,
+   "planned": 1468,
+   "scanned": 1468,
+   "notScanned": 0,
+   "seconds": 275,
+   "counts": {
+    "auth_required": 402,
+    "ok": 1042,
+    "error": 22,
+    "unreachable": 2
+   },
+   "backoffs": 3
+  },
+  {
+   "shard": 1,
+   "shards": 4,
+   "planned": 1934,
+   "scanned": 1934,
+   "notScanned": 0,
+   "seconds": 1756,
+   "counts": {
+    "ok": 1203,
+    "auth_required": 664,
+    "error": 64,
+    "skipped": 1,
+    "unreachable": 2
+   },
+   "backoffs": 48
+  },
+  {
+   "shard": 2,
+   "shards": 4,
+   "planned": 1301,
+   "scanned": 1301,
+   "notScanned": 0,
+   "seconds": 224,
+   "counts": {
+    "ok": 860,
+    "auth_required": 428,
+    "error": 12,
+    "unreachable": 1
+   },
+   "backoffs": 0
+  },
+  {
+   "shard": 3,
+   "shards": 4,
+   "planned": 1295,
+   "scanned": 1295,
+   "notScanned": 0,
+   "seconds": 250,
+   "counts": {
+    "ok": 854,
+    "auth_required": 426,
+    "error": 11,
+    "unreachable": 4
+   },
+   "backoffs": 4
+  }
+ ]
+}
