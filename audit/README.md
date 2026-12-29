@@ -143,7 +143,7 @@ Stable public URLs (CORS `*`):
 `expand-plan` / `expand-scan` / `expand-merge` jobs of `.github/workflows/mcp-drift.yml`:
 
 - **Discovery and growth.** Every run reads the registry (`version=latest`), takes every non-templated remote URL
-  that is not in the cohort and not opted out, and adds up to 10,000 (5,000 until 2026-12-29) not-yet-scanned ones to
+  that is not in the cohort and not opted out, and adds up to 20,000 (5,000 until 2026-12-29, then 10,000 for one run) not-yet-scanned ones to
   the scan list (`drift-data/expand/scanlist.json`), most recently published first, until all are covered.
 - **Per-site daily cap** (2026-12-30, `--max-per-site`, default 300). At most 300 servers of one site (rate key:
   registrable domain, or the tenant on multi-tenant platforms) are probed per day, least recently scanned first; the
