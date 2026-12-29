@@ -1,12 +1,12 @@
 {
   "date": "2026-12-29",
-  "allEntries": 413224,
-  "latestServers": 110327,
-  "remote": 80392,
-  "packages": 35824,
-  "both": 6790,
-  "remoteOnly": 73602,
-  "packageOnly": 29034,
-  "neither": 901,
-  "elapsedSeconds": 171
+  "allEntries": 414679,
+  "latestServers": 110761,
+  "remote": 80771,
+  "packages": 35888,
+  "both": 6803,
+  "remoteOnly": 73968,
+  "packageOnly": 29085,
+  "neither": 905,
+  "elapsedSeconds": 176
 }
