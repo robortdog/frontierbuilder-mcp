@@ -1,7 +1,7 @@
 import snapshot from "./snapshot.json";
 import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
-import { cleanIndex, findServer, looksLikeUrl, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
+import { cleanIndex, findServer, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
 import deadlinesSnapshot from "./deadlines-snapshot.json";
 import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
 
@@ -107,12 +107,20 @@ export async function loadServerPart(serversUrl: string, index: ServersIndex, n:
   return Array.isArray(raw?.servers) ? raw.servers.filter(validFacts) : [];
 }
 
-export async function loadServerLookup(serversUrl: string, index: ServersIndex, now = Date.now()): Promise<ServersLookup["rows"]> {
-  if (!index.lookup) return [];
-  const raw = (await fetchSibling(serversUrl, index.lookup, now)) as { rows?: unknown[] };
-  return Array.isArray(raw?.rows)
+const lookupRows = (raw: { rows?: unknown[] } | undefined): ServersLookup["rows"] =>
+  Array.isArray(raw?.rows)
     ? (raw.rows.filter((r) => Array.isArray(r) && r.length >= 3 && r.slice(0, 3).every((x) => typeof x === "string")) as ServersLookup["rows"])
     : [];
+
+/** Name table: the split files (lookupParts, fetched in parallel, each small) when listed, else the single lookup.json. */
+export async function loadServerLookup(serversUrl: string, index: ServersIndex, now = Date.now()): Promise<ServersLookup["rows"]> {
+  const lp = index.lookupParts;
+  if (lp) {
+    const all = await Promise.all(Array.from({ length: lp.count }, (_, n) => fetchSibling(serversUrl, lookupPartPath(lp.path, n), now)));
+    return all.flatMap((raw) => lookupRows(raw as { rows?: unknown[] }));
+  }
+  if (!index.lookup) return [];
+  return lookupRows((await fetchSibling(serversUrl, index.lookup, now)) as { rows?: unknown[] });
 }
 
 /**

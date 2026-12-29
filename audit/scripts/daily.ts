@@ -325,6 +325,7 @@ async function servers() {
     await mkdir(dir, { recursive: true });
     for (const p of split.parts) await writeFile(join(dir, `part-${String(p.part).padStart(3, "0")}.json`), JSON.stringify(p));
     await writeFile(join(dir, "lookup.json"), JSON.stringify(split.lookup));
+    for (const [n, l] of split.lookupParts.entries()) await writeFile(join(dir, `lookup-${String(n).padStart(2, "0")}.json`), JSON.stringify(l));
     await writeFile(out, JSON.stringify(split.index));
     const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x));
     log(`split: servers.json ${size(split.index)} B (${split.index.servers.length} servers), ${split.parts.length} parts (largest ${Math.max(...split.parts.map(size))} B), lookup ${size(split.lookup)} B (${split.lookup.rows.length} rows)`);

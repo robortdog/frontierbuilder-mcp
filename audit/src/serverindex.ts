@@ -18,6 +18,7 @@ import type { ServerRecord } from "./report.ts";
 import {
   METHOD_URL,
   SERVER_PARTS,
+  LOOKUP_PARTS,
   partOf,
   slugify,
   uptimeFrom,
@@ -311,16 +312,25 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
  * before, so older readers keep working) plus `parts` / `lookup`; registry-wide servers go to
  * servers/part-NNN.json by partOf(url), and servers/lookup.json holds [name, registryId, host] for name matching.
  */
-export function splitIndex(idx: ServersIndex, count = SERVER_PARTS): { index: ServersIndex; parts: ServersPart[]; lookup: ServersLookup } {
+export function splitIndex(idx: ServersIndex, count = SERVER_PARTS, lookupCount = LOOKUP_PARTS): { index: ServersIndex; parts: ServersPart[]; lookup: ServersLookup; lookupParts: ServersLookup[] } {
   // The 2026-12-19 sample stays in servers.json even after it joins the registry-wide list (stable pages).
   const inMain = (s: ServerFacts) => s.scanList !== "registry" || !!s.inSample;
   const main = idx.servers.filter(inMain);
   const reg = idx.servers.filter((s) => !inMain(s));
   const parts: ServersPart[] = Array.from({ length: count }, (_, part) => ({ part, latestScan: idx.latestScan, servers: [] }));
   for (const s of reg) parts[partOf(s.url, count)].servers.push(s);
+  const lookup: ServersLookup = { latestScan: idx.latestScan, fields: ["name", "registryId", "host"], rows: reg.map((s) => [s.name, s.registryId, urlKey(s.url)?.split("/")[0] ?? ""]) };
+  // Same rows split into lookupCount files (by part number, so a row's file is stable), read in parallel by the Worker.
+  // servers/lookup.json is still written for Workers deployed before lookupParts (drop it once all read lookupParts).
+  const lookupParts: ServersLookup[] = Array.from({ length: lookupCount }, () => ({ latestScan: idx.latestScan, fields: lookup.fields, rows: [] }));
+  reg.forEach((s, i) => lookupParts[partOf(s.url, count) % lookupCount].rows.push(lookup.rows[i]));
   return {
-    index: { ...idx, servers: main, parts: { count, path: "servers/part-{n}.json", total: reg.length }, lookup: "servers/lookup.json" },
+    index: {
+      ...idx, servers: main, parts: { count, path: "servers/part-{n}.json", total: reg.length }, lookup: "servers/lookup.json",
+      lookupParts: { count: lookupCount, path: "servers/lookup-{n}.json", total: reg.length },
+    },
     parts,
-    lookup: { latestScan: idx.latestScan, fields: ["name", "registryId", "host"], rows: reg.map((s) => [s.name, s.registryId, urlKey(s.url)?.split("/")[0] ?? ""]) },
+    lookup,
+    lookupParts,
   };
 }

@@ -24,6 +24,8 @@ function stub(fail = false) {
     calls.push(u);
     if (fail) return new Response("nope", { status: 500 });
     if (u.endsWith("/latest/servers/lookup.json")) return new Response(JSON.stringify({ rows: reg.map((s) => [s.name, s.registryId, new URL(s.url).hostname]) }));
+    const lm = /lookup-(\d{2})\.json$/.exec(u);
+    if (lm) return new Response(JSON.stringify({ rows: reg.filter((s) => partOf(s.url, COUNT) % 4 === Number(lm[1])).map((s) => [s.name, s.registryId, new URL(s.url).hostname]) }));
     const m = /part-(\d{3})\.json$/.exec(u);
     if (m) return new Response(JSON.stringify({ part: Number(m[1]), servers: reg.filter((s) => partOf(s.url, COUNT) === Number(m[1])) }));
     return new Response("missing", { status: 404 });
@@ -53,6 +55,14 @@ describe("lookupServer over the split layout", () => {
     expect(m?.server.toolCount).toBe(1);
     expect(calls[0]).toBe("http://parts.test/latest/servers/lookup.json");
     expect(calls.length).toBe(2);
+  });
+  it("reads the split name table (lookupParts) in parallel instead of lookup.json", async () => {
+    const calls = stub();
+    const split: ServersIndex = { ...index, lookupParts: { count: 4, path: "servers/lookup-{n}.json", total: 2 } };
+    const m = await lookupServer(BASE, split, "zeta notes", 7_000_000);
+    expect(m?.server.slug).toBe("io-zeta-notes");
+    expect(calls.filter((c) => c.includes("/lookup-")).sort()).toEqual([0, 1, 2, 3].map((n) => `http://parts.test/latest/servers/lookup-0${n}.json`));
+    expect(calls.some((c) => c.endsWith("/lookup.json"))).toBe(false);
   });
   it("returns the cohort-only answer when parts cannot be fetched", async () => {
     stub(true);

@@ -244,6 +244,12 @@ describe("splitIndex (servers.json split layout)", async () => {
     expect(sp.index.lookup).toBe("servers/lookup.json");
     expect(clean(JSON.parse(JSON.stringify(sp.index)))?.parts?.count).toBe(16);
   });
+  it("splits the name table into lookupParts files with the same rows", () => {
+    expect(sp.index.lookupParts).toEqual({ count: 16, path: "servers/lookup-{n}.json", total: 3 });
+    expect(sp.lookupParts.length).toBe(16);
+    expect(sp.lookupParts.flatMap((l) => l.rows).sort()).toEqual([...sp.lookup.rows].sort());
+    expect(clean(JSON.parse(JSON.stringify(sp.index)))?.lookupParts?.count).toBe(16);
+  });
   it("puts every registry server in the part of its host, and lists it in the name table", () => {
     expect(sp.parts.length).toBe(16);
     expect(sp.parts.flatMap((p) => p.servers).length).toBe(3);
