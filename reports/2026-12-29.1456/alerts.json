@@ -1,0 +1,50 @@
+{
+ "run": "2026-12-29.1456",
+ "alerts": [
+  {
+   "run": "2026-12-29.1456",
+   "prev": "2026-12-29",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 1,
+   "removed": 0,
+   "breaking": 13,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 47,
+   "kinds": {
+    "tool_added": 1,
+    "description_changed": 19,
+    "param_became_required": 10,
+    "param_type_changed": 3,
+    "param_added_optional": 15
+   },
+   "examples": {
+    "added": [
+     "agentmath__country"
+    ],
+    "breaking": [
+     "param_became_required pageaudit__addrcheck.address",
+     "param_became_required pageaudit__audit.url",
+     "param_became_required pageaudit__batch.urls",
+     "param_became_required pageaudit__bundle.url",
+     "param_became_required pageaudit__claimcheck.seller",
+     "param_type_changed pageaudit__deadline.days",
+     "param_became_required pageaudit__paycheck.seller",
+     "param_type_changed pageaudit__sellersearch.limit",
+     "param_became_required pageaudit__sitemap.url",
+     "param_type_changed pageaudit__topnews.limit"
+    ]
+   }
+  }
+ ],
+ "unstable": [
+  {
+   "url": "https://qonav.com/mcp",
+   "reason": "confirm probe: error"
+  }
+ ]
+}

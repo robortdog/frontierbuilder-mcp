@@ -1,4 +1,4 @@
-# MCP schema drift — 2026-12-28.1430 → 2026-12-29
+# MCP schema drift — 2026-12-29 → 2026-12-29.1456
 
 Mode: **full**. Re-scan was read-only (initialize + tools/list only, 10 s timeout, concurrency 5, one probe per host at a time). Every item below is a signal, not an accusation.
 
@@ -6,18 +6,18 @@ Mode: **full**. Re-scan was read-only (initialize + tools/list only, 10 s timeou
 
 | | count |
 |---|---:|
-| Servers that answered tools/list on 2026-12-28.1430 | 586 |
-| Still answer on 2026-12-29 | 568 |
-| … now `error` | 8 |
+| Servers that answered tools/list on 2026-12-29 | 586 |
+| Still answer on 2026-12-29.1456 | 567 |
+| … now `error` | 10 |
 | … now `auth_required` | 8 |
-| … now `unreachable` | 2 |
-| Changed anything visible | 52 |
-| Breaking changes | 1 on 1 servers |
-| New write/delete-type tools | 2 on 2 servers |
+| … now `unreachable` | 1 |
+| Changed anything visible | 4 |
+| Breaking changes | 13 on 1 servers |
+| New write/delete-type tools | 0 on 0 servers |
 | New suspicious hits | 0 on 0 servers |
 | New instruction-like text | 0 servers |
 
-Change kinds: description_changed 111, tool_added 15, param_added_optional 15, param_became_required 1, enum_values_added 7, output_schema_changed 19
+Change kinds: output_schema_changed 4, tool_added 7, description_changed 27, param_became_required 10, param_type_changed 3, param_added_optional 15
 
 ## What could and could not be compared
 
@@ -28,49 +28,34 @@ Compared:
 
 | server | URL | breaking | changes | kinds |
 |---|---|---:|---:|---|
-| Vermarco | https://vermarco.com/api/mcp | 1 | 7 | tool_added 2, param_added_optional 3, description_changed 1, param_became_required 1 |
-| io.github.cyanheads/cisa-cybersecurity-mcp-server | https://cisa-cybersecurity.caseyjhand.com/mcp | 0 | 18 | description_changed 6, output_schema_changed 7, param_added_optional 4, enum_values_added 1 |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | 0 | 14 | description_changed 14 |
-| io.github.cyanheads/art-institute-chicago-mcp-server | https://art-institute-chicago.caseyjhand.com/mcp | 0 | 13 | tool_added 3, description_changed 4, output_schema_changed 3, param_added_optional 3 |
-| AutosXchange Automotive & Motorcycle Marketplace MCP | https://autos-xchange.com/api/mcp | 0 | 8 | description_changed 3, enum_values_added 5 |
-| Red Good Wine | https://redgoodwine.com/mcp | 0 | 6 | output_schema_changed 5, description_changed 1 |
-| kiddinglab | https://www.kiddinglab.com/mcp | 0 | 5 | description_changed 5 |
-| io.github.cyanheads/eurostat-mcp-server | https://eurostat.caseyjhand.com/mcp | 0 | 5 | tool_added 1, output_schema_changed 4 |
-| QONAV | https://qonav.com/mcp | 0 | 5 | tool_added 1, description_changed 2, param_added_optional 2 |
-| mechoulam.de Cannabis Evidence Register | https://mechoulam.de/mcp | 0 | 3 | tool_added 3 |
-| Almighty 3D Tools & Studio | https://almighty.you/api/mcp | 0 | 3 | tool_added 2, enum_values_added 1 |
-| GreenlandAI | https://mcp.greenlandai.ai/mcp | 0 | 3 | description_changed 3 |
-| Tineo | https://api.tineo.ai/mcp | 0 | 3 | description_changed 1, param_added_optional 2 |
-| Prozorro Sale | https://gateway.pipeworx.io/prozorro-sale/mcp | 0 | 2 | description_changed 2 |
-| Nhl | https://gateway.pipeworx.io/nhl/mcp | 0 | 2 | description_changed 2 |
-| Stocktwits | https://gateway.pipeworx.io/stocktwits/mcp | 0 | 2 | description_changed 2 |
-| Search Suggest | https://gateway.pipeworx.io/search-suggest/mcp | 0 | 2 | description_changed 2 |
-| Japan Procurement | https://gateway.pipeworx.io/japan-procurement/mcp | 0 | 2 | description_changed 2 |
-| Cms Clinic Transmittals | https://gateway.pipeworx.io/cms-clinic-transmittals/mcp | 0 | 2 | description_changed 2 |
-| The Graph | https://gateway.pipeworx.io/the-graph/mcp | 0 | 2 | description_changed 2 |
-| Google_ads | https://gateway.pipeworx.io/google_ads/mcp | 0 | 2 | description_changed 2 |
-| Dubai Communities | https://gateway.pipeworx.io/dubai-communities/mcp | 0 | 2 | description_changed 2 |
-| Unesco Uis | https://gateway.pipeworx.io/unesco-uis/mcp | 0 | 2 | description_changed 2 |
-| Iowa Code | https://gateway.pipeworx.io/iowa-code/mcp | 0 | 2 | description_changed 2 |
-| Govinfo | https://gateway.pipeworx.io/govinfo/mcp | 0 | 2 | description_changed 2 |
-| Football Odds History | https://gateway.pipeworx.io/football-odds-history/mcp | 0 | 2 | description_changed 2 |
-| AgentStall: Africa and global data for agents | https://agentstall.padawanconsulting.com/mcp | 0 | 2 | tool_added 2 |
-| Sec 13f | https://gateway.pipeworx.io/sec-13f/mcp | 0 | 2 | description_changed 2 |
-| Virustotal | https://gateway.pipeworx.io/virustotal/mcp | 0 | 2 | description_changed 2 |
-| Arcgis Washingtoncomn | https://gateway.pipeworx.io/arcgis-washingtoncomn/mcp | 0 | 2 | description_changed 2 |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | 13 | 48 | tool_added 1, description_changed 19, param_became_required 10, param_type_changed 3, param_added_optional 15 |
+| QONAV | https://qonav.com/mcp | 0 | 8 | description_changed 8 |
+| mechoulam.de Cannabis Evidence Register | https://mechoulam.de/mcp | 0 | 6 | tool_added 6 |
+| Nursing Mastery Jobs | https://www.nursingmastery.com/mcp | 0 | 4 | output_schema_changed 4 |
 
 ## Breaking changes (top 30)
 
 | server | URL | kind | tool | param |
 |---|---|---|---|---|
-| Vermarco | https://vermarco.com/api/mcp | param_became_required | `say_in_space` | clientMessageId |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__addrcheck` | address |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__audit` | url |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__batch` | urls |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__bundle` | url |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__claimcheck` | seller |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_type_changed | `pageaudit__deadline` | days |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__paycheck` | seller |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_type_changed | `pageaudit__sellersearch` | limit |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__sitemap` | url |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_type_changed | `pageaudit__topnews` | limit |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__txpreflight` | tx |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__vet` | seller |
+| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_became_required | `pageaudit__watch` | url |
 
 ## New write/delete-type tools (top 30)
 
 | server | URL | tool | destructive | why |
 |---|---|---|---|---|
-| Vermarco | https://vermarco.com/api/mcp | `update_space_task` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:update |
-| Almighty 3D Tools & Studio | https://almighty.you/api/mcp | `order_3d_character` |  | annotation:readOnlyHint=false, heuristic:name:order |
+| (none) | | | | |
 
 ## New suspicious or instruction-like text
 
@@ -82,21 +67,47 @@ Compared:
 
 | server | URL | status | reason |
 |---|---|---|---|
+| 制造业管理工具箱 · Manufacturing Management Toolkit | https://polyester-appease-bulldog.ngrok-free.dev/mcp | error | initialize: HTTP 404 The endpoint polyester-appease-bulldog.ngrok-free.dev is offline. ERR_NGROK_3200 |
 | CallHub MCP by usefulapi | https://callhub.usefulapi.io/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/","title":"Error 101 |
 | bard0 design | https://bard0.com/mcp | auth_required | initialize: HTTP 403 |
 | Grey Tabby Golf | https://tabbygolf.com/mcp | auth_required | initialize: HTTP 403 |
-| ReaperOracle Agent Data | https://agentrails-production.up.railway.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"fcwrK8KlT-WVQlM39u2DGQ"} |
+| ReaperOracle Agent Data | https://agentrails-production.up.railway.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"OWyZonFIQsGmm7UQRGplAQ"} |
 | dEdge Solana Wallet Research | https://app.dedge.pro/mcp | auth_required | initialize: HTTP 403 |
 | TokenBel Financial Data | https://mcp.tokenbel.dev/mcp | auth_required | initialize: HTTP 403 |
-| Solana Wallet Tracker & Alerts | https://loki.freedomlab.space/mcp | unreachable | timeout |
-| Systim MCP by usefulapi | https://systim.usefulapi.io/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/","title":"Error 101 |
+| Solana Wallet Tracker & Alerts | https://loki.freedomlab.space/mcp | error | initialize: HTTP 502 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-502/","title":"Error 502:  |
+| JUCESP: Download de Documento | https://api.mcp.ai/p_jucesp_documento | unreachable | timeout |
 | Syrup Table | https://syrup.run/mcp | auth_required | initialize: HTTP 403 |
 | VoxelDraft – AI Voxel Modeling | https://voxeldraft.com/api/mcp | auth_required | initialize: HTTP 403 |
-| Execute api-quota-balancer-mcp | https://api.m2mcent.com/api-quota-balancer-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::x76t4-1798534826827-170ad1c50fa3 |
+| Execute api-quota-balancer-mcp | https://api.m2mcent.com/api-quota-balancer-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::jzzgx-1798556450622-0a34d79121ee |
 | sampleimg | https://sampleimg.com/mcp | auth_required | initialize: HTTP 403 |
 | WebRobot AI Lab | https://mcp-pro.webrobot.eu/mcp | auth_required | initialize: HTTP 401 + WWW-Authenticate |
 | ARC Public Record — ARC Open Governance | https://arc-public-record.fly.dev/mcp | error | initialize: HTTP 502 |
-| Execute cloudscale-sim-mcp | https://api.m2mcent.com/cloudscale-sim-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::kcmsm-1798534989460-b2978e6b209b |
-| Execute carbon-tax-compliance-mcp | https://api.m2mcent.com/carbon-tax-compliance-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::wmcx8-1798534998258-de3711916a19 |
-| com.jojapi/youtube-download-api | https://mcp.jojapi.com/youtube-download-api | unreachable | timeout |
-| Execute agile-sprint-mcp | https://api.m2mcent.com/agile-sprint-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::9z55b-1798535017849-e28405e0de92 |
+| US Earthquake Risk & Alerts MCP | https://us-earthquake-alerts-mcp.donniertf.workers.dev/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/","title":"Error 1027: This web |
+| Execute cloudscale-sim-mcp | https://api.m2mcent.com/cloudscale-sim-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::tfwkx-1798556628823-47d663b645a8 |
+| Execute carbon-tax-compliance-mcp | https://api.m2mcent.com/carbon-tax-compliance-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::z5qqg-1798556636998-d06f07f5ef5f |
+| Execute agile-sprint-mcp | https://api.m2mcent.com/agile-sprint-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED sfo1::4ldgh-1798556652869-83919d28210f |
+
+## Tool-description safety scan
+
+check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2026-12-29. No extra requests: only what the scan already fetched. Signals, not accusations.
+
+Now: 24 of 4549 checked servers have at least one hit (68 hits). New (first seen 2026-12-29): 17 servers (0 of them tracked before today), 48 hits. Instructions checked on 567 servers.
+
+- Registry-wide list: 22 of 3963 servers with hits, 17 with new hits
+- Daily cohort: 2 of 586 servers with hits, 0 with new hits
+
+| rule | kind | servers now | new | in instructions |
+|---|---|---:|---:|---:|
+| system_prompt_reference | suspicious-text, medium | 8 | 5 | 0 |
+| ignore_previous | instruction-like | 7 | 5 | 0 |
+| ignore_previous_instructions | suspicious-text, high | 7 | 5 | 0 |
+| call_this_first | instruction-like | 3 | 2 | 0 |
+| sensitive_path_read | suspicious-text, high | 3 | 1 | 0 |
+| hidden_instruction_tag | suspicious-text, high | 2 | 1 | 0 |
+| always_call_this_tool | instruction-like | 1 | 1 | 0 |
+| conceal_without_telling | suspicious-text, medium | 1 | 0 | 0 |
+| cross_tool_override | suspicious-text, medium | 1 | 1 | 0 |
+| do_not_use_other_tools | instruction-like | 1 | 1 | 0 |
+| role_override | instruction-like | 1 | 0 | 0 |
+| skip_user_confirmation | instruction-like | 1 | 1 | 0 |
+| zero_width_chars | suspicious-text, medium | 1 | 1 | 0 |
