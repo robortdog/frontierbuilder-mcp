@@ -1,7 +1,7 @@
 import snapshot from "./snapshot.json";
 import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
-import { cleanIndex, findServer, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
+import { buildNameIndex, cleanIndex, findServer, nameCandidates, type NameIndex, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
 import deadlinesSnapshot from "./deadlines-snapshot.json";
 import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
 
@@ -123,6 +123,18 @@ export async function loadServerLookup(serversUrl: string, index: ServersIndex, 
   return lookupRows((await fetchSibling(serversUrl, index.lookup, now)) as { rows?: unknown[] });
 }
 
+// Name index over the lookup rows, built once per isolate per published index (see buildNameIndex).
+let nameIndexMemo: { key: string; at: number; value: Promise<NameIndex> } | null = null;
+
+export function loadNameIndex(serversUrl: string, index: ServersIndex, now = Date.now()): Promise<NameIndex> {
+  const key = `${serversUrl}|${index.latestScan}|${index.generated}|${index.parts?.total ?? 0}`;
+  if (nameIndexMemo && nameIndexMemo.key === key && now - nameIndexMemo.at < CACHE_TTL_SECONDS * 1000) return nameIndexMemo.value;
+  const value = loadServerLookup(serversUrl, index, now).then(buildNameIndex);
+  value.catch(() => { if (nameIndexMemo?.value === value) nameIndexMemo = null; });
+  nameIndexMemo = { key, at: now, value };
+  return value;
+}
+
 /**
  * findServer over the whole index, split or not. Cohort first (always loaded); then, for a URL query, its one
  * part; for a name query, the name table and the parts of its best candidates. On any fetch failure the
@@ -141,9 +153,9 @@ export async function lookupServer(serversUrl: string | undefined, index: Server
       // part has no exact match, look it up by name across parts below.
       if (/:\/\//.test(query) || (m && m.score >= 1)) return m;
     }
-    const rows = await loadServerLookup(base0, index, now);
-    // Name-only stubs (slug left empty: the final match runs on the full entries from the parts).
-    const stubs = rows.map(([name, registryId, host]) => ({ slug: "", name, registryId, url: `https://${host}/`, tracking: "daily", lastOk: null }) as unknown as ServerFacts);
+    const ix = await loadNameIndex(base0, index, now);
+    // Name-only stubs for the few candidate rows (slug left empty: the final match runs on the full entries from the parts).
+    const stubs = nameCandidates(ix, query).map(([name, registryId, host]) => ({ slug: "", name, registryId, url: `https://${host}/`, tracking: "daily", lastOk: null }) as unknown as ServerFacts);
     const m = findServer(stubs, query);
     if (!m || (base && m.score < base.score)) return base;
     const extra = await load([...new Set([m.server, ...m.others].map((s) => partOf(s.url, count)))]);

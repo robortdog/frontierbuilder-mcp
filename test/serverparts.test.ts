@@ -66,8 +66,8 @@ describe("lookupServer over the split layout", () => {
   });
   it("returns the cohort-only answer when parts cannot be fetched", async () => {
     stub(true);
-    expect(await lookupServer(BASE, index, "zeta notes", 4_000_000)).toBeNull();
-    expect((await lookupServer(BASE, index, "cohort thing", 5_000_000))?.server.slug).toBe("cohort-thing");
+    expect(await lookupServer(BASE, index, "zeta notes", 40_000_000)).toBeNull();
+    expect((await lookupServer(BASE, index, "cohort thing", 50_000_000))?.server.slug).toBe("cohort-thing");
   });
   it("behaves like findServer on an index without parts", async () => {
     const calls = stub();

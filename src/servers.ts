@@ -398,6 +398,61 @@ export function serverMatchScore(query: string, s: ServerFacts): number {
 
 export const SERVER_MATCH_THRESHOLD = 0.75;
 
+// ---------------------------------------------------------------------------
+// Name index over the registry-wide lookup rows ([name, registryId, host]), built once per isolate. findServer on all
+// rows costs ~0.6-1.7 s CPU at 14.5k rows (5 edit distances per row); the index narrows a query to a few candidates
+// (exact keys first, then shared words), and only those are fuzzy-scored.
+// ---------------------------------------------------------------------------
+
+export type LookupRow = [string, string, string];
+/** Per row: compact normalized name, lowercase registry ID, compact registry tail, lowercase host. Flat arrays: cheap to build. */
+export interface NameIndex { rows: LookupRow[]; name: string[]; reg: string[]; tail: string[]; host: string[] }
+
+const ASCII = /^[ -]*$/;
+/** normalize() with the spaces removed; skips the Unicode step for plain ASCII (almost every row). */
+const compact = (s: string) => (ASCII.test(s) ? s.toLowerCase().replace(/[^a-z0-9]+/g, "") : normalize(s).replace(/ /g, ""));
+
+export function buildNameIndex(rows: LookupRow[]): NameIndex {
+  const n = rows.length;
+  const ix: NameIndex = { rows, name: new Array(n), reg: new Array(n), tail: new Array(n), host: new Array(n) };
+  for (let i = 0; i < n; i++) {
+    const [name, registryId, host] = rows[i];
+    ix.name[i] = compact(name);
+    ix.reg[i] = registryId.toLowerCase();
+    const slash = registryId.lastIndexOf("/");
+    ix.tail[i] = slash >= 0 ? compact(registryId.slice(slash + 1)) : "";
+    ix.host[i] = host.toLowerCase().replace(/^www\./, "");
+  }
+  return ix;
+}
+
+/**
+ * Rows worth fuzzy-scoring for `query` (findServer on every row costs ~0.6-1.7 s CPU at 14.5k rows):
+ * exact registry ID / host / name / registry tail matches if any; else rows whose name, registry ID or host contains
+ * the query's longest distinctive word, at most `max`. One linear pass of string compares (~1 ms at 14.5k rows,
+ * ~4 ms at 87k). A registry-list name with a typo in every word is not found (the cohort is still fully fuzzy-matched).
+ */
+export function nameCandidates(ix: NameIndex, query: string, max = 200): LookupRow[] {
+  const raw = query.trim().toLowerCase();
+  const qc = compact(query);
+  const qHost = urlKey(raw)?.split("/")[0] ?? "";
+  const out: LookupRow[] = [];
+  const n = ix.rows.length;
+  if (qc) {
+    for (let i = 0; i < n && out.length < max; i++) {
+      if (ix.reg[i] === raw || (qHost && ix.host[i] === qHost) || ix.name[i] === qc || ix.tail[i] === qc) out.push(ix.rows[i]);
+    }
+  }
+  if (out.length) return out;
+  const words = normalize(query).split(" ").filter((w) => w.length >= 3 && !GENERIC_LABELS.has(w)).sort((a, b) => b.length - a.length);
+  const w = words[0];
+  if (!w) return out;
+  for (let i = 0; i < n && out.length < max; i++) {
+    if (ix.name[i].includes(w) || ix.reg[i].includes(w) || ix.host[i].includes(w)) out.push(ix.rows[i]);
+  }
+  return out;
+}
+
 export interface ServerMatch {
   server: ServerFacts;
   score: number;
