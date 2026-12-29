@@ -25,9 +25,10 @@ import { gzipSync } from "node:zlib";
 import { countTokens as o200k } from "gpt-tokenizer/encoding/o200k_base";
 import { analyzeTools, type McpTool, type TokenCounter } from "../src/checks.ts";
 import { latencySample, probe } from "../src/probe.ts";
+import { authCheckCounts, authCheckLine, checkAuth, type AsFacts } from "../src/authcheck.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import { flagsFor, type ServerRecord } from "../src/report.ts";
-import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
+import { appendSerial, hostOf, hostPool, readJsonl } from "../src/pool.ts";
 import { snapshotTool } from "../src/drift.ts";
 
 const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
@@ -61,8 +62,13 @@ async function main() {
 
   let n = done.size;
   const counts: Record<string, number> = {};
+  const asCache = new Map<string, Promise<AsFacts>>();
   await hostPool(queue, 5, async (t) => {
     const p = await probe(t.url, t.transport as "streamable-http" | "sse", { timeoutMs: 10_000, retries: 1 });
+    // Refused: OAuth discovery check (read-only metadata GETs, no login; audit/src/authcheck.ts), same host slot. Not after a 429/503.
+    if (!process.argv.includes("--no-auth-check") && p.status === "auth_required" && p.httpStatus !== 429 && p.httpStatus !== 503) {
+      p.auth = { ...(p.auth ?? { schemes: [] }), check: await checkAuth(t.url, p.auth, { timeoutMs: 10_000, siteOf: hostOf, heldSite: hostOf(t.url), asCache }) };
+    }
     // Latency: median of 3 tries (2 more back-to-back probes, no retry, inside this site's slot; stops on 429/503 or no answer).
     const lat = arg("latency-tries") === "1" ? null
       : await latencySample(p, () => probe(t.url, t.transport as "streamable-http" | "sse", { timeoutMs: 10_000, retries: 0 }), Number(arg("latency-tries") ?? 3) - 1);
@@ -84,6 +90,7 @@ async function main() {
     if (++n % 50 === 0) log(`${n}/${targets.length} ${JSON.stringify(counts)}`);
   });
   log(`done: ${n}/${targets.length} this session ${JSON.stringify(counts)}`);
+  log(authCheckLine(authCheckCounts(await readJsonl<ServerRecord>(recPath))));
   // Raw snapshots are ~35 MB per run; commit the gzip (snapshots.jsonl itself is gitignored).
   if (n >= targets.length) {
     await writeFile(snapPath + ".gz", gzipSync(await readFile(snapPath), { level: 9 }));
