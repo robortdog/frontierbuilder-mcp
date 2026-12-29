@@ -47,7 +47,7 @@ export function scanInstructions(tool: McpTool): InstructionHit[] {
   return out;
 }
 
-function paramDescriptions(schema: unknown, path = ""): { where: string; text: string }[] {
+export function paramDescriptions(schema: unknown, path = ""): { where: string; text: string }[] {
   const o = asObj(schema);
   if (!o) return [];
   const out: { where: string; text: string }[] = [];

@@ -184,6 +184,21 @@ Stable public URLs (CORS `*`):
   `check_mcp_server`. Facts, no scores. Totals per run are in the Actions summary and `expand/runs/<run>.json`
   (`authChecks`). `--no-auth-check` turns it off. Sample dry run (prints totals, publishes nothing):
   `npx tsx audit/scripts/authcheck.ts --n 60`.
+- **Tool-description safety scan** (2026-12-29, `audit/src/descsafety.ts`, cohort and registry list). The
+  `check_tool_description` rules (`src/describecheck.ts`: checks.ts `SUSPICIOUS_RULES` + drift.ts `INSTRUCTION_RULES`)
+  on every tool name, description and parameter description of the latest stored tool list, and on the `instructions`
+  field of `initialize`. No extra requests: tool lists come from the stored objects, instructions from the probe that
+  already ran (only the hits are kept, never the text). Low-severity rules (`url_in_description`,
+  `sensitive_path_mention`, `very_long_description`) are left out, as in `suspiciousRules`. Per server, published as
+  `descriptionSafety` in servers.json (`rulesetDate`, `toolsChecked`, `instructionsChecked`, `hitCount`, `rules`, and up
+  to 25 `hits`: rule, rule set, severity, tool (null = instructions), field, excerpt <= 120 chars, `firstSeen`) and as
+  `description_safety` by `check_mcp_server`. `firstSeen` is the first stored scan where that rule matched that tool
+  and field (cohort: every daily run plus the 2026-12-19 audit hits; registry list: the stored change points;
+  instructions: from the first run that checked them, 2026-12-29 on). `daily.ts servers` writes the totals to
+  `latest/description-safety.json`, a `## Tool-description safety scan` section in `latest/drift-summary.md` (and the
+  run's report copy), `descriptionSafety` in `latest/meta.json` and the Actions summary: servers with hits now, servers
+  with hits first seen on the latest scan (and how many of them were tracked before that day), per rule. Facts, no
+  scores: a hit is a pattern match, not an accusation.
 - **Publish check.** `audit/scripts/checkservers.ts` fails the job if `latest/servers.json`, its `parts` manifest,
   `servers/lookup.json` or any `servers/part-NNN.json` is missing or inconsistent: once on the local files before
   the push and once against raw.githubusercontent.com after it (6 tries, 30 s apart, for the CDN cache).

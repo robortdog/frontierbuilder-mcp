@@ -25,6 +25,8 @@ export interface ServerRecord {
   /** Tries initializeMs / toolsListMs are the median of (cohort re-scan: up to 3; absent = 1). */
   latencyTries?: number;
   auth?: import("./probe.ts").AuthAdvertised;
+  /** Tool-description safety rule hits in the initialize instructions (added 2026-12-29; set when tools/list answered). */
+  instructionsHits?: import("./descsafety.ts").InstructionsHit[];
 }
 
 export function flagsFor(m: AuditMetrics): string[] {

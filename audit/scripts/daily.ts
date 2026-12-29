@@ -29,6 +29,7 @@ import { hostPool, readJsonl } from "../src/pool.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import { buildServerIndex, splitIndex, type DailyIndex } from "../src/serverindex.ts";
+import { safetyMarkdown, safetyTotals, withSafetySection } from "../src/descsafety.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const need = (n: string) => { const v = arg(n); if (!v) throw new Error(`--${n} is required`); return v; };
@@ -46,6 +47,8 @@ interface IndexEntry {
   httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: ServerRecord["auth"];
   /** Tries the latencies are the median of (added 2026-12-29). */
   latencyTries?: number;
+  /** Tool-description safety hits in the initialize instructions (added 2026-12-29; status ok only). */
+  instructionsHits?: ServerRecord["instructionsHits"];
 }
 interface Index { run: string; prev: string | null; generated: string; servers: Record<string, IndexEntry> }
 
@@ -77,7 +80,7 @@ async function writeIndex(data: string, run: string, scan: string, prev: Index |
   let newObjects = 0;
   for (const [k, r] of recs) {
     const p = prev?.servers[k];
-    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth };
+    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth, ...(r.instructionsHits ? { instructionsHits: r.instructionsHits } : {}) };
     const s = snaps.get(k);
     if (r.status === "ok" && s) {
       const canon = canonicalTools(s.tools);
@@ -325,6 +328,30 @@ async function servers() {
     await writeFile(out, JSON.stringify(split.index));
     const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x));
     log(`split: servers.json ${size(split.index)} B (${split.index.servers.length} servers), ${split.parts.length} parts (largest ${Math.max(...split.parts.map(size))} B), lookup ${size(split.lookup)} B (${split.lookup.rows.length} rows)`);
+  }
+  // Tool-description safety scan totals ("now" and "new" counts) into the daily report, next to servers.json.
+  if (!process.argv.includes("--index-only") && !arg("out")) {
+    const totals = safetyTotals(idx.servers, idx.latestScan);
+    const md = safetyMarkdown(totals);
+    const latestDir = join(data, "latest");
+    await writeFile(join(latestDir, "description-safety.json"), JSON.stringify(totals, null, 1));
+    const sumPath = join(latestDir, "drift-summary.md");
+    // latest/drift-summary.md and the run's own copy under reports/ (the section is replaced, not appended, on rebuilds).
+    for (const p of [sumPath, ...(meta.run ? [join(data, "reports", meta.run, "drift-summary.md")] : [])]) {
+      if (existsSync(p)) await writeFile(p, withSafetySection(await readFile(p, "utf8"), md));
+    }
+    if (existsSync(metaPath)) {
+      const m = JSON.parse(await readFile(metaPath, "utf8"));
+      m.descriptionSafety = { latestScan: totals.latestScan, serversChecked: totals.serversChecked, serversWithHits: totals.serversWithHits, serversWithNewHits: totals.serversWithNewHits, hitsNow: totals.hitsNow, hitsNew: totals.hitsNew, url: `https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/${DATA_BRANCH}/latest/description-safety.json` };
+      await writeFile(metaPath, JSON.stringify(m, null, 1));
+    }
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      const { appendFile } = await import("node:fs/promises");
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, `
+${md}
+`);
+    }
+    log(`description safety: ${totals.serversWithHits}/${totals.serversChecked} servers with hits now, ${totals.serversWithNewHits} with new hits`);
   }
   const okCount = idx.servers.filter((s) => s.lastOk).length;
   log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan, ${idx.servers.filter((s) => s.scanList === "registry").length} from the registry-wide list) -> ${out}`);

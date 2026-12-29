@@ -30,6 +30,7 @@ import { normalizeUrl } from "../src/registry.ts";
 import { flagsFor, type ServerRecord } from "../src/report.ts";
 import { appendSerial, hostOf, hostPool, readJsonl } from "../src/pool.ts";
 import { snapshotTool } from "../src/drift.ts";
+import { scanInstructionsText } from "../src/descsafety.ts";
 
 const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
 const countTokens: TokenCounter = (s) => {
@@ -82,6 +83,8 @@ async function main() {
     if (p.status === "ok" && p.tools) {
       rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });
       rec.flags = flagsFor(rec.metrics);
+      // Tool-description safety scan of the initialize instructions this probe already read (hits only, not the text).
+      rec.instructionsHits = scanInstructionsText(p.instructions);
       // Snapshot first, record second: a record on disk implies its snapshot is on disk.
       await appendSerial(snapPath, JSON.stringify({ url: t.url, ts: new Date().toISOString(), serverInfo: rec.serverInfo, protocolVersion: p.protocolVersion, tools: p.tools.map(snapshotTool) }) + "\n");
     }

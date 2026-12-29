@@ -32,6 +32,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import { canonicalTools } from "../src/drift.ts";
 import { probe } from "../src/probe.ts";
 import { authCheckCounts, authCheckLine, checkAuth, type AsFacts } from "../src/authcheck.ts";
+import { scanInstructionsText } from "../src/descsafety.ts";
 import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
@@ -133,6 +134,8 @@ async function scan() {
       serverVersion: p.serverInfo?.version, protocolVersion: p.protocolVersion,
     };
     if (p.status === "ok" && p.tools) {
+      // Tool-description safety scan of the initialize instructions this probe already read (hits only, not the text).
+      rec.instructionsHits = scanInstructionsText(p.instructions);
       const canon = canonicalTools(p.tools);
       rec.sha = sha(canon);
       rec.toolCount = p.tools.length;
@@ -209,8 +212,8 @@ async function sample() {
   process.stdout.write([
     "### servers.json", "",
     `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}. Registry list scanned today: ${today.length} ${JSON.stringify(st)}.`, "",
-    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | PRM / AS / S256 / DCR | tools |", "|---|---|---:|---:|---:|---:|---|---|---|---:|",
-    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.authCheck ? [s.authCheck.prmOk, s.authCheck.asReachable, s.authCheck.pkceS256, s.authCheck.dcr].map((v) => (v === null ? "-" : v ? "yes" : "no")).join(" / ") : ""} | ${s.toolCount ?? ""} |`),
+    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | PRM / AS / S256 / DCR | tools | description-safety rules |", "|---|---|---:|---:|---:|---:|---|---|---|---:|---|",
+    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.authCheck ? [s.authCheck.prmOk, s.authCheck.asReachable, s.authCheck.pkceS256, s.authCheck.dcr].map((v) => (v === null ? "-" : v ? "yes" : "no")).join(" / ") : ""} | ${s.toolCount ?? ""} | ${s.descriptionSafety ? (s.descriptionSafety.rules.length ? esc(s.descriptionSafety.rules.join(", ")) : "none") : ""} |`),
     "",
   ].join("\n"));
 }

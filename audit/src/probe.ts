@@ -24,6 +24,8 @@ export interface ProbeResult {
   protocolVersion?: string;
   serverInfo?: { name?: string; version?: string; title?: string };
   instructionsChars?: number;
+  /** initialize `instructions` text (in memory only: callers keep the rule hits, not the text). */
+  instructions?: string;
   tools?: McpTool[];
   pages?: number;
   ms: number;
@@ -483,6 +485,7 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
       out.protocolVersion = init?.protocolVersion;
       out.serverInfo = init?.serverInfo;
       out.instructionsChars = typeof init?.instructions === "string" ? init.instructions.length : undefined;
+      if (typeof init?.instructions === "string") out.instructions = init.instructions;
       if (out.protocolVersion) session.setProtocolVersion(out.protocolVersion);
       await session.notify("notifications/initialized");
 

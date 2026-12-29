@@ -91,6 +91,57 @@ export interface ServerFacts {
   authCheck?: AuthCheckFacts;
   /** Rolling uptime over the 7 days ending on the index's latestScan, from stored daily scans only (added 2026-12-29). */
   uptime7d?: Uptime7d;
+  /**
+   * Tool-description safety scan (added 2026-12-29): the check_tool_description text rules run on every tool name,
+   * description and parameter description of the latest stored tool list, and on the server's initialize
+   * `instructions`. Absent when no full tool list is stored. Facts only: a hit is a signal, not an accusation.
+   */
+  descriptionSafety?: DescriptionSafety;
+}
+
+/** One rule hit of the tool-description safety scan (audit/src/descsafety.ts). */
+export interface DescriptionSafetyHit {
+  rule: string;
+  ruleSet: "suspicious_text" | "instruction_like";
+  /** checks.ts severity (high/medium); null for the instruction-like rules, which have none. */
+  severity: "high" | "medium" | null;
+  /** Tool name; null for a hit in the server's initialize instructions. */
+  tool: string | null;
+  /** "name", "description", "param:<path>" or "instructions". */
+  where: string;
+  /** Matched text with a little context, at most 120 characters; invisible characters shown as <U+XXXX>. */
+  excerpt: string;
+  /** First stored scan (YYYY-MM-DD) in which this rule matched this tool/field; for older data, the oldest we have. */
+  firstSeen: string;
+}
+
+export interface DescriptionSafety {
+  /** Date the rule set last changed (src/describecheck.ts RULESET_DATE). */
+  rulesetDate: string;
+  /** Date of the tool list that was checked (the latest successful tools/list). */
+  toolsChecked: string | null;
+  /** Date of the latest scan whose initialize instructions were checked; null = not checked yet. */
+  instructionsChecked: string | null;
+  /** Hits in total (hits is capped at DESCRIPTION_SAFETY_MAX_HITS). */
+  hitCount: number;
+  /** Distinct rule ids over all hits, sorted. */
+  rules: string[];
+  hits: DescriptionSafetyHit[];
+}
+
+export const DESCRIPTION_SAFETY_MAX_HITS = 25;
+
+export function descriptionSafetyText(d: DescriptionSafety | undefined, maxShown = 10): string {
+  if (!d) return "not checked (no stored tool list)";
+  const scope = [
+    d.toolsChecked ? `tool list of ${d.toolsChecked}` : null,
+    d.instructionsChecked ? `server instructions of ${d.instructionsChecked}` : "server instructions not checked yet",
+  ].filter(Boolean).join("; ");
+  if (!d.hitCount) return `no known patterns found (${scope}; rule set ${d.rulesetDate})`;
+  const shown = d.hits.slice(0, maxShown).map((h) =>
+    `${h.rule} in ${h.tool === null ? "server instructions" : `${h.tool} (${h.where})`}: "${h.excerpt}" (first seen ${h.firstSeen})`);
+  const more = d.hitCount > shown.length ? `; +${d.hitCount - shown.length} more` : "";
+  return `${d.hitCount} pattern hit(s) (${scope}; rule set ${d.rulesetDate}): ${shown.join("; ")}${more}. A hit is a pattern match, not a judgement of the server or its author.`;
 }
 
 /**
@@ -461,6 +512,7 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
     );
     L.push(`Suspicious-text rule hits: ${s.suspiciousRules.length ? s.suspiciousRules.join(", ") : "none"}`);
   }
+  if (s.descriptionSafety || s.toolCount !== null) L.push(`Tool-description safety scan (check_tool_description rules): ${descriptionSafetyText(s.descriptionSafety)}`);
   L.push(`Recent changes (scans about 7 days apart): ${recentText(s.recent, s)}`);
   if (s.unstable) L.push("Note: the tool list differed between two back-to-back calls in the latest run.");
   L.push(`Page: ${SERVERS_PAGE_URL}${s.slug}/`);
