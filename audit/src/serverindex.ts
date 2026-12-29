@@ -13,6 +13,7 @@ import { scanInstructions, writeSignal } from "./drift.ts";
 import { normalizeUrl } from "./registry.ts";
 import { authKind, authSchemeText, type ExpandState } from "./expand.ts";
 import type { AuthAdvertised } from "./probe.ts";
+import { descriptionSafety, memoScan, type InstructionsHit } from "./descsafety.ts";
 import type { ServerRecord } from "./report.ts";
 import {
   METHOD_URL,
@@ -36,6 +37,7 @@ export interface DailyIndexEntry {
   sha?: string; toolCount?: number; serverVersion?: string;
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
   httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised; latencyTries?: number;
+  instructionsHits?: InstructionsHit[];
 }
 export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
 
@@ -150,6 +152,12 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
   const objCache = new Map<string, McpTool[]>();
   const tools = (h: string) => { let t = objCache.get(h); if (!t) { t = inp.tools(h); objCache.set(h, t); } return t; };
 
+  const scanMemo = memoScan();
+  const safety = (hist: { date: string; sha: string }[], extra: Omit<Parameters<typeof descriptionSafety>[0], "toolHistory">) => {
+    const d = descriptionSafety({ ...extra, toolHistory: hist.map((p) => ({ date: p.date, tools: tools(p.sha) })), ids: hist.map((p) => p.sha), scan: scanMemo });
+    return d ? { descriptionSafety: d } : {};
+  };
+
   const out: ServerFacts[] = [];
   const slugs = new Set<string>();
   const baselineKeys = new Set(inp.baseline.filter((r) => !r.isReference).map((r) => normalizeUrl(r.url)));
@@ -212,6 +220,18 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     for (let i = 2; slugs.has(slug); i++) slug = `${slugify(r.registryId || r.name)}-${i}`;
     slugs.add(slug);
 
+    // Tool-description safety scan: stored tool lists (first-seen dates from every stored run, and the 2026-12-19
+    // audit hits by tool/rule/field), plus the initialize instructions of the latest ok run that checked them.
+    const okRuns = history.filter((h) => h.e.status === "ok" && h.e.sha).map((h) => ({ date: runDate(h.run), sha: h.e.sha! }));
+    const instrRuns = history.filter((h) => h.e.status === "ok" && h.e.instructionsHits);
+    const instrLast = instrRuns[instrRuns.length - 1];
+    const instrFirst = new Map<string, string>();
+    for (const h of instrRuns) for (const x of h.e.instructionsHits!) if (!instrFirst.has(x.rule)) instrFirst.set(x.rule, runDate(h.run));
+    const safetyFacts = lastTools ? safety(okRuns, {
+      olderHits: r.status === "ok" && r.metrics ? { date: inp.baselineDate, hits: r.metrics.suspicious.hits } : undefined,
+      instructions: instrLast ? { date: runDate(instrLast.run), hits: instrLast.e.instructionsHits!.map((x) => ({ ...x, firstSeen: instrFirst.get(x.rule) ?? runDate(instrLast.run) })) } : null,
+    }) : {};
+
     const unstable = !!(last && inp.unstable?.has(k) && last.run === latest?.run);
     const lastFromLatest = last && last.run === latest?.run ? last.e : undefined;
     out.push({
@@ -236,6 +256,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       trackedSince: inp.baselineDate,
       ...scanFacts(lastStatus, lastFromLatest),
       ...withUptime(history.length ? uptimeFrom(history.filter((h) => h.e.status !== "skipped").map((h) => ({ date: runDate(h.run), up: isUp(h.e.status) })), latestScan) : undefined),
+      ...safetyFacts,
     });
   }
   for (const st of Object.values(inp.expanded?.servers ?? {}).sort((a, b) => a.url.localeCompare(b.url))) {
@@ -271,6 +292,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       trackedSince: st.firstScanned,
       ...scanFacts(lastStatus, st),
       ...withUptime(uptimeFrom((st.days ?? []).map(([date, up]) => ({ date, up: up === 1 })), latestScan)),
+      ...(lastTools ? safety(st.okHistory, { instructions: st.instructionsChecked ? { date: st.instructionsChecked, hits: st.instructionsHits ?? [] } : null }) : {}),
     });
   }
   out.sort((a, b) => a.slug.localeCompare(b.slug));

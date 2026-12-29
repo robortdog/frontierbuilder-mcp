@@ -12,6 +12,7 @@
 import type { McpTool } from "./checks.ts";
 import { normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
 import type { AuthAdvertised, ProbeStatus } from "./probe.ts";
+import { carryInstructions, type InstructionsHit } from "./descsafety.ts";
 
 // ---------------------------------------------------------------------------
 // Scan list
@@ -201,6 +202,8 @@ export interface DayRecord {
   sha?: string;
   serverVersion?: string;
   protocolVersion?: string;
+  /** Tool-description safety hits in the initialize instructions (added 2026-12-29; status ok only). */
+  instructionsHits?: InstructionsHit[];
 }
 
 export interface OkPoint { date: string; sha: string; version?: string }
@@ -218,6 +221,10 @@ export interface ServerState {
   toolCount?: number;
   serverVersion?: string;
   lastOk: string | null;
+  /** Tool-description safety hits in the instructions of the latest ok scan that checked them, with first-seen dates. */
+  instructionsHits?: (InstructionsHit & { firstSeen: string })[];
+  /** Date of that scan (added 2026-12-29). */
+  instructionsChecked?: string;
   /** Successful tool lists, one point per change ("this list from this date on"), oldest first, at most HISTORY_MAX. */
   okHistory: OkPoint[];
   /**
@@ -264,6 +271,9 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
       ...(r.auth ? { auth: r.auth } : {}),
       ...(r.status === "ok" ? { toolCount: r.toolCount, serverVersion: r.serverVersion } : { toolCount: p?.toolCount, serverVersion: p?.serverVersion }),
       lastOk: r.status === "ok" ? date : p?.lastOk ?? null,
+      ...(r.status === "ok" && r.instructionsHits
+        ? { instructionsHits: carryInstructions(r.instructionsHits, p?.instructionsHits, date), instructionsChecked: date }
+        : p?.instructionsChecked ? { instructionsHits: p.instructionsHits ?? [], instructionsChecked: p.instructionsChecked } : {}),
       okHistory,
       days: r.status === "skipped" ? p?.days ?? [] : pushDay(p?.days ?? [], date, r.status === "ok" || r.status === "auth_required"),
     };

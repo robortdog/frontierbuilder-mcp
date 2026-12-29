@@ -162,6 +162,27 @@ export const serverFactsSchema = z.looseObject({
     })
     .nullable()
     .describe("OAuth discovery facts from read-only GETs of published metadata (no login, no client registration, no tokens). Only for servers that refused with auth_required in the latest scan; null otherwise. Facts, not a score."),
+  description_safety: z
+    .looseObject({
+      ruleset_date: z.string().describe("Date the check_tool_description rule set last changed."),
+      tools_checked: z.string().nullable().describe("Date of the tool list checked (latest successful tools/list)."),
+      instructions_checked: z.string().nullable().describe("Date of the latest scan whose initialize instructions were checked; null = not checked yet."),
+      hit_count: z.number().int().describe("Total hits; `hits` lists at most 25."),
+      rules: z.array(z.string()).describe("Distinct rule ids over all hits."),
+      hits: z.array(
+        z.looseObject({
+          rule: z.string(),
+          rule_set: z.enum(["suspicious_text", "instruction_like"]),
+          severity: z.enum(["high", "medium"]).nullable().describe("Audit severity; null for instruction-like rules."),
+          tool: z.string().nullable().describe("Tool name; null = the server's initialize instructions."),
+          where: z.string().describe('"name", "description", "param:<path>" or "instructions".'),
+          excerpt: z.string().describe("Matched text with context, at most 120 characters."),
+          first_seen: z.string().describe("First stored scan in which this rule matched this tool/field."),
+        }),
+      ),
+    })
+    .nullable()
+    .describe("Tool-description safety scan: check_tool_description rules (medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list and on the initialize instructions. null = no stored tool list. Pattern matches, not a judgement."),
 });
 export type ServerFactsOut = z.infer<typeof serverFactsSchema>;
 
@@ -219,6 +240,24 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
           as_metadata_url: str(s.authCheck.asMetadataUrl),
           pkce_s256: bool(s.authCheck.pkceS256),
           dcr: bool(s.authCheck.dcr),
+        }
+      : null,
+    description_safety: s.descriptionSafety
+      ? {
+          ruleset_date: String(s.descriptionSafety.rulesetDate ?? ""),
+          tools_checked: str(s.descriptionSafety.toolsChecked),
+          instructions_checked: str(s.descriptionSafety.instructionsChecked),
+          hit_count: Number.isInteger(s.descriptionSafety.hitCount) ? s.descriptionSafety.hitCount : (s.descriptionSafety.hits ?? []).length,
+          rules: Array.isArray(s.descriptionSafety.rules) ? s.descriptionSafety.rules.filter((x) => typeof x === "string") : [],
+          hits: (Array.isArray(s.descriptionSafety.hits) ? s.descriptionSafety.hits : []).map((h) => ({
+            rule: String(h.rule),
+            rule_set: h.ruleSet === "instruction_like" ? "instruction_like" as const : "suspicious_text" as const,
+            severity: h.severity === "high" || h.severity === "medium" ? h.severity : null,
+            tool: str(h.tool),
+            where: String(h.where ?? ""),
+            excerpt: String(h.excerpt ?? "").slice(0, 120),
+            first_seen: String(h.firstSeen ?? ""),
+          })),
         }
       : null,
   };
