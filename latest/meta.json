@@ -26,11 +26,11 @@
  "unstable": [],
  "descriptionSafety": {
   "latestScan": "2026-12-30",
-  "serversChecked": 9963,
-  "serversWithHits": 50,
-  "serversWithNewHits": 0,
-  "hitsNow": 109,
-  "hitsNew": 0,
+  "serversChecked": 20974,
+  "serversWithHits": 117,
+  "serversWithNewHits": 69,
+  "hitsNow": 202,
+  "hitsNew": 94,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/description-safety.json"
  }
 }
