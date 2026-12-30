@@ -1,5 +1,6 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { SERVER_CARD_PATH, serveServerCard } from "./card";
+import { TEST_HEADER, clientName, countCall, trafficOf, type DataPointWriter } from "./counter";
 import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
@@ -21,7 +22,7 @@ const CORS_HEADERS: Record<string, string> = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
   "access-control-allow-headers":
-    "content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id",
+    `content-type, accept, authorization, mcp-protocol-version, mcp-session-id, last-event-id, ${TEST_HEADER}`,
   "access-control-expose-headers": "mcp-session-id, mcp-protocol-version",
 };
 
@@ -37,10 +38,38 @@ function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, 
   const key = `${radarUrl} ${serversUrl} ${deadlinesUrl} ${objectsUrl ?? ""} ${versionsUrl}`;
   let h = handlers.get(key);
   if (!h) {
-    h = createMcpHandler(() => createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl));
+    h = createMcpHandler((ctx) =>
+      createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl, trafficOf(ctx?.requestInfo)),
+    );
     handlers.set(key, h);
   }
   return h;
+}
+
+const MAX_PEEK_BYTES = 64 * 1024;
+
+/**
+ * 2025-protocol clients send clientInfo only in `initialize`, and this server is
+ * stateless, so their later tool calls cannot carry a client name. Count each
+ * initialize once with the coarse client name (name only) and real/test traffic.
+ * Reads a clone of the body; never throws and never changes the request.
+ */
+export async function countInitialize(request: Request, dataset: DataPointWriter | undefined): Promise<void> {
+  if (!dataset || request.method !== "POST") return;
+  try {
+    const len = Number(request.headers.get("content-length") ?? 0);
+    if (len > MAX_PEEK_BYTES) return;
+    const text = await request.clone().text();
+    if (text.length > MAX_PEEK_BYTES || !text.includes('"initialize"')) return;
+    const parsed: unknown = JSON.parse(text);
+    for (const msg of Array.isArray(parsed) ? parsed : [parsed]) {
+      const m = msg as { method?: unknown; params?: { clientInfo?: { name?: unknown } } } | null;
+      if (m?.method !== "initialize") continue;
+      countCall(dataset, "initialize", "ok", { traffic: trafficOf(request), client: clientName(m.params?.clientInfo?.name) });
+    }
+  } catch {
+    // Not JSON or unreadable: the MCP handler answers it; counting is best effort.
+  }
 }
 
 async function describe(request: Request, radarUrl: string, serversUrl: string, deadlinesUrl: string, versionsUrl: string): Promise<Response> {
@@ -103,6 +132,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+      await countInitialize(request, env.CALLS);
       return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS).fetch(request));
     }
     if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {

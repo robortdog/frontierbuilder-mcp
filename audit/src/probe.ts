@@ -8,6 +8,10 @@ import { isIP } from "node:net";
 import type { McpTool } from "./checks.ts";
 
 export const USER_AGENT = "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)";
+
+/** Our own MCP hosts: probes of these send X-FB-Test: 1 so the call counter files them as test traffic. */
+const OWN_MCP_HOSTS = new Set(["mcp.frontierbuilder.ai"]);
+export const ownTestHeaders = (host: string): Record<string, string> => (OWN_MCP_HOSTS.has(host.toLowerCase()) ? { "x-fb-test": "1" } : {});
 export const PROTOCOL_VERSION = "2025-11-25";
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_PAGES = 50;
@@ -177,7 +181,7 @@ export async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Res
     try {
       res = await fetch(current, {
         method: o.method,
-        headers: { "user-agent": USER_AGENT, ...o.headers },
+        headers: { "user-agent": USER_AGENT, ...ownTestHeaders(u.hostname), ...o.headers },
         body: o.body,
         redirect: "manual",
         signal: AbortSignal.timeout(o.timeoutMs),

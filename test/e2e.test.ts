@@ -85,7 +85,7 @@ describe("official MCP client over Streamable HTTP", () => {
 
   beforeAll(async () => {
     client = new Client({ name: "frontierbuilder-e2e", version: "0.0.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`)));
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), { requestInit: { headers: { "x-fb-test": "1" } } }));
   });
   afterAll(async () => {
     await client?.close();
@@ -232,6 +232,7 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
         "mcp-protocol-version": "2025-06-18",
+        "x-fb-test": "1",
       },
       body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
     });

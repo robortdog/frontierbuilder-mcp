@@ -126,13 +126,19 @@ Workers Logs keep only a few days. For a longer per-tool, per-day history, every
 | field | value |
 |---|---|
 | `index1` | tool name |
-| `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`, `check_mcp_server`, `upcoming_deadlines`, ...) |
+| `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`, `check_mcp_server`, `upcoming_deadlines`, ...), or `initialize` for a 2025-protocol handshake |
 | `blob2` | outcome: `ok`, `not_found` (check_tool / check_mcp_server found nothing tracked, upcoming_deadlines returned no entries) or `error` (missing name, `isError` result or thrown error) |
+| `blob3` | traffic: `test` when the request has `X-FB-Test: 1` (or `?fb_test=1` on the URL), else `real`. Empty on points written before this field existed |
+| `blob4` | coarse client name from MCP `clientInfo.name`: lowercased, versions stripped, `[a-z0-9._-]` only, max 32 chars; `unknown` when not sent |
 | `double1` | `1` |
 
-Counts only: no query text, looked-up names, IP, user agent or session id go into this dataset. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
+Counts only: no query text, looked-up names, IP, user agent string, client version or session id go into this dataset.
 
-Workers Logs 只保留几天。每次工具调用还会写一条 Analytics Engine 数据点，只含工具名和结果（ok / not_found / error），不含查询内容、IP、UA 或会话 id。
+**Test traffic.** Our own scripts and tests send `X-FB-Test: 1`: the audit scanner when it probes `mcp.frontierbuilder.ai` (`audit/src/probe.ts`) and the e2e tests. Do the same in any manual check against production (`curl -H 'X-FB-Test: 1' ...`, or add `?fb_test=1` to the URL in a client config).
+
+**Client names.** The server is stateless. A 2026-protocol client sends `clientInfo` on every request, so its tool calls carry the client name. A 2025-protocol client sends it only in `initialize`, so its tool calls show `unknown` and the Worker counts the `initialize` itself (one `initialize` point per handshake, with the client name) as the per-client signal. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
+
+Workers Logs 只保留几天。每次工具调用还会写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名（不含版本），不含查询内容、IP、UA 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
 
 **One-time setup (owner) / 一次性设置：**
 
@@ -140,7 +146,7 @@ Workers Logs 只保留几天。每次工具调用还会写一条 Analytics Engin
 2. Create an API token: Dashboard → My Profile → API Tokens → Create Custom Token, permission **Account → Account Analytics → Read**, limited to this account. Keep it out of the repo.
 3. Find the account id (Dashboard → Workers & Pages, right-hand sidebar).
 
-**Print per-tool, per-day counts for the last 7 days / 打印最近 7 天按工具按天的次数:**
+**Print per-tool, per-day counts, real vs test per day and calls per client for the last 7 days / 打印最近 7 天按工具按天的次数、每天 real/test 和按客户端的次数:**
 
 ```sh
 CF_ACCOUNT_ID=<account id> CF_API_TOKEN=<token> npm run calls          # last 7 UTC days
@@ -151,8 +157,19 @@ Output:
 
 ```text
 day         tool             total     ok  not_found  error
-2026-12-28  check_tool          12      9          3      0
+2026-12-31  check_tool          12      9          3      0
+
+day         calls_real  calls_test  unmarked  init_real  init_test
+2026-12-31           8           4         0          5          1
+
+client                            calls_real  calls_test  unmarked  init_real  init_test
+cursor                                     0           0         0          5          0
+unknown                                    8           0         0          0          0
+claude-code                                0           4         0          0          0
+frontierbuilder-mcp-audit                  0           0         0          0          1
 ```
+
+`unmarked` = points written before the traffic / client fields existed (up to 2026-12-30).
 
 The same query by hand (SQL API, `POST https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/analytics_engine/sql` with `Authorization: Bearer $CF_API_TOKEN`):
 
@@ -161,11 +178,13 @@ SELECT
   toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day,
   blob1 AS tool,
   blob2 AS outcome,
+  blob3 AS traffic,
+  blob4 AS client,
   SUM(_sample_interval * double1) AS calls
 FROM frontierbuilder_mcp_calls
 WHERE timestamp > NOW() - INTERVAL '7' DAY
-GROUP BY day, tool, outcome
-ORDER BY day, tool, outcome
+GROUP BY day, tool, outcome, traffic, client
+ORDER BY day, tool, outcome, traffic, client
 FORMAT JSON
 ```
 

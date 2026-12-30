@@ -147,7 +147,7 @@ describe("MCP tool alternatives", () => {
     const badKind = await call({ server_or_tool: "x", kind: "plugin" });
     expect(badKind.isError).toBe(true);
     await call({ server_or_tool: "https://l.example/mcp" });
-    expect(points.map((p) => p.blobs)).toEqual([
+    expect(points.map((p) => p.blobs!.slice(0, 2))).toEqual([
       ["alternatives", "not_found"],
       ["alternatives", "error"],
       ["alternatives", "error"],

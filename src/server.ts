@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { countCall, type CallOutcome, type DataPointWriter } from "./counter";
+import { clientName, countCall, type CallMeta, type CallOutcome, type DataPointWriter, type Traffic } from "./counter";
 import { bundledServers, loadDeadlines, loadRadar, loadServers, loadToolObject, lookupServer, sha256Hex } from "./data";
 import {
   CHANGE_TYPES,
@@ -278,13 +278,20 @@ function logToolCall(tool: string, fields: Record<string, unknown>) {
 
 const clip = (s: string | undefined) => (s === undefined ? undefined : s.slice(0, 100));
 
+/** Where counted() writes, plus the per-request traffic / client facts read at call time. */
+interface CounterSink {
+  dataset: DataPointWriter;
+  meta: () => CallMeta;
+}
+
 /**
  * Wraps a tool handler so every call is counted once in Analytics Engine
- * (tool name + outcome only). `outcomeOf` maps a successful result to
- * ok / not_found; an `isError` result or a thrown error counts as error.
+ * (tool name, outcome, real/test traffic and coarse client name only). `outcomeOf`
+ * maps a successful result to ok / not_found; an `isError` result or a thrown
+ * error counts as error.
  */
 function counted<A, R extends object>(
-  counter: DataPointWriter | undefined,
+  counter: CounterSink | undefined,
   tool: string,
   handler: (args: A) => Promise<R>,
   outcomeOf: (result: R) => CallOutcome = () => "ok",
@@ -294,10 +301,10 @@ function counted<A, R extends object>(
     try {
       result = await handler(args);
     } catch (err) {
-      countCall(counter, tool, "error");
+      countCall(counter?.dataset, tool, "error", counter?.meta());
       throw err;
     }
-    countCall(counter, tool, (result as { isError?: boolean }).isError ? "error" : outcomeOf(result));
+    countCall(counter?.dataset, tool, (result as { isError?: boolean }).isError ? "error" : outcomeOf(result), counter?.meta());
     return result;
   };
 }
@@ -319,6 +326,7 @@ function insertBeforeFooter(text: string, block: string, marker: string = SOURCE
 /**
  * @param now Clock for "today" in the deadline calendar (tests pin it).
  * @param deepTestVersionsUrl The site's data/deep-test-versions.json (daily npm/PyPI check of each tested package).
+ * @param traffic "test" when the HTTP request carried our test marker (see counter.trafficOf).
  */
 export function createServer(
   radarUrl?: string,
@@ -329,6 +337,7 @@ export function createServer(
   objectsUrl?: string,
   deepTests: () => DeepTest[] = bundledDeepTests,
   deepTestVersionsUrl: string = DEFAULT_DEEP_TEST_VERSIONS_URL,
+  traffic: Traffic = "real",
 ): McpServer {
   /** Matched deep tests with the live version check; fetched only when something matched, never throws. */
   const withVersions = async (tests: DeepTest[]) => (tests.length ? applyVersions(tests, await loadDeepTestVersions(deepTestVersionsUrl, now())) : tests);
@@ -347,6 +356,13 @@ export function createServer(
         "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). After connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. Call alternatives for similar tracked servers or tools (similar by our data, not endorsements). Call check_tool_description on a tool description to find known injection-style text patterns. Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
     },
   );
+
+  // Client name: from the 2026 per-request _meta clientInfo, or from initialize on a
+  // stdio / in-memory session. Read at call time; only the coarse name is kept.
+  const sink: CounterSink | undefined = counter && {
+    dataset: counter,
+    meta: () => ({ traffic, client: clientName(server.server.getClientVersion()?.name) }),
+  };
 
   server.registerTool(
     "search_radar",
@@ -379,7 +395,7 @@ export function createServer(
       outputSchema: searchRadarOutput,
       annotations: { title: "Search the AI tool radar", ...READ_ONLY },
     },
-    counted(counter, "search_radar", async ({ query, category, limit }) => {
+    counted(sink, "search_radar", async ({ query, category, limit }) => {
       const t0 = Date.now();
       const { records, source } = await loadRadar(radarUrl);
       const opts = { query, category, limit };
@@ -417,7 +433,7 @@ export function createServer(
       annotations: { title: "Check an AI tool before using it", ...READ_ONLY },
     },
     counted(
-      counter,
+      sink,
       "check_tool",
       async (args: { name?: unknown }) => {
         const t0 = Date.now();
@@ -469,7 +485,7 @@ export function createServer(
       annotations: { title: "Check an MCP server's scan facts", ...READ_ONLY },
     },
     counted(
-      counter,
+      sink,
       "check_mcp_server",
       async (args: { server?: unknown }) => {
         const t0 = Date.now();
@@ -522,7 +538,7 @@ export function createServer(
       annotations: { title: "Upcoming AI tool deadlines", ...READ_ONLY },
     },
     counted(
-      counter,
+      sink,
       "upcoming_deadlines",
       async (q) => {
         const t0 = Date.now();
@@ -557,7 +573,7 @@ export function createServer(
       outputSchema: checkToolDescriptionOutput,
       annotations: { title: "Check a tool description for known text patterns", ...READ_ONLY },
     },
-    counted(counter, "check_tool_description", async (args: { text?: unknown; tool_name?: unknown }) => {
+    counted(sink, "check_tool_description", async (args: { text?: unknown; tool_name?: unknown }) => {
       const t0 = Date.now();
       const text = typeof args.text === "string" ? args.text : "";
       const toolName = typeof args.tool_name === "string" && args.tool_name.trim() ? args.tool_name.trim().slice(0, 200) : undefined;
@@ -586,7 +602,7 @@ export function createServer(
       annotations: { title: "Verify an MCP server's tool list against our scan", ...READ_ONLY },
     },
     counted(
-      counter,
+      sink,
       "verify_tool_list",
       async (args: { server?: unknown; tools?: unknown; tools_sha256?: unknown }) => {
         const t0 = Date.now();
@@ -652,7 +668,7 @@ export function createServer(
       annotations: { title: "Similar tracked MCP servers or AI tools", ...READ_ONLY },
     },
     counted(
-      counter,
+      sink,
       "alternatives",
       async (args: { server_or_tool?: unknown; kind?: unknown; limit?: unknown }) => {
         const t0 = Date.now();
@@ -738,7 +754,7 @@ export function createServer(
       outputSchema: listCategoriesOutput,
       annotations: { title: "List radar categories", ...READ_ONLY },
     },
-    counted(counter, "list_categories", async () => {
+    counted(sink, "list_categories", async () => {
       const t0 = Date.now();
       const { records, source } = await loadRadar(radarUrl);
       const cats = listCategories(records);

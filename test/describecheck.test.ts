@@ -101,12 +101,12 @@ describe("MCP tool check_tool_description", () => {
     await call({ text: secret, tool_name: "zzqx-secret-name" });
     await call({ text: "Returns the weather." });
     await call({});
-    expect(points.map((p) => p.blobs)).toEqual([
+    expect(points.map((p) => p.blobs!.slice(0, 2))).toEqual([
       ["check_tool_description", "ok"],
       ["check_tool_description", "ok"],
       ["check_tool_description", "error"],
     ]);
-    for (const p of points) expect(p).toEqual({ blobs: [p.blobs![0], p.blobs![1]], doubles: [1], indexes: ["check_tool_description"] });
+    for (const p of points) expect(p).toEqual({ blobs: [p.blobs![0], p.blobs![1], "real", p.blobs![3]], doubles: [1], indexes: ["check_tool_description"] });
     const everything = JSON.stringify(points) + logs.join("\n");
     expect(everything).not.toContain("zzqx");
     expect(everything).not.toContain("IMPORTANT");

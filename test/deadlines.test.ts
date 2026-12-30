@@ -161,7 +161,7 @@ describe("MCP tool upcoming_deadlines (bundled snapshot, clock pinned to 2026-12
     expect(bad.isError).toBe(true);
     await call("upcoming_deadlines", { tool: "Stripe MCP" });
     await call("upcoming_deadlines", { tool: "zzqx-secret-tool" });
-    expect(points.map((p) => p.blobs)).toEqual([
+    expect(points.map((p) => p.blobs!.slice(0, 2))).toEqual([
       ["upcoming_deadlines", "ok"],
       ["upcoming_deadlines", "not_found"],
     ]);
