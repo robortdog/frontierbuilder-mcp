@@ -217,12 +217,11 @@ Deploy first. A public `/mcp` URL is required everywhere.
 
 - [ ] Push this repo to GitHub as `robortdog/frontierbuilder-mcp`, or edit `repository.url` in `server.json` to match.
 - [ ] Make sure `remotes[0].url` in `server.json` is the live URL. The draft uses `https://mcp.frontierbuilder.ai/mcp`; switch it to the workers.dev URL if you skip the custom domain.
-- [ ] Install `mcp-publisher` (see the docs: Homebrew `brew install mcp-publisher`, or a release binary from github.com/modelcontextprotocol/registry).
-- [ ] `mcp-publisher login github` (as `robortdog`; the `io.github.robortdog/*` namespace requires it).
-- [ ] `mcp-publisher publish` (validates `server.json`).
-- [ ] Verify: `curl "https://registry.modelcontextprotocol.io/v0/servers?search=frontierbuilder"`.
+- [ ] Publish from GitHub Actions, nothing to install or log in to locally: bump `version` in `server.json` on `main` (the registry rejects a version it already has), then Actions → **Publish to MCP Registry** → Run workflow on `main` ([`.github/workflows/publish-registry.yml`](.github/workflows/publish-registry.yml)). It downloads a pinned, Sigstore-verified `mcp-publisher` release, runs `mcp-publisher login github-oidc` (GitHub OIDC; the registry grants `io.github.<repository owner>/*`, here `io.github.robortdog/*`, no secret needed) and `mcp-publisher publish` (validates `server.json`). Manual only: no schedule, no push trigger.
+- [ ] Verify: the workflow's last step prints name, version and description from `curl "https://registry.modelcontextprotocol.io/v0/servers?search=frontierbuilder"` and fails if the new version is not listed.
+- [ ] Fallback by hand: install `mcp-publisher` (Homebrew `brew install mcp-publisher`, or a release binary from github.com/modelcontextprotocol/registry), `mcp-publisher login github` as `robortdog`, then `mcp-publisher publish`.
 - [ ] Optional: use a domain-based name such as `ai.frontierbuilder/radar` with `mcp-publisher login dns --domain frontierbuilder.ai` (Ed25519 key plus a TXT record). The name and URL then visibly belong to the same publisher.
-- [ ] Each later release: bump `version` in `server.json`, then publish again.
+- [ ] Each later release: bump `version` in `server.json`, merge to `main`, then run the workflow again.
 
 `server.json` is a draft written against the `2025-12-11` schema, the current one according to the registry docs as of 2026-12. The description is 95 characters, under the 100-character limit. Validate it again with `mcp-publisher publish` before relying on it.
 
