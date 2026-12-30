@@ -271,12 +271,13 @@ const altInput = {
   },
 } as unknown as typeof altLenient;
 
-/** Structured usage log: one JSON line per tool call, queryable in Workers Logs. */
+/**
+ * Structured usage log: one JSON line per tool call (visible in `wrangler tail`; Workers Logs are off).
+ * Never put lookup arguments or what they matched here: only counts, timing, status and error codes.
+ */
 function logToolCall(tool: string, fields: Record<string, unknown>) {
   console.log(JSON.stringify({ event: "tool_call", tool, ...fields }));
 }
-
-const clip = (s: string | undefined) => (s === undefined ? undefined : s.slice(0, 100));
 
 /** Where counted() writes, plus the per-request traffic / client facts read at call time. */
 interface CounterSink {
@@ -401,8 +402,6 @@ export function createServer(
       const opts = { query, category, limit };
       const results = searchRecords(records, opts);
       logToolCall("search_radar", {
-        query: clip(query),
-        category: clip(category),
         results: results.length,
         data: source,
         ms: Date.now() - t0,
@@ -439,15 +438,13 @@ export function createServer(
         const t0 = Date.now();
         const name = typeof args.name === "string" ? args.name.trim().slice(0, 200) : "";
         if (!name) {
-          logToolCall("check_tool", { name: null, error: "missing_name", ms: Date.now() - t0 });
+          logToolCall("check_tool", { error: "missing_name", ms: Date.now() - t0 });
           return { content: [{ type: "text" as const, text: CHECK_TOOL_MISSING_NAME }], isError: true };
         }
         const { records, source } = await loadRadar(radarUrl);
         const match = findBestMatch(records, name);
         logToolCall("check_tool", {
-          name: clip(name),
-          matched: match?.record.name ?? null,
-          score: match ? Math.round(match.score * 100) / 100 : null,
+          found: !!match,
           data: source,
           ms: Date.now() - t0,
         });
@@ -491,15 +488,13 @@ export function createServer(
         const t0 = Date.now();
         const query = typeof args.server === "string" ? args.server.trim().slice(0, 300) : "";
         if (!query) {
-          logToolCall("check_mcp_server", { server: null, error: "missing_server", ms: Date.now() - t0 });
+          logToolCall("check_mcp_server", { error: "missing_server", ms: Date.now() - t0 });
           return { content: [{ type: "text" as const, text: CHECK_MCP_SERVER_MISSING }], isError: true };
         }
         const { index, source } = await loadServers(serversUrl);
         const match = await lookupServer(serversUrl, index, query);
         logToolCall("check_mcp_server", {
-          server: clip(query),
-          matched: match?.server.slug ?? null,
-          score: match ? Math.round(match.score * 100) / 100 : null,
+          found: !!match,
           data: source,
           ms: Date.now() - t0,
         });
@@ -545,9 +540,6 @@ export function createServer(
         const { file, source } = await loadDeadlines(deadlinesUrl, now());
         const r = upcoming(file.entries, q, utcToday(now()));
         logToolCall("upcoming_deadlines", {
-          // Not `tool`: that key is the log line's tool name.
-          tool_query: clip(q.tool),
-          vendor: clip(q.vendor),
           change_type: q.change_type ?? null,
           within_days: q.within_days ?? null,
           results: r.entries.length,
@@ -612,7 +604,7 @@ export function createServer(
         const badSha = args.tools_sha256 !== undefined && !shaOk;
         if (!query || (parsedTools && !parsedTools.success) || badSha || (!parsedTools && !shaOk)) {
           const why = !query ? "missing_server" : parsedTools && !parsedTools.success ? "bad_tools" : badSha ? "bad_sha" : "missing_tools";
-          logToolCall("verify_tool_list", { server: clip(query) ?? null, error: why, ms: Date.now() - t0 });
+          logToolCall("verify_tool_list", { error: why, ms: Date.now() - t0 });
           const detail =
             why === "bad_tools"
               ? ` \`tools\` must be an array (at most ${MAX_TOOLS}) of names or {"name": ...} objects.`
@@ -624,7 +616,7 @@ export function createServer(
         const { index, source } = await loadServers(serversUrl);
         const match = await lookupServer(serversUrl, index, query);
         if (!match) {
-          logToolCall("verify_tool_list", { server: clip(query), matched: null, ms: Date.now() - t0 });
+          logToolCall("verify_tool_list", { found: false, ms: Date.now() - t0 });
           return {
             content: [{ type: "text" as const, text: formatVerifyNotTracked(query, coverageText(index), index.latestScan, index.methodUrl) }],
             structuredContent: verifyOut(query, null, null, null, index.methodUrl, index.latestScan, source),
@@ -640,8 +632,6 @@ export function createServer(
           facts.snapshot === "full" && facts.toolsSha && sent ? ((await loadToolObject(facts.toolsSha, objectsUrl)) as McpToolList | null) : null;
         const r = verify({ sent, sentSha: shaOk ? String(args.tools_sha256).trim().toLowerCase() : null, computedSha, facts, ours });
         logToolCall("verify_tool_list", {
-          server: clip(query),
-          matched: facts.slug,
           sent_tools: sent?.tools.length ?? 0,
           status: r.status,
           basis: r.basis,
@@ -677,7 +667,7 @@ export function createServer(
         const badKind = args.kind !== undefined && !kind;
         const limitOk = args.limit === undefined || (Number.isInteger(args.limit) && (args.limit as number) >= 1 && (args.limit as number) <= MAX_ALT_LIMIT);
         if (!query || badKind || !limitOk) {
-          logToolCall("alternatives", { query: clip(query) ?? null, error: !query ? "missing_query" : badKind ? "bad_kind" : "bad_limit", ms: Date.now() - t0 });
+          logToolCall("alternatives", { error: !query ? "missing_query" : badKind ? "bad_kind" : "bad_limit", ms: Date.now() - t0 });
           const detail = badKind ? ' `kind` must be "mcp_server" or "ai_tool".' : !limitOk ? ` \`limit\` must be an integer from 1 to ${MAX_ALT_LIMIT}.` : "";
           return { content: [{ type: "text" as const, text: ALTERNATIVES_MISSING + detail }], isError: true };
         }
@@ -698,7 +688,7 @@ export function createServer(
           const target: ServerFacts = idx.servers.find((x) => x.slug === sMatch.server.slug) ?? sMatch.server;
           const alts = similarServers(idx, target, limit);
           const dl = (x: ServerFacts) => deadlinesForServer(file.entries, brandLabels(x), today);
-          logToolCall("alternatives", { query: clip(query), kind: "mcp_server", matched: target.slug, results: alts.length, ms: Date.now() - t0 });
+          logToolCall("alternatives", { kind: "mcp_server", results: alts.length, ms: Date.now() - t0 });
           return {
             content: [{ type: "text" as const, text: formatServerAlternatives(query, target, alts, dl, idx, sMatch.score) }],
             structuredContent: {
@@ -720,7 +710,7 @@ export function createServer(
           const alts = similarTools(records, tMatch.record, limit);
           const dl = (r: typeof tMatch.record) => deadlinesForTool(file.entries, r.name, today);
           const dataDate = radarDataDate(records);
-          logToolCall("alternatives", { query: clip(query), kind: "ai_tool", matched: tMatch.record.name, results: alts.length, ms: Date.now() - t0 });
+          logToolCall("alternatives", { kind: "ai_tool", results: alts.length, ms: Date.now() - t0 });
           return {
             content: [{ type: "text" as const, text: formatToolAlternatives(query, tMatch.record, alts, dl, dataDate, tMatch.score) }],
             structuredContent: {
@@ -734,7 +724,7 @@ export function createServer(
             },
           };
         }
-        logToolCall("alternatives", { query: clip(query), kind: kind ?? null, matched: null, ms: Date.now() - t0 });
+        logToolCall("alternatives", { kind: kind ?? null, found: false, ms: Date.now() - t0 });
         return {
           content: [{ type: "text" as const, text: formatAlternativesNotFound(query) }],
           structuredContent: emptyAlternatives(query, index.latestScan, serversSource),

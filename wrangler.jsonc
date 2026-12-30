@@ -4,15 +4,17 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Workers Logs: every tool call is logged as a JSON line ({"event":"tool_call",...}).
-  // Included in the Free plan; view in Dashboard > Workers & Pages > frontierbuilder-mcp > Observability.
+  // Workers Logs and invocation logs are off: Cloudflare keeps no per-request records (URL, headers, IP)
+  // and no console lines for this Worker. Live `wrangler tail` still works for debugging.
+  // The call counter below (Analytics Engine) is separate and unaffected.
   "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false, "persist": false },
+    "traces": { "enabled": false }
   },
   // Workers Analytics Engine: one data point per tool call with only
-  // blobs = [tool, outcome (ok | not_found | error)], doubles = [1], index = tool.
-  // No query text, IP, user agent or session id. Read with scripts/call-counts.mjs.
+  // blobs = [tool, outcome (ok | not_found | error), traffic (real | test), coarse client name], doubles = [1], index = tool.
+  // No query text, IP, user agent or session id. Read with scripts/call-counts.ts (npm run calls).
   "analytics_engine_datasets": [{ "binding": "CALLS", "dataset": "frontierbuilder_mcp_calls" }],
   "vars": {
     "RADAR_URL": "https://frontierbuilder.ai/data/radar.json",

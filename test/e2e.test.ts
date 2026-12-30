@@ -277,7 +277,15 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
 });
 
 describe("usage logging", () => {
-  it("emits structured tool_call log lines", () => {
+  it("emits structured tool_call log lines without lookup arguments", () => {
     expect(logs).toMatch(/"event":"tool_call","tool":"check_tool"/);
+    // Lookup arguments and what they matched are never logged.
+    const toolLines = logs.split(/\r?\n/).filter((l) => l.includes('"event":"tool_call"'));
+    expect(toolLines.length).toBeGreaterThan(0);
+    for (const l of toolLines) {
+      expect(l).not.toMatch(/"(query|name|server|category|tool_query|vendor|matched|score)":/);
+      expect(l).not.toContain("mcp.stripe.com");
+      expect(l).not.toContain("zzqx");
+    }
   });
 });
