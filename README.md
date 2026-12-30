@@ -90,6 +90,12 @@ Cursor: add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project
 { "mcpServers": { "frontierbuilder": { "url": "https://mcp.frontierbuilder.ai/mcp" } } }
 ```
 
+Cline: add this to `cline_mcp_settings.json` (MCP Servers → Configure → "Configure MCP Servers"). Nothing to clone, build or install; no API key. Step-by-step for agents: [`llms-install.md`](llms-install.md).
+
+```json
+{ "mcpServers": { "frontierbuilder": { "type": "streamableHttp", "url": "https://mcp.frontierbuilder.ai/mcp" } } }
+```
+
 ## Server Card / 服务卡片
 
 `GET https://mcp.frontierbuilder.ai/mcp/server-card` returns the [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2127-mcp-server-cards.md) Server Card (`<streamable-http-url>/server-card`), `Content-Type: application/mcp-server-card+json`, open CORS, `Cache-Control: public, max-age=3600` and an `ETag` (`If-None-Match` gets `304`). It is built in `src/card.ts` from `server.json`, so the card, the registry entry and the live `serverInfo` share one `name` / `version`. CI validates it against the vendored schema in `schemas/` (`test/card.test.ts`). Fetching it is not a tool call and is not counted.
