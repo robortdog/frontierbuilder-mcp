@@ -23,7 +23,7 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 | `check_tool` | `name` (required, e.g. `{"name": "Cursor"}`) | Best fuzzy match with a verdict line, pitfalls, pricing, source, URL, and tool idea. If nothing matches, a "not tracked yet" message with the [submit link](https://github.com/robortdog/frontierbuilder-site/issues/new?template=submit-tool.yml). A missing or empty `name` returns an error that says what to pass. |
 | `list_categories` | none | Categories with counts. |
 | `check_mcp_server` | `server` (required: name, MCP Registry name or endpoint URL, e.g. `{"server": "https://mcp.stripe.com"}`) | Facts from our own read-only scans of remote servers in the official MCP Registry (no scores): a fixed daily cohort from the 2026-12-19 sample plus a registry-wide daily scan list that grows each run; `servers_tracked` counts both (servers.json + part files): name + URL, last scan date and result, auth seen (`none` / `unknown`; the scanner does not record API key vs OAuth), tool count, write- and destructive/delete-type tool names, suspicious-text rule ids, tools added/removed and server version change over about 7 days. Ends with the scan date, the method link and the source line. Unmatched queries get a plain "not tracked" reply. Matching upcoming deadlines for the server (entries about its MCP endpoint, by brand) are appended. |
-| `check_tool_description` | `text` (required, up to 20,000 chars; may include parameter descriptions), `tool_name?` | Runs our own text rules on the description you send: the suspicious-text rules from the MCP audit (`audit/src/checks.ts` `SUSPICIOUS_RULES`, with severity) and the instruction-like rules from the drift radar (`audit/src/drift.ts` `INSTRUCTION_RULES`), imported directly so they never drift from the scans. Each hit: rule id, rule set, severity, where (`text` / `tool_name`), UTF-16 `start`/`end`, the matched span (invisible characters shown as `<U+XXXX>`), context and a one-line meaning. Summary is only "No known patterns found." or "N patterns found."; no verdicts. The text is never logged or counted (logs keep its length and the hit count). |
+| `check_tool_description` | `text` (required, up to 20,000 chars; may include parameter descriptions), `tool_name?` | Runs our own text rules on the description you send: the suspicious-text rules from the MCP audit (`audit/src/checks.ts` `SUSPICIOUS_RULES`, with severity) and the instruction-like rules from the drift radar (`audit/src/drift.ts` `INSTRUCTION_RULES`), imported directly so they never drift from the scans. Each hit: rule id, rule set, severity, where (`text` / `tool_name`), UTF-16 `start`/`end`, the matched span (invisible characters shown as `<U+XXXX>`), context and a one-line meaning. Summary is only "No known patterns found." or "N patterns found."; no verdicts. The text is never logged or counted (the live tail line shows only its length and the hit count). |
 | `verify_tool_list` | `server` (required; name, registry name or URL), `tools?` (names, or objects with `name` + optional `description`, `inputSchema`, `annotations`, `title`, `outputSchema`; max 1000) and/or `tools_sha256?` | Compares the tool list the agent sees with our latest stored scan of that server: `same` / `changed` (for the fields compared), tools added and removed, description / input-schema (param-level, breaking flagged) / annotation changes, new write-type tools, medium/high text-rule ids in added or changed descriptions, both sha256 values, and our scan date. Only the fields the agent sends are compared. Daily-tracked servers are compared against the full stored list (`drift-data` `objects/<sha256>.json.gz`, hash-checked on load); servers we only have names for, or no tool list at all, get a plain "no full snapshot" / "no tool list" note. The canonical hash: tools sorted by name, only `name`/`title`/`description`/`inputSchema`/`outputSchema`/`annotations`, object keys sorted, `JSON.stringify` without whitespace (`audit/src/drift.ts` `canonicalTools`). |
 | `alternatives` | `server_or_tool` (required; MCP server name/URL or AI tool name), `kind?` (`mcp_server` / `ai_tool`, for ambiguous names), `limit?` (default 3, max 10) | For an MCP server: other tracked servers that look like the same kind, by shared distinctive tool-name and server-name keywords (IDF-weighted cosine over all tracked servers; at least 2 shared keywords and similarity >= 0.35; other hosts only; the MCP Registry has no category field), with facts side by side for the server and each alternative: auth seen, tool count, write/delete-type tools, rule hits, recent changes, upcoming deadlines. For an AI tool: other products (one per product family) in the same radar category, with tier, pricing, pitfalls and deadlines. Labelled "Similar by our data, not endorsements."; returns nothing rather than weak matches. |
 | `upcoming_deadlines` | `tool?`, `vendor?`, `change_type?` (`model-retirement`, `api-retirement`, `shutdown`, `deprecation`, `auth-change`, `pricing-change`), `within_days?` (default 90, max 365), `limit?` (default 20, max 50) | Officially announced, dated changes from today to today + `within_days`, soonest first: date, `days_left`, tool, vendor, change type, what changes, agent impact, vendor `source_url`, evidence, checked date. Fuzzy `tool` (every word must appear, typos tolerated) and `vendor` (`google` also matches Google Cloud, `aws` matches Amazon Web Services). Says how many matching entries fall after the window. Ends with the calendar's update date and the source line. `check_tool` appends the deadlines that name the matched tool. |
@@ -96,32 +96,21 @@ Cursor: add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project
 
 ## Usage metrics / 调用统计
 
-Each tool call writes one JSON log line, for example:
+Workers Logs and invocation logs are **off** (`observability.enabled: false`, `logs.invocation_logs: false` in `wrangler.jsonc`), so Cloudflare keeps no per-request records (URL, headers, IP) and no console lines for this Worker. Lookup arguments (`query`, `name`, `server`, ...) and what they matched are never logged.
 
-每次工具调用都会打一行 JSON 日志，例如：
+Workers Logs 和 invocation logs 已关闭，Cloudflare 不保留请求记录（URL、请求头、IP）或日志行。查询参数及其匹配结果从不记录。
+
+For live debugging only, `npx wrangler tail --format json | grep tool_call` shows one line per tool call with counts, timing, status and error codes, for example (nothing is stored):
 
 ```json
-{"event":"tool_call","tool":"check_tool","name":"cursor","matched":"Cursor","score":1,"data":"live","ms":42}
+{"event":"tool_call","tool":"check_tool","found":true,"data":"live","ms":42}
 ```
 
-`observability.enabled: true` in `wrangler.jsonc` turns on Workers Logs. They are included in the Free plan, which has a daily log quota and a few days' retention; check Cloudflare's current limits.
-
-`wrangler.jsonc` 里已开启 `observability`（Workers Logs，免费套餐包含，有每日额度和较短的保留期）。
-
-To view call counts / 查看调用次数:
-
-- Dashboard → Workers & Pages → `frontierbuilder-mcp` → **Observability** → Query builder.
-  - Filter `event = tool_call`, choose **Count**, **Group by** `tool`, and set a time range. Save it as a query to reuse.
-  - Filter `event = radar_fetch_failed` to see when the snapshot fallback was used.
-- Live tail from the terminal / 终端实时查看: `npx wrangler tail --format json | grep tool_call`.
-
-The tool arguments (`query`, `category`, `name`) are logged, truncated to 100 characters, so you can see what agents ask for. No IPs or headers are logged.
-
-日志会记录工具参数（截断到 100 字符），便于看 agent 在查什么；不记录 IP 或请求头。
+The per-tool call counts below (Analytics Engine) are separate and stay on.
 
 ### Daily call counts (Analytics Engine) / 每日调用次数
 
-Workers Logs keep only a few days. For a longer per-tool, per-day history, every tool call also writes **one** Workers Analytics Engine data point (binding `CALLS`, dataset `frontierbuilder_mcp_calls`, see `wrangler.jsonc` and `src/counter.ts`):
+For a per-tool, per-day history, every tool call writes **one** Workers Analytics Engine data point (binding `CALLS`, dataset `frontierbuilder_mcp_calls`, see `wrangler.jsonc` and `src/counter.ts`):
 
 | field | value |
 |---|---|
@@ -138,7 +127,7 @@ Counts only: no query text, looked-up names, IP, user agent string, client versi
 
 **Client names.** The server is stateless. A 2026-protocol client sends `clientInfo` on every request, so its tool calls carry the client name. A 2025-protocol client sends it only in `initialize`, so its tool calls show `unknown` and the Worker counts the `initialize` itself (one `initialize` point per handshake, with the client name) as the per-client signal. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
 
-Workers Logs 只保留几天。每次工具调用还会写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名（不含版本），不含查询内容、IP、UA 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
+每次工具调用写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名（不含版本），不含查询内容、IP、UA 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
 
 **One-time setup (owner) / 一次性设置：**
 
