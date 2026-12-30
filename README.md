@@ -224,14 +224,20 @@ Deploy first. A public `/mcp` URL is required everywhere.
 - [ ] Optional: use a domain-based name such as `ai.frontierbuilder/radar` with `mcp-publisher login dns --domain frontierbuilder.ai` (Ed25519 key plus a TXT record). The name and URL then visibly belong to the same publisher.
 - [ ] Each later release: bump `version` in `server.json`, then publish again.
 
-`server.json` is a draft written against the `2025-12-11` schema, the current one according to the registry docs as of 2026-12. The description is 93 characters, under the 100-character limit. Validate it again with `mcp-publisher publish` before relying on it.
+`server.json` is a draft written against the `2025-12-11` schema, the current one according to the registry docs as of 2026-12. The description is 95 characters, under the 100-character limit. Validate it again with `mcp-publisher publish` before relying on it.
 
 ### Smithery
 
-- [ ] Go to https://smithery.ai/new and choose the URL / external server option. Enter the public `/mcp` URL. The server is Streamable HTTP with no auth, so no OAuth is needed.
-- [ ] If Smithery can't scan the tools, its docs mention a `/.well-known/mcp/server-card.json` fallback. Not implemented (the SEP-2127 card is at `/mcp/server-card`); check https://smithery.ai/docs/build/publish.
+- [ ] Nothing to submit. Smithery (now part of Arcade) shut down its connection services on 2026-10-31, deprecated its CLI, and now shows a curated set of verified servers with no documented submission path. No `smithery.yaml` is needed.
 
 ### Glama
 
-- [ ] Glama lists remote "connectors", and many of them mirror the official registry. Check https://glama.ai/mcp/connectors after the registry publish, or add the server manually.
+- [x] Listed: Glama mirrored the registry entry as a connector, https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar (checked 2026-12-30).
 - [ ] To claim ownership, open the listing, choose "Claim ownership", and follow the verification Glama shows (for example a `/.well-known/glama.json` on the server's domain). For the GitHub repo listing, a root `glama.json` with `maintainers: ["robortdog"]` works. Verify the exact format on Glama before adding either.
+
+## Listings / 收录
+
+- Official MCP Registry: [`io.github.robortdog/frontierbuilder-radar`](https://registry.modelcontextprotocol.io/v0/servers?search=frontierbuilder)
+- Glama connector: [Frontier Builder Radar](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar), where you can browse the tools and try the server online.
+
+[![Frontier Builder Radar MCP connector](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar)
