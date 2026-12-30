@@ -14,7 +14,7 @@
 #     read by the MCP tool check_mcp_server and the frontierbuilder.ai/mcp/servers/ pages)
 #
 # Registry-wide expansion (jobs expand-*, audit/scripts/expand.ts, see audit/README.md): the same read-only probe for
-# every remote server in the official registry, growing by up to 20,000 servers per run, sharded by site (1,500 servers per shard, max 60 shards, at most 300 servers
+# every remote server in the official registry, growing by up to 30,000 servers per run, sharded by site (1,500 servers per shard, max 60 shards, at most 300 servers
 # per site per day).
 # OAuth discovery check (both lists, audit/src/authcheck.ts): for servers that answer auth_required, read-only GETs of the
 # published RFC 9728 protected-resource and RFC 8414 / OIDC metadata (no login, no registration, no tokens), same per-site limits.
@@ -152,10 +152,11 @@ jobs:
         run: echo "Registry job ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"
 
   # Registry-wide expansion (2026-12-28). Separate from the fixed cohort above, whose daily diff it does not touch.
-  # plan: read the registry, grow the scan list by up to 20,000 servers (newest first; 5,000 until 2026-12-29, 10,000 on 2026-12-29 evening), cap each site at
+  # plan: read the registry, grow the scan list by up to 30,000 servers (newest first; 5,000 until 2026-12-29, 10,000 on 2026-12-29 evening, 20,000 on 2026-12-30), cap each site at
 #   300 servers per day (least recently scanned first; the rest rotate over the next days), shard by site: ceil(n / 1,500), max 60.
 #   2026-12-29: 5,998 servers in 4 shards, slowest 1,756 s (usefulapi.io: 301 servers, 47 HTTP 429s, 48 x 30 s holds).
 #   2026-12-29 evening (10,000 added, cap 300): 14,127 in 10 shards, 249-373 s, capped shard 1,209 s (39 holds), merge 64 s.
+#   2026-12-30 (20,000 added, cap 300): 22 shards, slowest 27 min of the 120 min limit, merge pushed, site reads 34,402 tracked (run 52714951959).
   #   Measured 2026-12-28: 1,000 servers in one shard took 1,535 s (1.5 s per server per shard), so a 1,500 shard is ~40 min.
   # scan: one job per shard, read-only initialize + tools/list, concurrency 5, one request per host at a time.
   # merge: fold the day into drift-data/expand/, rebuild latest/servers.json with both lists, push.
@@ -182,7 +183,7 @@ jobs:
         run: >-
           npx tsx audit/scripts/expand.ts plan --data data
           --baseline audit/results/2026-12-19/sample-1000/results.json
-          --optout audit/optout.txt --add 20000 --per-shard 1500 --max-shards 60 --max-per-site 300 --out tmp/plan
+          --optout audit/optout.txt --add 30000 --per-shard 1500 --max-shards 60 --max-per-site 300 --out tmp/plan
           --sample "${{ inputs.dry_run && inputs.expand_sample || '' }}"
       - uses: actions/upload-artifact@v4
         with:
