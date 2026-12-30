@@ -77,6 +77,10 @@ The `frontierbuilder.ai` zone must be on the same Cloudflare account. It already
 
 ## Connect / 连接
 
+Claude (claude.ai, Desktop, mobile): Frontier Builder Radar is listed as a community connector in the [Claude Connectors Directory](https://claude.ai/directory/connectors/frontierbuilder-radar). Open that page while signed in to Claude and add the connector there; it then shows under Settings → Connectors and can be turned on per chat from the tools menu. No account or API key on our side.
+
+Claude（网页、桌面、手机）：已作为社区连接器收录在 [Claude Connectors Directory](https://claude.ai/directory/connectors/frontierbuilder-radar)，登录 Claude 后在该页添加，之后会出现在 设置 → 连接器 中，可在对话的工具菜单里按需启用，无需账号或 API key。
+
 Claude Code:
 
 ```bash
@@ -232,6 +236,7 @@ Deploy first. A public `/mcp` URL is required everywhere.
 ## Listings / 收录
 
 - Official MCP Registry: [`io.github.robortdog/frontierbuilder-radar`](https://registry.modelcontextprotocol.io/v0/servers?search=frontierbuilder)
+- Claude Connectors Directory (community connector): [Frontier Builder Radar](https://claude.ai/directory/connectors/frontierbuilder-radar)
 - Glama connector: [Frontier Builder Radar](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar), where you can browse the tools and try the server online.
 
 [![Frontier Builder Radar MCP connector](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.robortdog/frontierbuilder-radar)
