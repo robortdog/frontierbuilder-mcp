@@ -1,0 +1,49 @@
+{
+ "run": "2026-12-30",
+ "alerts": [
+  {
+   "run": "2026-12-30",
+   "prev": "2026-12-29.1456",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 2,
+   "removed": 1,
+   "breaking": 12,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 37,
+   "kinds": {
+    "tool_removed": 1,
+    "tool_added": 2,
+    "description_changed": 18,
+    "param_removed": 11,
+    "param_added_optional": 8
+   },
+   "examples": {
+    "added": [
+     "chainread__portfolio",
+     "chainread__tokenreport"
+    ],
+    "removed": [
+     "chainread__ens"
+    ],
+    "breaking": [
+     "tool_removed chainread__ens",
+     "param_removed chainread__multiread.ops",
+     "param_removed chainread__multiread.ops[].address",
+     "param_removed chainread__multiread.ops[].op",
+     "param_removed chainread__preflight.data",
+     "param_removed chainread__preflight.to",
+     "param_removed chainread__simulate.data",
+     "param_removed chainread__simulate.from",
+     "param_removed chainread__simulate.to",
+     "param_removed chainread__txcost.preset"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}
