@@ -1,0 +1,155 @@
+{
+ "run": "2026-12-31",
+ "alerts": [
+  {
+   "run": "2026-12-31",
+   "prev": "2026-12-30",
+   "url": "https://swaprail.aiutino-sfida.workers.dev/mcp",
+   "name": "SwapRail",
+   "status": "ok",
+   "added": 1,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 16,
+   "kinds": {
+    "tool_added": 1,
+    "description_changed": 1,
+    "param_became_optional": 1,
+    "param_added_optional": 13,
+    "param_added_required": 1
+   },
+   "examples": {
+    "added": [
+     "swap_encode_validate"
+    ],
+    "breaking": [
+     "param_added_required swap_encode_call.calls[].op"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-31",
+   "prev": "2026-12-30",
+   "url": "https://itsha.com/mcp",
+   "name": "Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 12,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 32,
+   "kinds": {
+    "enum_values_removed": 12,
+    "enum_values_added": 12,
+    "description_changed": 4,
+    "param_added_optional": 4
+   },
+   "examples": {
+    "breaking": [
+     "enum_values_removed add_to_section.items[].agent",
+     "enum_values_removed add_to_section.items[].harness",
+     "enum_values_removed create_automation.action.launch.agent",
+     "enum_values_removed create_section.children[].items[].agent",
+     "enum_values_removed create_section.children[].items[].harness",
+     "enum_values_removed create_section.groups[].items[].agent",
+     "enum_values_removed create_section.groups[].items[].harness",
+     "enum_values_removed create_section.items[].agent",
+     "enum_values_removed create_section.items[].harness",
+     "enum_values_removed read_agent_usage.harness"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-31",
+   "prev": "2026-12-30",
+   "url": "https://cmbs.news/mcp",
+   "name": "cmbs.news: CMBS loan data",
+   "status": "ok",
+   "added": 3,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 2,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 36,
+   "kinds": {
+    "tool_added": 3,
+    "description_changed": 14,
+    "output_schema_changed": 20,
+    "param_added_optional": 2
+   },
+   "examples": {
+    "newWrite": [
+     "save_loan",
+     "remove_saved_loan"
+    ],
+    "added": [
+     "my_loans",
+     "save_loan",
+     "remove_saved_loan"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-31",
+   "prev": "2026-12-30",
+   "url": "https://app.ohmyho.st/mcp",
+   "name": "ohmyho.st",
+   "status": "ok",
+   "added": 1,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 1,
+   "newDestructive": 1,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 8,
+   "kinds": {
+    "tool_added": 1,
+    "description_changed": 7,
+    "annotations_changed": 1
+   },
+   "examples": {
+    "newWrite": [
+     "deployment_delete"
+    ],
+    "added": [
+     "deployment_delete"
+    ]
+   }
+  },
+  {
+   "run": "2026-12-31",
+   "prev": "2026-12-30",
+   "url": "https://mcp.jojapi.com/youtube-download-api",
+   "name": "com.jojapi/youtube-download-api",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 2,
+   "kinds": {
+    "param_removed": 1,
+    "description_changed": 1
+   },
+   "examples": {
+    "breaking": [
+     "param_removed get_download.audio_language"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}

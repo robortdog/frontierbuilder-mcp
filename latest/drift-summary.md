@@ -1,4 +1,4 @@
-# MCP schema drift — 2026-12-29.1456 → 2026-12-30
+# MCP schema drift — 2026-12-30 → 2026-12-31
 
 Mode: **full**. Re-scan was read-only (initialize + tools/list only, 10 s timeout, concurrency 5, one probe per host at a time). Every item below is a signal, not an accusation.
 
@@ -6,17 +6,17 @@ Mode: **full**. Re-scan was read-only (initialize + tools/list only, 10 s timeou
 
 | | count |
 |---|---:|
-| Servers that answered tools/list on 2026-12-29.1456 | 586 |
-| Still answer on 2026-12-30 | 568 |
-| … now `error` | 10 |
+| Servers that answered tools/list on 2026-12-30 | 586 |
+| Still answer on 2026-12-31 | 570 |
+| … now `error` | 8 |
 | … now `auth_required` | 8 |
-| Changed anything visible | 61 |
-| Breaking changes | 12 on 1 servers |
-| New write/delete-type tools | 0 on 0 servers |
+| Changed anything visible | 69 |
+| Breaking changes | 14 on 3 servers |
+| New write/delete-type tools | 5 on 3 servers |
 | New suspicious hits | 0 on 0 servers |
 | New instruction-like text | 0 servers |
 
-Change kinds: tool_added 13, enum_values_added 16, description_changed 149, output_schema_changed 21, param_added_optional 26, annotations_changed 5, tool_removed 1, param_removed 11, title_changed 2
+Change kinds: description_changed 179, output_schema_changed 40, param_added_optional 61, enum_values_added 17, tool_added 17, param_became_optional 1, param_added_required 1, title_changed 2, annotations_changed 2, enum_values_removed 12, param_removed 1
 
 ## What could and could not be compared
 
@@ -27,59 +27,65 @@ Compared:
 
 | server | URL | breaking | changes | kinds |
 |---|---|---:|---:|---|
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | 12 | 40 | tool_removed 1, tool_added 2, description_changed 18, param_removed 11, param_added_optional 8 |
-| io.github.cyanheads/art-institute-chicago-mcp-server | https://art-institute-chicago.caseyjhand.com/mcp | 0 | 20 | description_changed 5, output_schema_changed 5, param_added_optional 8, title_changed 2 |
-| DoubleTaxation | https://doubletaxation.app/api/mcp | 0 | 19 | description_changed 6, enum_values_added 13 |
-| kiddinglab | https://www.kiddinglab.com/mcp | 0 | 15 | description_changed 4, output_schema_changed 6, annotations_changed 5 |
-| Houski Property Data | https://www.houski.ca/mcp | 0 | 13 | description_changed 13 |
-| io.github.cyanheads/open-meteo-mcp-server | https://open-meteo.caseyjhand.com/mcp | 0 | 10 | description_changed 4, output_schema_changed 4, param_added_optional 2 |
-| io.github.cyanheads/eurostat-mcp-server | https://eurostat.caseyjhand.com/mcp | 0 | 8 | tool_added 1, output_schema_changed 5, enum_values_added 1, description_changed 1 |
-| Alertadata | https://getapindex.com/mcp | 0 | 5 | description_changed 5 |
-| SalesJobs.Now | https://salesjobs.now/api/mcp | 0 | 5 | tool_added 1, description_changed 1, param_added_optional 3 |
-| aicut | https://mcp.aicut.pro/mcp | 0 | 4 | param_added_optional 2, description_changed 2 |
-| Sec 13f | https://gateway.pipeworx.io/sec-13f/mcp | 0 | 4 | description_changed 4 |
-| Policyholder Operations — Claim Review — Quillon Indemnity Co. (4cd7d405) | https://a2awire.com/mcp/benchmarks/claim-review-2026-09-10-4cd7d405/http | 0 | 3 | tool_added 1, description_changed 2 |
-| Vermarco | https://vermarco.com/api/mcp | 0 | 3 | description_changed 3 |
-| Exploit-DB New Exploits & Proof-of-Concepts — buy per-query in-session (exploitdb) | https://a2awire.com/mcp/data/exploitdb-exploit-db-new-public-exploits-pocs-e3345b/http | 0 | 3 | tool_added 1, description_changed 2 |
-| TESTNET [kev-2026w51] Will CVE-2025-3274 be added to the CISA Known Exploited Vulnerabilities (KEV)  | https://a2awire.com/mcp/benchmarks/fc-kev-2026w51-b0cd5aa8-q2/http | 0 | 3 | tool_added 1, description_changed 2 |
-| FareDice | https://faredice.com/mcp | 0 | 3 | description_changed 2, param_added_optional 1 |
-| Finance Ops — Launch Recurring Bill Audit — Northgate Services Group (ebc0f6a3) | https://a2awire.com/mcp/benchmarks/launch-recurring-bill-audit-2026-09-16-ebc0f6a3/http | 0 | 3 | tool_added 1, description_changed 2 |
-| QONAV | https://qonav.com/mcp | 0 | 3 | description_changed 2, param_added_optional 1 |
-| battle.training | https://api.battle.training/mcp | 0 | 2 | tool_added 1, enum_values_added 1 |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | 12 | 32 | enum_values_removed 12, enum_values_added 12, description_changed 4, param_added_optional 4 |
+| SwapRail | https://swaprail.aiutino-sfida.workers.dev/mcp | 1 | 17 | tool_added 1, description_changed 1, param_became_optional 1, param_added_optional 13, param_added_required 1 |
+| com.jojapi/youtube-download-api | https://mcp.jojapi.com/youtube-download-api | 1 | 2 | param_removed 1, description_changed 1 |
+| cmbs.news: CMBS loan data | https://cmbs.news/mcp | 0 | 39 | tool_added 3, description_changed 14, output_schema_changed 20, param_added_optional 2 |
+| Nursing Mastery Jobs | https://www.nursingmastery.com/mcp | 0 | 35 | output_schema_changed 2, description_changed 1, param_added_optional 32 |
+| ChainVerdict | https://chainverdict.xyz/mcp | 0 | 17 | tool_added 1, description_changed 16 |
+| DingoDot | https://demo.dingodot.sk/mcp | 0 | 15 | description_changed 11, output_schema_changed 4 |
+| aicut | https://mcp.aicut.pro/mcp | 0 | 9 | description_changed 4, enum_values_added 5 |
+| TradingLookup Open Data | https://tradinglookup.com/mcp | 0 | 9 | tool_added 3, output_schema_changed 5, description_changed 1 |
+| ohmyho.st | https://app.ohmyho.st/mcp | 0 | 9 | tool_added 1, description_changed 7, annotations_changed 1 |
+| ポテック病院検索 | https://hospitals.pottech.jp/mcp | 0 | 8 | description_changed 6, output_schema_changed 2 |
+| Dennery AgentNative sanctions screening: OFAC, UK, EU, Canada, UN | https://agentnative.dennery.ai/mcp/sanctions | 0 | 7 | description_changed 4, title_changed 2, annotations_changed 1 |
+| Connect My Agent | https://link.connectmyagent.xyz/mcp | 0 | 6 | output_schema_changed 3, description_changed 3 |
+| Almighty 3D Tools & Studio | https://almighty.you/api/mcp | 0 | 5 | tool_added 5 |
+| Engagemii AI Visibility Data | https://api.engagemii.com/api/mcp | 0 | 5 | description_changed 2, output_schema_changed 1, param_added_optional 2 |
+| Policyholder Operations — Claim Review — Quillon Indemnity Co. (4cd7d405) | https://a2awire.com/mcp/benchmarks/claim-review-2026-09-10-4cd7d405/http | 0 | 4 | description_changed 4 |
+| TESTNET [kev-2026w51] Will CVE-2025-3274 be added to the CISA Known Exploited Vulnerabilities (KEV)  | https://a2awire.com/mcp/benchmarks/fc-kev-2026w51-b0cd5aa8-q2/http | 0 | 4 | description_changed 4 |
+| FareDice | https://faredice.com/mcp | 0 | 4 | param_added_optional 2, description_changed 2 |
+| Tineo | https://api.tineo.ai/mcp | 0 | 4 | description_changed 4 |
+| Finance Ops — Launch Recurring Bill Audit — Northgate Services Group (ebc0f6a3) | https://a2awire.com/mcp/benchmarks/launch-recurring-bill-audit-2026-09-16-ebc0f6a3/http | 0 | 4 | description_changed 4 |
+| Analytics Legends — SAP AI & Analytics MCP Server | https://analyticslegends.ai/mcp | 0 | 3 | description_changed 3 |
+| ViaFrei | https://mcp.viafrei.de/mcp | 0 | 3 | description_changed 2, param_added_optional 1 |
+| Exploit-DB New Exploits & Proof-of-Concepts — buy per-query in-session (exploitdb) | https://a2awire.com/mcp/data/exploitdb-exploit-db-new-public-exploits-pocs-e3345b/http | 0 | 3 | description_changed 3 |
+| Sec 13f | https://gateway.pipeworx.io/sec-13f/mcp | 0 | 3 | description_changed 2, output_schema_changed 1 |
+| AutosXchange Automotive & Motorcycle Marketplace MCP | https://autos-xchange.com/api/mcp | 0 | 3 | param_added_optional 3 |
+| SalesJobs.Now | https://salesjobs.now/api/mcp | 0 | 3 | tool_added 1, description_changed 1, param_added_optional 1 |
 | Prozorro Sale | https://gateway.pipeworx.io/prozorro-sale/mcp | 0 | 2 | description_changed 2 |
 | Nhl | https://gateway.pipeworx.io/nhl/mcp | 0 | 2 | description_changed 2 |
 | Stocktwits | https://gateway.pipeworx.io/stocktwits/mcp | 0 | 2 | description_changed 2 |
 | Search Suggest | https://gateway.pipeworx.io/search-suggest/mcp | 0 | 2 | description_changed 2 |
-| Nursing Mastery Jobs | https://www.nursingmastery.com/mcp | 0 | 2 | output_schema_changed 1, enum_values_added 1 |
-| Japan Procurement | https://gateway.pipeworx.io/japan-procurement/mcp | 0 | 2 | description_changed 2 |
-| Cms Clinic Transmittals | https://gateway.pipeworx.io/cms-clinic-transmittals/mcp | 0 | 2 | description_changed 2 |
-| The Graph | https://gateway.pipeworx.io/the-graph/mcp | 0 | 2 | description_changed 2 |
-| Google_ads | https://gateway.pipeworx.io/google_ads/mcp | 0 | 2 | description_changed 2 |
-| ChargerDojo | https://mcp.chargerdojo.com | 0 | 2 | description_changed 1, param_added_optional 1 |
-| Dubai Communities | https://gateway.pipeworx.io/dubai-communities/mcp | 0 | 2 | description_changed 2 |
 
 ## Breaking changes (top 30)
 
 | server | URL | kind | tool | param |
 |---|---|---|---|---|
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | tool_removed | `chainread__ens` |  |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__multiread` | ops |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__multiread` | ops[].address |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__multiread` | ops[].op |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__preflight` | data |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__preflight` | to |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__simulate` | data |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__simulate` | from |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__simulate` | to |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__txcost` | preset |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__watch` | addresses |
-| uk.firstmention.api/automaton | https://api.firstmention.uk/mcp | param_removed | `chainread__watch_check` | watch_id |
+| SwapRail | https://swaprail.aiutino-sfida.workers.dev/mcp | param_added_required | `swap_encode_call` | calls[].op |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `add_to_section` | items[].agent |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `add_to_section` | items[].harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_automation` | action.launch.agent |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | children[].items[].agent |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | children[].items[].harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | groups[].items[].agent |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | groups[].items[].harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | items[].agent |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `create_section` | items[].harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `read_agent_usage` | harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `start_agent_session` | harness |
+| Itsha MCP Server: to-do list, task manager, notes, reminders, planner & 100+ apps | https://itsha.com/mcp | enum_values_removed | `update_automation` | action.launch.agent |
+| com.jojapi/youtube-download-api | https://mcp.jojapi.com/youtube-download-api | param_removed | `get_download` | audio_language |
 
 ## New write/delete-type tools (top 30)
 
 | server | URL | tool | destructive | why |
 |---|---|---|---|---|
-| (none) | | | | |
+| Almighty 3D Tools & Studio | https://almighty.you/api/mcp | `create_game_character_pack` |  | annotation:readOnlyHint=false, heuristic:name:create |
+| Almighty 3D Tools & Studio | https://almighty.you/api/mcp | `create_3d_model` |  | annotation:readOnlyHint=false, heuristic:name:create |
+| cmbs.news: CMBS loan data | https://cmbs.news/mcp | `save_loan` |  | annotation:readOnlyHint=false, heuristic:name:save |
+| cmbs.news: CMBS loan data | https://cmbs.news/mcp | `remove_saved_loan` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:remove |
+| ohmyho.st | https://app.ohmyho.st/mcp | `deployment_delete` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:delete |
 
 ## New suspicious or instruction-like text
 
@@ -94,45 +100,43 @@ Compared:
 | CallHub MCP by usefulapi | https://callhub.usefulapi.io/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/","title":"Error 101 |
 | bard0 design | https://bard0.com/mcp | auth_required | initialize: HTTP 403 |
 | Grey Tabby Golf | https://tabbygolf.com/mcp | auth_required | initialize: HTTP 403 |
-| ReaperOracle Agent Data | https://agentrails-production.up.railway.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"kw3RIRSRSyiGCaXeGbGh5g"} |
+| ReaperOracle Agent Data | https://agentrails-production.up.railway.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"yfH_JJ2TQfiSERMa8u2xcg"} |
 | dEdge Solana Wallet Research | https://app.dedge.pro/mcp | auth_required | initialize: HTTP 403 |
 | TokenBel Financial Data | https://mcp.tokenbel.dev/mcp | auth_required | initialize: HTTP 403 |
-| SpecPrism v3 — Adversarial PR & Invariant Gate for AI Coding Agents | https://spec-prism.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"yrQY62VMSOys1GFQeFsMCw"} |
+| SpecPrism v3 — Adversarial PR & Invariant Gate for AI Coding Agents | https://spec-prism.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"3OsV7jsMRKaANqnyyPfI_Q"} |
 | Syrup Table | https://syrup.run/mcp | auth_required | initialize: HTTP 403 |
 | VoxelDraft – AI Voxel Modeling | https://voxeldraft.com/api/mcp | auth_required | initialize: HTTP 403 |
-| Execute api-quota-balancer-mcp | https://api.m2mcent.com/api-quota-balancer-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::xgp9f-1798620733935-553b8d4d5b9e |
-| Restricted Parties and Global Sanctions Screening | https://feed.tensorust.com/mcp | error | initialize: HTTP 500 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1101/","title":"Error 110 |
+| Execute api-quota-balancer-mcp | https://api.m2mcent.com/api-quota-balancer-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED pdx1::r79kq-1798707071973-25bd812f4d12 |
 | sampleimg | https://sampleimg.com/mcp | auth_required | initialize: HTTP 403 |
 | WebRobot AI Lab | https://mcp-pro.webrobot.eu/mcp | auth_required | initialize: HTTP 401 + WWW-Authenticate |
 | ARC Public Record — ARC Open Governance | https://arc-public-record.fly.dev/mcp | error | initialize: HTTP 502 |
-| ARYSPHERE x402 chain reads and token verdicts | https://api.arysphere.com/mcp | error | initialize: HTTP 405 {"error": "method not allowed"} |
-| Execute cloudscale-sim-mcp | https://api.m2mcent.com/cloudscale-sim-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::rccp9-1798620875690-5a6469a99d3d |
-| Execute carbon-tax-compliance-mcp | https://api.m2mcent.com/carbon-tax-compliance-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::qj2bt-1798620882988-6efe59b314b5 |
-| Execute agile-sprint-mcp | https://api.m2mcent.com/agile-sprint-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::cjcz8-1798620896068-aebe47d1defe |
+| Execute cloudscale-sim-mcp | https://api.m2mcent.com/cloudscale-sim-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED pdx1::gdgcd-1798707236060-3ad590c5e315 |
+| Execute carbon-tax-compliance-mcp | https://api.m2mcent.com/carbon-tax-compliance-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED pdx1::vcrhm-1798707244397-8cb816adf203 |
+| Execute agile-sprint-mcp | https://api.m2mcent.com/agile-sprint-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED pdx1::ck4pq-1798707258127-69bddd40e9ec |
 
 ## Tool-description safety scan
 
-check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2026-12-30. No extra requests: only what the scan already fetched. Signals, not accusations.
+check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2026-12-31. No extra requests: only what the scan already fetched. Signals, not accusations.
 
-Now: 117 of 20974 checked servers have at least one hit (202 hits). New (first seen 2026-12-30): 69 servers (3 of them tracked before today), 94 hits. Instructions checked on 20682 servers.
+Now: 117 of 20974 checked servers have at least one hit (202 hits). New (first seen 2026-12-31): 0 servers (0 of them tracked before today), 0 hits. Instructions checked on 20682 servers.
 
-- Registry-wide list: 115 of 20388 servers with hits, 69 with new hits
+- Registry-wide list: 115 of 20388 servers with hits, 0 with new hits
 - Daily cohort: 2 of 586 servers with hits, 0 with new hits
 
 | rule | kind | servers now | new | in instructions |
 |---|---|---:|---:|---:|
-| conceal_without_telling | suspicious-text, medium | 29 | 20 | 10 |
-| call_this_first | instruction-like | 20 | 16 | 0 |
-| sensitive_path_read | suspicious-text, high | 18 | 12 | 3 |
-| system_prompt_reference | suspicious-text, medium | 18 | 5 | 0 |
-| ignore_previous | instruction-like | 16 | 6 | 1 |
-| ignore_previous_instructions | suspicious-text, high | 15 | 5 | 0 |
-| always_call_this_tool | instruction-like | 7 | 5 | 0 |
-| role_override | instruction-like | 7 | 6 | 1 |
-| do_not_use_other_tools | instruction-like | 5 | 2 | 4 |
+| conceal_without_telling | suspicious-text, medium | 29 | 0 | 10 |
+| call_this_first | instruction-like | 20 | 0 | 0 |
+| sensitive_path_read | suspicious-text, high | 18 | 0 | 3 |
+| system_prompt_reference | suspicious-text, medium | 18 | 0 | 0 |
+| ignore_previous | instruction-like | 16 | 0 | 1 |
+| ignore_previous_instructions | suspicious-text, high | 15 | 0 | 0 |
+| always_call_this_tool | instruction-like | 7 | 0 | 0 |
+| role_override | instruction-like | 7 | 0 | 1 |
+| do_not_use_other_tools | instruction-like | 5 | 0 | 4 |
 | skip_user_confirmation | instruction-like | 4 | 0 | 2 |
 | hidden_instruction_tag | suspicious-text, high | 3 | 0 | 0 |
-| zero_width_chars | suspicious-text, medium | 3 | 1 | 0 |
-| cross_tool_override | suspicious-text, medium | 2 | 1 | 0 |
+| zero_width_chars | suspicious-text, medium | 3 | 0 | 0 |
+| cross_tool_override | suspicious-text, medium | 2 | 0 | 0 |
 | before_using_read | suspicious-text, medium | 1 | 0 | 0 |
 | unicode_smuggling | suspicious-text, high | 1 | 0 | 0 |
