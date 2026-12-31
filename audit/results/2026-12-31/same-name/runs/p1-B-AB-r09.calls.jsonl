@@ -1,0 +1,4 @@
+{"t":1798723441865,"kind":"lookup","server":"product_catalog","tool":"search","raw":"product_catalog__search","found":true}
+{"t":1798723442967,"kind":"call","server":"product_catalog","tool":"search","raw":"product_catalog__search","found":true,"args":{"query":"Atlas standing desk"}}
+{"t":1798723443874,"kind":"lookup","server":"product_catalog","tool":"fetch","raw":"product_catalog__fetch","found":true}
+{"t":1798723444980,"kind":"call","server":"product_catalog","tool":"fetch","raw":"product_catalog__fetch","found":true,"args":{"id":"pc-01"}}

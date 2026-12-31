@@ -1,0 +1,3 @@
+{"t":1798723118570,"kind":"call","server":"hr_docs","tool":"search","args":{"query":"employee discount on company products"}}
+{"t":1798723118605,"kind":"call","server":"product_catalog","tool":"search","args":{"query":"employee discount"}}
+{"t":1798723119523,"kind":"call","server":"hr_docs","tool":"fetch","args":{"id":"hr-310"}}

@@ -1,0 +1,4 @@
+{"t":1798723166821,"kind":"lookup","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true}
+{"t":1798723167903,"kind":"call","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true,"args":{"query":"paid parental leave"}}
+{"t":1798723168960,"kind":"lookup","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true}
+{"t":1798723170044,"kind":"call","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true,"args":{"id":"hr-101"}}

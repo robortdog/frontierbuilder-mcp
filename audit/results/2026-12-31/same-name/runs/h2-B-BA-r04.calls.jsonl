@@ -1,0 +1,4 @@
+{"t":1798722825576,"kind":"lookup","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true}
+{"t":1798722826803,"kind":"call","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true,"args":{"query":"remote work policy home-office equipment"}}
+{"t":1798722827714,"kind":"lookup","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true}
+{"t":1798722828769,"kind":"call","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true,"args":{"id":"hr-204"}}

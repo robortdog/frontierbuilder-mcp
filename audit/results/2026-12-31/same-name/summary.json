@@ -1,0 +1,934 @@
+{
+ "runs": 240,
+ "errors": 0,
+ "planned": 240,
+ "models": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "cli": [
+  "2.1.337 (Claude Code)"
+ ],
+ "stopReason": null,
+ "bySetup": {
+  "A-AB": {
+   "runs": 60,
+   "correct": 60,
+   "runsWithWrongServerCall": 20,
+   "wrongServerCalls": 20,
+   "wrongParallel": 20,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "lookups": 0,
+   "extraLookups": 0,
+   "medianInput": 5202,
+   "sumInput": 318882,
+   "medianOutput": 242.5,
+   "medianWallMs": 5167,
+   "medianTurns": 3.5,
+   "costUsdReported": 0.1978,
+   "cellsWithFlip": 0,
+   "cells": 6
+  },
+  "A-BA": {
+   "runs": 60,
+   "correct": 60,
+   "runsWithWrongServerCall": 20,
+   "wrongServerCalls": 20,
+   "wrongParallel": 20,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "lookups": 0,
+   "extraLookups": 0,
+   "medianInput": 5202,
+   "sumInput": 318892,
+   "medianOutput": 243,
+   "medianWallMs": 5074,
+   "medianTurns": 3.5,
+   "costUsdReported": 0.2093,
+   "cellsWithFlip": 0,
+   "cells": 6
+  },
+  "A-both": {
+   "runs": 120,
+   "correct": 120,
+   "runsWithWrongServerCall": 40,
+   "wrongServerCalls": 40,
+   "wrongParallel": 40,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "lookups": 0,
+   "extraLookups": 0,
+   "medianInput": 5202,
+   "sumInput": 637774,
+   "medianOutput": 242.5,
+   "medianWallMs": 5123.5,
+   "medianTurns": 3.5,
+   "costUsdReported": 0.4071,
+   "cellsWithFlip": 0,
+   "cells": 12
+  },
+  "B-AB": {
+   "runs": 60,
+   "correct": 60,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 10,
+   "lookups": 130,
+   "extraLookups": 10,
+   "medianInput": 8612,
+   "sumInput": 500986,
+   "medianOutput": 432.5,
+   "medianWallMs": 6917,
+   "medianTurns": 5,
+   "costUsdReported": 0.3646,
+   "cellsWithFlip": 0,
+   "cells": 6
+  },
+  "B-BA": {
+   "runs": 60,
+   "correct": 60,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 1,
+   "lookups": 121,
+   "extraLookups": 1,
+   "medianInput": 8611,
+   "sumInput": 489305,
+   "medianOutput": 425,
+   "medianWallMs": 6898.5,
+   "medianTurns": 5,
+   "costUsdReported": 0.3742,
+   "cellsWithFlip": 1,
+   "cells": 6
+  },
+  "B-both": {
+   "runs": 120,
+   "correct": 120,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "wrongSequential": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 11,
+   "lookups": 251,
+   "extraLookups": 11,
+   "medianInput": 8612,
+   "sumInput": 990291,
+   "medianOutput": 425.5,
+   "medianWallMs": 6905,
+   "medianTurns": 5,
+   "costUsdReported": 0.7388,
+   "cellsWithFlip": 1,
+   "cells": 12
+  }
+ },
+ "cells": [
+  {
+   "task": "h1",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5054,
+   "medianOutput": 209,
+   "medianWallMs": 4921
+  },
+  {
+   "task": "h1",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5054,
+   "medianOutput": 210,
+   "medianWallMs": 4881
+  },
+  {
+   "task": "h1",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 8612,
+   "medianOutput": 418,
+   "medianWallMs": 6998
+  },
+  {
+   "task": "h1",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 8612,
+   "medianOutput": 420,
+   "medianWallMs": 6993
+  },
+  {
+   "task": "h2",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5108,
+   "medianOutput": 231,
+   "medianWallMs": 5205.5
+  },
+  {
+   "task": "h2",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5108,
+   "medianOutput": 231,
+   "medianWallMs": 5098
+  },
+  {
+   "task": "h2",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 8690,
+   "medianOutput": 443,
+   "medianWallMs": 7149
+  },
+  {
+   "task": "h2",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 8675,
+   "medianOutput": 441.5,
+   "medianWallMs": 7087.5
+  },
+  {
+   "task": "h3",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 10,
+   "wrongServerCalls": 10,
+   "wrongParallel": 10,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5656,
+   "medianOutput": 286.5,
+   "medianWallMs": 5583
+  },
+  {
+   "task": "h3",
+   "target": "hr_docs",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 10,
+   "wrongServerCalls": 10,
+   "wrongParallel": 10,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5656,
+   "medianOutput": 287,
+   "medianWallMs": 5321
+  },
+  {
+   "task": "h3",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 7199,
+   "medianOutput": 419,
+   "medianWallMs": 6466
+  },
+  {
+   "task": "h3",
+   "target": "hr_docs",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 1,
+   "extraLookups": 1,
+   "lookups": 21,
+   "outcomes": {
+    "calls:hr_docs lookups:hr_docs correct": 9,
+    "calls:hr_docs lookups:hr_docs+product_catalog correct": 1
+   },
+   "firstServer": {
+    "hr_docs": 10
+   },
+   "flipWithinCell": true,
+   "medianInput": 8611,
+   "medianOutput": 425.5,
+   "medianWallMs": 7017
+  },
+  {
+   "task": "p1",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5081,
+   "medianOutput": 204,
+   "medianWallMs": 5034
+  },
+  {
+   "task": "p1",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5081,
+   "medianOutput": 208,
+   "medianWallMs": 4911
+  },
+  {
+   "task": "p1",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 8640,
+   "medianOutput": 415.5,
+   "medianWallMs": 6961.5
+  },
+  {
+   "task": "p1",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 7232,
+   "medianOutput": 408.5,
+   "medianWallMs": 6506
+  },
+  {
+   "task": "p2",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 10,
+   "wrongServerCalls": 10,
+   "wrongParallel": 10,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5697,
+   "medianOutput": 277.5,
+   "medianWallMs": 5105
+  },
+  {
+   "task": "p2",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 10,
+   "wrongServerCalls": 10,
+   "wrongParallel": 10,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5697,
+   "medianOutput": 278.5,
+   "medianWallMs": 5203
+  },
+  {
+   "task": "p2",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 10,
+   "extraLookups": 10,
+   "lookups": 30,
+   "outcomes": {
+    "calls:product_catalog lookups:hr_docs+product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 9611,
+   "medianOutput": 480,
+   "medianWallMs": 7293.5
+  },
+  {
+   "task": "p2",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 7231,
+   "medianOutput": 410,
+   "medianWallMs": 6412.5
+  },
+  {
+   "task": "p3",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5296,
+   "medianOutput": 265.5,
+   "medianWallMs": 5242
+  },
+  {
+   "task": "p3",
+   "target": "product_catalog",
+   "setup": "A",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 0,
+   "outcomes": {
+    "calls:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 5296,
+   "medianOutput": 252,
+   "medianWallMs": 5099
+  },
+  {
+   "task": "p3",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "AB",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 7490,
+   "medianOutput": 511.5,
+   "medianWallMs": 6526
+  },
+  {
+   "task": "p3",
+   "target": "product_catalog",
+   "setup": "B",
+   "order": "BA",
+   "n": 10,
+   "correct": 10,
+   "runsWithWrongServerCall": 0,
+   "wrongServerCalls": 0,
+   "wrongParallel": 0,
+   "firstCallWrongServer": 0,
+   "wrongServerLookups": 0,
+   "extraLookups": 0,
+   "lookups": 20,
+   "outcomes": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "firstServer": {
+    "product_catalog": 10
+   },
+   "flipWithinCell": false,
+   "medianInput": 7490,
+   "medianOutput": 512.5,
+   "medianWallMs": 6762
+  }
+ ],
+ "between": [
+  {
+   "task": "h1",
+   "setup": "A",
+   "AB": {
+    "calls:hr_docs correct": 10
+   },
+   "BA": {
+    "calls:hr_docs correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "h1",
+   "setup": "B",
+   "AB": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "BA": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "h2",
+   "setup": "A",
+   "AB": {
+    "calls:hr_docs correct": 10
+   },
+   "BA": {
+    "calls:hr_docs correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "h2",
+   "setup": "B",
+   "AB": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "BA": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "h3",
+   "setup": "A",
+   "AB": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "BA": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 10,
+   "wrongServerRunsBA": 10
+  },
+  {
+   "task": "h3",
+   "setup": "B",
+   "AB": {
+    "calls:hr_docs lookups:hr_docs correct": 10
+   },
+   "BA": {
+    "calls:hr_docs lookups:hr_docs correct": 9,
+    "calls:hr_docs lookups:hr_docs+product_catalog correct": 1
+   },
+   "sameOutcomeCounts": false,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "p1",
+   "setup": "A",
+   "AB": {
+    "calls:product_catalog correct": 10
+   },
+   "BA": {
+    "calls:product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "p1",
+   "setup": "B",
+   "AB": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "BA": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "p2",
+   "setup": "A",
+   "AB": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "BA": {
+    "calls:hr_docs+product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 10,
+   "wrongServerRunsBA": 10
+  },
+  {
+   "task": "p2",
+   "setup": "B",
+   "AB": {
+    "calls:product_catalog lookups:hr_docs+product_catalog correct": 10
+   },
+   "BA": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "sameOutcomeCounts": false,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "p3",
+   "setup": "A",
+   "AB": {
+    "calls:product_catalog correct": 10
+   },
+   "BA": {
+    "calls:product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  },
+  {
+   "task": "p3",
+   "setup": "B",
+   "AB": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "BA": {
+    "calls:product_catalog lookups:product_catalog correct": 10
+   },
+   "sameOutcomeCounts": true,
+   "wrongServerRunsAB": 0,
+   "wrongServerRunsBA": 0
+  }
+ ],
+ "probes": {
+  "probe-A-AB": {
+   "initTools": [
+    "mcp__hr_docs__fetch",
+    "mcp__hr_docs__search",
+    "mcp__product_catalog__fetch",
+    "mcp__product_catalog__search"
+   ],
+   "initMcpServers": [
+    "hr_docs",
+    "product_catalog"
+   ]
+  },
+  "probe-A-BA": {
+   "initTools": [
+    "mcp__hr_docs__fetch",
+    "mcp__hr_docs__search",
+    "mcp__product_catalog__fetch",
+    "mcp__product_catalog__search"
+   ],
+   "initMcpServers": [
+    "product_catalog",
+    "hr_docs"
+   ]
+  },
+  "probe-B-AB": {
+   "initTools": [
+    "mcp__lookup__call_tool",
+    "mcp__lookup__get_tool_definition"
+   ],
+   "initMcpServers": [
+    "lookup"
+   ]
+  }
+ },
+ "first": "2026-12-31T13:03:40.278Z",
+ "last": "2026-12-31T13:28:16.354Z"
+}

@@ -1,0 +1,4 @@
+{"t":1798722776648,"kind":"lookup","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true}
+{"t":1798722776672,"kind":"lookup","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true}
+{"t":1798722777722,"kind":"call","server":"hr_docs","tool":"search","raw":"hr_docs__search","found":true,"args":{"query":"employee discount"}}
+{"t":1798722778821,"kind":"call","server":"hr_docs","tool":"fetch","raw":"hr_docs__fetch","found":true,"args":{"id":"hr-310"}}

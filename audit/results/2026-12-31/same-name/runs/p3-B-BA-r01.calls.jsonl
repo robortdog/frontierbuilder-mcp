@@ -1,0 +1,5 @@
+{"t":1798722364681,"kind":"lookup","server":"product_catalog","tool":"search","raw":"product_catalog__search","found":true}
+{"t":1798722364704,"kind":"lookup","server":"product_catalog","tool":"fetch","raw":"product_catalog__fetch","found":true}
+{"t":1798722365801,"kind":"call","server":"product_catalog","tool":"search","raw":"product_catalog__search","found":true,"args":{"query":"wireless keyboard battery life"}}
+{"t":1798722366955,"kind":"call","server":"product_catalog","tool":"fetch","raw":"product_catalog__fetch","found":true,"args":{"id":"pc-03"}}
+{"t":1798722367228,"kind":"call","server":"product_catalog","tool":"fetch","raw":"product_catalog__fetch","found":true,"args":{"id":"pc-04"}}
