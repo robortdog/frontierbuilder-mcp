@@ -18,7 +18,7 @@ Quick test, 2026-12-31. Reuses the Field Test #010 lookup-cost harness design (l
 - Between orders: identical call sequences for all 12 task x setup pairs. Lookups differed in 2 pairs: p2 / B, 10 of 10 runs looked up `hr_docs__search` as well when hr_docs was listed first, 0 of 10 when it was second; h3 / B, 0 vs 1.
 - Setup A: 40 of 120 runs also called the other server's `search`, all on h3 (employee discount on products) and p2 (chair warranty), 20 of 20 runs each, both orders. Every one was sent in the same model turn as the target search (10 to 235 ms apart; calls across a turn were 837 ms or more apart). No run fetched from the wrong server.
 - Setup B: 0 of 120 runs called the wrong server; 11 runs looked up a wrong-server tool (251 lookups in total, 2.09 per run).
-- Median per run, A vs B: input tokens 5,202 vs 8,612, output tokens 243 vs 426, turns 3.5 vs 5, wall time 5,124 vs 6,905 ms.
+- Median per run, A vs B: input tokens 5,202 vs 8,612, output tokens 242.5 vs 425.5, turns 3.5 vs 5, wall time 5,123.5 vs 6,905 ms.
 - Probes: in setup A, Claude Code reported the same alphabetically sorted tool list in both orders (`mcp__hr_docs__fetch, mcp__hr_docs__search, mcp__product_catalog__fetch, mcp__product_catalog__search`); only the `mcp_servers` order followed the config.
 - Claude Code reports $1.17 at API list prices for the 240 runs plus 3 probes (Claude Pro quota, $0 out of pocket).
 
