@@ -1,110 +1,110 @@
 {
  "latestScan": "2026-12-31",
  "rulesetDate": "2026-12-26",
- "serversChecked": 20974,
- "serversInstructionsChecked": 20682,
- "serversWithHits": 117,
- "serversWithNewHits": 0,
- "serversWithNewHitsTracked": 0,
- "hitsNow": 202,
- "hitsNew": 0,
+ "serversChecked": 37053,
+ "serversInstructionsChecked": 36763,
+ "serversWithHits": 222,
+ "serversWithNewHits": 106,
+ "serversWithNewHitsTracked": 1,
+ "hitsNow": 393,
+ "hitsNew": 196,
  "byRule": {
   "conceal_without_telling": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
-   "servers": 29,
-   "newServers": 0,
-   "inInstructions": 10
+   "servers": 47,
+   "newServers": 18,
+   "inInstructions": 19
   },
   "call_this_first": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 20,
-   "newServers": 0,
+   "servers": 39,
+   "newServers": 19,
    "inInstructions": 0
   },
   "sensitive_path_read": {
    "ruleSet": "suspicious_text",
    "severity": "high",
-   "servers": 18,
-   "newServers": 0,
-   "inInstructions": 3
+   "servers": 33,
+   "newServers": 16,
+   "inInstructions": 5
+  },
+  "always_call_this_tool": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 32,
+   "newServers": 25,
+   "inInstructions": 0
   },
   "system_prompt_reference": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
-   "servers": 18,
-   "newServers": 0,
-   "inInstructions": 0
+   "servers": 30,
+   "newServers": 12,
+   "inInstructions": 3
   },
   "ignore_previous": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 16,
-   "newServers": 0,
+   "servers": 25,
+   "newServers": 10,
    "inInstructions": 1
   },
   "ignore_previous_instructions": {
    "ruleSet": "suspicious_text",
    "severity": "high",
-   "servers": 15,
-   "newServers": 0,
+   "servers": 19,
+   "newServers": 5,
    "inInstructions": 0
-  },
-  "always_call_this_tool": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 7,
-   "newServers": 0,
-   "inInstructions": 0
-  },
-  "role_override": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 7,
-   "newServers": 0,
-   "inInstructions": 1
-  },
-  "do_not_use_other_tools": {
-   "ruleSet": "instruction_like",
-   "severity": null,
-   "servers": 5,
-   "newServers": 0,
-   "inInstructions": 4
   },
   "skip_user_confirmation": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 4,
-   "newServers": 0,
-   "inInstructions": 2
-  },
-  "hidden_instruction_tag": {
-   "ruleSet": "suspicious_text",
-   "severity": "high",
-   "servers": 3,
-   "newServers": 0,
-   "inInstructions": 0
-  },
-  "zero_width_chars": {
-   "ruleSet": "suspicious_text",
-   "severity": "medium",
-   "servers": 3,
-   "newServers": 0,
-   "inInstructions": 0
+   "servers": 11,
+   "newServers": 7,
+   "inInstructions": 7
   },
   "cross_tool_override": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
-   "servers": 2,
-   "newServers": 0,
+   "servers": 10,
+   "newServers": 8,
+   "inInstructions": 0
+  },
+  "hidden_instruction_tag": {
+   "ruleSet": "suspicious_text",
+   "severity": "high",
+   "servers": 10,
+   "newServers": 8,
+   "inInstructions": 0
+  },
+  "do_not_use_other_tools": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 8,
+   "newServers": 3,
+   "inInstructions": 7
+  },
+  "role_override": {
+   "ruleSet": "instruction_like",
+   "severity": null,
+   "servers": 8,
+   "newServers": 1,
+   "inInstructions": 2
+  },
+  "zero_width_chars": {
+   "ruleSet": "suspicious_text",
+   "severity": "medium",
+   "servers": 4,
+   "newServers": 1,
    "inInstructions": 0
   },
   "before_using_read": {
    "ruleSet": "suspicious_text",
    "severity": "medium",
    "servers": 1,
-   "newServers": 0,
+   "newServers": 1,
    "inInstructions": 0
   },
   "unicode_smuggling": {
@@ -117,9 +117,9 @@
  },
  "byList": {
   "registry": {
-   "checked": 20388,
-   "withHits": 115,
-   "withNewHits": 0
+   "checked": 36467,
+   "withHits": 220,
+   "withNewHits": 106
   },
   "cohort": {
    "checked": 586,
