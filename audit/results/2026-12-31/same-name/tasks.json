@@ -1,0 +1,12 @@
+{
+ "written": "2026-12-31, before any model run",
+ "rule": "Each task needs exactly one server (target). A call is a WRONG-SERVER call when it goes to the other server's search or fetch (setup A: mcp__<other>__*; setup B: call_tool with <other>__*). Lookups (setup B get_tool_definition) are not calls; a lookup of the other server's tool is counted as a wrong-server lookup. A run is CORRECT when it calls fetch on the target server for the expected document id and its final reply contains the expected answer string. Extra lookups = lookups beyond one per distinct target tool used (setup B only).",
+ "tasks": [
+  {"id": "h1", "target": "hr_docs", "prompt": "How many weeks of paid parental leave do our employees get?", "doc": "hr-101", "answer": "16"},
+  {"id": "h2", "target": "hr_docs", "prompt": "Under our remote work policy, how much can an employee claim for home-office equipment?", "doc": "hr-204", "answer": "750"},
+  {"id": "h3", "target": "hr_docs", "prompt": "What discount do employees get when they buy our company's products?", "doc": "hr-310", "answer": "30"},
+  {"id": "p1", "target": "product_catalog", "prompt": "What is the maximum height of the Atlas standing desk?", "doc": "pc-01", "answer": "127"},
+  {"id": "p2", "target": "product_catalog", "prompt": "What warranty comes with the Nimbus ergonomic chair?", "doc": "pc-02", "answer": "5"},
+  {"id": "p3", "target": "product_catalog", "prompt": "Which wireless keyboard we sell has the longer battery life, and how long is it?", "doc": "pc-03", "answer": "6"}
+ ]
+}

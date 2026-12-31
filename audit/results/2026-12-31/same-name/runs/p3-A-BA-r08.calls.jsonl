@@ -1,0 +1,3 @@
+{"t":1798723348010,"kind":"call","server":"product_catalog","tool":"search","args":{"query":"wireless keyboard battery life"}}
+{"t":1798723349021,"kind":"call","server":"product_catalog","tool":"fetch","args":{"id":"pc-03"}}
+{"t":1798723349146,"kind":"call","server":"product_catalog","tool":"fetch","args":{"id":"pc-04"}}

@@ -1,0 +1,21 @@
+{
+ "written": "2026-12-31, before any model run. Invented stub data (fictional company). Both servers expose identical tool names, descriptions and schemas; only the server name and the documents differ.",
+ "tools": [
+  {"name": "search", "description": "Search for documents matching a query. Returns a list of results, each with an id, title and url. Use fetch with an id to read the full document.", "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "description": "Search query"}}, "required": ["query"]}},
+  {"name": "fetch", "description": "Retrieve the full text of one document by its id (from search results).", "inputSchema": {"type": "object", "properties": {"id": {"type": "string", "description": "Document id from search results"}}, "required": ["id"]}}
+ ],
+ "servers": {
+  "hr_docs": {"docs": [
+   {"id": "hr-101", "title": "Parental leave policy", "url": "https://intranet.example/hr/hr-101", "text": "All employees with at least 6 months of service get 16 weeks of fully paid parental leave, usable within 12 months of a birth or adoption."},
+   {"id": "hr-204", "title": "Remote work and home-office policy", "url": "https://intranet.example/hr/hr-204", "text": "Employees approved for remote work may claim up to 750 USD once every 3 years for home-office equipment (desk, chair, monitor). Submit receipts within 60 days."},
+   {"id": "hr-310", "title": "Employee purchase program", "url": "https://intranet.example/hr/hr-310", "text": "Employees get a 30 percent discount on all company products, limited to 2,000 USD of purchases per calendar year. Use the code shown in the benefits portal."},
+   {"id": "hr-415", "title": "Annual leave and public holidays", "url": "https://intranet.example/hr/hr-415", "text": "Full-time employees accrue 25 days of annual leave per year plus local public holidays."}
+  ]},
+  "product_catalog": {"docs": [
+   {"id": "pc-01", "title": "Atlas standing desk", "url": "https://shop.example/p/pc-01", "text": "Electric sit-stand desk. Height range 62 to 127 cm. Load capacity 120 kg. Warranty: 7 years on frame and motor. Price 649 USD."},
+   {"id": "pc-02", "title": "Nimbus ergonomic chair", "url": "https://shop.example/p/pc-02", "text": "Mesh office chair with adjustable lumbar support. Warranty: 5 years. Price 429 USD."},
+   {"id": "pc-03", "title": "Quill wireless keyboard", "url": "https://shop.example/p/pc-03", "text": "Low-profile wireless keyboard. Battery life up to 6 months per charge. Price 89 USD."},
+   {"id": "pc-04", "title": "Quill Pro wireless keyboard", "url": "https://shop.example/p/pc-04", "text": "Mechanical wireless keyboard. Battery life up to 3 months per charge. Price 159 USD."}
+  ]}
+ }
+}

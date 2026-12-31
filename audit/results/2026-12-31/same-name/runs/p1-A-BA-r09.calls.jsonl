@@ -1,0 +1,2 @@
+{"t":1798723535698,"kind":"call","server":"product_catalog","tool":"search","args":{"query":"Atlas standing desk maximum height"}}
+{"t":1798723536585,"kind":"call","server":"product_catalog","tool":"fetch","args":{"id":"pc-01"}}

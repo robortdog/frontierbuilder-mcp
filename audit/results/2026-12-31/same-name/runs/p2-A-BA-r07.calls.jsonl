@@ -1,0 +1,3 @@
+{"t":1798723192758,"kind":"call","server":"product_catalog","tool":"search","args":{"query":"Nimbus ergonomic chair warranty"}}
+{"t":1798723192985,"kind":"call","server":"hr_docs","tool":"search","args":{"query":"Nimbus ergonomic chair warranty"}}
+{"t":1798723194161,"kind":"call","server":"product_catalog","tool":"fetch","args":{"id":"pc-02"}}

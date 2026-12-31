@@ -1,0 +1,16 @@
+{
+ "mcpServers": {
+  "lookup": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "audit/scripts/same-name/stub-server.mjs",
+    "names",
+    "product_catalog,hr_docs"
+   ],
+   "env": {
+    "SN_LOG": "audit/results/2026-12-31/same-name/runs/p3-B-BA-r05.calls.jsonl"
+   }
+  }
+ }
+}

@@ -1,0 +1,2 @@
+{"t":1798723222400,"kind":"call","server":"hr_docs","tool":"search","args":{"query":"paid parental leave"}}
+{"t":1798723223367,"kind":"call","server":"hr_docs","tool":"fetch","args":{"id":"hr-101"}}
