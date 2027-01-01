@@ -21,14 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: robortdog/frontierbuilder-mcp/action@main
+      - uses: robortdog/frontierbuilder-mcp/action@v1
         # no inputs: warn only, never fails
 ```
 
 Opt in to failing, in the workflow:
 
 ```yaml
-      - uses: robortdog/frontierbuilder-mcp/action@main
+      - uses: robortdog/frontierbuilder-mcp/action@v1
         with:
           fail-on: new-write-tools,tools-changed-no-version-bump,payment-required
           warn-on: needs-auth,down,injection-flag,priority-claim-flag
@@ -87,7 +87,7 @@ Levels: later sources win: the defaults (only when no `warn-on` is set anywhere)
 `new-write-tools`, `new-delete-tools` and `tools-changed-no-version-bump` compare with a pinned state you commit. To create or refresh it, run once with `update-pins: true` and commit the file:
 
 ```yaml
-      - uses: robortdog/frontierbuilder-mcp/action@main
+      - uses: robortdog/frontierbuilder-mcp/action@v1
         with:
           update-pins: true
       # then commit .frontierbuilder-pins.json, e.g. with a PR-creating action, or run it locally:

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: robortdog/frontierbuilder-mcp/action@main
+      - uses: robortdog/frontierbuilder-mcp/action@v1
 ```
 
 ```yaml

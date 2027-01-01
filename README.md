@@ -75,7 +75,7 @@ Licence: our scan data (scan dates, status, auth seen, tool counts, write/delete
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: robortdog/frontierbuilder-mcp/action@main
+- uses: robortdog/frontierbuilder-mcp/action@v1
   with:
     fail-on: new-write-tools,tools-changed-no-version-bump,payment-required   # opt in; empty = never fails
     warn-on: needs-auth,down,injection-flag,priority-claim-flag
