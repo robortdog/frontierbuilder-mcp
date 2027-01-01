@@ -1,26 +1,26 @@
 {
  "latestScan": "2027-01-01",
  "rulesetDate": "2026-12-26",
- "serversChecked": 43236,
- "serversInstructionsChecked": 42946,
- "serversWithHits": 275,
- "serversWithNewHits": 56,
+ "serversChecked": 44662,
+ "serversInstructionsChecked": 44372,
+ "serversWithHits": 277,
+ "serversWithNewHits": 58,
  "serversWithNewHitsTracked": 4,
- "hitsNow": 533,
- "hitsNew": 132,
+ "hitsNow": 539,
+ "hitsNew": 138,
  "byRule": {
   "always_call_this_tool": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 54,
-   "newServers": 23,
+   "servers": 55,
+   "newServers": 24,
    "inInstructions": 1
   },
   "call_this_first": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 53,
-   "newServers": 15,
+   "servers": 54,
+   "newServers": 16,
    "inInstructions": 1
   },
   "conceal_without_telling": {
@@ -47,8 +47,8 @@
   "ignore_previous": {
    "ruleSet": "instruction_like",
    "severity": null,
-   "servers": 28,
-   "newServers": 3,
+   "servers": 29,
+   "newServers": 4,
    "inInstructions": 2
   },
   "ignore_previous_instructions": {
@@ -117,9 +117,9 @@
  },
  "byList": {
   "registry": {
-   "checked": 42650,
-   "withHits": 273,
-   "withNewHits": 56
+   "checked": 44076,
+   "withHits": 275,
+   "withNewHits": 58
   },
   "cohort": {
    "checked": 586,

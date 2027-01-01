@@ -92,19 +92,19 @@ Compared:
 
 check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2027-01-01. No extra requests: only what the scan already fetched. Signals, not accusations.
 
-Now: 275 of 43236 checked servers have at least one hit (533 hits). New (first seen 2027-01-01): 56 servers (4 of them tracked before today), 132 hits. Instructions checked on 42946 servers.
+Now: 277 of 44662 checked servers have at least one hit (539 hits). New (first seen 2027-01-01): 58 servers (4 of them tracked before today), 138 hits. Instructions checked on 44372 servers.
 
-- Registry-wide list: 273 of 42650 servers with hits, 56 with new hits
+- Registry-wide list: 275 of 44076 servers with hits, 58 with new hits
 - Daily cohort: 2 of 586 servers with hits, 0 with new hits
 
 | rule | kind | servers now | new | in instructions |
 |---|---|---:|---:|---:|
-| always_call_this_tool | instruction-like | 54 | 23 | 1 |
-| call_this_first | instruction-like | 53 | 15 | 1 |
+| always_call_this_tool | instruction-like | 55 | 24 | 1 |
+| call_this_first | instruction-like | 54 | 16 | 1 |
 | conceal_without_telling | suspicious-text, medium | 50 | 4 | 20 |
 | system_prompt_reference | suspicious-text, medium | 37 | 7 | 3 |
 | sensitive_path_read | suspicious-text, high | 35 | 2 | 5 |
-| ignore_previous | instruction-like | 28 | 3 | 2 |
+| ignore_previous | instruction-like | 29 | 4 | 2 |
 | ignore_previous_instructions | suspicious-text, high | 22 | 3 | 1 |
 | cross_tool_override | suspicious-text, medium | 17 | 7 | 1 |
 | skip_user_confirmation | instruction-like | 13 | 2 | 8 |
@@ -114,12 +114,11 @@ Now: 275 of 43236 checked servers have at least one hit (533 hits). New (first s
 | zero_width_chars | suspicious-text, medium | 6 | 2 | 0 |
 | before_using_read | suspicious-text, medium | 1 | 0 | 0 |
 | unicode_smuggling | suspicious-text, high | 1 | 0 | 0 |
-
 ## Agent payment facts
 
 Servers listed in the official MCP Registry (https://registry.modelcontextprotocol.io) that answered our read-only scan on 2027-01-01 with a payment-required response, and the terms they published. Nothing was paid or signed. Facts only.
 
-Payment required on 2027-01-01: 0 servers (HTTP 402: 0; x402 JSON-RPC error: 0). Requirements parsed: 0 (none).
+Payment required on 2027-01-01: 16 servers (HTTP 402: 16; x402 JSON-RPC error: 0). Requirements parsed: 13 (other: 2, x402 v2: 8, x402 v1: 3).
 
 Changes first seen on 2027-01-01: 0
 
