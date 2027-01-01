@@ -40,7 +40,7 @@ async function loadSide(p: string): Promise<Side> {
 }
 
 type Entry = {
-  url: string; name: string; registryId: string; status: string; reason?: string;
+  url: string; name: string; registryId: string; status: string; reason?: string; httpStatus?: number;
   serverVersion?: [string | undefined, string | undefined];
   metrics?: MetricsDiff; full?: Omit<ToolDiff, "suspicious" | "instructionLike"> & { suspiciousNew: ToolDiff["suspicious"]["new"]; suspiciousCurrent: number; instructionNew: ToolDiff["instructionLike"]["new"]; instructionCurrent: number };
   changed: boolean; breaking: number;
@@ -56,7 +56,7 @@ async function main() {
   const entries: Entry[] = [];
   for (const [k, br] of targets) {
     const cr = cur.records.get(k);
-    const e: Entry = { url: br.url, name: br.name, registryId: br.registryId, status: cr?.status ?? "not_rescanned", reason: cr?.reason, changed: false, breaking: 0 };
+    const e: Entry = { url: br.url, name: br.name, registryId: br.registryId, status: cr?.status ?? "not_rescanned", reason: cr?.reason, httpStatus: cr?.httpStatus, changed: false, breaking: 0 };
     const snap = cur.snaps?.get(k);
     if (cr?.status === "ok" && snap) {
       e.serverVersion = [br.serverInfo?.version, cr.serverInfo?.version];
@@ -81,6 +81,8 @@ async function main() {
   const cnt = (f: (e: Entry) => boolean) => entries.filter(f).length;
   const statusCounts: Record<string, number> = {};
   for (const e of entries) statusCounts[e.status] = (statusCounts[e.status] ?? 0) + 1;
+  // HTTP 429 answers (the site told us to slow down): counted on their own so they are not read as server faults.
+  const rateLimited = cnt((e) => e.status !== "ok" && e.httpStatus === 429);
   const M = (e: Entry) => e.metrics!;
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   const newWrite = ok.flatMap((e) => (e.metrics?.newWriteTools ?? e.full?.newWriteTools ?? []).map((w) => ({ url: e.url, name: e.name, ...w })));
@@ -92,6 +94,7 @@ async function main() {
     totals = {
       baselineAnswered: targets.length,
       status: statusCounts,
+      rateLimited,
       stillAnswer: ok.length,
       stoppedAnswering: targets.length - ok.length,
       changedAnything: cnt((e) => e.changed),
@@ -122,7 +125,7 @@ async function main() {
     const kinds: Record<string, number> = {};
     for (const e of fo) for (const c of e.full!.changes) kinds[c.kind] = (kinds[c.kind] ?? 0) + 1;
     totals = {
-      baselineAnswered: targets.length, status: statusCounts, stillAnswer: ok.length, stoppedAnswering: targets.length - ok.length,
+      baselineAnswered: targets.length, status: statusCounts, rateLimited, stillAnswer: ok.length, stoppedAnswering: targets.length - ok.length,
       changedAnything: cnt((e) => e.changed),
       breaking: { servers: fo.filter((e) => e.breaking).length, changes: sum(fo.map((e) => e.breaking)) },
       changeKinds: kinds,
@@ -186,6 +189,7 @@ function summary(o: { meta: Record<string, unknown>; comparability: { compared: 
   L.push(`| Servers that answered tools/list on ${m.baselineDate} | ${t.baselineAnswered} |`);
   L.push(`| Still answer on ${m.currentDate} | ${t.stillAnswer} |`);
   for (const [k, v] of Object.entries(t.status as Record<string, number>)) if (k !== "ok") L.push(`| … now \`${k}\` | ${v} |`);
+  L.push(`| … of these, HTTP 429 (rate limited) | ${t.rateLimited ?? 0} |`);
   L.push(`| Changed anything visible | ${t.changedAnything} |`);
   if (m.mode === "metrics-only") {
     L.push(`| Tools added | ${t.toolsAdded.tools} on ${t.toolsAdded.servers} servers |`);
