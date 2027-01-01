@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { clientName, clientVersion, countCall, type CallMeta, type CallOutcome, type DataPointWriter, type Traffic } from "./counter";
-import { bundledServers, loadDeadlines, loadRadar, loadServers, loadToolObject, lookupServer, sha256Hex } from "./data";
+import { bundledServers, loadDeadlines, loadPackagesManifest, loadRadar, loadServers, loadToolObject, lookupPackages, lookupServer, packagesUrlFor, sha256Hex } from "./data";
+import { formatPackages } from "./packages";
 import {
   CHANGE_TYPES,
   DEFAULT_DEADLINE_LIMIT,
@@ -81,6 +82,8 @@ import {
   SOURCE,
   checkMcpServerOut,
   checkMcpServerOutput,
+  packagesOut,
+  withPackages,
   checkToolOutput,
   listCategoriesOutput,
   radarDataDate,
@@ -122,6 +125,7 @@ export const TOOL_DESCRIPTIONS = {
     "Call this before connecting to, installing or calling any remote MCP server (a name, MCP Registry name or https URL). " +
     "Returns what Frontier Builder's own read-only daily scan observed for it: server name and URL, last scan date, auth seen (none / unknown), tool count, " +
     "write- and delete-type tool names, suspicious-text rule hits, and tools added/removed and server version change over about the last 7 days; says clearly when a server is not tracked. " +
+    "For servers that ship npm / PyPI packages (also package-only ones, by MCP Registry name or package name) it adds package facts: latest version and date, releases in the last 90 days, maintainers and owner changes seen, install command, repository. " +
     `${FREE_READ_ONLY} Observed facts, not scores or safety verdicts. ` +
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
     "`server` is required: a server name, MCP Registry name (e.g. \"io.github.org/repo\") or endpoint URL; matching is fuzzy. " +
@@ -372,7 +376,7 @@ type McpToolList = Parameters<typeof canonicalOf>[0];
 
 const withDeadlines = { upcoming_deadlines: z.array(deadlineSchema).describe(`Matching upcoming deadlines (next ${DEFAULT_WITHIN_DAYS} days) from the deadline calendar.`) };
 const checkToolOutputWithDeadlines = checkToolOutput.extend(withDeadlines).extend(withDeepTests);
-export const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines).extend(withDeepTests);
+export const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines).extend(withDeepTests).extend(withPackages);
 
 /** Insert an optional block before the reply's footer (the last `marker`: data date and/or source line). */
 function insertBeforeFooter(text: string, block: string, marker: string = SOURCE): string {
@@ -384,6 +388,8 @@ function insertBeforeFooter(text: string, block: string, marker: string = SOURCE
 /** Data sources for checkMcpServer (the MCP tool and the HTTP GET /check share it). */
 export interface CheckDeps {
   serversUrl?: string;
+  /** npm / PyPI package profiles manifest; default: packages.json next to serversUrl. */
+  packagesUrl?: string;
   deadlinesUrl?: string;
   deepTestVersionsUrl?: string;
   now?: () => number;
@@ -397,8 +403,11 @@ export interface CheckDeps {
  */
 export async function checkMcpServer(query: string, deps: CheckDeps = {}) {
   const now = deps.now ?? Date.now;
+  const packagesUrl = deps.packagesUrl ?? packagesUrlFor(deps.serversUrl);
+  void loadPackagesManifest(packagesUrl); // start the manifest fetch now (memoised), it is read after the match
   const { index, source } = await loadServers(deps.serversUrl);
   const match = await lookupServer(deps.serversUrl, index, query);
+  const pk = await lookupPackages(packagesUrl, match ? [match.server.registryId] : [], query);
   let dl: { list: UpcomingDeadline[]; text: string } = { list: [], text: "" };
   if (match) {
     const { file } = await loadDeadlines(deps.deadlinesUrl, now());
@@ -408,7 +417,11 @@ export async function checkMcpServer(query: string, deps: CheckDeps = {}) {
   // Deep tests cover local (stdio) packages our remote scan does not track, so they attach on the query too.
   const matched = deepTestsFor((deps.deepTests ?? bundledDeepTests)(), match ? [query, match.server.name, match.server.registryId] : [query]);
   const dt = matched.length ? applyVersions(matched, await loadDeepTestVersions(deps.deepTestVersionsUrl ?? DEFAULT_DEEP_TEST_VERSIONS_URL, now())) : matched;
-  const text = insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: ");
+  const text = insertBeforeFooter(
+    insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: "),
+    formatPackages(pk.packages, pk.manifest),
+    "Scan date: ",
+  );
   return {
     found: !!match,
     source,
@@ -417,6 +430,7 @@ export async function checkMcpServer(query: string, deps: CheckDeps = {}) {
       ...checkMcpServerOut(query, index, match, source),
       upcoming_deadlines: dl.list.map(deadlineOut),
       deep_tests: dt.map(deepTestOut),
+      ...packagesOut(pk.packages, pk.manifest),
     },
   };
 }

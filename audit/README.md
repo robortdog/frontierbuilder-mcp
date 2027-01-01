@@ -232,3 +232,48 @@ Stable public URLs (CORS `*`):
 - **Opt-out.** `audit/optout.txt`: a host (covers subdomains), an exact URL, or a registry name per line.
 - **Dry run.** `gh workflow run mcp-drift.yml --ref <branch> -f dry_run=true -f expand_sample=40` probes a small sample
   of newly discovered servers, skips the drift and registry-stats jobs and pushes nothing (results are an artifact).
+
+## npm / PyPI package profiles
+
+`audit/scripts/packages.ts refresh` (workflow `.github/workflows/packages.yml`, daily 06:30 UTC) profiles every npm and
+PyPI package listed by a latest, not deleted server in the official MCP Registry (current `registryType` /
+`identifier` schema and the 2025 draft `registry_name` / `name`; packages on another `registryBaseUrl`, e.g. a private
+npm registry or TestPyPI, are skipped). A package listed by several servers is read once.
+
+```sh
+npx tsx audit/scripts/packages.ts refresh --data audit/.cache/pkg --max 50           # live registry, 50 packages
+npx tsx audit/scripts/packages.ts refresh --data audit/.cache/pkg --registry listing.json --date 2027-01-01
+```
+
+What it sends: one GET per package to `https://registry.npmjs.org/<name>` or `https://pypi.org/pypi/<name>/json`, with
+`If-None-Match` / `If-Modified-Since` from the last read (unchanged packages answer 304 and cost no body). User-Agent
+`frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. At most 6 npm and 3 PyPI requests in flight, at least
+60 ms / 150 ms between request starts; HTTP 429 / 503 pause that registry for `Retry-After` (max 120 s, default 30 s)
+and after 20 of them that registry is left for the next run. Least recently checked first with a 60-minute budget:
+the first full pass (~30k packages, whole packuments) takes more than one run and resumes the next day; later runs are
+mostly 304s.
+
+What it keeps (facts only, no scores): latest version (npm `dist-tags.latest`, PyPI `info.version`) and its publish
+date, first publish date, version count, releases in the 90 days up to the run date (recounted daily from stored
+publish dates, so a 304 still ages the count), npm maintainers (usernames only, never emails) and the account that
+published the latest version (with the trusted-publishing flag), PyPI ownership roles and organization, the npm
+deprecation message, repository URL (MCP Registry entry first, then npm `repository` / PyPI `project_urls`), install
+and run commands derived from the package entry, and owner / publisher changes seen between two of our reads
+(`ownerChanges`: maintainers added / removed, publisher of the latest version, PyPI organization; the last 10, each
+with the run it was seen and the previous read). An error keeps the last good facts and only sets `statusDetail`.
+
+Files on `drift-data`:
+
+| File | Content |
+| --- | --- |
+| `packages/state.json.gz` | per package: ETag / Last-Modified, last parsed facts, owner changes, dates |
+| `packages/runs/<date>.json` | run totals: requests, 200 / 304 / 404 / error / 429, packages left for the next run |
+| `latest/packages.json` | manifest: counts, sources, layout (`parts`, `names`) |
+| `latest/packages/part-NNN.json` | `servers`: MCP Registry name -> package profiles; part = FNV-1a(lowercase registry name) % `parts.count` |
+| `latest/packages/names-NN.json` | `rows`: `[registryType, package name, registry names]`; part = FNV-1a(name lowercased, runs of `-_.` folded to `-`) % `names.count` |
+| `latest/export/packages.json` | every profile in one file (bulk download, CC BY 4.0) |
+
+Readers: `check_mcp_server` (and `GET /check`) adds `packages`, `packages_data_date` and `packages_sources` for the
+matched server's registry name, and for a query that is itself a registry name or a package name (package-only
+servers are not in the remote scan). The site's server pages read the same part file for their `registryId`
+(`registryIdPart` in `src/packages.ts`). Sources to cite: the official MCP Registry, the npm registry and PyPI.

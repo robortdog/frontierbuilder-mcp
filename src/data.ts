@@ -3,6 +3,7 @@ import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
 import { buildNameIndex, cleanIndex, findServer, nameCandidates, type NameIndex, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
 import deadlinesSnapshot from "./deadlines-snapshot.json";
+import { cleanManifest, nameKey, nameKeyPart, packagePartPath, packageQueryKeys, registryIdPart, validPackage, type PackageFacts, type PackageNamesPart, type PackagesManifest, type PackagesPart } from "./packages";
 import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
 
 export const DEFAULT_RADAR_URL = "https://frontierbuilder.ai/data/radar.json";
@@ -247,3 +248,77 @@ export async function loadToolObject(sha: string, baseUrl: string = DEFAULT_OBJE
 
 /** The bundled servers index (used when a live index predates the toolNames/toolsSha fields). */
 export const bundledServers = (): ServersIndex => cleanIndex(serversSnapshot)!;
+
+// ---------------------------------------------------------------------------
+// npm / PyPI package profiles (check_mcp_server): drift-data latest/packages.json + parts
+// ---------------------------------------------------------------------------
+
+/** Generated daily by .github/workflows/packages.yml (audit/scripts/packages.ts). */
+export const DEFAULT_PACKAGES_URL =
+  "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/packages.json";
+
+/** packages.json next to a servers.json URL (so a test or self-hosted servers URL brings its own packages). */
+export const packagesUrlFor = (serversUrl?: string) => (serversUrl ? new URL("packages.json", serversUrl).toString() : DEFAULT_PACKAGES_URL);
+
+const manifestMemo = new Map<string, { at: number; value: Promise<PackagesManifest | null> }>();
+
+/** The packages manifest, or null when it is missing or invalid (never throws; memoised for the cache TTL). */
+export function loadPackagesManifest(url: string = DEFAULT_PACKAGES_URL, now = Date.now()): Promise<PackagesManifest | null> {
+  const hit = manifestMemo.get(url);
+  if (hit && now - hit.at < CACHE_TTL_SECONDS * 1000) return hit.value;
+  const value = fetchSibling(url, url, now)
+    .then(cleanManifest)
+    .catch((err) => {
+      console.log(JSON.stringify({ event: "packages_fetch_failed", url, error: String(err) }));
+      return null;
+    });
+  manifestMemo.set(url, { at: now, value });
+  return value;
+}
+
+/**
+ * Package profiles for a check: the matched server's registry ID, plus the query itself when it looks like a
+ * registry ID or a package name (package-only servers are not in the remote scan). Never throws: [] on any failure.
+ */
+export async function lookupPackages(
+  url: string,
+  registryIds: string[],
+  query: string,
+  now = Date.now(),
+): Promise<{ manifest: PackagesManifest | null; packages: PackageFacts[] }> {
+  const manifest = await loadPackagesManifest(url, now);
+  if (!manifest) return { manifest: null, packages: [] };
+  try {
+    const keys = packageQueryKeys(query);
+    const ids = new Set(registryIds.filter(Boolean));
+    if (keys.registryId) ids.add(keys.registryId);
+    if (keys.name) {
+      const raw = (await fetchSibling(url, packagePartPath(manifest.names.path, nameKeyPart(keys.name, manifest.names.count), 2), now)) as Partial<PackageNamesPart>;
+      const want = nameKey(keys.name);
+      for (const r of Array.isArray(raw?.rows) ? raw.rows : []) {
+        if (Array.isArray(r) && typeof r[1] === "string" && nameKey(r[1]) === want && Array.isArray(r[2])) for (const id of r[2].slice(0, 20)) if (typeof id === "string") ids.add(id);
+      }
+    }
+    const lc = new Set([...ids].map((i) => i.toLowerCase()));
+    const partNos = [...new Set([...ids].map((i) => registryIdPart(i, manifest.parts.count)))].slice(0, 8);
+    const parts = await Promise.all(partNos.map((n) => fetchSibling(url, packagePartPath(manifest.parts.path, n), now).catch(() => null)));
+    const seen = new Set<string>();
+    const out: PackageFacts[] = [];
+    for (const raw of parts) {
+      const servers = (raw as Partial<PackagesPart> | null)?.servers;
+      if (!servers || typeof servers !== "object") continue;
+      for (const [id, list] of Object.entries(servers)) {
+        if (!lc.has(id.toLowerCase()) || !Array.isArray(list)) continue;
+        for (const p of list) {
+          if (!validPackage(p)) continue;
+          const k = `${p.registryType}:${nameKey(p.name)}`;
+          if (!seen.has(k)) { seen.add(k); out.push(p); }
+        }
+      }
+    }
+    return { manifest, packages: out.slice(0, 10) };
+  } catch (err) {
+    console.log(JSON.stringify({ event: "packages_part_failed", error: String(err) }));
+    return { manifest, packages: [] };
+  }
+}
