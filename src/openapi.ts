@@ -9,6 +9,7 @@ import { CHECK_CACHE, CHECK_PATH, DATA_PATH } from "./http";
 import { ATTRIBUTION, SITE_URL } from "./radar";
 import { SERVER_VERSION, checkMcpServerOutputWithDeadlines } from "./server";
 import { MAX_QUERY_CHARS } from "./servers";
+import { checkPaymentEndpointOutput } from "./bazaarcheck";
 
 export const OPENAPI_PATH = "/openapi.json";
 export const PUBLIC_ORIGIN = "https://mcp.frontierbuilder.ai";
@@ -17,6 +18,8 @@ const checkFacts = z.toJSONSchema(checkMcpServerOutputWithDeadlines, { target: "
 delete checkFacts.$schema;
 const diagnoseFacts = z.toJSONSchema(diagnoseOutput, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
 delete diagnoseFacts.$schema;
+const paymentFacts = z.toJSONSchema(checkPaymentEndpointOutput, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
+delete paymentFacts.$schema;
 
 const removedFromInput = {
   type: "array",
@@ -54,6 +57,21 @@ const checkResponse = {
   ],
 };
 
+const paymentResponse = {
+  allOf: [
+    { $ref: "#/components/schemas/CheckPaymentEndpointFacts" },
+    {
+      type: "object",
+      properties: {
+        removed_from_input: removedFromInput,
+        mcp_tool: { type: "string", const: "check_payment_endpoint", description: "The MCP tool that returns the same facts." },
+        mcp_endpoint: { type: "string", format: "uri", description: "The MCP endpoint of this server." },
+      },
+      required: ["removed_from_input", "mcp_tool", "mcp_endpoint"],
+    },
+  ],
+};
+
 const errorResponse = {
   type: "object",
   properties: {
@@ -75,7 +93,7 @@ export const OPENAPI_SPEC = {
       "It returns what Frontier Builder's own read-only daily scan (initialize + tools/list only) observed: auth seen, tool count, write- and delete-type tool names, " +
       "suspicious-text rule hits, and tools added/removed over about the last 7 days. Observed facts, not scores or safety verdicts. " +
       "GET /diagnose is the plain HTTP version of diagnose_mcp_connection: call it after a connection to a remote MCP server failed, for our latest facts on why (optional live probe). " +
-      "Free, no auth, CORS open. The MCP endpoint with all 9 tools is https://mcp.frontierbuilder.ai/mcp. " +
+      "Free, no auth, CORS open. GET /check?resource=<x402 endpoint URL> is the plain HTTP version of check_payment_endpoint: call it before paying an x402 endpoint (Coinbase x402 Bazaar catalog + our daily read-only check; nothing is paid or signed). The MCP endpoint with all 10 tools is https://mcp.frontierbuilder.ai/mcp. " +
       `Cite: ${ATTRIBUTION}`,
     license: { name: "CC BY 4.0 (scan data)", url: "https://creativecommons.org/licenses/by/4.0/" },
     contact: { name: "Frontier Builder", url: SITE_URL },
@@ -90,7 +108,8 @@ export const OPENAPI_SPEC = {
         summary: "Scan facts for one remote MCP server",
         description:
           "Call this before connecting to or installing a remote MCP server. Pass a server name, MCP Registry name or endpoint URL; matching is fuzzy. " +
-          "Credentials, ?query and #fragment in the value are dropped server-side before the lookup. found: false means the server is not tracked (still HTTP 200).",
+          "Credentials, ?query and #fragment in the value are dropped server-side before the lookup. found: false means the server is not tracked (still HTTP 200). " +
+          "With ?resource=<x402 endpoint URL> instead of ?server=, returns the check_payment_endpoint facts (PaymentEndpointResponse): call it before an agent pays an x402 endpoint.",
         parameters: [
           {
             name: "server",
@@ -103,11 +122,18 @@ export const OPENAPI_SPEC = {
               registryName: { value: "io.github.robortdog/frontierbuilder-radar" },
             },
           },
+          {
+            name: "resource",
+            in: "query",
+            required: false,
+            description: "Instead of server: the http(s) URL of an x402 payment endpoint (Coinbase x402 Bazaar catalog). Credentials, ?query and #fragment are dropped; matched on scheme + host + path.",
+            schema: { type: "string", format: "uri" },
+          },
         ],
         responses: {
           "200": {
             description: `The facts (found: true) or a clear not-tracked reply (found: false). Cache-Control: ${CHECK_CACHE}.`,
-            content: { "application/json": { schema: { $ref: "#/components/schemas/CheckResponse" } } },
+            content: { "application/json": { schema: { oneOf: [{ $ref: "#/components/schemas/CheckResponse" }, { $ref: "#/components/schemas/PaymentEndpointResponse" }] } } },
           },
           "400": {
             description: "The server value is missing, does not parse as a URL, uses a non-http(s) scheme, or is too long.",
@@ -184,6 +210,8 @@ export const OPENAPI_SPEC = {
       CheckResponse: checkResponse,
       DiagnoseMcpConnectionFacts: diagnoseFacts,
       DiagnoseResponse: diagnoseResponse,
+      CheckPaymentEndpointFacts: paymentFacts,
+      PaymentEndpointResponse: paymentResponse,
       Error: errorResponse,
     },
   },

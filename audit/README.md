@@ -349,3 +349,28 @@ Readers: `check_mcp_server` (and `GET /check`) adds `packages`, `packages_data_d
 matched server's registry name, and for a query that is itself a registry name or a package name (package-only
 servers are not in the remote scan). The site's server pages read the same part file for their `registryId`
 (`registryIdPart` in `src/packages.ts`). Sources to cite: the official MCP Registry, the npm registry and PyPI.
+
+## Coinbase x402 Bazaar payment facts
+
+`audit/scripts/bazaar.ts` (workflow `bazaar.yml`, 05:00 UTC, same concurrency group as the drift radar) adds a second
+source kept apart from the MCP Registry scan and its counts: the Coinbase x402 Bazaar discovery catalog
+(<https://docs.cdp.coinbase.com/x402/bazaar>; API `GET https://api.cdp.coinbase.com/platform/v2/x402/discovery/resources?limit=1000&offset=N`).
+
+- Catalog: read page by page (1,000 per page, 1 s between pages, retry on 429/5xx). About 59,800 resources on about
+  3,700 hosts on 2027-01-01. A resource missing from a *complete* read is kept with `listed: false`.
+- Check: one read-only request per resource in rotation. HTTP resources get a GET with no body and no payment header,
+  whatever method the catalog lists. A POST-only route that answers 404/405 tells us nothing and is recorded as
+  `other`. MCP resources get the scanner's initialize (plus tools/list if it answers). The order is never-checked first,
+  then least recently checked, at most 100 per host per day (about 34,000 requests a day), 16 hosts in parallel with one
+  request per host at a time and a 300 ms gap. A host that answers 429/503 is left for the next run. The budget is
+  80 min; whatever is left is checked first the next day.
+- Terms are parsed with the step 1 parser (`audit/src/payments.ts`). The catalog's own accepts list is also recorded
+  (`listing`, source `catalog`). History and changes follow the same rules as the MCP server scan: answers that say
+  nothing about payment do not count.
+- Shared payTo: for each payTo in a listed resource's latest terms (what the endpoint published, otherwise what the
+  catalog lists), how many listed resources and hosts name it. EVM addresses are compared case-insensitively.
+- Files: `bazaar/state.json.gz` (state), `latest/bazaar.json` (manifest: catalog size, today's checks by outcome,
+  parsed count, today's changes, payTo values on the most hosts) and `latest/bazaar/part-NNN.json.gz` (256 gzipped
+  parts by resource key). There is also a "Coinbase x402 Bazaar payment facts" section in `latest/drift-summary.md` and
+  a `bazaar` entry in `meta.json`.
+- Read by `check_payment_endpoint` and `GET /check?resource=`. Nothing is paid or signed and no keys are held. Facts only.

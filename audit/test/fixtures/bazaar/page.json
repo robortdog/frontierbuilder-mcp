@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "accepts": [
+        { "amount": "20000", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "extra": { "name": "USD Coin", "version": "2" }, "maxTimeoutSeconds": 300, "network": "eip155:8453", "payTo": "0x7284D41b5b852F2bd4c99bDf95043D84452d299C", "scheme": "exact" },
+        { "amount": "20000", "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "extra": { "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP" }, "maxTimeoutSeconds": 300, "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "payTo": "E4Ff37VnaY4s3WLZm1Ysyhoq3HhL4bFvTHcP5JkspFLK", "scheme": "exact" }
+      ],
+      "description": "Token verdict over x402.",
+      "extensions": { "bazaar": { "info": { "input": { "method": "POST", "type": "http", "bodyType": "json" } } } },
+      "lastUpdated": "2027-01-01T06:31:59.429Z",
+      "quality": { "l30DaysTotalCalls": 10 },
+      "resource": "https://console.example-a.test/api/verdict",
+      "type": "http",
+      "x402Version": 2
+    },
+    {
+      "accepts": [
+        { "amount": "10000", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "maxTimeoutSeconds": 60, "network": "eip155:8453", "payTo": "0x7284d41b5b852f2bd4c99bdf95043d84452d299c", "scheme": "exact" }
+      ],
+      "description": "Weather by city.",
+      "extensions": { "bazaar": { "info": { "input": { "method": "GET", "type": "http" } } } },
+      "lastUpdated": "2026-12-30T10:00:00.000Z",
+      "resource": "https://weather.example-b.test/v1/weather/?city=x",
+      "type": "http",
+      "x402Version": 2
+    },
+    {
+      "accepts": [
+        { "maxAmountRequired": "5000", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "network": "base", "payTo": "0x9999999999999999999999999999999999999999", "scheme": "exact", "resource": "https://mcp.example-c.test/mcp" }
+      ],
+      "resource": "https://mcp.example-c.test/mcp",
+      "type": "mcp",
+      "x402Version": 1
+    }
+  ],
+  "pagination": { "limit": 1000, "offset": 0, "total": 3 },
+  "x402Version": 2
+}

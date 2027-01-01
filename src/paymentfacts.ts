@@ -44,7 +44,7 @@ export interface PaymentFacts {
    * JSON-RPC error's data (x402 MCP transport codes 402 / -32042), or only a payment challenge in WWW-Authenticate
    * (HTTP "Payment" authentication scheme, or an x402 / L402 challenge) when nothing else was published.
    */
-  source: "header" | "body" | "jsonrpc_error" | "www_authenticate";
+  source: "header" | "body" | "jsonrpc_error" | "www_authenticate" | "catalog";
   /** The payment challenge from WWW-Authenticate on the 402, if any: scheme and its parameters as published (names lower-cased, as they are case-insensitive; at most 10, values at most 200 characters). */
   challenge?: { scheme: string; params: Record<string, string> } | null;
   /** `error` text as published, if any. */
@@ -117,7 +117,7 @@ const opt = (o: PaymentOption) => {
 };
 
 export function paymentFactsText(f: PaymentFacts, date: string): string[] {
-  const from = f.source === "header" ? "PAYMENT-REQUIRED header" : f.source === "body" ? "402 response body" : f.source === "jsonrpc_error" ? "JSON-RPC error data" : "WWW-Authenticate challenge only";
+  const from = f.source === "header" ? "PAYMENT-REQUIRED header" : f.source === "body" ? "402 response body" : f.source === "jsonrpc_error" ? "JSON-RPC error data" : f.source === "catalog" ? "Coinbase x402 Bazaar catalog listing" : "WWW-Authenticate challenge only";
   const proto = f.protocol === "x402" ? `x402${f.version !== null ? ` v${f.version}` : ""}` : f.source === "www_authenticate" ? `${f.challenge?.scheme ?? "payment"} challenge` : "accepts list, no x402Version";
   const L = [`Payment requirements published on ${date} (${proto}, from the ${from}; read only, nothing was paid or signed): ${f.optionCount} option${f.optionCount === 1 ? "" : "s"}`];
   if (f.challenge) L.push(`  WWW-Authenticate: ${f.challenge.scheme}${Object.keys(f.challenge.params).length ? ` ${Object.entries(f.challenge.params).map(([k, v]) => `${k}="${v}"`).join(", ")}` : ""}`);
@@ -151,7 +151,7 @@ export function paymentFactsOut(f: PaymentFacts | null | undefined) {
   return {
     protocol: f.protocol === "x402" ? "x402" as const : "other" as const,
     version: n(f.version),
-    source: f.source === "header" || f.source === "jsonrpc_error" || f.source === "www_authenticate" ? f.source : "body" as const,
+    source: f.source === "header" || f.source === "jsonrpc_error" || f.source === "www_authenticate" || f.source === "catalog" ? f.source : "body" as const,
     error: s(f.error),
     challenge: f.challenge && typeof f.challenge.scheme === "string" && f.challenge.params && typeof f.challenge.params === "object"
       ? { scheme: f.challenge.scheme, params: Object.fromEntries(Object.entries(f.challenge.params).filter(([, v]) => typeof v === "string")) }

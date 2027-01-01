@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
-    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts test/deadlines.test.ts test/describecheck.test.ts test/verify.test.ts test/alternatives.test.ts test/serverparts.test.ts test/coverage.test.ts test/deeptests.test.ts test/http.test.ts test/action.test.ts test/action-rules.test.ts test/events.test.ts test/packages.test.ts test/diagnose.test.ts",
+    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts test/deadlines.test.ts test/describecheck.test.ts test/verify.test.ts test/alternatives.test.ts test/serverparts.test.ts test/coverage.test.ts test/deeptests.test.ts test/http.test.ts test/action.test.ts test/action-rules.test.ts test/events.test.ts test/packages.test.ts test/diagnose.test.ts test/bazaarcheck.test.ts",
     "test:e2e": "vitest run test/e2e.test.ts",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p audit",
     "deploy": "wrangler deploy",
@@ -19,6 +19,7 @@
     "audit:rescan": "tsx audit/scripts/rescan.ts",
     "audit:drift": "tsx audit/scripts/drift.ts",
     "audit:authcheck": "tsx audit/scripts/authcheck.ts",
+    "audit:bazaar": "tsx audit/scripts/bazaar.ts",
     "servers:snapshot": "tsx audit/scripts/daily.ts servers --data audit/.cache/drift-data --baseline audit/results/2026-12-19/sample-1000/results.json --out src/servers-snapshot.json --index-only"
   },
   "author": "Frontier Builder",

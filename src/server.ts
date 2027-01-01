@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { clientName, clientVersion, countCall, type CallMeta, type CallOutcome, type DataPointWriter, type Traffic } from "./counter";
-import { bundledServers, loadDeadlines, loadPackagesManifest, loadRadar, loadServers, loadToolObject, lookupPackages, lookupServer, packagesUrlFor, sha256Hex } from "./data";
+import { DEFAULT_SERVERS_URL, bundledServers, loadDeadlines, loadPackagesManifest, loadRadar, loadServers, loadToolObject, lookupPackages, lookupServer, packagesUrlFor, sha256Hex } from "./data";
 import { formatPackages } from "./packages";
 import {
   CHANGE_TYPES,
@@ -54,6 +54,7 @@ import {
   withDeepTests,
   type DeepTest,
 } from "./deeptests";
+import { checkPaymentEndpoint, checkPaymentEndpointOutput, cleanResourceQuery } from "./bazaarcheck";
 import { LIVE_PROBES_PER_MINUTE, diagnoseMcpConnection, diagnoseOutput, type RateLimiter } from "./diagnose";
 import { brandLabels, cleanServerQuery, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
@@ -173,6 +174,15 @@ export const TOOL_DESCRIPTIONS = {
     "`server` is required (name, MCP Registry name or endpoint URL; fuzzy; credentials, ?query and #fragment are dropped before use). " +
     `Optional \`live\` (default false): also probe the https URL now from our server, read-only (one initialize and/or one SSE GET, short timeouts, ${LIVE_PROBES_PER_MINUTE} a minute per caller and per host). ` +
     "Send only the URL or name, never your credentials or headers.",
+  check_payment_endpoint:
+    "Call this before an agent pays an x402 endpoint (an HTTP 402 payment request, or a paid resource from the Coinbase x402 Bazaar catalog), with the endpoint URL. " +
+    "Returns Frontier Builder's facts on it from the Coinbase x402 Bazaar catalog and our daily read-only check: the payment terms the endpoint published " +
+    "(protocol and version, scheme, network, asset, amount raw and in units, payTo, max timeout), the terms the catalog lists, day-to-day changes with dates " +
+    "(payTo, network or asset, amount with percent, payment newly or no longer required), and how many other listed resources and hosts share the same payTo. " +
+    `${FREE_READ_ONLY} Observed facts, not scores; we never pay, sign or hold keys, and this call does not contact the endpoint. ` +
+    'Example call: check_payment_endpoint({"url": "https://api.example.com/paid/resource"}). ' +
+    "`url` is required (the resource URL; credentials, ?query and #fragment are dropped; matched on scheme + host + path). Compare the returned payTo and amount with the 402 you got before paying. " +
+    "For a remote MCP server, call check_mcp_server instead (official MCP Registry scan).",
   list_categories:
     "Call this when you need the valid `category` values for search_radar. Returns each category with its number of tracked tools. " +
     `${FREE_READ_ONLY} Takes no arguments. Example call: list_categories({}).`,
@@ -183,6 +193,7 @@ export const SERVER_INSTRUCTIONS =
   "Frontier Builder: facts for agents about remote MCP servers and AI tools. Free, read-only, no auth; observed and reported facts, not scores. " +
   "Before connecting to or installing a remote MCP server, call check_mcp_server with its name or URL (our own daily scan: auth seen, write/delete-type tools, recent tool changes). " +
   "If connecting to a remote MCP server fails, call diagnose_mcp_connection with its name or URL (down, needs auth, payment, protocol or transport mismatch, rate limited; optional live probe). " +
+  "Before paying an x402 endpoint (HTTP 402 payment request), call check_payment_endpoint with its URL (terms it published, payTo and amount changes, payTo shared across hosts; Coinbase x402 Bazaar catalog). " +
   "Right after connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. " +
   "If a tool description looks unusual or changed, call check_tool_description on it (known injection-style text patterns). " +
   "Before choosing or recommending an AI tool, call check_tool with its name (reported pitfalls, pricing, workarounds); use search_radar to explore by topic and list_categories for its category values. " +
@@ -331,6 +342,20 @@ const diagnoseInput = {
     validate: (v: unknown) => diagnoseLenient["~standard"].validate(v),
   },
 } as unknown as typeof diagnoseLenient;
+
+export const PAYMENT_ENDPOINT_MISSING =
+  'check_payment_endpoint needs the `url` argument: the http(s) URL of the x402 endpoint you are about to pay, e.g. {"url": "https://api.example.com/paid/resource"}.';
+
+const payAdvertised = z.object({
+  url: z.string().min(1).max(2000).describe('Required. The http(s) URL of the x402 endpoint, e.g. "https://api.example.com/paid/resource". Credentials, ?query and #fragment are dropped; matched on scheme + host + path.'),
+});
+const payLenient = z.object({ url: z.unknown().optional() });
+const payInput = {
+  "~standard": {
+    ...payAdvertised["~standard"],
+    validate: (v: unknown) => payLenient["~standard"].validate(v),
+  },
+} as unknown as typeof payLenient;
 
 /**
  * Structured usage log: one JSON line per tool call (visible in `wrangler tail`; Workers Logs are off).
@@ -880,6 +905,33 @@ export function createServer(
           structuredContent: r.structuredContent,
           [NOT_FOUND]: !r.found && !r.probed,
         };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
+  );
+
+  server.registerTool(
+    "check_payment_endpoint",
+    {
+      title: "Check an x402 payment endpoint before paying",
+      description: TOOL_DESCRIPTIONS.check_payment_endpoint,
+      inputSchema: payInput,
+      outputSchema: checkPaymentEndpointOutput,
+      annotations: { title: "Check an x402 payment endpoint before paying", ...READ_ONLY },
+    },
+    counted(
+      sink,
+      "check_payment_endpoint",
+      async (args: { url?: unknown }) => {
+        const t0 = Date.now();
+        const q = cleanResourceQuery(args.url);
+        if (!q.key) {
+          logToolCall("check_payment_endpoint", { error: "missing_url", ms: Date.now() - t0 });
+          return { content: [{ type: "text" as const, text: PAYMENT_ENDPOINT_MISSING }], isError: true };
+        }
+        const r = await checkPaymentEndpoint(q.value, { serversUrl: serversUrl || DEFAULT_SERVERS_URL, now });
+        logToolCall("check_payment_endpoint", { found: r.found, loaded: r.loaded, ms: Date.now() - t0 });
+        return { content: [{ type: "text" as const, text: r.text }], structuredContent: r.structuredContent, [NOT_FOUND]: !r.found };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
     ),
