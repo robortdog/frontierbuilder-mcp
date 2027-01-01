@@ -13,6 +13,18 @@ export const USER_AGENT = "frontierbuilder-mcp-audit/0.1 (+https://frontierbuild
 const OWN_MCP_HOSTS = new Set(["mcp.frontierbuilder.ai"]);
 export const ownTestHeaders = (host: string): Record<string, string> => (OWN_MCP_HOSTS.has(host.toLowerCase()) ? { "x-fb-test": "1" } : {});
 export const PROTOCOL_VERSION = "2025-11-25";
+/**
+ * MCP 2026-07-28 ("modern"): no initialize, no sessions; every request carries MCP-Protocol-Version and Mcp-Method
+ * headers and the version, client info and capabilities in params._meta; server/discover returns identity and
+ * capabilities. Used only when a server's answer to the legacy probe says it speaks this revision (added 2027-01-01).
+ */
+export const MODERN_PROTOCOL_VERSION = "2026-07-28";
+const CLIENT_INFO = { name: "frontierbuilder-mcp-audit", version: "0.1.0" };
+export const modernMeta = (version = MODERN_PROTOCOL_VERSION) => ({
+  "io.modelcontextprotocol/protocolVersion": version,
+  "io.modelcontextprotocol/clientInfo": CLIENT_INFO,
+  "io.modelcontextprotocol/clientCapabilities": {},
+});
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_PAGES = 50;
 const MAX_REDIRECTS = 3;
@@ -324,7 +336,7 @@ interface Session {
   setProtocolVersion(v: string): void;
 }
 
-async function streamableSession(url: string, timeoutMs: number): Promise<Session> {
+async function streamableSession(url: string, timeoutMs: number, modern?: string): Promise<Session> {
   let sessionId: string | undefined;
   // Sent on initialize too (the version we ask for in the body), then the negotiated one: a few servers reject an
   // initialize without it (2027-01-01 error sample). Servers that do not need it on initialize ignore it.
@@ -338,8 +350,16 @@ async function streamableSession(url: string, timeoutMs: number): Promise<Sessio
         "content-type": "application/json",
         accept: "application/json, text/event-stream",
       };
-      if (sessionId) headers["mcp-session-id"] = sessionId;
-      if (protocolVersion) headers["mcp-protocol-version"] = protocolVersion;
+      if (modern) {
+        // 2026-07-28: version header must match params._meta; Mcp-Method names the method; no session ids.
+        headers["mcp-protocol-version"] = modern;
+        headers["mcp-method"] = method;
+        const p = (params ?? {}) as Record<string, unknown>;
+        params = { ...p, _meta: { ...(p._meta as object | undefined), ...modernMeta(modern) } };
+      } else {
+        if (sessionId) headers["mcp-session-id"] = sessionId;
+        if (protocolVersion) headers["mcp-protocol-version"] = protocolVersion;
+      }
       const { res, url: final } = await guardedFetch(endpoint, {
         method: "POST", headers, timeoutMs, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
       });
@@ -468,6 +488,8 @@ export interface ProbeOptions {
   readAuthMetadata?: boolean;
   /** Try the other transport when the registry's answers 404/405 (default true). */
   fallback?: boolean;
+  /** Retry in MCP 2026-07-28 when the legacy answer says the server speaks it (default true). */
+  modern?: boolean;
 }
 
 const MAX_META_BYTES = 64 * 1024;
@@ -516,16 +538,92 @@ export const wrongTransport = (p: Pick<ProbeResult, "status" | "httpStatus" | "r
   p.status === "error" && (p.httpStatus === 404 || p.httpStatus === 405) && /^(initialize|GET sse): HTTP 40[45]\b/.test(p.reason ?? "");
 
 /**
+ * The legacy (initialize) probe was answered in a way only a 2026-07-28 server answers: UnsupportedProtocolVersionError
+ * (-32022), a HeaderMismatch (-32020), a complaint about Mcp-Method / request _meta / the 2026-07-28 version, or
+ * initialize answered 404 with JSON-RPC -32601 (method not found; a legacy 404 has no such body).
+ */
+export const modernHint = (p: Pick<ProbeResult, "status" | "reason">) => {
+  const r = p.reason ?? "";
+  if (p.status !== "error" || !/^(initialize|tools\/list):/.test(r)) return false;
+  if (/^initialize: HTTP 404 .*"code"\s*:\s*-32601\b/.test(r)) return true;
+  return /-3202[02]\b|2026-07-28|Mcp-Method|_meta|request metadata|header mismatch|unsupported (mcp )?protocol version|unsupported_protocol_version/i.test(r);
+};
+
+/**
+ * MCP 2026-07-28 probe over streamable HTTP: server/discover (identity, instructions), then tools/list following
+ * nextCursor, each with the revision's headers and _meta. Read-only like the legacy probe; no retry.
+ */
+export async function probeModern(url: string, opts: ProbeOptions = {}): Promise<ProbeResult> {
+  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const t0 = Date.now();
+  const out: ProbeResult = { status: "error", transport: "streamable-http", ms: 0, protocolVersion: MODERN_PROTOCOL_VERSION };
+  let session: Session | undefined;
+  try {
+    session = await streamableSession(url, timeoutMs, MODERN_PROTOCOL_VERSION);
+    // server/discover is optional for clients; a few servers answer it "method not found" (-32601, HTTP 404) yet
+    // serve tools/list, so that answer is not fatal (no server info then). Any other failure is.
+    let disc: any = null;
+    try {
+      disc = checkRpc(await session.request("server/discover", {}, 1), "server/discover");
+    } catch (e) {
+      if (!(e instanceof ProbeError && e.status === "error" && /-32601\b|method not (found|supported)|unknown method/i.test(e.message))) throw e;
+    }
+    out.initializeMs = Date.now() - t0;
+    const info = disc?._meta?.["io.modelcontextprotocol/serverInfo"] ?? disc?.serverInfo;
+    if (info && typeof info === "object") out.serverInfo = { name: info.name, version: info.version, title: info.title };
+    if (typeof disc?.instructions === "string") { out.instructions = disc.instructions; out.instructionsChars = disc.instructions.length; }
+    const tools: McpTool[] = [];
+    let cursor: string | undefined;
+    let pages = 0;
+    const tList = Date.now();
+    do {
+      const r = checkRpc(await session.request("tools/list", cursor ? { cursor } : {}, 2 + pages), "tools/list");
+      pages++;
+      if (!r || !Array.isArray(r.tools)) throw new ProbeError("error", "tools/list: result.tools missing");
+      tools.push(...r.tools.filter((t: unknown) => t && typeof (t as McpTool).name === "string"));
+      cursor = typeof r.nextCursor === "string" && r.nextCursor ? r.nextCursor : undefined;
+    } while (cursor && pages < MAX_PAGES);
+    out.toolsListMs = Date.now() - tList;
+    return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0 };
+  } catch (e) {
+    const pe = e instanceof ProbeError ? e : new ProbeError("error", (e as Error).message ?? String(e));
+    const refused = pe.status === "auth_required" && (pe.httpStatus === 401 || pe.httpStatus === 403 || !!pe.wwwAuthenticate);
+    return {
+      ...out,
+      ...(refused ? { auth: await describeAuth(pe.wwwAuthenticate, { readAuthMetadata: opts.readAuthMetadata, timeoutMs }) } : {}),
+      ...(pe.payment ? { payment: pe.payment } : {}),
+      status: pe.status, reason: pe.message.slice(0, 300), httpStatus: pe.httpStatus ?? session?.httpStatus, finalUrl: session?.finalUrl, ms: Date.now() - t0,
+    };
+  }
+}
+
+/**
  * Probe with the registry's transport; if its first request answers 404/405, try the other transport once (no retry,
  * same read-only requests). The other transport's answer is kept only if it is one (ok, auth_required or
  * payment_required), with `transport` = the one that answered and `fallbackFrom` = the registry's.
  */
 export async function probe(url: string, transport: "streamable-http" | "sse", opts: ProbeOptions = {}): Promise<ProbeResult> {
   const first = await probeOnce(url, transport, opts);
+  // The server speaks MCP 2026-07-28: ask again in that revision (streamable HTTP only). Keep it only if it answers.
+  if (opts.modern !== false && modernHint(first)) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const m = await probeModern(url, opts);
+    if (m.status === "ok" || m.status === "auth_required" || m.status === "payment_required") {
+      return { ...m, ...(transport !== "streamable-http" ? { fallbackFrom: transport } : {}), ms: first.ms + m.ms };
+    }
+    // Both failed: keep the legacy result, with what the 2026-07-28 try got (short) for diagnosis.
+    return { ...first, reason: `${(first.reason ?? "").slice(0, 180)} | ${MODERN_PROTOCOL_VERSION}: ${(m.reason ?? m.status).slice(0, 110)}`, ms: first.ms + m.ms };
+  }
   if (opts.fallback === false || !wrongTransport(first)) return first;
   const other = transport === "sse" ? "streamable-http" : "sse";
   await new Promise((r) => setTimeout(r, 1000));
-  const alt = await probeOnce(url, other, { ...opts, retries: 0 });
+  let alt = await probeOnce(url, other, { ...opts, retries: 0 });
+  // Listed as SSE but the endpoint speaks MCP 2026-07-28 over streamable HTTP.
+  if (opts.modern !== false && modernHint(alt)) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const m = await probeModern(url, opts);
+    alt = { ...m, ms: alt.ms + m.ms };
+  }
   if (alt.status !== "ok" && alt.status !== "auth_required" && alt.status !== "payment_required") return first;
   return { ...alt, fallbackFrom: transport, ms: first.ms + alt.ms };
 }
