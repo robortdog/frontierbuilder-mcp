@@ -316,6 +316,36 @@ export function capPerSite<T extends { url: string }>(items: T[], max: number, k
 }
 
 // ---------------------------------------------------------------------------
+// Dead sites and rate limits during a shard scan (2027-01-01)
+// ---------------------------------------------------------------------------
+
+/** A probe that ended on a network timeout (our 10 s request timeout or a connect timeout). */
+export const isTimeout = (p: { status: string; reason?: string }) =>
+  p.status === "unreachable" && /^(timeout|ETIMEDOUT|UND_ERR_CONNECT_TIMEOUT)\b/.test(p.reason ?? "");
+
+/**
+ * Timeouts in a row per site. After `after` of them, the site's remaining servers get one try instead of
+ * try + retry: on 2026-12-31 textforagents.com timed out on 128 of its 130 servers, each costing 10 s + 1.5 s + 10 s
+ * in the site's one slot, so shard 32 took 48 min instead of ~10. Every server is still probed; one answer resets it.
+ */
+export class SiteTimeouts {
+  private readonly streak = new Map<string, number>();
+  constructor(private readonly after = 3) {}
+  retries(site: string, normal: number): number { return (this.streak.get(site) ?? 0) >= this.after ? 0 : normal; }
+  record(site: string, timedOut: boolean): void { this.streak.set(site, timedOut ? (this.streak.get(site) ?? 0) + 1 : 0); }
+}
+
+/**
+ * HTTP 429 is the site telling us to slow down, not a fact about the server: record the day as `not_scanned`
+ * (previous facts kept, no down day) instead of `error`. On 2026-12-31, 82 of the 2,187 errors were 429s (50 on
+ * usefulapi.io), and all 4 sampled usefulapi.io 429s answered tools/list when re-probed on 2027-01-01.
+ */
+export function rateLimitedRecord(rec: DayRecord): DayRecord {
+  if (rec.httpStatus !== 429 || rec.status === "ok" || rec.status === "auth_required") return rec;
+  return { url: rec.url, transport: rec.transport, registryId: rec.registryId, name: rec.name, status: "not_scanned", reason: `rate limited: ${rec.reason ?? "HTTP 429"}`.slice(0, 300), httpStatus: 429, ms: rec.ms };
+}
+
+// ---------------------------------------------------------------------------
 // Auth wording for servers.json
 // ---------------------------------------------------------------------------
 
@@ -339,7 +369,12 @@ export function authKind(a: AuthAdvertised | undefined): "oauth" | "unknown" {
 // Runtime summary
 // ---------------------------------------------------------------------------
 
-export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number>; backoffs?: number; authChecks?: import("./authcheck.ts").AuthCheckCounts }
+export interface ShardMeta { shard: number; shards: number; planned: number; scanned: number; notScanned: number; seconds: number; counts: Record<string, number>; backoffs?: number;
+  /** HTTP 429 answers recorded as not_scanned (2027-01-01). */
+  rateLimited?: number;
+  /** Probes sent without a retry because their site had timed out 3 times in a row (2027-01-01). */
+  singleTry?: number;
+  authChecks?: import("./authcheck.ts").AuthCheckCounts }
 
 export function runtimeTable(metas: ShardMeta[]): string {
   const rows = [...metas].sort((a, b) => a.shard - b.shard);

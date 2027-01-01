@@ -38,7 +38,7 @@ import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import {
-  capPerSite, emptyScanList, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
+  capPerSite, emptyScanList, isTimeout, rateLimitedRecord, SiteTimeouts, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
   type DayRecord, type ExpandState, type ScanEntry, type ScanList, type ShardMeta,
 } from "../src/expand.ts";
 
@@ -119,7 +119,8 @@ async function scan() {
   const queue = items.filter((t) => !done.has(normalizeUrl(t.url)));
   log(`shard ${shard}/${info.shards}: ${items.length} servers, ${queue.length} to probe, budget ${budgetMs / 60_000} min`);
   const counts: Record<string, number> = {};
-  let n = 0, notScanned = 0, backoffs = 0;
+  let n = 0, notScanned = 0, backoffs = 0, rateLimited = 0, singleTry = 0;
+  const siteTimeouts = new SiteTimeouts(3);
   const asCache = new Map<string, Promise<AsFacts>>();
   const authCheck = !process.argv.includes("--no-auth-check");
   await hostPool(queue, num("concurrency", 5), async (t) => {
@@ -129,12 +130,17 @@ async function scan() {
       await appendSerial(recPath, JSON.stringify({ ...base, status: "not_scanned" } satisfies DayRecord) + "\n");
       return;
     }
-    const p = await probe(t.url, t.transport, { timeoutMs: 10_000, retries: 1, readAuthMetadata: true });
+    const site = rateKey(t.url);
+    // A site that timed out 3 times in a row gets one try per server (no retry) until it answers again.
+    const retries = siteTimeouts.retries(site, 1);
+    if (retries === 0) singleTry++;
+    const p = await probe(t.url, t.transport, { timeoutMs: 10_000, retries, readAuthMetadata: true });
+    siteTimeouts.record(site, isTimeout(p));
     // Refused: OAuth discovery check (read-only metadata GETs, no login; see audit/src/authcheck.ts). Not after a 429/503.
     if (authCheck && p.status === "auth_required" && p.httpStatus !== 429 && p.httpStatus !== 503) {
-      p.auth = { ...(p.auth ?? { schemes: [] }), check: await checkAuth(t.url, p.auth, { timeoutMs: 10_000, siteOf: rateKey, heldSite: rateKey(t.url), asCache }) };
+      p.auth = { ...(p.auth ?? { schemes: [] }), check: await checkAuth(t.url, p.auth, { timeoutMs: 10_000, siteOf: rateKey, heldSite: site, asCache }) };
     }
-    const rec: DayRecord = {
+    let rec: DayRecord = {
       ...base, status: p.status, reason: p.reason, httpStatus: p.httpStatus, ms: p.ms,
       initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth,
       serverVersion: p.serverInfo?.version, protocolVersion: p.protocolVersion,
@@ -148,14 +154,17 @@ async function scan() {
       const obj = join(out, "objects", `${rec.sha}.json.gz`);
       if (!existsSync(obj)) await writeFile(obj, gzipSync(canon, { level: 9 }));
     }
+    // HTTP 429: told to slow down, so no fact about the server today (not_scanned keeps its previous facts).
+    rec = rateLimitedRecord(rec);
+    if (rec.status === "not_scanned") rateLimited++;
     await appendSerial(recPath, JSON.stringify(rec) + "\n");
     // Told to slow down: hold this site's slot for 30 s before its next server.
     if (p.httpStatus === 429 || p.httpStatus === 503) { backoffs++; await new Promise((r) => setTimeout(r, 30_000)); }
-    counts[p.status] = (counts[p.status] ?? 0) + 1;
+    counts[rec.status] = (counts[rec.status] ?? 0) + 1;
     if (++n % 100 === 0) log(`${n}/${queue.length} ${JSON.stringify(counts)}`);
   }, rateKey);
   const authChecks = authCheckCounts(await readJsonl<DayRecord>(recPath));
-  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs, authChecks };
+  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs, rateLimited, singleTry, authChecks };
   await writeFile(join(out, "meta.json"), JSON.stringify(meta, null, 1));
   await ghSummary(`Shard ${shard}/${info.shards}: ${meta.scanned} scanned, ${notScanned} not scanned (time budget), ${meta.seconds} s, ${JSON.stringify(counts)}`);
   log(`shard ${shard} done: ${JSON.stringify(meta)}`);

@@ -7,7 +7,7 @@ import { buildServerIndex, type DailyIndex } from "../src/serverindex.ts";
 import { cleanIndex } from "../../src/servers.ts";
 import {
   authKind, authSchemeText, emptyScanList, growScanList, isOptedOut, mergeDay, parseOptOut, publishedAtByName,
-  capPerSite, orderByLastScanned, rateKey, runtimeTable, shardCount, shardOf, splitShards, type DayRecord,
+  capPerSite, isTimeout, orderByLastScanned, rateKey, rateLimitedRecord, runtimeTable, SiteTimeouts, shardCount, shardOf, splitShards, type DayRecord,
 } from "../src/expand.ts";
 
 const target = (url: string, o: Partial<Target> = {}): Target => ({
@@ -265,5 +265,37 @@ describe("splitIndex (servers.json split layout)", async () => {
     expect(bad("/abs/{n}.json")?.parts).toBeUndefined();
     expect(bad("servers/part.json")?.parts).toBeUndefined();
     expect(bad("servers/part-{n}.json", "https://evil.example/l.json")?.lookup).toBeUndefined();
+  });
+});
+
+describe("dead sites and rate limits (2027-01-01)", () => {
+  it("isTimeout: only network timeouts", () => {
+    expect(isTimeout({ status: "unreachable", reason: "timeout" })).toBe(true);
+    expect(isTimeout({ status: "unreachable", reason: "ETIMEDOUT" })).toBe(true);
+    expect(isTimeout({ status: "unreachable", reason: "UND_ERR_CONNECT_TIMEOUT" })).toBe(true);
+    expect(isTimeout({ status: "unreachable", reason: "dns: ENOTFOUND" })).toBe(false);
+    expect(isTimeout({ status: "error", reason: "timeout" })).toBe(false);
+  });
+  it("SiteTimeouts: no retry after 3 timeouts in a row on one site, reset by an answer, per site", () => {
+    const t = new SiteTimeouts(3);
+    for (let i = 0; i < 2; i++) t.record("dead.example", true);
+    expect(t.retries("dead.example", 1)).toBe(1);
+    t.record("dead.example", true);
+    expect(t.retries("dead.example", 1)).toBe(0);
+    expect(t.retries("other.example", 1)).toBe(1);
+    t.record("dead.example", false);
+    expect(t.retries("dead.example", 1)).toBe(1);
+  });
+  it("rateLimitedRecord: HTTP 429 becomes not_scanned, so mergeDay keeps the previous facts", () => {
+    const base = { url: "https://a.example/mcp", transport: "streamable-http", registryId: "x/a", name: "a" };
+    const r429: DayRecord = { ...base, status: "error", reason: "initialize: HTTP 429 slow down", httpStatus: 429, ms: 20 };
+    const out = rateLimitedRecord(r429);
+    expect(out.status).toBe("not_scanned");
+    expect(out.reason).toMatch(/^rate limited: /);
+    expect(rateLimitedRecord({ ...base, status: "error", httpStatus: 503 }).status).toBe("error");
+    expect(rateLimitedRecord({ ...base, status: "ok", httpStatus: 200 }).status).toBe("ok");
+    const prev = mergeDay(null, [{ ...base, status: "ok", sha: "s1", toolCount: 2 }], "2026-12-30");
+    const next = mergeDay(prev, [out], "2026-12-31");
+    expect(next.servers[Object.keys(next.servers)[0]]).toMatchObject({ status: "ok", lastScanned: "2026-12-30", lastOk: "2026-12-30" });
   });
 });
