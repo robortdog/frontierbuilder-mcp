@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { scanSuspicious, type McpTool } from "../audit/src/checks.ts";
 import { canonicalTools, diffSchema, scanInstructions, writeSignal, type Change } from "../audit/src/drift.ts";
-import { SERVERS_PAGE_URL, footer, listNames, type ServerFacts } from "./servers";
+import { SERVERS_PAGE_URL, footer, pageUrl, listNames, type ServerFacts } from "./servers";
 import { SOURCE, dataDateField, loadedFromField, sourceField } from "./structured";
 
 export const MAX_TOOLS = 1000;
@@ -259,7 +259,7 @@ export function formatVerify(query: string, s: ServerFacts, r: VerifyResult, met
     L.push("A difference is a fact about two observations, not proof of wrongdoing: servers update their tools. Ask the user before calling new or changed write-type tools.");
   }
   L.push(
-    `Page: ${SERVERS_PAGE_URL}${s.slug}/`,
+    `Page: ${pageUrl(s) ?? `none on frontierbuilder.ai yet (browse ${SERVERS_PAGE_URL})`}`,
     "",
     footer(ourDate, methodUrl),
   );
@@ -285,7 +285,7 @@ export const verifyToolListOutput = z.looseObject({
   query: z.string(),
   found: z.boolean().describe("false = server not tracked (nothing to compare with)."),
   match_confidence: z.number().nullable(),
-  server: z.looseObject({ name: z.string(), url: z.string(), slug: z.string(), page_url: z.string() }).nullable(),
+  server: z.looseObject({ name: z.string(), url: z.string(), slug: z.string(), page_url: z.string().nullable() }).nullable(),
   status: z.enum(["same", "changed", "unknown", "not_tracked"]).describe('"same"/"changed" for the fields compared; "unknown" when we have nothing comparable.'),
   basis: z.enum(["full", "names", "none"]).describe('"full": our whole stored tool list; "names": tool names only (no full snapshot); "none": no tool list.'),
   has_full_snapshot: z.boolean(),
@@ -331,7 +331,7 @@ export function verifyOut(
     query,
     found: !!s,
     match_confidence: score === null ? null : Math.round(score * 100) / 100,
-    server: s ? { name: s.name, url: s.url, slug: s.slug, page_url: `${SERVERS_PAGE_URL}${s.slug}/` } : null,
+    server: s ? { name: s.name, url: s.url, slug: s.slug, page_url: pageUrl(s) } : null,
     status: r ? r.status : "not_tracked",
     basis: r ? r.basis : "none",
     has_full_snapshot: s?.snapshot === "full",

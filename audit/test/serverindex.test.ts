@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { McpTool } from "../src/checks.ts";
 import type { ServerRecord } from "../src/report.ts";
-import { buildServerIndex, daysBefore, recentChanges, toolFacts, type DailyIndex } from "../src/serverindex.ts";
+import { buildServerIndex, daysBefore, lastShaChange, recentChanges, toolFacts, type DailyIndex } from "../src/serverindex.ts";
 
 const tool = (name: string, extra: Partial<McpTool> = {}): McpTool => ({ name, description: `Tool ${name}.`, inputSchema: { type: "object" }, ...extra });
 
@@ -129,6 +129,25 @@ describe("buildServerIndex", () => {
     expect(once).toMatchObject({ snapshot: "names", toolNames: ["y", "z"] });
     expect(once.toolsSha).toBeUndefined();
     expect(by("https://c.example.com/mcp")).toMatchObject({ snapshot: "none", toolNames: [] });
+  });
+
+  it("records the last tool list change (sha between stored lists, names against the 2026-12-19 sample)", () => {
+    expect(by(A).lastToolChange).toBe("2026-12-27");
+    expect(by(B).lastToolChange).toBe("2026-12-26");
+    expect(by("https://c.example.com/mcp").lastToolChange).toBeNull();
+    const same = buildServerIndex({
+      baselineDate: "2026-12-19",
+      baseline: [okRec(A, ["b", "a"])],
+      runs: [run("2026-12-26", { [A]: { url: A, name: A, registryId: "r", transport: "streamable-http", status: "ok", sha: "h1" } })],
+      tools: (h) => objects[h],
+    }).servers[0];
+    expect(same.lastToolChange).toBeNull();
+  });
+
+  it("finds the last sha change in registry-list change points (version-only points ignored)", () => {
+    expect(lastShaChange([])).toBeNull();
+    expect(lastShaChange([{ date: "2026-12-28", sha: "a" }])).toBeNull();
+    expect(lastShaChange([{ date: "2026-12-28", sha: "a" }, { date: "2026-12-29", sha: "b" }, { date: "2026-12-30", sha: "b" }])).toBe("2026-12-29");
   });
 
   it("gives unique slugs", () => {

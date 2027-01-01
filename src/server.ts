@@ -53,7 +53,7 @@ import {
   withDeepTests,
   type DeepTest,
 } from "./deeptests";
-import { brandLabels, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
+import { brandLabels, cleanServerQuery, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
   canonicalOf,
@@ -315,13 +315,53 @@ type McpToolList = Parameters<typeof canonicalOf>[0];
 
 const withDeadlines = { upcoming_deadlines: z.array(deadlineSchema).describe(`Matching upcoming deadlines (next ${DEFAULT_WITHIN_DAYS} days) from the deadline calendar.`) };
 const checkToolOutputWithDeadlines = checkToolOutput.extend(withDeadlines).extend(withDeepTests);
-const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines).extend(withDeepTests);
+export const checkMcpServerOutputWithDeadlines = checkMcpServerOutput.extend(withDeadlines).extend(withDeepTests);
 
 /** Insert an optional block before the reply's footer (the last `marker`: data date and/or source line). */
 function insertBeforeFooter(text: string, block: string, marker: string = SOURCE): string {
   if (!block) return text;
   const i = text.lastIndexOf(marker);
   return i < 0 ? `${text}\n\n${block}` : `${text.slice(0, i)}${block}\n\n${text.slice(i)}`;
+}
+
+/** Data sources for checkMcpServer (the MCP tool and the HTTP GET /check share it). */
+export interface CheckDeps {
+  serversUrl?: string;
+  deadlinesUrl?: string;
+  deepTestVersionsUrl?: string;
+  now?: () => number;
+  deepTests?: () => DeepTest[];
+}
+
+/**
+ * check_mcp_server for an already-cleaned, non-empty query (see cleanServerQuery): the reply text and the
+ * structuredContent the tool publishes (outputSchema checkMcpServerOutputWithDeadlines). Never throws on data errors:
+ * every loader falls back to its bundled snapshot.
+ */
+export async function checkMcpServer(query: string, deps: CheckDeps = {}) {
+  const now = deps.now ?? Date.now;
+  const { index, source } = await loadServers(deps.serversUrl);
+  const match = await lookupServer(deps.serversUrl, index, query);
+  let dl: { list: UpcomingDeadline[]; text: string } = { list: [], text: "" };
+  if (match) {
+    const { file } = await loadDeadlines(deps.deadlinesUrl, now());
+    const list = deadlinesForServer(file.entries, brandLabels(match.server), utcToday(now()));
+    dl = { list, text: formatDeadlineAppendix(list, DEFAULT_WITHIN_DAYS, file.updated) };
+  }
+  // Deep tests cover local (stdio) packages our remote scan does not track, so they attach on the query too.
+  const matched = deepTestsFor((deps.deepTests ?? bundledDeepTests)(), match ? [query, match.server.name, match.server.registryId] : [query]);
+  const dt = matched.length ? applyVersions(matched, await loadDeepTestVersions(deps.deepTestVersionsUrl ?? DEFAULT_DEEP_TEST_VERSIONS_URL, now())) : matched;
+  const text = insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: ");
+  return {
+    found: !!match,
+    source,
+    text,
+    structuredContent: {
+      ...checkMcpServerOut(query, index, match, source),
+      upcoming_deadlines: dl.list.map(deadlineOut),
+      deep_tests: dt.map(deepTestOut),
+    },
+  };
 }
 
 /**
@@ -486,31 +526,23 @@ export function createServer(
       "check_mcp_server",
       async (args: { server?: unknown }) => {
         const t0 = Date.now();
-        const query = typeof args.server === "string" ? args.server.trim().slice(0, 300) : "";
+        // Credentials, ?query and #fragment are dropped before the lookup (same rules as GET /check and the site).
+        const query = typeof args.server === "string" ? cleanServerQuery(args.server.trim().slice(0, 300)).value : "";
         if (!query) {
           logToolCall("check_mcp_server", { error: "missing_server", ms: Date.now() - t0 });
           return { content: [{ type: "text" as const, text: CHECK_MCP_SERVER_MISSING }], isError: true };
         }
-        const { index, source } = await loadServers(serversUrl);
-        const match = await lookupServer(serversUrl, index, query);
+        const r = await checkMcpServer(query, { serversUrl, deadlinesUrl, deepTestVersionsUrl, now, deepTests });
         logToolCall("check_mcp_server", {
-          found: !!match,
-          data: source,
+          found: r.found,
+          data: r.source,
           ms: Date.now() - t0,
         });
         // "not tracked" replies count as not_found.
-        const dl = match ? await appendix((e, today) => deadlinesForServer(e, brandLabels(match.server), today)) : { list: [], text: "" };
-        // Deep tests cover local (stdio) packages our remote scan does not track, so they attach on the query too.
-        const dt = await withVersions(deepTestsFor(deepTests(), match ? [query, match.server.name, match.server.registryId] : [query]));
-        const text = insertBeforeFooter(insertBeforeFooter(formatServerCheck(query, index, match), dl.text, "Scan date: "), formatDeepTestAppendix(dt), "Scan date: ");
         return {
-          content: [{ type: "text" as const, text }],
-          structuredContent: {
-            ...checkMcpServerOut(query, index, match, source),
-            upcoming_deadlines: dl.list.map(deadlineOut),
-            deep_tests: dt.map(deepTestOut),
-          },
-          [NOT_FOUND]: !match,
+          content: [{ type: "text" as const, text: r.text }],
+          structuredContent: r.structuredContent,
+          [NOT_FOUND]: !r.found,
         };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),

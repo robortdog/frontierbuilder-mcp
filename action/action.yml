@@ -1,0 +1,63 @@
+name: Frontier Builder MCP server check
+description: Check the remote MCP servers in your MCP config against Frontier Builder's daily scan facts (auth seen, write/delete-type tools, tool list changes).
+author: Frontier Builder
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  config:
+    description: >-
+      MCP config file(s) to read, comma or newline separated, relative to the repo root. Default: .mcp.json, mcp.json,
+      .cursor/mcp.json, .vscode/mcp.json, .gemini/settings.json (whichever exist). Only entries with an http(s) url are
+      checked; stdio (command) servers, headers and env blocks are never read out.
+    required: false
+    default: ""
+  servers:
+    description: Extra server names or URLs to check, comma or newline separated.
+    required: false
+    default: ""
+  fail-on:
+    description: >-
+      Fail the step when a server matches any of these, comma separated: no-auth (answered our scanner without
+      credentials), write-tools (has write/delete-type tools), delete-tools (has destructive/delete-type tools),
+      tools-changed (tool list changed after pinned-date), not-tracked (not in our scan). Empty: report only.
+    required: false
+    default: ""
+  pinned-date:
+    description: YYYY-MM-DD; with fail-on tools-changed, fail when a server's tool list changed after this date.
+    required: false
+    default: ""
+  fail-on-error:
+    description: Also fail when a lookup itself fails (network or API error). Default false.
+    required: false
+    default: "false"
+  api-url:
+    description: Frontier Builder HTTP check endpoint.
+    required: false
+    default: https://mcp.frontierbuilder.ai/check
+
+outputs:
+  checked:
+    description: Number of servers checked.
+    value: ${{ steps.check.outputs.checked }}
+  failed:
+    description: Number of servers that matched a fail-on condition.
+    value: ${{ steps.check.outputs.failed }}
+  report:
+    description: Path of a JSON report with every server's facts.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/check.mjs"
+      env:
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_SERVERS: ${{ inputs.servers }}
+        INPUT_FAIL-ON: ${{ inputs.fail-on }}
+        INPUT_PINNED-DATE: ${{ inputs.pinned-date }}
+        INPUT_FAIL-ON-ERROR: ${{ inputs.fail-on-error }}
+        INPUT_API-URL: ${{ inputs.api-url }}

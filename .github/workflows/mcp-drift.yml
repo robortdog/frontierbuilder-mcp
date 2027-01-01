@@ -12,6 +12,9 @@
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/meta.json
 #   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/servers.json  (per-server facts,
 #     read by the MCP tool check_mcp_server and the frontierbuilder.ai/mcp/servers/ pages)
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/export/servers.json  (bulk download, all
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/export/servers.csv   servers, written by
+#     the same `daily.ts servers` step; served at https://mcp.frontierbuilder.ai/data/servers.json and .csv; CC BY 4.0)
 #
 # Registry-wide expansion (jobs expand-*, audit/scripts/expand.ts, see audit/README.md): the same read-only probe for
 # every remote server in the official registry, growing by up to 20,000 servers per run, sharded by site (1,500 servers per shard, max 60 shards, at most 300 servers

@@ -78,6 +78,14 @@ const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required"
 
 interface Snap { date: string; names: string[]; version?: string }
 
+const namesKey = (names: string[]) => JSON.stringify([...names].sort());
+
+/** Registry list: okHistory holds change points (list or version); the last one whose sha differs from the one before. */
+export function lastShaChange(points: { date: string; sha: string }[]): string | null {
+  for (let i = points.length - 1; i > 0; i--) if (points[i].sha !== points[i - 1].sha) return points[i].date;
+  return null;
+}
+
 export function daysBefore(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - days);
@@ -179,9 +187,17 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     let lastSha: string | undefined;
     let lastOk: string | null = r.status === "ok" ? inp.baselineDate : null;
     let lastVersion = r.status === "ok" ? r.serverInfo?.version : undefined;
+    // Last tool change: stored lists compare by sha (names, descriptions, schemas); the 2026-12-19 sample by names only.
+    let lastToolChange: string | null = null;
+    let prevSha: string | undefined;
+    let prevNames = r.status === "ok" && r.metrics ? namesKey(r.metrics.friendliness.perTool.map((t) => t.name)) : undefined;
     for (const { run, e } of history) {
       if (e.status !== "ok" || !e.sha) continue;
       const t = tools(e.sha);
+      const nk = namesKey(t.map((x) => x.name));
+      if (prevSha !== undefined ? e.sha !== prevSha : prevNames !== undefined && nk !== prevNames) lastToolChange = runDate(run);
+      prevSha = e.sha;
+      prevNames = nk;
       lastTools = t;
       lastSha = e.sha;
       lastOk = runDate(run);
@@ -250,6 +266,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...(lastVersion ? { serverVersion: lastVersion } : {}),
       ...facts,
       recent: history.length ? recentChanges(snaps, latestScan, days) : null,
+      lastToolChange,
       ...(unstable ? { unstable } : {}),
       ...snap,
       scanList: "cohort",
@@ -287,6 +304,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...(lastPoint?.version ?? st.serverVersion ? { serverVersion: lastPoint?.version ?? st.serverVersion } : {}),
       ...(lastTools ? toolFacts(lastTools) : { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] }),
       recent: recentChanges(snaps, latestScan, days),
+      lastToolChange: lastShaChange(st.okHistory),
       ...(lastTools ? { snapshot: "full" as const, toolNames: lastTools.map((t) => t.name).sort(), toolsSha: lastPoint!.sha } : { snapshot: "none" as const, toolNames: [] }),
       scanList: "registry",
       ...(baselineKeys.has(normalizeUrl(st.url)) ? { inSample: true } : {}),
