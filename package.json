@@ -1,7 +1,7 @@
 {
   "name": "frontierbuilder-mcp",
-  "version": "0.2.0",
-  "description": "Read-only remote MCP server for Frontier Builder's AI tool pain-point radar (Cloudflare Workers)",
+  "version": "0.2.1",
+  "description": "Read-only remote MCP server: check an MCP server before connecting (auth seen, write/delete-type tools, recent tool changes), plus AI tool pitfalls and dated deadlines (Cloudflare Workers)",
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",

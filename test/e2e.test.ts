@@ -75,7 +75,7 @@ describe("GET /", () => {
     expect(new URL(body.mcp_endpoint).pathname).toBe("/mcp");
     expect(body.tools.map((t: any) => t.name).sort()).toEqual(TOOLS);
     expect(body.attribution).toBe(ATTRIBUTION);
-    expect(body.version).toBe("0.2.0");
+    expect(body.version).toBe("0.2.1");
     expect(body.data.records).toBeGreaterThan(0);
   });
 });
@@ -252,7 +252,7 @@ describe("raw 2025-style JSON-RPC (initialize, tools/list, tools/call)", () => {
       clientInfo: { name: "raw-e2e", version: "0.0.0" },
     });
     expect(init.result.serverInfo.name).toBe("io.github.robortdog/frontierbuilder-radar");
-    expect(init.result.serverInfo.version).toBe("0.2.0");
+    expect(init.result.serverInfo.version).toBe("0.2.1");
     expect(init.result.capabilities.tools).toBeDefined();
 
     const list = await rpc(2, "tools/list");

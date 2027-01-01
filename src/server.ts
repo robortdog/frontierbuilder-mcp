@@ -89,7 +89,7 @@ import {
 
 // Must equal `name` / `version` in server.json (MCP Registry) and the Server Card; test/card.test.ts enforces it.
 export const SERVER_NAME = "io.github.robortdog/frontierbuilder-radar";
-export const SERVER_VERSION = "0.2.0";
+export const SERVER_VERSION = "0.2.1";
 
 const READ_ONLY = {
   readOnlyHint: true,
