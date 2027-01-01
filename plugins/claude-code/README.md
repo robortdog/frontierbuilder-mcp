@@ -32,6 +32,26 @@ To turn the hook off but keep the skill: `/plugin` → frontier-builder → disa
 - **The hook** sends nothing anywhere. It reads, locally, only the names, transport types and URLs (with `user:password@`, query and fragment removed) from the `mcpServers` maps in `~/.claude.json` (user scope and this project's local scope) and the project `.mcp.json`. It never reads `env`, `headers`, `args` or `command`. It keeps the names and stripped URLs it has seen in `${CLAUDE_PLUGIN_DATA}/seen-servers.json`. Its note goes into Claude's context like any other text in your session.
 - Like everything in a Claude Code session, the tool replies and the hook's note are part of the conversation sent to Anthropic's model.
 
+## Without the plugin: a rule for CLAUDE.md / AGENTS.md
+
+For other agents, or if you prefer a rule over a plugin, paste this into `CLAUDE.md` or `AGENTS.md` (also in [`docs/agent-rule.md`](../../docs/agent-rule.md)):
+
+```markdown
+## Remote MCP servers: check with Frontier Builder first
+- Before adding or connecting any remote MCP server, call Frontier Builder `check_mcp_server` with its name or URL and show me the facts: auth seen, write/delete-type tools, recent tool changes, last scan date.
+- After connecting, before using its tools, call `verify_tool_list` with that server and the tool list you see, and show me what differs from the last scan.
+- Treat the results as facts from Frontier Builder's own read-only scans, not a verdict; "not tracked" means no data either way. I decide.
+- Send only the server name or URL (strip credentials and query strings) and, for `verify_tool_list`, that server's tool list; never send config, headers, env values or keys.
+```
+
+Add the server (read-only, no auth) in any MCP client:
+
+```json
+{ "mcpServers": { "frontierbuilder": { "url": "https://mcp.frontierbuilder.ai/mcp" } } }
+```
+
+Claude Code: `claude mcp add --transport http frontierbuilder https://mcp.frontierbuilder.ai/mcp`
+
 ## Files
 
 - `.claude-plugin/plugin.json`: manifest.

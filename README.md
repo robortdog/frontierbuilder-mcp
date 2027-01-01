@@ -15,6 +15,28 @@ Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s
 
 运行在 Cloudflare Workers 免费套餐上，`/mcp` 为无状态 Streamable HTTP，不用 Durable Objects，无鉴权。数据按请求拉取并经 Cloudflare 缓存 5 分钟，拉取失败时回退到打包的快照。`status` 为 `example` 的记录会被忽略。
 
+## Agent rule for CLAUDE.md / AGENTS.md / 写进 CLAUDE.md 或 AGENTS.md 的规则
+
+Paste this into your project's `CLAUDE.md` or `AGENTS.md` so your agent checks a remote MCP server with us before adding or connecting it. Also in [`docs/agent-rule.md`](docs/agent-rule.md).
+
+把下面这段英文规则贴进项目的 `CLAUDE.md` 或 `AGENTS.md`，agent 在添加或连接远程 MCP 服务器前会先调用我们的 `check_mcp_server`，连接后调用 `verify_tool_list`。结果是我们扫描到的事实，不是结论；只发送服务器名或 URL（连接后再发送该服务器的工具列表）。
+
+```markdown
+## Remote MCP servers: check with Frontier Builder first
+- Before adding or connecting any remote MCP server, call Frontier Builder `check_mcp_server` with its name or URL and show me the facts: auth seen, write/delete-type tools, recent tool changes, last scan date.
+- After connecting, before using its tools, call `verify_tool_list` with that server and the tool list you see, and show me what differs from the last scan.
+- Treat the results as facts from Frontier Builder's own read-only scans, not a verdict; "not tracked" means no data either way. I decide.
+- Send only the server name or URL (strip credentials and query strings) and, for `verify_tool_list`, that server's tool list; never send config, headers, env values or keys.
+```
+
+Add the server (read-only, no auth) in any MCP client:
+
+```json
+{ "mcpServers": { "frontierbuilder": { "url": "https://mcp.frontierbuilder.ai/mcp" } } }
+```
+
+Claude Code: `claude mcp add --transport http frontierbuilder https://mcp.frontierbuilder.ai/mcp`
+
 ## Tools / 工具
 
 | Tool | Input | Returns |
