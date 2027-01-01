@@ -7,6 +7,7 @@ import { z } from "zod";
 import { ATTRIBUTION, type RadarRecord } from "./radar";
 import { coverage, pageUrl, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
 import { PACKAGE_SOURCES, type PackageFacts, type PackagesManifest } from "./packages";
+import { paymentChangeOut, paymentFactsOut, paymentPeriodOut } from "./paymentfacts";
 
 /** Every structured reply carries this exact string in `source`. */
 export const SOURCE = ATTRIBUTION;
@@ -113,6 +114,54 @@ export const recentChangesSchema = z
   .nullable()
   .describe("Tool names added/removed between two scans about 7 days apart; null when not available.");
 
+const paymentOptionSchema = z.looseObject({
+  scheme: z.string().nullable(),
+  network: z.string().nullable().describe('As published: x402 v1 name ("base") or CAIP-2 id ("eip155:8453").'),
+  asset: z.string().nullable().describe("Token contract / mint address as published."),
+  asset_name: z.string().nullable().describe("extra.name as published."),
+  asset_symbol: z.string().nullable().describe("Symbol from our short list of known stablecoin contracts; null if not on it."),
+  amount_raw: z.string().nullable().describe("Amount in the asset's smallest unit as published (v1 maxAmountRequired, v2 amount)."),
+  amount_field: z.enum(["amount", "maxAmountRequired"]).nullable(),
+  decimals: z.number().int().nullable().describe("Token decimals when known (published extra.decimals or a known contract); null otherwise."),
+  decimals_source: z.enum(["published", "known_asset"]).nullable(),
+  amount: z.string().nullable().describe("amount_raw in asset units (decimal string), only when decimals are known."),
+  pay_to: z.string().nullable().describe("payTo address as published."),
+  resource: z.string().nullable(),
+  description: z.string().nullable(),
+  mime_type: z.string().nullable(),
+  max_timeout_seconds: z.number().nullable(),
+});
+
+export const paymentSchema = z
+  .looseObject({
+    protocol: z.enum(["x402", "other"]).describe('"x402": x402Version published or PAYMENT-REQUIRED header; "other": accepts list without x402Version.'),
+    version: z.number().int().nullable().describe("x402Version as published."),
+    source: z.enum(["header", "body", "jsonrpc_error", "www_authenticate"]).describe("PAYMENT-REQUIRED header (x402 v2), 402 response body (x402 v1), JSON-RPC error data (x402 MCP transport), or only a WWW-Authenticate payment challenge."),
+    error: z.string().nullable(),
+    challenge: z.looseObject({ scheme: z.string(), params: z.record(z.string(), z.string()) }).nullable().describe("Payment challenge from WWW-Authenticate on the 402 (e.g. the HTTP Payment scheme, x402, L402), parameters as published."),
+    resource: z.string().nullable(),
+    option_count: z.number().int(),
+    options: z.array(paymentOptionSchema).describe("At most 10 options."),
+  })
+  .nullable()
+  .describe("payment_required only: the payment requirements the server published in the latest scan, parsed as published. Read only: nothing was paid or signed and no keys are held. null when not parsed or not payment_required.");
+
+export const paymentChangeSchema = z.looseObject({
+  date: z.string().describe("First scan date with the new terms."),
+  previous_date: z.string().describe("Last scan date with the previous terms."),
+  kind: z.enum(["payment_newly_required", "payment_no_longer_required", "pay_to_changed", "network_or_asset_changed", "amount_changed"]),
+  from: z.array(z.string()).nullable().describe('pay_to_changed: payTo values; network_or_asset_changed: "network asset" pairs.'),
+  to: z.array(z.string()).nullable(),
+  scheme: z.string().nullable(),
+  network: z.string().nullable(),
+  asset: z.string().nullable(),
+  amount_raw_from: z.string().nullable(),
+  amount_raw_to: z.string().nullable(),
+  amount_from: z.string().nullable(),
+  amount_to: z.string().nullable(),
+  percent: z.number().nullable().describe("amount_changed: (to - from) / from * 100, two decimals."),
+});
+
 export const serverFactsSchema = z.looseObject({
   slug: z.string(),
   name: z.string(),
@@ -166,6 +215,19 @@ export const serverFactsSchema = z.looseObject({
     .describe("OAuth discovery facts from read-only GETs of published metadata (no login, no client registration, no tokens). Only for servers that refused with auth_required in the latest scan; null otherwise. Facts, not a score."),
   payment_scheme: z.enum(["x402", "other"]).nullable().describe("payment_required only: x402 (x402 protocol offer) or other; null otherwise. Facts only: nothing is paid."),
   answered_transport: z.string().nullable().describe("Transport that answered in the latest scan when the registry's one answered 404/405 and the other one answered; null otherwise."),
+  payment: paymentSchema,
+  payment_history: z
+    .array(
+      z.looseObject({
+        from: z.string(),
+        to: z.string(),
+        required: z.boolean().describe("true = payment-required answer; false = answered without one."),
+        pay_to: z.array(z.string()),
+        options: z.array(z.looseObject({ scheme: z.string().nullable(), network: z.string().nullable(), asset: z.string().nullable(), amount_raw: z.string().nullable(), amount: z.string().nullable(), pay_to: z.string().nullable() })),
+      }),
+    )
+    .describe("Payment terms per run of scan days, oldest first; empty unless the server answered payment-required at least once (added 2027-01-01)."),
+  payment_changes: z.array(paymentChangeSchema).describe("Day-to-day payment changes with dates (payTo, network or asset, amount with percent, newly / no longer required). Facts, not a judgement."),
   description_safety: z
     .looseObject({
       ruleset_date: z.string().describe("Date the check_tool_description rule set last changed."),
@@ -249,6 +311,9 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
       : null,
     payment_scheme: s.lastStatus === "payment_required" ? (s.paymentScheme === "x402" ? "x402" : "other") : null,
     answered_transport: typeof s.answeredTransport === "string" ? s.answeredTransport : null,
+    payment: s.lastStatus === "payment_required" ? paymentFactsOut(s.payment) : null,
+    payment_history: Array.isArray(s.paymentHistory) ? s.paymentHistory.map(paymentPeriodOut) : [],
+    payment_changes: Array.isArray(s.paymentChanges) ? s.paymentChanges.map(paymentChangeOut) : [],
     description_safety: s.descriptionSafety
       ? {
           ruleset_date: String(s.descriptionSafety.rulesetDate ?? ""),

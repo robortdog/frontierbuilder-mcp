@@ -38,6 +38,23 @@ error => `auth_required`, and the probe stops. Since 2027-01-01:
   `accepts` list, or a `payment_required` code) => `payment_required`, with `payment.scheme` `x402` or `other`. A 402
   without an offer (a hosting platform that disabled the project, e.g. Vercel `X-Vercel-Error: DEPLOYMENT_DISABLED`,
   quota notices) stays `error`. Nothing is ever paid.
+- Agent payment facts (added 2027-01-01, `audit/src/payments.ts`): the payment requirements of a `payment_required`
+  answer are parsed as published into `payment.requirements`: x402 v2 `PAYMENT-REQUIRED` header (base64 JSON, read
+  first), x402 v1 JSON body (`accepts` with `maxAmountRequired`), an x402 JSON-RPC error (x402 MCP transport codes
+  `402` / `-32042`, `data.x402` or `data`; also on HTTP 200), an `accepts` list without `x402Version` (protocol
+  `other`), or only a payment challenge in `WWW-Authenticate` (`Payment`, `x402`, `L402` / `LSAT`). Per option: scheme,
+  network, asset, amount raw and (when decimals are published in `extra.decimals` or the asset is a known USDC
+  contract) in asset units, payTo, resource, description, mime type, max timeout. A 402 with an offer and a
+  `WWW-Authenticate` challenge is `payment_required`, not `auth_required`. Nothing is paid or signed, no keys are held,
+  no extra request is sent: this reads the answer the scan already got.
+  History: per server, payment terms per run of scan days (`paymentHistory`: registry list in `expand/state.json.gz`,
+  cohort from the stored daily indexes), starting on the first payment-required answer (seeded with the previous
+  answered day). Day-to-day changes (`paymentChanges`): `payment_newly_required`, `payment_no_longer_required`,
+  `pay_to_changed`, `network_or_asset_changed`, `amount_changed` (raw, units and percent), each with the last date
+  of the old terms and the first date of the new ones. Unreachable / error days say nothing. Published in
+  `latest/servers.json` (+ parts), `check_mcp_server` / `GET /check` (`payment`, `payment_history`,
+  `payment_changes`), and `latest/payments.json` + the "Agent payment facts" section of `latest/drift-summary.md`
+  (the day's count and change list). Facts only.
 - MCP 2026-07-28 (added 2027-01-01): when the legacy answer says the server speaks it (`-32022` / `-32020`, a complaint
   about `Mcp-Method` / `_meta` / 2026-07-28, or `initialize` -> 404 + `-32601`), the probe asks again in that revision:
   `server/discover` (optional; skipped on "method not found"), then `tools/list`, each with `MCP-Protocol-Version`,

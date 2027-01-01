@@ -12,6 +12,8 @@
 import type { McpTool } from "./checks.ts";
 import { normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
 import type { AuthAdvertised, PaymentAdvertised, ProbeStatus } from "./probe.ts";
+import { foldPayment, observe } from "./payments.ts";
+import type { PaymentPeriod } from "../../src/paymentfacts.ts";
 import { carryInstructions, type InstructionsHit } from "./descsafety.ts";
 
 // ---------------------------------------------------------------------------
@@ -223,6 +225,11 @@ export interface ServerState {
   toolsListMs?: number;
   auth?: AuthAdvertised;
   payment?: PaymentAdvertised;
+  /**
+   * Payment terms per run of scan days (added 2027-01-01), oldest first: starts the first time a payment-required
+   * answer is seen (seeded with the previous answered day), at most MAX_PAYMENT_PERIODS. See audit/src/payments.ts.
+   */
+  paymentHistory?: PaymentPeriod[];
   answeredTransport?: string;
   toolCount?: number;
   serverVersion?: string;
@@ -265,6 +272,7 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
       }
       while (okHistory.length > HISTORY_MAX) okHistory.shift();
     }
+    const paymentHistory = foldPayment(p?.paymentHistory, date, observe(r.status, r.payment), p ? { date: p.lastScanned, obs: observe(p.status, p.payment) } : null);
     servers[k] = {
       url: r.url, transport: r.transport, registryId: r.registryId, name: r.name,
       firstScanned: p?.firstScanned ?? date,
@@ -276,6 +284,7 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
       ...(r.toolsListMs !== undefined ? { toolsListMs: r.toolsListMs } : {}),
       ...(r.auth ? { auth: r.auth } : {}),
       ...(r.payment ? { payment: r.payment } : {}),
+      ...(paymentHistory?.length ? { paymentHistory } : {}),
       ...(r.answeredTransport ? { answeredTransport: r.answeredTransport } : {}),
       ...(r.status === "ok" ? { toolCount: r.toolCount, serverVersion: r.serverVersion } : { toolCount: p?.toolCount, serverVersion: p?.serverVersion }),
       lastOk: r.status === "ok" ? date : p?.lastOk ?? null,

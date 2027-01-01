@@ -15,6 +15,8 @@ import { authKind, authSchemeText, type ExpandState } from "./expand.ts";
 import type { AuthAdvertised, PaymentAdvertised } from "./probe.ts";
 import { descriptionSafety, memoScan, type InstructionsHit } from "./descsafety.ts";
 import type { ServerRecord } from "./report.ts";
+import { foldPayment, observe, paymentChanges } from "./payments.ts";
+import type { PaymentPeriod } from "../../src/paymentfacts.ts";
 import {
   METHOD_URL,
   SERVER_PARTS,
@@ -71,11 +73,30 @@ function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: 
     ...(status === "auth_required" && e.auth ? { authScheme: authSchemeText(e.auth) } : {}),
     ...(status === "auth_required" && e.auth?.check ? { authCheck: e.auth.check } : {}),
     ...(status === "payment_required" ? { paymentScheme: e.payment?.scheme ?? "other" } : {}),
+    ...(status === "payment_required" && e.payment?.requirements ? { payment: e.payment.requirements } : {}),
     ...(e.answeredTransport && isUp(status) ? { answeredTransport: e.answeredTransport } : {}),
   };
 }
 
 const runDate = (run: string) => run.slice(0, 10);
+
+/** Payment history and its day-to-day changes, when there is any. */
+function paymentFields(periods: PaymentPeriod[] | undefined) {
+  if (!periods?.length) return {};
+  return { paymentHistory: periods, paymentChanges: paymentChanges(periods) };
+}
+
+/** Cohort: fold the payment observations of every stored daily run (oldest first), the 2026-12-19 sample as the prior day. */
+function cohortPayments(r: ServerRecord, baselineDate: string, history: { run: string; e: DailyIndexEntry }[]): PaymentPeriod[] | undefined {
+  let periods: PaymentPeriod[] | undefined;
+  let prior: { date: string; obs: ReturnType<typeof observe> } | null = { date: baselineDate, obs: observe(r.status, r.payment) };
+  for (const { run, e } of history) {
+    const obs = observe(e.status, e.payment);
+    periods = foldPayment(periods, runDate(run), obs, prior);
+    if (obs) prior = { date: runDate(run), obs };
+  }
+  return periods;
+}
 const withUptime = (u: ReturnType<typeof uptimeFrom>) => (u ? { uptime7d: u } : {});
 const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "payment_required" || s === "unreachable" ? s : "error");
 
@@ -280,6 +301,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       inSample: true,
       trackedSince: inp.baselineDate,
       ...scanFacts(lastStatus, lastFromLatest),
+      ...paymentFields(cohortPayments(r, inp.baselineDate, history)),
       ...withUptime(history.length ? uptimeFrom(history.filter((h) => h.e.status !== "skipped").map((h) => ({ date: runDate(h.run), up: isUp(h.e.status) })), latestScan) : undefined),
       ...safetyFacts,
     });
@@ -317,6 +339,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...(baselineKeys.has(normalizeUrl(st.url)) ? { inSample: true } : {}),
       trackedSince: st.firstScanned,
       ...scanFacts(lastStatus, st),
+      ...paymentFields(st.paymentHistory),
       ...withUptime(uptimeFrom((st.days ?? []).map(([date, up]) => ({ date, up: up === 1 })), latestScan)),
       ...(lastTools ? safety(st.okHistory, { instructions: st.instructionsChecked ? { date: st.instructionsChecked, hits: st.instructionsHits ?? [] } : null }) : {}),
     });
