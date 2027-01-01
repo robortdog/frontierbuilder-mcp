@@ -29,7 +29,7 @@ export const EXPORT_FIELDS: Record<string, string> = {
   scan_list: "cohort (fixed 2026-12-19 sample, re-scanned daily), registry (registry-wide daily list) or once (scanned once on 2026-12-19).",
   tracked_since: "First scan date on the current list (YYYY-MM-DD).",
   last_scanned: "Date of the latest scan of this server, whatever the outcome.",
-  last_status: "ok (tools/list answered), auth_required, unreachable or error.",
+  last_status: "ok (tools/list answered), auth_required, payment_required (HTTP 402 with a payment offer, e.g. x402), unreachable or error.",
   last_ok: "Date of the latest scan where tools/list answered; empty if never.",
   auth_seen: "none (answered without credentials), unknown (credentials required; scheme not recorded), api_key or oauth.",
   auth_scheme: "When refused: the scheme the server advertised (WWW-Authenticate / OAuth metadata); empty otherwise.",

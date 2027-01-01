@@ -180,6 +180,19 @@ describe("mergeDay", () => {
     expect(s1.servers["https://y.example/mcp"]).toMatchObject({ status: "auth_required", httpStatus: 401, lastScanned: "2026-12-28", lastOk: null, auth: { schemes: ["Bearer"] } });
     expect(s1.run).toBe("2026-12-29");
   });
+  it("counts a payment offer as an answered day and keeps what it offered and the transport that answered", () => {
+    let s = mergeDay(null, [day("https://pay.example/mcp", { status: "payment_required", httpStatus: 402, reason: "initialize: HTTP 402 (x402) {}", payment: { scheme: "x402" } })], "2026-12-31");
+    s = mergeDay(s, [day("https://pay.example/mcp", { status: "payment_required", httpStatus: 402, payment: { scheme: "x402" }, answeredTransport: "sse" })], "2027-01-01");
+    expect(s.servers["https://pay.example/mcp"]).toMatchObject({ status: "payment_required", payment: { scheme: "x402" }, answeredTransport: "sse", lastOk: null, days: [["2026-12-31", 1], ["2027-01-01", 1]] });
+  });
+  it("leaves a 402 payment offer alone in rateLimitedRecord, and the runtime table has a payment_required column", () => {
+    const r = day("https://pay.example/mcp", { status: "payment_required", httpStatus: 402 });
+    expect(rateLimitedRecord(r)).toBe(r);
+    const t = runtimeTable([{ shard: 0, shards: 1, planned: 3, scanned: 3, notScanned: 0, seconds: 1, counts: { ok: 1, payment_required: 2 } }]);
+    const lines = t.split(/\r?\n/);
+    expect(lines[0]).toContain("| auth_required | payment_required |");
+    expect(lines[2]).toMatch(/^\| 0 \| 3 \| 3 \| 0 \| 1 \| 1 \| 0 \| 2 \|/);
+  });
 });
 
 describe("buildServerIndex with the registry-wide list", () => {
@@ -222,6 +235,19 @@ describe("buildServerIndex with the registry-wide list", () => {
   });
   it("still passes the Worker's validator", () => {
     expect(cleanIndex(JSON.parse(JSON.stringify(idx)))?.servers.length).toBe(3);
+  });
+  it("carries payment_required, the payment scheme and the answering transport into servers.json", () => {
+    const s2 = mergeDay(null, [
+      day("https://pay.example/mcp", { registryId: "com.example/pay", name: "Pay", status: "payment_required", httpStatus: 402, reason: "initialize: HTTP 402 (x402) {}", payment: { scheme: "x402" } }),
+      day("https://fb.example/sse", { registryId: "com.example/fb", name: "Fb", transport: "sse", sha: "C", toolCount: 1, httpStatus: 200, answeredTransport: "streamable-http" }),
+    ], "2027-01-01");
+    const i2 = buildServerIndex({ baselineDate: "2026-12-19", baseline: [], runs: [], tools: (h) => objects[h], expanded: s2, generated: "g" });
+    const pay = i2.servers.find((s) => s.url === "https://pay.example/mcp")!;
+    expect(pay).toMatchObject({ lastStatus: "payment_required", httpStatus: 402, paymentScheme: "x402", reachable: true, auth: "unknown", toolCount: null });
+    expect(pay.authEvidence).toContain("payment offer (HTTP 402) on 2027-01-01");
+    expect(pay.uptime7d).toMatchObject({ daysScanned: 1, daysUp: 1 });
+    expect(i2.servers.find((s) => s.url === "https://fb.example/sse")).toMatchObject({ transport: "sse", answeredTransport: "streamable-http", lastStatus: "ok" });
+    expect(cleanIndex(JSON.parse(JSON.stringify(i2)))?.servers.length).toBe(2);
   });
 });
 

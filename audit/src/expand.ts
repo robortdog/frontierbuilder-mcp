@@ -11,7 +11,7 @@
  */
 import type { McpTool } from "./checks.ts";
 import { normalizeUrl, type RegistryEntry, type Target } from "./registry.ts";
-import type { AuthAdvertised, ProbeStatus } from "./probe.ts";
+import type { AuthAdvertised, PaymentAdvertised, ProbeStatus } from "./probe.ts";
 import { carryInstructions, type InstructionsHit } from "./descsafety.ts";
 
 // ---------------------------------------------------------------------------
@@ -198,6 +198,10 @@ export interface DayRecord {
   initializeMs?: number;
   toolsListMs?: number;
   auth?: AuthAdvertised;
+  /** payment_required only: what the HTTP 402 offered (added 2027-01-01). */
+  payment?: PaymentAdvertised;
+  /** Transport that answered when the registry's one answered 404/405 (added 2027-01-01). */
+  answeredTransport?: string;
   toolCount?: number;
   sha?: string;
   serverVersion?: string;
@@ -218,6 +222,8 @@ export interface ServerState {
   initializeMs?: number;
   toolsListMs?: number;
   auth?: AuthAdvertised;
+  payment?: PaymentAdvertised;
+  answeredTransport?: string;
   toolCount?: number;
   serverVersion?: string;
   lastOk: string | null;
@@ -229,7 +235,7 @@ export interface ServerState {
   okHistory: OkPoint[];
   /**
    * One entry per day this server was actually scanned (added 2026-12-29, never backfilled), oldest first, at most
-   * DAYS_MAX: [date, 1 = answered (ok or credentials challenge) / 0 = did not answer]. Feeds the 7-day uptime.
+   * DAYS_MAX: [date, 1 = answered (ok, credentials challenge or payment offer) / 0 = did not answer]. Feeds the 7-day uptime.
    */
   days?: [string, 0 | 1][];
 }
@@ -269,13 +275,15 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
       ...(r.initializeMs !== undefined ? { initializeMs: r.initializeMs } : {}),
       ...(r.toolsListMs !== undefined ? { toolsListMs: r.toolsListMs } : {}),
       ...(r.auth ? { auth: r.auth } : {}),
+      ...(r.payment ? { payment: r.payment } : {}),
+      ...(r.answeredTransport ? { answeredTransport: r.answeredTransport } : {}),
       ...(r.status === "ok" ? { toolCount: r.toolCount, serverVersion: r.serverVersion } : { toolCount: p?.toolCount, serverVersion: p?.serverVersion }),
       lastOk: r.status === "ok" ? date : p?.lastOk ?? null,
       ...(r.status === "ok" && r.instructionsHits
         ? { instructionsHits: carryInstructions(r.instructionsHits, p?.instructionsHits, date), instructionsChecked: date }
         : p?.instructionsChecked ? { instructionsHits: p.instructionsHits ?? [], instructionsChecked: p.instructionsChecked } : {}),
       okHistory,
-      days: r.status === "skipped" ? p?.days ?? [] : pushDay(p?.days ?? [], date, r.status === "ok" || r.status === "auth_required"),
+      days: r.status === "skipped" ? p?.days ?? [] : pushDay(p?.days ?? [], date, r.status === "ok" || r.status === "auth_required" || r.status === "payment_required"),
     };
   }
   return { version: 1, run, servers };
@@ -341,7 +349,7 @@ export class SiteTimeouts {
  * usefulapi.io), and all 4 sampled usefulapi.io 429s answered tools/list when re-probed on 2027-01-01.
  */
 export function rateLimitedRecord(rec: DayRecord): DayRecord {
-  if (rec.httpStatus !== 429 || rec.status === "ok" || rec.status === "auth_required") return rec;
+  if (rec.httpStatus !== 429 || rec.status === "ok" || rec.status === "auth_required" || rec.status === "payment_required") return rec;
   return { url: rec.url, transport: rec.transport, registryId: rec.registryId, name: rec.name, status: "not_scanned", reason: `rate limited: ${rec.reason ?? "HTTP 429"}`.slice(0, 300), httpStatus: 429, ms: rec.ms };
 }
 
@@ -381,9 +389,9 @@ export function runtimeTable(metas: ShardMeta[]): string {
   const total = rows.reduce((a, m) => a + m.scanned, 0);
   const max = rows.reduce((a, m) => Math.max(a, m.seconds), 0);
   return [
-    "| shard | planned | scanned | not scanned (time budget) | seconds | ok | auth_required | unreachable | error | skipped |",
-    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ...rows.map((m) => `| ${m.shard} | ${m.planned} | ${m.scanned} | ${m.notScanned} | ${m.seconds} | ${m.counts.ok ?? 0} | ${m.counts.auth_required ?? 0} | ${m.counts.unreachable ?? 0} | ${m.counts.error ?? 0} | ${m.counts.skipped ?? 0} |`),
+    "| shard | planned | scanned | not scanned (time budget) | seconds | ok | auth_required | payment_required | unreachable | error | skipped |",
+    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ...rows.map((m) => `| ${m.shard} | ${m.planned} | ${m.scanned} | ${m.notScanned} | ${m.seconds} | ${m.counts.ok ?? 0} | ${m.counts.auth_required ?? 0} | ${m.counts.payment_required ?? 0} | ${m.counts.unreachable ?? 0} | ${m.counts.error ?? 0} | ${m.counts.skipped ?? 0} |`),
     "",
     `${rows.length} shards, ${total} servers scanned; slowest shard ${max} s.`,
   ].join("\n");

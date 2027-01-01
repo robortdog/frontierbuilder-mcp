@@ -220,7 +220,7 @@ async function main() {
     }
     if (n % 500 === 0) {
       const c = (s: string) => records.filter((x) => x.status === s && !x.isReference).length;
-      log(`probed ${records.length - 1}/${targets.length} (ok ${c("ok")}, auth ${c("auth_required")}, unreachable ${c("unreachable")}, error ${c("error")}, skipped ${c("skipped")})`);
+      log(`probed ${records.length - 1}/${targets.length} (ok ${c("ok")}, auth ${c("auth_required")}, payment ${c("payment_required")}, unreachable ${c("unreachable")}, error ${c("error")}, skipped ${c("skipped")})`);
     }
     // Refresh the partial full-scan summary every 30 min.
     if (Date.now() - lastSummary > 30 * 60_000) { lastSummary = Date.now(); await saveProgress(); await writeReport(ctx, outDir, records); }
