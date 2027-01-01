@@ -1,8 +1,8 @@
 ﻿# frontierbuilder-mcp
 
-Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s AI tool pain-point radar. Agents check here before choosing an AI tool: reported pitfalls, pricing, source, and workaround ideas.
+Read-only remote MCP server for [Frontier Builder](https://frontierbuilder.ai)'s AI tool pain-point radar. Agents check here before connecting to an MCP server (our scan facts: auth seen, write/delete-type tools, recent tool changes; then verify the tool list they see against our latest scan) and before choosing an AI tool (reported pitfalls, pricing, source, workaround ideas, dated deadlines). Read-only, no auth.
 
-[Frontier Builder](https://frontierbuilder.ai) AI 工具痛点雷达的只读远程 MCP 服务器。Agent 在选用 AI 工具前先来查：已知坑点、定价、来源、替代/绕行思路。
+[Frontier Builder](https://frontierbuilder.ai) AI 工具痛点雷达的只读远程 MCP 服务器。Agent 在连接 MCP 服务器前先来查（我们的扫描事实：是否需要认证、写入/删除类工具、近期工具变化；连接后可用我们的最新扫描核对看到的工具列表），选用 AI 工具前也先来查（已知坑点、定价、来源、替代/绕行思路、有日期的截止事项）。只读，无需认证。
 
 - Runtime: Cloudflare Workers (Free plan OK), stateless Streamable HTTP at `/mcp`, no Durable Objects, no auth. Built on the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server` `createMcpHandler`). It serves MCP `2026-07-28` and 2025-era clients (stateless fallback) on the same endpoint.
 - Data: fetches `https://frontierbuilder.ai/data/radar.json` per request through Cloudflare's cache (`cacheTtl` 300s). Falls back to the bundled `src/snapshot.json` if the fetch fails. Records with `status: "example"` are ignored.
