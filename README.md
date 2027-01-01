@@ -71,15 +71,28 @@ curl -s https://mcp.frontierbuilder.ai/data/servers.json | jq -r '.columns as $c
 
 Licence: our scan data (scan dates, status, auth seen, tool counts, write/delete-type tools, tool changes) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite "Source: Frontier Builder — https://frontierbuilder.ai". Server names, registry names and URLs come from the official MCP Registry, keep its own terms, and should be cited to https://registry.modelcontextprotocol.io.
 
-**GitHub Action:** [`action/`](action/README.md) reads the remote server URLs in your repo's `.mcp.json` / `mcp.json` / `.cursor/mcp.json` / `.vscode/mcp.json`, calls `/check` for each, prints the facts and a job summary table, and can fail on conditions you choose:
+**GitHub Action:** [`action/`](action/README.md) reads the remote server URLs in your repo's `.mcp.json` / `mcp.json` / `.cursor/mcp.json` / `.vscode/mcp.json`, calls `/check` for each, and applies rules **you** write: each rule warns, fails or is off. We only provide the facts. Default: warn only, never fails. Output: a job summary table (allow / warn / fail per server, with the rule and fact behind it) and a JSON report.
 
 ```yaml
 - uses: actions/checkout@v4
 - uses: robortdog/frontierbuilder-mcp/action@main
   with:
-    fail-on: write-tools,tools-changed   # also: no-auth, delete-tools, not-tracked; empty = report only
-    pinned-date: "2027-01-01"            # for tools-changed
+    fail-on: new-write-tools,tools-changed-no-version-bump,payment-required   # opt in; empty = never fails
+    warn-on: needs-auth,down,injection-flag,priority-claim-flag
+    ignore-servers: mcp.linear.app                                              # allow-list
 ```
+
+Or put the same policy in `.frontierbuilder.yml`:
+
+```yaml
+fail-on: [new-write-tools, tools-changed-no-version-bump, payment-required]
+warn-on: [needs-auth, down, injection-flag, priority-claim-flag]
+ignore:
+  servers: [mcp.linear.app]
+  tools: ["search_*"]
+```
+
+`new-write-tools` and `tools-changed-no-version-bump` compare with a pinned state: run once with `update-pins: true` and commit `.frontierbuilder-pins.json`. All rules: [action/README.md](action/README.md#rules).
 
 Only a cleaned URL is sent and printed: no credentials, query or fragment, and key-like path segments become `REDACTED`. Headers, env and stdio commands are never read out.
 
