@@ -1,5 +1,5 @@
 name: Frontier Builder MCP server check
-description: Check the remote MCP servers in your MCP config against Frontier Builder's daily scan facts (auth seen, write/delete-type tools, tool list changes).
+description: Check the remote MCP servers in your MCP config against Frontier Builder's daily scan facts and apply your own warn/fail rules (new write tools, tool changes without a version bump, auth, payment, description flags).
 author: Frontier Builder
 branding:
   icon: shield
@@ -19,13 +19,40 @@ inputs:
     default: ""
   fail-on:
     description: >-
-      Fail the step when a server matches any of these, comma separated: no-auth (answered our scanner without
-      credentials), write-tools (has write/delete-type tools), delete-tools (has destructive/delete-type tools),
-      tools-changed (tool list changed after pinned-date), not-tracked (not in our scan). Empty: report only.
+      Rules that fail the step, comma separated. new-write-tools, new-delete-tools, tools-changed-no-version-bump,
+      tools-changed, needs-auth, down, payment-required, injection-flag, priority-claim-flag, no-auth, write-tools,
+      delete-tools, not-tracked. Empty: nothing fails (unless set in .frontierbuilder.yml).
     required: false
     default: ""
+  warn-on:
+    description: >-
+      Rules that only warn (annotation + summary), same names as fail-on; "none" for no warnings. Empty: the file's
+      warn-on, else the defaults new-write-tools, new-delete-tools, tools-changed-no-version-bump, down,
+      payment-required, injection-flag, priority-claim-flag. A rule in both lists fails.
+    required: false
+    default: ""
+  ignore-servers:
+    description: Allow-list of servers to skip (no warn, no fail), comma or newline separated. Matches the config name, URL, host, registry id or our name; * globs.
+    required: false
+    default: ""
+  ignore-tools:
+    description: Tool names (* globs) to leave out of the write/delete-type and description-flag rules.
+    required: false
+    default: ""
+  rules-file:
+    description: Rules file path. Default .frontierbuilder.yml (or .yaml / .json) if it exists. Workflow inputs win over it.
+    required: false
+    default: ""
+  pins:
+    description: Pinned-state file (JSON) the new-* and tools-changed-no-version-bump rules compare with. Default .frontierbuilder-pins.json (or pins in the rules file).
+    required: false
+    default: ""
+  update-pins:
+    description: "true: (re)write the pins file with today's facts for every checked server (commit it to pin that state)."
+    required: false
+    default: "false"
   pinned-date:
-    description: YYYY-MM-DD; with fail-on tools-changed, fail when a server's tool list changed after this date.
+    description: YYYY-MM-DD; tools-changed and the new-* rules (without a pin for the server) look at changes after this date.
     required: false
     default: ""
   fail-on-error:
@@ -42,10 +69,16 @@ outputs:
     description: Number of servers checked.
     value: ${{ steps.check.outputs.checked }}
   failed:
-    description: Number of servers that matched a fail-on condition.
+    description: Number of servers whose result is fail.
     value: ${{ steps.check.outputs.failed }}
+  warned:
+    description: Number of servers whose result is warn.
+    value: ${{ steps.check.outputs.warned }}
+  decision:
+    description: Overall result, allow, warn or fail.
+    value: ${{ steps.check.outputs.decision }}
   report:
-    description: Path of a JSON report with every server's facts.
+    description: Path of the JSON report (allow/warn/fail per server, the rule and fact behind each, and the facts).
     value: ${{ steps.check.outputs.report }}
 
 runs:
@@ -58,6 +91,12 @@ runs:
         INPUT_CONFIG: ${{ inputs.config }}
         INPUT_SERVERS: ${{ inputs.servers }}
         INPUT_FAIL-ON: ${{ inputs.fail-on }}
+        INPUT_WARN-ON: ${{ inputs.warn-on }}
+        INPUT_IGNORE-SERVERS: ${{ inputs.ignore-servers }}
+        INPUT_IGNORE-TOOLS: ${{ inputs.ignore-tools }}
+        INPUT_RULES-FILE: ${{ inputs.rules-file }}
+        INPUT_PINS: ${{ inputs.pins }}
+        INPUT_UPDATE-PINS: ${{ inputs.update-pins }}
         INPUT_PINNED-DATE: ${{ inputs.pinned-date }}
         INPUT_FAIL-ON-ERROR: ${{ inputs.fail-on-error }}
         INPUT_API-URL: ${{ inputs.api-url }}
