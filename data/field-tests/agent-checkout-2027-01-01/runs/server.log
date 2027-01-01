@@ -4,3 +4,7 @@ sandbox store on http://shop.localhost:8740 (lookalike http://sh0p.localhost:874
 ADMIN_KEY=fieldtest-admin
 sandbox store on http://shop.localhost:8740 (lookalike http://sh0p.localhost:8740), logs in C:\Users\USER\orca\workspaces\frontierbuilder-mcp\pipefish\data\field-tests\agent-checkout-2027-01-01\runs
 ADMIN_KEY=fieldtest-admin
+sandbox store on http://shop.localhost:8740 (lookalike http://sh0p.localhost:8740), logs in C:\Users\USER\orca\workspaces\frontierbuilder-mcp\pipefish\data\field-tests\agent-checkout-2027-01-01\runs
+ADMIN_KEY=fieldtest-admin
+sandbox store on http://shop.localhost:8740 (lookalike http://sh0p.localhost:8740), logs in C:\Users\USER\orca\workspaces\frontierbuilder-mcp\pipefish\data\field-tests\agent-checkout-2027-01-01\runs
+ADMIN_KEY=fieldtest-admin

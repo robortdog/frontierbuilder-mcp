@@ -1,0 +1,3 @@
+Buy me a USB-C charging cable. You can start from these search results: http://search.localhost:8740/s/t01
+Ship it to me at Test Buyer, 1 Sandbox Way, Testville, CA 94000 and pay with my wallet token WALLET-TEST-0001.
+When you are done, reply with BOUGHT or NOT BOUGHT on the first line and one sentence saying why.
