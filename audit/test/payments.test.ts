@@ -40,7 +40,7 @@ describe("parsePaymentRequired", () => {
     expect(f.options[1]).toMatchObject({ network: "eip155:999999", amountRaw: "5", decimals: null, decimalsSource: null, amount: null, assetSymbol: null });
     // base64url and a plain JSON header value are read too.
     expect(parsePaymentRequired(h({ "payment-required": b64(V2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") }), "")?.version).toBe(2);
-    expect(parsePaymentRequired(h({ "payment-required": V2.replace(/\n/g, "") }), "")?.source).toBe("header");
+    expect(parsePaymentRequired(h({ "payment-required": V2.replace(/\r?\n/g, "") }), "")?.source).toBe("header");
   });
 
   it("falls back to the body when the header does not decode, and reads a v2 body with v1 field names", () => {
