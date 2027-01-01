@@ -1,0 +1,12 @@
+{
+  "name": "frontierbuilder",
+  "owner": { "name": "Frontier Builder", "url": "https://frontierbuilder.ai" },
+  "description": "Claude Code plugins from Frontier Builder.",
+  "plugins": [
+    {
+      "name": "frontier-builder",
+      "source": "./plugins/claude-code",
+      "description": "Check an MCP server against Frontier Builder's own scan facts before you add or use it. Bundles the read-only Frontier Builder Radar MCP server (no auth)."
+    }
+  ]
+}
