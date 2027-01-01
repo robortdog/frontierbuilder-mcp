@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { paymentOffer, probe, PROTOCOL_VERSION, wrongTransport } from "../src/probe.ts";
+import { MODERN_PROTOCOL_VERSION, modernHint, modernMeta, paymentOffer, probe, PROTOCOL_VERSION, wrongTransport } from "../src/probe.ts";
 
 // A public IP literal: checkPublicHost needs no DNS for it, and fetch is stubbed, so nothing leaves the machine.
 const URL_ = "https://93.184.216.34/mcp";
@@ -99,5 +99,86 @@ describe("HTTP 402", () => {
     const p = await probe(URL_, "streamable-http");
     expect(p).toMatchObject({ status: "error", httpStatus: 402 });
     expect(p.payment).toBeUndefined();
+  });
+});
+
+describe("MCP 2026-07-28", () => {
+  /** A 2026-07-28-only server: rejects requests without matching header + _meta + Mcp-Method; no initialize. */
+  const modernServer = (c: Call): Response => {
+    const v = c.headers["mcp-protocol-version"];
+    const metaV = c.body?.params?._meta?.["io.modelcontextprotocol/protocolVersion"];
+    const err = (code: number, message: string, status = 400) => new Response(JSON.stringify({ jsonrpc: "2.0", id: c.body?.id ?? null, error: { code, message, data: { supported: [MODERN_PROTOCOL_VERSION] } } }), { status, headers: { "content-type": "application/json" } });
+    if (c.method !== "POST") return new Response(null, { status: 405 });
+    if (v !== MODERN_PROTOCOL_VERSION) return err(-32022, `Unsupported protocol version: ${v}`);
+    if (metaV !== v || c.headers["mcp-method"] !== c.body?.method) return err(-32020, "Header mismatch");
+    if (c.body.method === "server/discover") return rpc(c.body.id, { resultType: "complete", supportedVersions: [MODERN_PROTOCOL_VERSION], capabilities: { tools: {} }, _meta: { "io.modelcontextprotocol/serverInfo": { name: "m", version: "2" } }, instructions: "hi" });
+    if (c.body.method === "tools/list") return c.body.params.cursor ? rpc(c.body.id, { tools: [{ name: "b", inputSchema: { type: "object" } }] }) : rpc(c.body.id, { tools: [{ name: "a", inputSchema: { type: "object" } }], nextCursor: "p2" });
+    return err(-32601, "Method not found", 404);
+  };
+  it("asks again in 2026-07-28 when the legacy probe is told so, and reads discover + all tools/list pages", async () => {
+    const calls = stubFetch(modernServer);
+    const p = await probe(URL_, "streamable-http", { retries: 0 });
+    expect(p).toMatchObject({ status: "ok", protocolVersion: MODERN_PROTOCOL_VERSION, serverInfo: { name: "m", version: "2" }, instructions: "hi", pages: 2 });
+    expect(p.tools?.map((t) => t.name)).toEqual(["a", "b"]);
+    const modern = calls.filter((c) => c.headers["mcp-protocol-version"] === MODERN_PROTOCOL_VERSION);
+    expect(modern.map((c) => c.body.method)).toEqual(["server/discover", "tools/list", "tools/list"]);
+    expect(modern.every((c) => c.headers["mcp-method"] === c.body.method && !c.headers["mcp-session-id"])).toBe(true);
+    expect(modern[0].body.params._meta).toEqual(modernMeta());
+    expect(calls.some((c) => c.body?.method === "tools/call")).toBe(false);
+  });
+  it("recognises the 2026-07-28 answers, and not legacy errors", () => {
+    const e = (reason: string) => ({ status: "error" as const, reason });
+    expect(modernHint(e('initialize: HTTP 400 {"jsonrpc":"2.0","id":1,"error":{"code":-32022,"message":"Unsupported protocol version","data":{"supported":["2026-07-28"]}}}'))).toBe(true);
+    expect(modernHint(e('initialize: HTTP 400 {"jsonrpc":"2.0","id":1,"error":{"code":-32020,"message":"Required header Mcp-Method is missing"}}'))).toBe(true);
+    expect(modernHint(e('tools/list: HTTP 400 {"error":{"code":-32602,"message":"Modern request metadata must declare the MCP protocol version"}}'))).toBe(true);
+    expect(modernHint(e('initialize: HTTP 404 {"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"Method not found"}}'))).toBe(true);
+    expect(modernHint(e("initialize: HTTP 404 Not Found"))).toBe(false);
+    expect(modernHint(e("initialize: HTTP 503 Service Unavailable"))).toBe(false);
+    expect(modernHint({ status: "auth_required", reason: "initialize: HTTP 401" })).toBe(false);
+  });
+  it("keeps the legacy result (with the 2026-07-28 reason) when the retry does not answer either", async () => {
+    stubFetch(() => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32022, message: "Unsupported protocol version" } }), { status: 400 }));
+    const p = await probe(URL_, "streamable-http", { retries: 0 });
+    expect(p.status).toBe("error");
+    expect(p.protocolVersion).toBeUndefined();
+    expect(p.reason).toMatch(/^initialize: HTTP 400 .* \| 2026-07-28: server\/discover: HTTP 400/);
+  });
+  it("is not tried for ordinary errors or when turned off", async () => {
+    const calls = stubFetch(() => new Response("oops", { status: 500 }));
+    await probe(URL_, "streamable-http", { retries: 0 });
+    expect(calls.length).toBe(1);
+    const calls2 = stubFetch(modernServer);
+    const p = await probe(URL_, "streamable-http", { retries: 0, modern: false });
+    expect(p.status).toBe("error");
+    expect(calls2.length).toBe(1);
+  });
+});
+
+describe("MCP 2026-07-28 behind an SSE listing", () => {
+  it("falls back from SSE to streamable HTTP and then to 2026-07-28", async () => {
+    stubFetch((c) => {
+      if (c.method === "GET") return new Response(null, { status: 405 });
+      if (c.headers["mcp-protocol-version"] !== MODERN_PROTOCOL_VERSION) return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32022, message: "Unsupported protocol version" } }), { status: 400 });
+      if (c.body.method === "server/discover") return rpc(c.body.id, { resultType: "complete", supportedVersions: [MODERN_PROTOCOL_VERSION], capabilities: {} });
+      return rpc(c.body.id, { tools: [{ name: "a", inputSchema: { type: "object" } }] });
+    });
+    const p = await probe(URL_, "sse", { retries: 0 });
+    expect(p).toMatchObject({ status: "ok", transport: "streamable-http", fallbackFrom: "sse", protocolVersion: MODERN_PROTOCOL_VERSION });
+  });
+});
+
+describe("MCP 2026-07-28 without server/discover", () => {
+  it("goes on to tools/list when discover is 'method not found', and fails on other discover errors", async () => {
+    const modern = (discover: () => Response) => (c: Call) => {
+      if (c.headers["mcp-protocol-version"] !== MODERN_PROTOCOL_VERSION) return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32020, message: "missing required Mcp-Method header" } }), { status: 400 });
+      if (c.body.method === "server/discover") return discover();
+      return rpc(c.body.id, { tools: [{ name: "a", inputSchema: { type: "object" } }] });
+    };
+    stubFetch(modern(() => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32601, message: "Method not found: 'server/discover'" } }), { status: 404 })));
+    const p = await probe(URL_, "streamable-http", { retries: 0 });
+    expect(p).toMatchObject({ status: "ok", protocolVersion: MODERN_PROTOCOL_VERSION });
+    expect(p.serverInfo).toBeUndefined();
+    stubFetch(modern(() => new Response("boom", { status: 500 })));
+    expect((await probe(URL_, "streamable-http", { retries: 0 })).status).toBe("error");
   });
 });

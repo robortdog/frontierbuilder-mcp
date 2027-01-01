@@ -38,6 +38,10 @@ error => `auth_required`, and the probe stops. Since 2027-01-01:
   `accepts` list, or a `payment_required` code) => `payment_required`, with `payment.scheme` `x402` or `other`. A 402
   without an offer (a hosting platform that disabled the project, e.g. Vercel `X-Vercel-Error: DEPLOYMENT_DISABLED`,
   quota notices) stays `error`. Nothing is ever paid.
+- MCP 2026-07-28 (added 2027-01-01): when the legacy answer says the server speaks it (`-32022` / `-32020`, a complaint
+  about `Mcp-Method` / `_meta` / 2026-07-28, or `initialize` -> 404 + `-32601`), the probe asks again in that revision:
+  `server/discover` (optional; skipped on "method not found"), then `tools/list`, each with `MCP-Protocol-Version`,
+  `Mcp-Method` and `params._meta`. No initialize, no sessions, no retry; `protocolVersion` is then `2026-07-28`.
 
 Source list: `GET https://registry.modelcontextprotocol.io/v0/servers?version=latest&limit=100` with cursor
 pagination. Only `streamable-http` and `sse` remotes; one remote per server (streamable-http preferred,
