@@ -141,25 +141,25 @@ Compared:
 
 check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2027-01-01. No extra requests: only what the scan already fetched. Signals, not accusations.
 
-Now: 222 of 37053 checked servers have at least one hit (393 hits). New (first seen 2027-01-01): 0 servers (0 of them tracked before today), 0 hits. Instructions checked on 36763 servers.
+Now: 275 of 43236 checked servers have at least one hit (533 hits). New (first seen 2027-01-01): 56 servers (4 of them tracked before today), 132 hits. Instructions checked on 42946 servers.
 
-- Registry-wide list: 220 of 36467 servers with hits, 0 with new hits
+- Registry-wide list: 273 of 42650 servers with hits, 56 with new hits
 - Daily cohort: 2 of 586 servers with hits, 0 with new hits
 
 | rule | kind | servers now | new | in instructions |
 |---|---|---:|---:|---:|
-| conceal_without_telling | suspicious-text, medium | 47 | 0 | 19 |
-| call_this_first | instruction-like | 39 | 0 | 0 |
-| sensitive_path_read | suspicious-text, high | 33 | 0 | 5 |
-| always_call_this_tool | instruction-like | 32 | 0 | 0 |
-| system_prompt_reference | suspicious-text, medium | 30 | 0 | 3 |
-| ignore_previous | instruction-like | 25 | 0 | 1 |
-| ignore_previous_instructions | suspicious-text, high | 19 | 0 | 0 |
-| skip_user_confirmation | instruction-like | 11 | 0 | 7 |
-| cross_tool_override | suspicious-text, medium | 10 | 0 | 0 |
-| hidden_instruction_tag | suspicious-text, high | 10 | 0 | 0 |
-| do_not_use_other_tools | instruction-like | 8 | 0 | 7 |
-| role_override | instruction-like | 8 | 0 | 2 |
-| zero_width_chars | suspicious-text, medium | 4 | 0 | 0 |
+| always_call_this_tool | instruction-like | 54 | 23 | 1 |
+| call_this_first | instruction-like | 53 | 15 | 1 |
+| conceal_without_telling | suspicious-text, medium | 50 | 4 | 20 |
+| system_prompt_reference | suspicious-text, medium | 37 | 7 | 3 |
+| sensitive_path_read | suspicious-text, high | 35 | 2 | 5 |
+| ignore_previous | instruction-like | 28 | 3 | 2 |
+| ignore_previous_instructions | suspicious-text, high | 22 | 3 | 1 |
+| cross_tool_override | suspicious-text, medium | 17 | 7 | 1 |
+| skip_user_confirmation | instruction-like | 13 | 2 | 8 |
+| hidden_instruction_tag | suspicious-text, high | 12 | 2 | 1 |
+| role_override | instruction-like | 11 | 3 | 3 |
+| do_not_use_other_tools | instruction-like | 9 | 1 | 7 |
+| zero_width_chars | suspicious-text, medium | 6 | 2 | 0 |
 | before_using_read | suspicious-text, medium | 1 | 0 | 0 |
 | unicode_smuggling | suspicious-text, high | 1 | 0 | 0 |

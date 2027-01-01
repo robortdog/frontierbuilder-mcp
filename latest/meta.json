@@ -83,11 +83,11 @@
  ],
  "descriptionSafety": {
   "latestScan": "2027-01-01",
-  "serversChecked": 37053,
-  "serversWithHits": 222,
-  "serversWithNewHits": 0,
-  "hitsNow": 393,
-  "hitsNew": 0,
+  "serversChecked": 43236,
+  "serversWithHits": 275,
+  "serversWithNewHits": 56,
+  "hitsNow": 533,
+  "hitsNew": 132,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/description-safety.json"
  }
 }

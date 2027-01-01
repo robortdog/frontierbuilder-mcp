@@ -1,0 +1,1342 @@
+{
+ "run": "2027-01-01",
+ "plan": {
+  "run": "2027-01-01",
+  "registryEntries": 113777,
+  "latestNames": 113777,
+  "withRemotes": 83313,
+  "uniqueRemoteUrls": 81448,
+  "eligible": 80324,
+  "cohort": 589,
+  "onList": 80434,
+  "today": 69943,
+  "added": 14434,
+  "pending": 0,
+  "siteCap": 300,
+  "deferredSiteCap": 10381,
+  "cappedSites": [
+   [
+    "apify.com",
+    2450
+   ],
+   [
+    "nolimit-observatory.workers.dev",
+    2030
+   ],
+   [
+    "pipeworx.io",
+    1941
+   ],
+   [
+    "usefulapi.io",
+    1763
+   ],
+   [
+    "mcp.ai",
+    809
+   ],
+   [
+    "lipmichal.workers.dev",
+    472
+   ],
+   [
+    "apify.actor",
+    382
+   ],
+   [
+    "apick.app",
+    343
+   ],
+   [
+    "cotlet.dev",
+    191
+   ]
+  ],
+  "removedOptOut": 0,
+  "delisted": 110,
+  "shards": 47,
+  "shardSizes": [
+   1423,
+   1330,
+   1290,
+   1765,
+   1428,
+   1468,
+   1340,
+   1349,
+   1299,
+   1390,
+   1910,
+   1461,
+   1414,
+   1798,
+   1415,
+   1489,
+   1877,
+   1453,
+   1937,
+   1668,
+   1326,
+   1374,
+   1450,
+   1661,
+   1848,
+   1356,
+   1721,
+   1326,
+   1295,
+   1335,
+   1315,
+   1562,
+   2105,
+   1408,
+   1427,
+   1302,
+   1355,
+   1368,
+   1574,
+   1416,
+   1256,
+   1357,
+   1309,
+   1513,
+   1648,
+   1486,
+   1346
+  ],
+  "optOutEntries": 0,
+  "seconds": 71
+ },
+ "scanned": 69842,
+ "counts": {
+  "ok": 39911,
+  "auth_required": 23625,
+  "error": 3933,
+  "unreachable": 2359,
+  "not_scanned": 101,
+  "skipped": 14
+ },
+ "authChecks": {
+  "checked": 23625,
+  "prmOk": 20660,
+  "prmFromHeader": 19783,
+  "asReachable": 20628,
+  "pkceS256": 20602,
+  "dcr": 19466
+ },
+ "newObjects": 7799,
+ "missingShards": [],
+ "shards": [
+  {
+   "shard": 0,
+   "shards": 47,
+   "planned": 1423,
+   "scanned": 1423,
+   "notScanned": 0,
+   "seconds": 375,
+   "counts": {
+    "ok": 800,
+    "auth_required": 549,
+    "error": 39,
+    "unreachable": 32,
+    "not_scanned": 3
+   },
+   "backoffs": 5,
+   "rateLimited": 3,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 549,
+    "prmOk": 478,
+    "prmFromHeader": 451,
+    "asReachable": 478,
+    "pkceS256": 478,
+    "dcr": 457
+   }
+  },
+  {
+   "shard": 1,
+   "shards": 47,
+   "planned": 1330,
+   "scanned": 1330,
+   "notScanned": 0,
+   "seconds": 406,
+   "counts": {
+    "ok": 716,
+    "auth_required": 487,
+    "unreachable": 70,
+    "error": 57
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 487,
+    "prmOk": 417,
+    "prmFromHeader": 401,
+    "asReachable": 417,
+    "pkceS256": 414,
+    "dcr": 395
+   }
+  },
+  {
+   "shard": 2,
+   "shards": 47,
+   "planned": 1290,
+   "scanned": 1290,
+   "notScanned": 0,
+   "seconds": 312,
+   "counts": {
+    "error": 67,
+    "ok": 745,
+    "auth_required": 446,
+    "unreachable": 31,
+    "not_scanned": 1
+   },
+   "backoffs": 10,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 446,
+    "prmOk": 399,
+    "prmFromHeader": 391,
+    "asReachable": 399,
+    "pkceS256": 398,
+    "dcr": 381
+   }
+  },
+  {
+   "shard": 3,
+   "shards": 47,
+   "planned": 1765,
+   "scanned": 1765,
+   "notScanned": 0,
+   "seconds": 334,
+   "counts": {
+    "error": 294,
+    "ok": 990,
+    "auth_required": 451,
+    "unreachable": 29,
+    "not_scanned": 1
+   },
+   "backoffs": 7,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 451,
+    "prmOk": 403,
+    "prmFromHeader": 394,
+    "asReachable": 403,
+    "pkceS256": 402,
+    "dcr": 374
+   }
+  },
+  {
+   "shard": 4,
+   "shards": 47,
+   "planned": 1428,
+   "scanned": 1428,
+   "notScanned": 0,
+   "seconds": 318,
+   "counts": {
+    "error": 61,
+    "ok": 870,
+    "auth_required": 469,
+    "unreachable": 24,
+    "skipped": 4
+   },
+   "backoffs": 6,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 469,
+    "prmOk": 420,
+    "prmFromHeader": 409,
+    "asReachable": 420,
+    "pkceS256": 420,
+    "dcr": 396
+   }
+  },
+  {
+   "shard": 5,
+   "shards": 47,
+   "planned": 1468,
+   "scanned": 1468,
+   "notScanned": 0,
+   "seconds": 341,
+   "counts": {
+    "ok": 912,
+    "auth_required": 474,
+    "unreachable": 28,
+    "error": 53,
+    "not_scanned": 1
+   },
+   "backoffs": 9,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 474,
+    "prmOk": 440,
+    "prmFromHeader": 426,
+    "asReachable": 440,
+    "pkceS256": 440,
+    "dcr": 415
+   }
+  },
+  {
+   "shard": 6,
+   "shards": 47,
+   "planned": 1340,
+   "scanned": 1340,
+   "notScanned": 0,
+   "seconds": 372,
+   "counts": {
+    "error": 71,
+    "ok": 768,
+    "auth_required": 468,
+    "unreachable": 32,
+    "not_scanned": 1
+   },
+   "backoffs": 8,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 468,
+    "prmOk": 405,
+    "prmFromHeader": 394,
+    "asReachable": 405,
+    "pkceS256": 403,
+    "dcr": 372
+   }
+  },
+  {
+   "shard": 7,
+   "shards": 47,
+   "planned": 1349,
+   "scanned": 1349,
+   "notScanned": 0,
+   "seconds": 419,
+   "counts": {
+    "error": 57,
+    "ok": 747,
+    "auth_required": 504,
+    "unreachable": 38,
+    "not_scanned": 3
+   },
+   "backoffs": 11,
+   "rateLimited": 3,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 504,
+    "prmOk": 446,
+    "prmFromHeader": 434,
+    "asReachable": 444,
+    "pkceS256": 444,
+    "dcr": 422
+   }
+  },
+  {
+   "shard": 8,
+   "shards": 47,
+   "planned": 1299,
+   "scanned": 1299,
+   "notScanned": 0,
+   "seconds": 384,
+   "counts": {
+    "auth_required": 489,
+    "ok": 718,
+    "unreachable": 38,
+    "error": 50,
+    "not_scanned": 4
+   },
+   "backoffs": 12,
+   "rateLimited": 4,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 489,
+    "prmOk": 421,
+    "prmFromHeader": 409,
+    "asReachable": 419,
+    "pkceS256": 418,
+    "dcr": 390
+   }
+  },
+  {
+   "shard": 9,
+   "shards": 47,
+   "planned": 1390,
+   "scanned": 1390,
+   "notScanned": 0,
+   "seconds": 375,
+   "counts": {
+    "ok": 797,
+    "auth_required": 500,
+    "error": 57,
+    "unreachable": 33,
+    "skipped": 1,
+    "not_scanned": 2
+   },
+   "backoffs": 6,
+   "rateLimited": 2,
+   "singleTry": 2,
+   "authChecks": {
+    "checked": 500,
+    "prmOk": 433,
+    "prmFromHeader": 424,
+    "asReachable": 433,
+    "pkceS256": 433,
+    "dcr": 406
+   }
+  },
+  {
+   "shard": 10,
+   "shards": 47,
+   "planned": 1910,
+   "scanned": 1910,
+   "notScanned": 0,
+   "seconds": 421,
+   "counts": {
+    "error": 121,
+    "auth_required": 767,
+    "ok": 986,
+    "unreachable": 35,
+    "not_scanned": 1
+   },
+   "backoffs": 11,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 767,
+    "prmOk": 414,
+    "prmFromHeader": 403,
+    "asReachable": 412,
+    "pkceS256": 412,
+    "dcr": 391
+   }
+  },
+  {
+   "shard": 11,
+   "shards": 47,
+   "planned": 1461,
+   "scanned": 1461,
+   "notScanned": 0,
+   "seconds": 434,
+   "counts": {
+    "auth_required": 453,
+    "ok": 855,
+    "error": 104,
+    "unreachable": 48,
+    "skipped": 1
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 453,
+    "prmOk": 402,
+    "prmFromHeader": 387,
+    "asReachable": 401,
+    "pkceS256": 400,
+    "dcr": 375
+   }
+  },
+  {
+   "shard": 12,
+   "shards": 47,
+   "planned": 1414,
+   "scanned": 1414,
+   "notScanned": 0,
+   "seconds": 319,
+   "counts": {
+    "ok": 740,
+    "auth_required": 467,
+    "unreachable": 32,
+    "error": 173,
+    "skipped": 1,
+    "not_scanned": 1
+   },
+   "backoffs": 14,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 467,
+    "prmOk": 398,
+    "prmFromHeader": 384,
+    "asReachable": 398,
+    "pkceS256": 395,
+    "dcr": 377
+   }
+  },
+  {
+   "shard": 13,
+   "shards": 47,
+   "planned": 1798,
+   "scanned": 1798,
+   "notScanned": 0,
+   "seconds": 373,
+   "counts": {
+    "error": 127,
+    "ok": 1000,
+    "unreachable": 30,
+    "auth_required": 638,
+    "not_scanned": 2,
+    "skipped": 1
+   },
+   "backoffs": 9,
+   "rateLimited": 2,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 638,
+    "prmOk": 435,
+    "prmFromHeader": 425,
+    "asReachable": 434,
+    "pkceS256": 433,
+    "dcr": 408
+   }
+  },
+  {
+   "shard": 14,
+   "shards": 47,
+   "planned": 1415,
+   "scanned": 1415,
+   "notScanned": 0,
+   "seconds": 367,
+   "counts": {
+    "unreachable": 25,
+    "ok": 795,
+    "error": 56,
+    "auth_required": 536,
+    "not_scanned": 2,
+    "skipped": 1
+   },
+   "backoffs": 11,
+   "rateLimited": 2,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 536,
+    "prmOk": 486,
+    "prmFromHeader": 464,
+    "asReachable": 486,
+    "pkceS256": 484,
+    "dcr": 455
+   }
+  },
+  {
+   "shard": 15,
+   "shards": 47,
+   "planned": 1489,
+   "scanned": 1489,
+   "notScanned": 0,
+   "seconds": 328,
+   "counts": {
+    "ok": 925,
+    "error": 66,
+    "unreachable": 31,
+    "auth_required": 467
+   },
+   "backoffs": 6,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 467,
+    "prmOk": 425,
+    "prmFromHeader": 412,
+    "asReachable": 424,
+    "pkceS256": 424,
+    "dcr": 387
+   }
+  },
+  {
+   "shard": 16,
+   "shards": 47,
+   "planned": 1877,
+   "scanned": 1877,
+   "notScanned": 0,
+   "seconds": 325,
+   "counts": {
+    "error": 340,
+    "auth_required": 739,
+    "ok": 752,
+    "unreachable": 41,
+    "not_scanned": 5
+   },
+   "backoffs": 10,
+   "rateLimited": 5,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 739,
+    "prmOk": 686,
+    "prmFromHeader": 373,
+    "asReachable": 684,
+    "pkceS256": 684,
+    "dcr": 669
+   }
+  },
+  {
+   "shard": 17,
+   "shards": 47,
+   "planned": 1453,
+   "scanned": 1453,
+   "notScanned": 0,
+   "seconds": 344,
+   "counts": {
+    "ok": 899,
+    "auth_required": 455,
+    "error": 46,
+    "unreachable": 51,
+    "skipped": 1,
+    "not_scanned": 1
+   },
+   "backoffs": 12,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 455,
+    "prmOk": 414,
+    "prmFromHeader": 399,
+    "asReachable": 414,
+    "pkceS256": 414,
+    "dcr": 390
+   }
+  },
+  {
+   "shard": 18,
+   "shards": 47,
+   "planned": 1937,
+   "scanned": 1937,
+   "notScanned": 0,
+   "seconds": 476,
+   "counts": {
+    "error": 78,
+    "ok": 1384,
+    "auth_required": 453,
+    "unreachable": 22
+   },
+   "backoffs": 11,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 453,
+    "prmOk": 400,
+    "prmFromHeader": 392,
+    "asReachable": 400,
+    "pkceS256": 400,
+    "dcr": 377
+   }
+  },
+  {
+   "shard": 19,
+   "shards": 47,
+   "planned": 1668,
+   "scanned": 1668,
+   "notScanned": 0,
+   "seconds": 362,
+   "counts": {
+    "ok": 1093,
+    "unreachable": 32,
+    "error": 64,
+    "auth_required": 478,
+    "not_scanned": 1
+   },
+   "backoffs": 8,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 478,
+    "prmOk": 422,
+    "prmFromHeader": 412,
+    "asReachable": 422,
+    "pkceS256": 421,
+    "dcr": 403
+   }
+  },
+  {
+   "shard": 20,
+   "shards": 47,
+   "planned": 1326,
+   "scanned": 1326,
+   "notScanned": 0,
+   "seconds": 415,
+   "counts": {
+    "ok": 764,
+    "unreachable": 32,
+    "auth_required": 448,
+    "error": 82
+   },
+   "backoffs": 15,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 448,
+    "prmOk": 405,
+    "prmFromHeader": 397,
+    "asReachable": 405,
+    "pkceS256": 405,
+    "dcr": 378
+   }
+  },
+  {
+   "shard": 21,
+   "shards": 47,
+   "planned": 1374,
+   "scanned": 1374,
+   "notScanned": 0,
+   "seconds": 361,
+   "counts": {
+    "error": 72,
+    "auth_required": 428,
+    "ok": 835,
+    "unreachable": 38,
+    "not_scanned": 1
+   },
+   "backoffs": 9,
+   "rateLimited": 1,
+   "singleTry": 3,
+   "authChecks": {
+    "checked": 428,
+    "prmOk": 384,
+    "prmFromHeader": 373,
+    "asReachable": 384,
+    "pkceS256": 384,
+    "dcr": 363
+   }
+  },
+  {
+   "shard": 22,
+   "shards": 47,
+   "planned": 1450,
+   "scanned": 1450,
+   "notScanned": 0,
+   "seconds": 315,
+   "counts": {
+    "ok": 859,
+    "auth_required": 492,
+    "error": 61,
+    "unreachable": 38
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 492,
+    "prmOk": 441,
+    "prmFromHeader": 430,
+    "asReachable": 441,
+    "pkceS256": 441,
+    "dcr": 411
+   }
+  },
+  {
+   "shard": 23,
+   "shards": 47,
+   "planned": 1661,
+   "scanned": 1661,
+   "notScanned": 0,
+   "seconds": 342,
+   "counts": {
+    "error": 61,
+    "ok": 976,
+    "unreachable": 24,
+    "auth_required": 600
+   },
+   "backoffs": 6,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 600,
+    "prmOk": 556,
+    "prmFromHeader": 541,
+    "asReachable": 556,
+    "pkceS256": 555,
+    "dcr": 509
+   }
+  },
+  {
+   "shard": 24,
+   "shards": 47,
+   "planned": 1848,
+   "scanned": 1848,
+   "notScanned": 0,
+   "seconds": 529,
+   "counts": {
+    "error": 125,
+    "ok": 1172,
+    "auth_required": 526,
+    "unreachable": 25
+   },
+   "backoffs": 10,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 526,
+    "prmOk": 474,
+    "prmFromHeader": 461,
+    "asReachable": 473,
+    "pkceS256": 472,
+    "dcr": 443
+   }
+  },
+  {
+   "shard": 25,
+   "shards": 47,
+   "planned": 1356,
+   "scanned": 1356,
+   "notScanned": 0,
+   "seconds": 327,
+   "counts": {
+    "error": 79,
+    "ok": 684,
+    "auth_required": 557,
+    "unreachable": 35,
+    "skipped": 1
+   },
+   "backoffs": 7,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 557,
+    "prmOk": 482,
+    "prmFromHeader": 472,
+    "asReachable": 479,
+    "pkceS256": 479,
+    "dcr": 450
+   }
+  },
+  {
+   "shard": 26,
+   "shards": 47,
+   "planned": 1721,
+   "scanned": 1721,
+   "notScanned": 0,
+   "seconds": 453,
+   "counts": {
+    "ok": 854,
+    "auth_required": 693,
+    "error": 144,
+    "unreachable": 27,
+    "not_scanned": 2,
+    "skipped": 1
+   },
+   "backoffs": 16,
+   "rateLimited": 2,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 693,
+    "prmOk": 644,
+    "prmFromHeader": 627,
+    "asReachable": 644,
+    "pkceS256": 642,
+    "dcr": 616
+   }
+  },
+  {
+   "shard": 27,
+   "shards": 47,
+   "planned": 1326,
+   "scanned": 1326,
+   "notScanned": 0,
+   "seconds": 382,
+   "counts": {
+    "auth_required": 468,
+    "ok": 767,
+    "unreachable": 38,
+    "error": 52,
+    "not_scanned": 1
+   },
+   "backoffs": 7,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 468,
+    "prmOk": 410,
+    "prmFromHeader": 399,
+    "asReachable": 409,
+    "pkceS256": 408,
+    "dcr": 388
+   }
+  },
+  {
+   "shard": 28,
+   "shards": 47,
+   "planned": 1295,
+   "scanned": 1295,
+   "notScanned": 0,
+   "seconds": 295,
+   "counts": {
+    "ok": 725,
+    "unreachable": 70,
+    "auth_required": 432,
+    "error": 68
+   },
+   "backoffs": 9,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 432,
+    "prmOk": 384,
+    "prmFromHeader": 379,
+    "asReachable": 383,
+    "pkceS256": 383,
+    "dcr": 358
+   }
+  },
+  {
+   "shard": 29,
+   "shards": 47,
+   "planned": 1335,
+   "scanned": 1335,
+   "notScanned": 0,
+   "seconds": 363,
+   "counts": {
+    "error": 75,
+    "ok": 753,
+    "auth_required": 442,
+    "unreachable": 65
+   },
+   "backoffs": 4,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 442,
+    "prmOk": 382,
+    "prmFromHeader": 367,
+    "asReachable": 382,
+    "pkceS256": 381,
+    "dcr": 364
+   }
+  },
+  {
+   "shard": 30,
+   "shards": 47,
+   "planned": 1315,
+   "scanned": 1315,
+   "notScanned": 0,
+   "seconds": 407,
+   "counts": {
+    "unreachable": 26,
+    "error": 67,
+    "ok": 772,
+    "auth_required": 446,
+    "skipped": 1,
+    "not_scanned": 3
+   },
+   "backoffs": 10,
+   "rateLimited": 3,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 446,
+    "prmOk": 390,
+    "prmFromHeader": 380,
+    "asReachable": 390,
+    "pkceS256": 389,
+    "dcr": 367
+   }
+  },
+  {
+   "shard": 31,
+   "shards": 47,
+   "planned": 1562,
+   "scanned": 1562,
+   "notScanned": 0,
+   "seconds": 1616,
+   "counts": {
+    "error": 62,
+    "ok": 935,
+    "auth_required": 459,
+    "unreachable": 54,
+    "not_scanned": 52
+   },
+   "backoffs": 62,
+   "rateLimited": 52,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 459,
+    "prmOk": 400,
+    "prmFromHeader": 390,
+    "asReachable": 399,
+    "pkceS256": 399,
+    "dcr": 365
+   }
+  },
+  {
+   "shard": 32,
+   "shards": 47,
+   "planned": 2105,
+   "scanned": 2105,
+   "notScanned": 0,
+   "seconds": 1741,
+   "counts": {
+    "error": 63,
+    "ok": 1234,
+    "unreachable": 352,
+    "auth_required": 456
+   },
+   "backoffs": 7,
+   "rateLimited": 0,
+   "singleTry": 123,
+   "authChecks": {
+    "checked": 456,
+    "prmOk": 411,
+    "prmFromHeader": 397,
+    "asReachable": 411,
+    "pkceS256": 411,
+    "dcr": 387
+   }
+  },
+  {
+   "shard": 33,
+   "shards": 47,
+   "planned": 1408,
+   "scanned": 1408,
+   "notScanned": 0,
+   "seconds": 398,
+   "counts": {
+    "error": 66,
+    "ok": 815,
+    "auth_required": 493,
+    "unreachable": 34
+   },
+   "backoffs": 10,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 493,
+    "prmOk": 442,
+    "prmFromHeader": 431,
+    "asReachable": 442,
+    "pkceS256": 442,
+    "dcr": 421
+   }
+  },
+  {
+   "shard": 34,
+   "shards": 47,
+   "planned": 1427,
+   "scanned": 1427,
+   "notScanned": 0,
+   "seconds": 365,
+   "counts": {
+    "error": 45,
+    "ok": 678,
+    "auth_required": 652,
+    "unreachable": 50,
+    "not_scanned": 2
+   },
+   "backoffs": 10,
+   "rateLimited": 2,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 652,
+    "prmOk": 605,
+    "prmFromHeader": 592,
+    "asReachable": 604,
+    "pkceS256": 604,
+    "dcr": 579
+   }
+  },
+  {
+   "shard": 35,
+   "shards": 47,
+   "planned": 1302,
+   "scanned": 1302,
+   "notScanned": 0,
+   "seconds": 371,
+   "counts": {
+    "ok": 755,
+    "auth_required": 453,
+    "unreachable": 36,
+    "error": 58
+   },
+   "backoffs": 12,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 453,
+    "prmOk": 400,
+    "prmFromHeader": 394,
+    "asReachable": 400,
+    "pkceS256": 400,
+    "dcr": 376
+   }
+  },
+  {
+   "shard": 36,
+   "shards": 47,
+   "planned": 1355,
+   "scanned": 1355,
+   "notScanned": 0,
+   "seconds": 339,
+   "counts": {
+    "ok": 732,
+    "error": 79,
+    "unreachable": 120,
+    "auth_required": 420,
+    "not_scanned": 4
+   },
+   "backoffs": 11,
+   "rateLimited": 4,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 420,
+    "prmOk": 364,
+    "prmFromHeader": 351,
+    "asReachable": 363,
+    "pkceS256": 363,
+    "dcr": 345
+   }
+  },
+  {
+   "shard": 37,
+   "shards": 47,
+   "planned": 1368,
+   "scanned": 1368,
+   "notScanned": 0,
+   "seconds": 319,
+   "counts": {
+    "unreachable": 35,
+    "error": 72,
+    "ok": 775,
+    "auth_required": 486
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 486,
+    "prmOk": 431,
+    "prmFromHeader": 422,
+    "asReachable": 429,
+    "pkceS256": 429,
+    "dcr": 404
+   }
+  },
+  {
+   "shard": 38,
+   "shards": 47,
+   "planned": 1574,
+   "scanned": 1574,
+   "notScanned": 0,
+   "seconds": 398,
+   "counts": {
+    "unreachable": 271,
+    "error": 57,
+    "ok": 800,
+    "auth_required": 446
+   },
+   "backoffs": 10,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 446,
+    "prmOk": 399,
+    "prmFromHeader": 387,
+    "asReachable": 397,
+    "pkceS256": 397,
+    "dcr": 369
+   }
+  },
+  {
+   "shard": 39,
+   "shards": 47,
+   "planned": 1416,
+   "scanned": 1416,
+   "notScanned": 0,
+   "seconds": 405,
+   "counts": {
+    "error": 51,
+    "ok": 867,
+    "auth_required": 454,
+    "unreachable": 43,
+    "skipped": 1
+   },
+   "backoffs": 7,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 454,
+    "prmOk": 390,
+    "prmFromHeader": 379,
+    "asReachable": 389,
+    "pkceS256": 389,
+    "dcr": 367
+   }
+  },
+  {
+   "shard": 40,
+   "shards": 47,
+   "planned": 1256,
+   "scanned": 1256,
+   "notScanned": 0,
+   "seconds": 367,
+   "counts": {
+    "ok": 752,
+    "auth_required": 413,
+    "error": 36,
+    "unreachable": 54,
+    "not_scanned": 1
+   },
+   "backoffs": 7,
+   "rateLimited": 1,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 413,
+    "prmOk": 361,
+    "prmFromHeader": 346,
+    "asReachable": 359,
+    "pkceS256": 359,
+    "dcr": 337
+   }
+  },
+  {
+   "shard": 41,
+   "shards": 47,
+   "planned": 1357,
+   "scanned": 1357,
+   "notScanned": 0,
+   "seconds": 383,
+   "counts": {
+    "error": 71,
+    "ok": 773,
+    "auth_required": 476,
+    "unreachable": 37
+   },
+   "backoffs": 7,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 476,
+    "prmOk": 428,
+    "prmFromHeader": 420,
+    "asReachable": 428,
+    "pkceS256": 428,
+    "dcr": 403
+   }
+  },
+  {
+   "shard": 42,
+   "shards": 47,
+   "planned": 1309,
+   "scanned": 1309,
+   "notScanned": 0,
+   "seconds": 348,
+   "counts": {
+    "unreachable": 22,
+    "error": 64,
+    "ok": 737,
+    "auth_required": 486
+   },
+   "backoffs": 5,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 486,
+    "prmOk": 429,
+    "prmFromHeader": 408,
+    "asReachable": 429,
+    "pkceS256": 429,
+    "dcr": 405
+   }
+  },
+  {
+   "shard": 43,
+   "shards": 47,
+   "planned": 1513,
+   "scanned": 1513,
+   "notScanned": 0,
+   "seconds": 521,
+   "counts": {
+    "ok": 880,
+    "error": 137,
+    "auth_required": 450,
+    "unreachable": 41,
+    "not_scanned": 5
+   },
+   "backoffs": 14,
+   "rateLimited": 5,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 450,
+    "prmOk": 401,
+    "prmFromHeader": 389,
+    "asReachable": 400,
+    "pkceS256": 400,
+    "dcr": 371
+   }
+  },
+  {
+   "shard": 44,
+   "shards": 47,
+   "planned": 1648,
+   "scanned": 1648,
+   "notScanned": 0,
+   "seconds": 361,
+   "counts": {
+    "error": 92,
+    "ok": 762,
+    "auth_required": 763,
+    "unreachable": 31
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 763,
+    "prmOk": 717,
+    "prmFromHeader": 709,
+    "asReachable": 716,
+    "pkceS256": 715,
+    "dcr": 701
+   }
+  },
+  {
+   "shard": 45,
+   "shards": 47,
+   "planned": 1486,
+   "scanned": 1486,
+   "notScanned": 0,
+   "seconds": 527,
+   "counts": {
+    "ok": 960,
+    "error": 49,
+    "unreachable": 35,
+    "auth_required": 441,
+    "not_scanned": 1
+   },
+   "backoffs": 9,
+   "rateLimited": 1,
+   "singleTry": 3,
+   "authChecks": {
+    "checked": 441,
+    "prmOk": 385,
+    "prmFromHeader": 374,
+    "asReachable": 383,
+    "pkceS256": 383,
+    "dcr": 363
+   }
+  },
+  {
+   "shard": 46,
+   "shards": 47,
+   "planned": 1346,
+   "scanned": 1346,
+   "notScanned": 0,
+   "seconds": 400,
+   "counts": {
+    "error": 64,
+    "auth_required": 455,
+    "ok": 803,
+    "unreachable": 24
+   },
+   "backoffs": 8,
+   "rateLimited": 0,
+   "singleTry": 0,
+   "authChecks": {
+    "checked": 455,
+    "prmOk": 401,
+    "prmFromHeader": 384,
+    "asReachable": 400,
+    "pkceS256": 398,
+    "dcr": 386
+   }
+  }
+ ]
+}
