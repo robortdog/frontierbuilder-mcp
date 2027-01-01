@@ -197,12 +197,15 @@ async function merge() {
   const counts: Record<string, number> = {};
   for (const r of records) counts[r.status] = (counts[r.status] ?? 0) + 1;
   const authChecks = authCheckCounts(records);
-  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, authChecks, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
+  // HTTP 429 over the whole run (recorded as not_scanned, see rateLimitedRecord), and 30 s back-offs after a 429/503.
+  const rateLimited = records.filter((r) => r.httpStatus === 429 && r.status === "not_scanned").length;
+  const backoffs = metas.reduce((a, m) => a + (m.backoffs ?? 0), 0);
+  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, rateLimited, backoffs, authChecks, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
   // A second run on the same UTC date keeps the first summary: runs/<run>.<HHMM>.json (as the drift index does).
   const runFile = existsSync(join(data, "expand", "runs", `${run}.json`)) ? `${run}.${new Date().toISOString().slice(11, 16).replace(":", "")}` : run;
   await writeFile(join(data, "expand", "runs", `${runFile}.json`), JSON.stringify(summary, null, 1));
   const table = runtimeTable(metas);
-  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. New tool-list objects: ${newObjects}. ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
+  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. HTTP 429 (rate limited, recorded as not_scanned): ${rateLimited}; 30 s back-offs after 429/503: ${backoffs}. New tool-list objects: ${newObjects}. ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
   log(`merge ${run}: ${records.length} records, ${newObjects} new objects, ${Object.keys(state.servers).length} servers in state; missing shards ${missing.join(",") || "none"}`);
   process.stdout.write(table + "\n");
 }
