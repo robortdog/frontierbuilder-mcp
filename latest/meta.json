@@ -1,36 +1,93 @@
 {
- "run": "2026-12-31",
- "prev": "2026-12-30",
+ "run": "2027-01-01",
+ "prev": "2026-12-31",
  "mode": "full",
- "generated": "2026-12-31T08:56:33.024Z",
+ "generated": "2027-01-01T09:09:53.787Z",
  "headline": {
   "tracked": 586,
-  "stillAnswer": 570,
-  "changed": 69,
-  "breakingServers": 3,
-  "breakingChanges": 14,
+  "stillAnswer": 564,
+  "changed": 79,
+  "breakingServers": 2,
+  "breakingChanges": 49,
   "toolsAdded": 17,
-  "toolsRemoved": 0,
+  "toolsRemoved": 1,
   "newWriteTools": 5,
-  "newDestructiveTools": 2,
+  "newDestructiveTools": 0,
   "suspiciousNewServers": 0,
   "instructionNewServers": 0,
-  "unstableServers": 0
+  "unstableServers": 14
  },
  "urls": {
   "drift": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json",
   "timeline": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json",
-  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2026-12-31/drift-summary.md"
+  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2027-01-01/drift-summary.md"
  },
- "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/52933950864",
- "unstable": [],
+ "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/53116344586",
+ "unstable": [
+  {
+   "url": "https://instatus.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://pipeliner-crm-coevera.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://everbill.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://confluence.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://sendgrid.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://vendty.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://lodgix.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://drchrono.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://repuso.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://livewebinar.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://abby.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://makeleaps.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://fgo.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://moloni.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  }
+ ],
  "descriptionSafety": {
-  "latestScan": "2026-12-31",
+  "latestScan": "2027-01-01",
   "serversChecked": 37053,
   "serversWithHits": 222,
-  "serversWithNewHits": 106,
+  "serversWithNewHits": 0,
   "hitsNow": 393,
-  "hitsNew": 196,
+  "hitsNew": 0,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/description-safety.json"
  }
 }

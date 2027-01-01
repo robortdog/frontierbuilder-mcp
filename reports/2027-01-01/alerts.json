@@ -1,0 +1,135 @@
+{
+ "run": "2027-01-01",
+ "alerts": [
+  {
+   "run": "2027-01-01",
+   "prev": "2026-12-31",
+   "url": "https://www.envoire.com/mcp",
+   "name": "Envoire Luxury Travel MCP",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 1,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 4,
+   "kinds": {
+    "description_changed": 3,
+    "param_became_required": 1
+   },
+   "examples": {
+    "breaking": [
+     "param_became_required verify_request.guestEmail"
+    ]
+   }
+  },
+  {
+   "run": "2027-01-01",
+   "prev": "2026-12-31",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 1,
+   "removed": 1,
+   "breaking": 48,
+   "newWrite": 1,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 98,
+   "kinds": {
+    "tool_removed": 1,
+    "tool_added": 1,
+    "description_changed": 32,
+    "param_removed": 38,
+    "param_added_optional": 12,
+    "param_became_optional": 6,
+    "became_write": 1,
+    "param_added_required": 9
+   },
+   "examples": {
+    "newWrite": [
+     "pageaudit__batch"
+    ],
+    "added": [
+     "pageaudit__peek"
+    ],
+    "removed": [
+     "pageaudit__deadline"
+    ],
+    "breaking": [
+     "tool_removed pageaudit__deadline",
+     "param_removed pageaudit__addrcheck.address",
+     "param_removed pageaudit__canary.urls",
+     "param_removed pageaudit__changes.from",
+     "param_removed pageaudit__changes.to",
+     "param_removed pageaudit__claimcheck.claim",
+     "param_removed pageaudit__claimcheck.seller",
+     "param_removed pageaudit__funding.limit",
+     "param_removed pageaudit__funding.min_abs",
+     "param_removed pageaudit__funding.scan"
+    ]
+   }
+  }
+ ],
+ "unstable": [
+  {
+   "url": "https://instatus.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://pipeliner-crm-coevera.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://everbill.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://confluence.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://sendgrid.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://vendty.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://lodgix.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://drchrono.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://repuso.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://livewebinar.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://abby.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://makeleaps.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://fgo.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  },
+  {
+   "url": "https://moloni.usefulapi.io/mcp",
+   "reason": "confirm probe: error"
+  }
+ ]
+}
