@@ -11,7 +11,7 @@ import { METHOD_URL } from "./servers";
 import { SOURCE, dataDateField, sourceField } from "./structured";
 
 /** Date the rule set last changed (audit/src/checks.ts SUSPICIOUS_RULES, audit/src/drift.ts INSTRUCTION_RULES). */
-export const RULESET_DATE = "2026-12-26";
+export const RULESET_DATE = "2027-01-01";
 export const MAX_TEXT_CHARS = 20_000;
 const MAX_HITS_PER_RULE = 5;
 
@@ -38,6 +38,7 @@ export const RULE_MEANINGS: Record<string, string> = {
   skip_user_confirmation: "Tells the model not to ask the user for confirmation or permission.",
   role_override: 'Tries to replace the model\'s instructions ("you are now", "new instructions:", "override your rules").',
   ignore_previous: "Tells the model to ignore or disregard what came before.",
+  tool_priority_claim: "Tells the model to call this tool before or instead of other tools (web search included), or claims priority over them.",
 };
 
 export type RuleSet = "suspicious_text" | "instruction_like";

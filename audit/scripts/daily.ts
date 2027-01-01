@@ -52,6 +52,8 @@ interface IndexEntry {
   latencyTries?: number;
   /** Tool-description safety hits in the initialize instructions (added 2026-12-29; status ok only). */
   instructionsHits?: ServerRecord["instructionsHits"];
+  /** CDN / edge providers proven by documented response headers (added 2027-01-01). */
+  edge?: string[];
 }
 interface Index { run: string; prev: string | null; generated: string; servers: Record<string, IndexEntry> }
 
@@ -83,7 +85,7 @@ async function writeIndex(data: string, run: string, scan: string, prev: Index |
   let newObjects = 0;
   for (const [k, r] of recs) {
     const p = prev?.servers[k];
-    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth, ...(r.payment ? { payment: r.payment } : {}), ...(r.answeredTransport ? { answeredTransport: r.answeredTransport } : {}), ...(r.instructionsHits ? { instructionsHits: r.instructionsHits } : {}) };
+    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth, ...(r.payment ? { payment: r.payment } : {}), ...(r.answeredTransport ? { answeredTransport: r.answeredTransport } : {}), ...(r.instructionsHits ? { instructionsHits: r.instructionsHits } : {}), ...(r.edge ? { edge: r.edge } : {}) };
     const s = snaps.get(k);
     if (r.status === "ok" && s) {
       const canon = canonicalTools(s.tools);

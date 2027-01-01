@@ -74,7 +74,7 @@ describe("descriptionSafety", () => {
     })!;
     expect(d.toolsChecked).toBe("2026-12-28");
     expect(d.instructionsChecked).toBe("2026-12-28");
-    expect(d.rules).toEqual(["call_this_first", "hidden_instruction_tag", "role_override"]);
+    expect(d.rules).toEqual(["call_this_first", "hidden_instruction_tag", "role_override", "tool_priority_claim"]);
     const by = Object.fromEntries(d.hits.map((h) => [`${h.tool}/${h.rule}`, h.firstSeen]));
     expect(by["a/call_this_first"]).toBe("2026-12-22");
     expect(by["b/hidden_instruction_tag"]).toBe("2026-12-19");

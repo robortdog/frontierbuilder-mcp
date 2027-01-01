@@ -31,6 +31,8 @@ export interface ServerRecord {
   answeredTransport?: string;
   /** Tool-description safety rule hits in the initialize instructions (added 2026-12-29; set when tools/list answered). */
   instructionsHits?: import("./descsafety.ts").InstructionsHit[];
+  /** CDN / edge providers proven by documented response headers (probe.ts edgeProviders; added 2027-01-01). */
+  edge?: string[];
 }
 
 export function flagsFor(m: AuditMetrics): string[] {

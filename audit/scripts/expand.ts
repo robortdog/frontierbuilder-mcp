@@ -30,7 +30,7 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { canonicalTools } from "../src/drift.ts";
+import { canonicalTools, DRIFT_REVIEW_PENDING } from "../src/drift.ts";
 import { probe } from "../src/probe.ts";
 import { authCheckCounts, authCheckLine, checkAuth, type AsFacts } from "../src/authcheck.ts";
 import { scanInstructionsText } from "../src/descsafety.ts";
@@ -38,7 +38,7 @@ import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import {
-  capPerSite, emptyScanList, isTimeout, rateLimitedRecord, SiteTimeouts, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
+  capPerSite, edgeCounts, edgeLine, emptyScanList, isTimeout, rateLimitedRecord, SiteTimeouts, growScanList, orderByLastScanned, rateKey, mergeDay, parseOptOut, publishedAtByName, runtimeTable, shardCount, splitShards,
   type DayRecord, type ExpandState, type ScanEntry, type ScanList, type ShardMeta,
 } from "../src/expand.ts";
 
@@ -82,9 +82,11 @@ async function plan() {
   const cap = capPerSite(today, num("max-per-site", 300));
   today = cap.kept;
   if (sample > 0) {
-    // Dry run: only the newly added sample (never persisted by the workflow).
+    // Dry run: the newly added servers first, topped up from today's list (least recently scanned first) once the
+    // whole registry is on the list and nothing new is left (never persisted by the workflow).
     const addedKeys = new Set(g.added.map((e) => normalizeUrl(e.url)));
-    today = today.filter((e) => addedKeys.has(normalizeUrl(e.url))).slice(0, sample);
+    const fresh = today.filter((e) => addedKeys.has(normalizeUrl(e.url)));
+    today = [...fresh, ...today.filter((e) => !addedKeys.has(normalizeUrl(e.url)))].slice(0, sample);
   }
   const shards = shardCount(today.length, num("per-shard", 1500), num("max-shards", 60));
   const parts = splitShards(today, shards);
@@ -144,6 +146,7 @@ async function scan() {
       ...base, status: p.status, reason: p.reason, httpStatus: p.httpStatus, ms: p.ms,
       initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth, payment: p.payment,
       ...(p.fallbackFrom ? { answeredTransport: p.transport } : {}),
+      ...(p.edge ? { edge: p.edge } : {}),
       serverVersion: p.serverInfo?.version, protocolVersion: p.protocolVersion,
     };
     if (p.status === "ok" && p.tools) {
@@ -201,12 +204,13 @@ async function merge() {
   // HTTP 429 over the whole run (recorded as not_scanned, see rateLimitedRecord), and 30 s back-offs after a 429/503.
   const rateLimited = records.filter((r) => r.httpStatus === 429 && r.status === "not_scanned").length;
   const backoffs = metas.reduce((a, m) => a + (m.backoffs ?? 0), 0);
-  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, rateLimited, backoffs, authChecks, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
+  const edge = edgeCounts(records);
+  const summary = { run, plan: info, scanned: records.filter((r) => r.status !== "not_scanned").length, counts, rateLimited, backoffs, authChecks, edge, newObjects, missingShards: missing, shards: metas.sort((a, b) => a.shard - b.shard) };
   // A second run on the same UTC date keeps the first summary: runs/<run>.<HHMM>.json (as the drift index does).
   const runFile = existsSync(join(data, "expand", "runs", `${run}.json`)) ? `${run}.${new Date().toISOString().slice(11, 16).replace(":", "")}` : run;
   await writeFile(join(data, "expand", "runs", `${runFile}.json`), JSON.stringify(summary, null, 1));
   const table = runtimeTable(metas);
-  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. HTTP 429 (rate limited, recorded as not_scanned): ${rateLimited}; 30 s back-offs after 429/503: ${backoffs}. New tool-list objects: ${newObjects}. ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
+  await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. HTTP 429 (rate limited, recorded as not_scanned): ${rateLimited}; 30 s back-offs after 429/503: ${backoffs}. New tool-list objects: ${newObjects}. ${edgeLine(edge)} ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
   log(`merge ${run}: ${records.length} records, ${newObjects} new objects, ${Object.keys(state.servers).length} servers in state; missing shards ${missing.join(",") || "none"}`);
   process.stdout.write(table + "\n");
 }
@@ -225,6 +229,8 @@ async function sample() {
   }
   const reg = idx.servers.filter((s) => s.scanList === "registry");
   const today = reg.filter((s) => s.lastScanned === idx.latestScan);
+  // Rules still under review stay out of this public table, which names servers (DRIFT_REVIEW_PENDING).
+  const shownRules = (r: string[]) => r.filter((x) => !DRIFT_REVIEW_PENDING.has(x));
   const esc = (v: unknown) => String(v ?? "").replace(/\|/g, "\\|");
   const by: Record<string, number> = {};
   for (const s of idx.servers) by[s.scanList ?? "?"] = (by[s.scanList ?? "?"] ?? 0) + 1;
@@ -233,8 +239,8 @@ async function sample() {
   process.stdout.write([
     "### servers.json", "",
     `${idx.servers.length} servers ${JSON.stringify(by)}, ${Buffer.byteLength(JSON.stringify(idx))} bytes, latestScan ${idx.latestScan}. Registry list scanned today: ${today.length} ${JSON.stringify(st)}.`, "",
-    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | PRM / AS / S256 / DCR | tools | description-safety rules |", "|---|---|---:|---:|---:|---:|---|---|---|---:|---|",
-    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.authCheck ? [s.authCheck.prmOk, s.authCheck.asReachable, s.authCheck.pkceS256, s.authCheck.dcr].map((v) => (v === null ? "-" : v ? "yes" : "no")).join(" / ") : ""} | ${s.toolCount ?? ""} | ${s.descriptionSafety ? (s.descriptionSafety.rules.length ? esc(s.descriptionSafety.rules.join(", ")) : "none") : ""} |`),
+    "| URL | status | HTTP | initialize ms | tools/list ms | tries | 7-day uptime | advertised auth | PRM / AS / S256 / DCR | tools | description-safety rules | CDN / edge | dry-run style tools |", "|---|---|---:|---:|---:|---:|---|---|---|---:|---|---|---:|",
+    ...today.slice(0, num("n", 25)).map((s) => `| ${esc(s.url)} | ${s.lastStatus} | ${s.httpStatus ?? ""} | ${s.initializeMs ?? ""} | ${s.toolsListMs ?? ""} | ${s.latencyTries ?? ""} | ${s.uptime7d ? (s.uptime7d.pct !== null ? `${s.uptime7d.pct}%` : `${s.uptime7d.daysUp} of ${s.uptime7d.daysScanned} days`) : ""} | ${esc(s.authScheme ?? (s.lastStatus === "ok" ? "none" : ""))} | ${s.authCheck ? [s.authCheck.prmOk, s.authCheck.asReachable, s.authCheck.pkceS256, s.authCheck.dcr].map((v) => (v === null ? "-" : v ? "yes" : "no")).join(" / ") : ""} | ${s.toolCount ?? ""} | ${s.descriptionSafety ? (shownRules(s.descriptionSafety.rules).length ? esc(shownRules(s.descriptionSafety.rules).join(", ")) : "none") : ""} | ${s.edge ? (s.edge.providers.length ? s.edge.providers.join(", ") : "unknown") : ""} | ${s.dryRun ? s.dryRun.toolCount : ""} |`),
     "",
   ].join("\n"));
 }

@@ -62,6 +62,46 @@ export interface ProbeResult {
   payment?: PaymentAdvertised;
   /** Set when the registry's transport answered 404/405 and the other transport answered instead (2027-01-01). */
   fallbackFrom?: "streamable-http" | "sse";
+  /**
+   * CDN / edge providers proven by a documented response header on any answer of this probe (see edgeProviders;
+   * added 2027-01-01). [] = the server answered over HTTP but no such header was seen (unknown, not "none");
+   * undefined = no HTTP answer at all. Only provider names are kept, never header values.
+   */
+  edge?: string[];
+}
+
+// ---------------------------------------------------------------------------
+// CDN / edge provider from documented response headers (2027-01-01)
+// ---------------------------------------------------------------------------
+
+/**
+ * Providers and the header each one documents on responses it serves. Only these count: no IP ranges, no
+ * geolocation, no guessing from a generic `server` or `via` value.
+ *   cloudflare        CF-Ray                          https://developers.cloudflare.com/fundamentals/reference/http-headers/
+ *   vercel            X-Vercel-Id                     https://vercel.com/docs/headers/response-headers
+ *   fastly            X-Served-By: cache-<node>-<POP> https://www.fastly.com/documentation/reference/http/http-headers/X-Served-By/
+ *   cloudfront        X-Amz-Cf-Id / X-Amz-Cf-Pop      https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html
+ *   netlify           X-Nf-Request-Id                 https://docs.netlify.com/ (request id header on every Netlify response)
+ *   fly               Fly-Request-Id                  https://fly.io/docs/networking/request-headers/
+ *   render            Rndr-Id                         https://render.com/docs/ (request id header on every Render response)
+ *   azure-front-door  X-Azure-Ref                     https://learn.microsoft.com/azure/frontdoor/front-door-http-headers-protocol
+ */
+export const EDGE_HEADERS: { provider: string; test: (h: Headers) => boolean }[] = [
+  { provider: "cloudflare", test: (h) => h.has("cf-ray") },
+  { provider: "vercel", test: (h) => h.has("x-vercel-id") },
+  { provider: "fastly", test: (h) => /^cache-[a-z0-9]+(-[a-z0-9]+)*(\s*,\s*cache-[a-z0-9-]+)*$/i.test((h.get("x-served-by") ?? "").trim()) },
+  { provider: "cloudfront", test: (h) => h.has("x-amz-cf-id") || h.has("x-amz-cf-pop") },
+  { provider: "netlify", test: (h) => h.has("x-nf-request-id") },
+  { provider: "fly", test: (h) => h.has("fly-request-id") },
+  { provider: "render", test: (h) => h.has("rndr-id") },
+  { provider: "azure-front-door", test: (h) => h.has("x-azure-ref") },
+];
+
+export const EDGE_PROVIDERS = EDGE_HEADERS.map((e) => e.provider);
+
+/** Providers whose documented header is on this response (several when one sits in front of another). */
+export function edgeProviders(h: Headers): string[] {
+  return EDGE_HEADERS.filter((e) => e.test(h)).map((e) => e.provider);
 }
 
 /**
@@ -199,6 +239,8 @@ export interface HttpOpts {
   headers: Record<string, string>;
   body?: string;
   timeoutMs: number;
+  /** Collects the edge providers of the final (non-redirect) response (edgeProviders). */
+  edge?: Set<string>;
 }
 
 export async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Response; url: string }> {
@@ -227,6 +269,7 @@ export async function guardedFetch(url: string, o: HttpOpts): Promise<{ res: Res
       current = new URL(res.headers.get("location")!, current).toString();
       continue;
     }
+    if (o.edge) for (const p of edgeProviders(res.headers)) o.edge.add(p);
     return { res, url: current };
   }
   throw new ProbeError("error", "too many redirects");
@@ -351,7 +394,7 @@ interface Session {
   setProtocolVersion(v: string): void;
 }
 
-async function streamableSession(url: string, timeoutMs: number, modern?: string): Promise<Session> {
+async function streamableSession(url: string, timeoutMs: number, modern?: string, edge?: Set<string>): Promise<Session> {
   let sessionId: string | undefined;
   // Sent on initialize too (the version we ask for in the body), then the negotiated one: a few servers reject an
   // initialize without it (2027-01-01 error sample). Servers that do not need it on initialize ignore it.
@@ -376,7 +419,7 @@ async function streamableSession(url: string, timeoutMs: number, modern?: string
         if (protocolVersion) headers["mcp-protocol-version"] = protocolVersion;
       }
       const { res, url: final } = await guardedFetch(endpoint, {
-        method: "POST", headers, timeoutMs, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+        method: "POST", headers, timeoutMs, body: JSON.stringify({ jsonrpc: "2.0", id, method, params }), edge,
       });
       endpoint = final;
       s.finalUrl = final;
@@ -435,8 +478,8 @@ async function streamableSession(url: string, timeoutMs: number, modern?: string
 }
 
 /** Legacy HTTP+SSE transport (2024-11-05): GET stream -> `endpoint` event -> POST messages. */
-async function sseSession(url: string, timeoutMs: number): Promise<Session> {
-  const { res, url: final } = await guardedFetch(url, { method: "GET", headers: { accept: "text/event-stream" }, timeoutMs: timeoutMs * 6 });
+async function sseSession(url: string, timeoutMs: number, edge?: Set<string>): Promise<Session> {
+  const { res, url: final } = await guardedFetch(url, { method: "GET", headers: { accept: "text/event-stream" }, timeoutMs: timeoutMs * 6, edge });
   if (res.status === 402) {
     const text = await readCapped(res).catch(() => "");
     if (paymentOffer(res.headers, text)) throw httpError("GET sse", res, text);
@@ -471,7 +514,7 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
   }
   const post = async (body: unknown) => {
     const { res: r } = await guardedFetch(endpoint, {
-      method: "POST", headers: { "content-type": "application/json" }, timeoutMs, body: JSON.stringify(body),
+      method: "POST", headers: { "content-type": "application/json" }, timeoutMs, body: JSON.stringify(body), edge,
     });
     if (authFromResponse(r) && r.status !== 402) { await r.body?.cancel().catch(() => {}); throw authError(`POST sse endpoint: HTTP ${r.status}`, r); }
     const text = await readCapped(r).catch(() => "");
@@ -586,9 +629,10 @@ export async function probeModern(url: string, opts: ProbeOptions = {}): Promise
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const t0 = Date.now();
   const out: ProbeResult = { status: "error", transport: "streamable-http", ms: 0, protocolVersion: MODERN_PROTOCOL_VERSION };
+  const edge = new Set<string>();
   let session: Session | undefined;
   try {
-    session = await streamableSession(url, timeoutMs, MODERN_PROTOCOL_VERSION);
+    session = await streamableSession(url, timeoutMs, MODERN_PROTOCOL_VERSION, edge);
     // server/discover is optional for clients; a few servers answer it "method not found" (-32601, HTTP 404) yet
     // serve tools/list, so that answer is not fatal (no server info then). Any other failure is.
     let disc: any = null;
@@ -613,15 +657,17 @@ export async function probeModern(url: string, opts: ProbeOptions = {}): Promise
       cursor = typeof r.nextCursor === "string" && r.nextCursor ? r.nextCursor : undefined;
     } while (cursor && pages < MAX_PAGES);
     out.toolsListMs = Date.now() - tList;
-    return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0 };
+    return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0, edge: [...edge].sort() };
   } catch (e) {
     const pe = e instanceof ProbeError ? e : new ProbeError("error", (e as Error).message ?? String(e));
     const refused = pe.status === "auth_required" && (pe.httpStatus === 401 || pe.httpStatus === 403 || !!pe.wwwAuthenticate);
+    const httpStatus = pe.httpStatus ?? session?.httpStatus;
     return {
       ...out,
       ...(refused ? { auth: await describeAuth(pe.wwwAuthenticate, { readAuthMetadata: opts.readAuthMetadata, timeoutMs }) } : {}),
       ...(pe.payment ? { payment: pe.payment } : {}),
-      status: pe.status, reason: pe.message.slice(0, 300), httpStatus: pe.httpStatus ?? session?.httpStatus, finalUrl: session?.finalUrl, ms: Date.now() - t0,
+      ...(httpStatus !== undefined || edge.size ? { edge: [...edge].sort() } : {}),
+      status: pe.status, reason: pe.message.slice(0, 300), httpStatus, finalUrl: session?.finalUrl, ms: Date.now() - t0,
     };
   }
 }
@@ -666,8 +712,9 @@ async function probeOnce(url: string, transport: "streamable-http" | "sse", opts
     let session: Session | undefined;
     const out: ProbeResult = { status: "error", transport, ms: 0 };
     const tAttempt = Date.now();
+    const edge = new Set<string>();
     try {
-      session = transport === "sse" ? await sseSession(url, timeoutMs) : await streamableSession(url, timeoutMs);
+      session = transport === "sse" ? await sseSession(url, timeoutMs, edge) : await streamableSession(url, timeoutMs, undefined, edge);
       const initRes = await session.request("initialize", {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: {},
@@ -695,7 +742,7 @@ async function probeOnce(url: string, transport: "streamable-http" | "sse", opts
       } while (cursor && pages < MAX_PAGES);
 
       out.toolsListMs = Date.now() - tList;
-      return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0 };
+      return { ...out, status: "ok", tools, pages, finalUrl: session.finalUrl, httpStatus: session.httpStatus, ms: Date.now() - t0, edge: [...edge].sort() };
     } catch (e) {
       const pe = e instanceof ProbeError ? e : new ProbeError("error", (e as Error).message ?? String(e));
       if (pe.retryable && attempt < retries) {
@@ -705,13 +752,16 @@ async function probeOnce(url: string, transport: "streamable-http" | "sse", opts
         continue;
       }
       const refused = pe.status === "auth_required" && (pe.httpStatus === 401 || pe.httpStatus === 403 || !!pe.wwwAuthenticate);
+      const httpStatus = pe.httpStatus ?? session?.httpStatus;
       return {
         ...out,
         ...(refused ? { auth: await describeAuth(pe.wwwAuthenticate, { readAuthMetadata: opts.readAuthMetadata, timeoutMs }) } : {}),
         ...(pe.payment ? { payment: pe.payment } : {}),
+        // An HTTP answer (any status) says which edge served it; no answer (DNS, timeout) says nothing.
+        ...(httpStatus !== undefined || edge.size ? { edge: [...edge].sort() } : {}),
         status: pe.status,
         reason: pe.message.slice(0, 300),
-        httpStatus: pe.httpStatus ?? session?.httpStatus,
+        httpStatus,
         finalUrl: session?.finalUrl,
         ms: Date.now() - t0,
       };

@@ -210,6 +210,8 @@ export interface DayRecord {
   protocolVersion?: string;
   /** Tool-description safety hits in the initialize instructions (added 2026-12-29; status ok only). */
   instructionsHits?: InstructionsHit[];
+  /** CDN / edge providers proven by documented response headers; [] = HTTP answer without one (added 2027-01-01). */
+  edge?: string[];
 }
 
 export interface OkPoint { date: string; sha: string; version?: string }
@@ -245,12 +247,23 @@ export interface ServerState {
    * DAYS_MAX: [date, 1 = answered (ok, credentials challenge or payment offer) / 0 = did not answer]. Feeds the 7-day uptime.
    */
   days?: [string, 0 | 1][];
+  /**
+   * Latency history (added 2027-01-01, never backfilled): one entry per day with a latency figure, oldest first, at
+   * most LAT_MAX: [date, initialize ms or null, tools/list ms or null]. Feeds the 7- and 30-day medians.
+   */
+  lat?: [string, number | null, number | null][];
+  /** Edge providers of the latest scan that got an HTTP answer, and its date (added 2027-01-01). */
+  edge?: EdgeSeen;
 }
+
+/** CDN / edge providers proven by documented response headers on `date`; [] = HTTP answer without one (unknown). */
+export interface EdgeSeen { date: string; providers: string[] }
 
 export interface ExpandState { version: 1; run: string; servers: Record<string, ServerState> }
 
 export const HISTORY_MAX = 12;
 export const DAYS_MAX = 14;
+export const LAT_MAX = 30;
 
 /** Fold one day's records into the state. Servers not scanned today keep their previous facts. */
 export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: string): ExpandState {
@@ -293,9 +306,25 @@ export function mergeDay(prev: ExpandState | null, records: DayRecord[], run: st
         : p?.instructionsChecked ? { instructionsHits: p.instructionsHits ?? [], instructionsChecked: p.instructionsChecked } : {}),
       okHistory,
       days: r.status === "skipped" ? p?.days ?? [] : pushDay(p?.days ?? [], date, r.status === "ok" || r.status === "auth_required" || r.status === "payment_required"),
+      ...latFields(p, date, r),
+      ...(r.edge ? { edge: { date, providers: r.edge } } : p?.edge ? { edge: p.edge } : {}),
     };
   }
   return { version: 1, run, servers };
+}
+
+/**
+ * Latency history with today's figures appended (same day: replaced); unchanged when today has none. State written
+ * before `lat` existed starts from its latest figures, on the day they were measured (lastScanned).
+ */
+function latFields(p: ServerState | undefined, date: string, r: DayRecord): Pick<ServerState, "lat"> {
+  const prev: ServerState["lat"] = p?.lat ?? (p && (p.initializeMs !== undefined || p.toolsListMs !== undefined) ? [[p.lastScanned, p.initializeMs ?? null, p.toolsListMs ?? null]] : undefined);
+  const has = r.initializeMs !== undefined || r.toolsListMs !== undefined;
+  if (!has) return prev?.length ? { lat: prev } : {};
+  const out = (prev ?? []).filter(([d]) => d !== date);
+  out.push([date, r.initializeMs ?? null, r.toolsListMs ?? null]);
+  out.sort((a, b) => a[0].localeCompare(b[0]));
+  return { lat: out.slice(-LAT_MAX) };
 }
 
 /** Append (or, same day, replace) one day's outcome; keep the newest DAYS_MAX days. */
@@ -404,6 +433,28 @@ export function runtimeTable(metas: ShardMeta[]): string {
     "",
     `${rows.length} shards, ${total} servers scanned; slowest shard ${max} s.`,
   ].join("\n");
+}
+
+/**
+ * Servers per CDN / edge provider in one day's records (a server behind two counts for both), plus `unknown` (HTTP
+ * answer without a documented header) and `noHttpAnswer` (DNS, timeout, connection; or a record from before 2027-01-01).
+ */
+export function edgeCounts(records: { status: string; edge?: string[] }[]): { providers: Record<string, number>; unknown: number; noHttpAnswer: number; scanned: number } {
+  const providers: Record<string, number> = {};
+  let unknown = 0, noHttpAnswer = 0, scanned = 0;
+  for (const r of records) {
+    if (r.status === "not_scanned" || r.status === "skipped") continue;
+    scanned++;
+    if (!r.edge) noHttpAnswer++;
+    else if (!r.edge.length) unknown++;
+    else for (const p of r.edge) providers[p] = (providers[p] ?? 0) + 1;
+  }
+  return { providers: Object.fromEntries(Object.entries(providers).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))), unknown, noHttpAnswer, scanned };
+}
+
+export function edgeLine(e: ReturnType<typeof edgeCounts>): string {
+  const p = Object.entries(e.providers).map(([k, v]) => `${k} ${v}`).join(", ") || "none";
+  return `CDN / edge providers (documented response headers) over ${e.scanned} scanned servers: ${p}; unknown ${e.unknown}; no HTTP answer ${e.noHttpAnswer}.`;
 }
 
 /** Tool names of a stored list (used by the index builder). */

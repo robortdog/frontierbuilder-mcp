@@ -18,7 +18,7 @@
  * Resumable: rerun the same command; URLs already in records.jsonl are skipped. The date is kept in
  * audit/.cache/drift-current-run until --new.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -31,6 +31,7 @@ import { flagsFor, type ServerRecord } from "../src/report.ts";
 import { appendSerial, hostOf, hostPool, readJsonl } from "../src/pool.ts";
 import { snapshotTool } from "../src/drift.ts";
 import { scanInstructionsText } from "../src/descsafety.ts";
+import { edgeCounts, edgeLine } from "../src/expand.ts";
 
 const TOKENIZER_NAME = "o200k_base (gpt-tokenizer)";
 const countTokens: TokenCounter = (s) => {
@@ -80,6 +81,7 @@ async function main() {
       initializeMs: lat ? lat.initializeMs : p.initializeMs, toolsListMs: lat ? lat.toolsListMs : p.toolsListMs,
       latencyTries: lat ? lat.tries : 1, auth: p.auth, payment: p.payment,
       ...(p.fallbackFrom ? { answeredTransport: p.transport } : {}),
+      ...(p.edge ? { edge: p.edge } : {}),
     };
     if (p.status === "ok" && p.tools) {
       rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });
@@ -94,7 +96,12 @@ async function main() {
     if (++n % 50 === 0) log(`${n}/${targets.length} ${JSON.stringify(counts)}`);
   });
   log(`done: ${n}/${targets.length} this session ${JSON.stringify(counts)}`);
-  log(authCheckLine(authCheckCounts(await readJsonl<ServerRecord>(recPath))));
+  const all = await readJsonl<ServerRecord>(recPath);
+  log(authCheckLine(authCheckCounts(all)));
+  const edge = edgeLine(edgeCounts(all));
+  log(edge);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `Daily cohort re-scan: ${edge}
+`);
   // Raw snapshots are ~35 MB per run; commit the gzip (snapshots.jsonl itself is gitignored).
   if (n >= targets.length) {
     await writeFile(snapPath + ".gz", gzipSync(await readFile(snapPath), { level: 9 }));
