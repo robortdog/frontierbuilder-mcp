@@ -12,7 +12,8 @@ export const SERVERS_PAGE_URL = "https://frontierbuilder.ai/mcp/servers/";
 
 /** How the scanner saw authentication. api_key / oauth are reserved: the scanner does not record the scheme yet. */
 export type AuthSeen = "none" | "api_key" | "oauth" | "unknown";
-export type ScanStatus = "ok" | "auth_required" | "unreachable" | "error";
+/** payment_required (added 2027-01-01): HTTP 402 with a payment offer for the caller (e.g. x402). */
+export type ScanStatus = "ok" | "auth_required" | "payment_required" | "unreachable" | "error";
 
 export interface RecentChanges {
   /** Date of the earlier scan compared (YYYY-MM-DD). */
@@ -89,6 +90,13 @@ export interface ServerFacts {
   authScheme?: string;
   /** OAuth discovery check of the latest scan (only for servers that refused with auth_required; added 2026-12-29). */
   authCheck?: AuthCheckFacts;
+  /** payment_required only: what the HTTP 402 offered, "x402" (x402 protocol) or "other" (added 2027-01-01). */
+  paymentScheme?: "x402" | "other";
+  /**
+   * The transport that answered in the latest scan when it is not the registry's: the listed one answered 404/405 and
+   * the other one (SSE vs streamable HTTP) answered (added 2027-01-01).
+   */
+  answeredTransport?: string;
   /** Rolling uptime over the 7 days ending on the index's latestScan, from stored daily scans only (added 2026-12-29). */
   uptime7d?: Uptime7d;
   /**
@@ -177,7 +185,8 @@ export interface AuthCheckFacts {
 
 /**
  * Up = the server answered our daily scan: tools/list answered ("ok") or it refused with a credentials
- * challenge ("auth_required"). Down = unreachable (DNS, timeout, connection) or error (HTTP 5xx, protocol error).
+ * challenge ("auth_required") or a payment offer ("payment_required", HTTP 402). Down = unreachable (DNS, timeout,
+ * connection) or error (HTTP 5xx, protocol error).
  */
 export interface Uptime7d {
   /** First and last day of the window (YYYY-MM-DD, UTC), 7 days inclusive. */
@@ -191,7 +200,7 @@ export interface Uptime7d {
   pct: number | null;
 }
 
-export const isUp = (status: string) => status === "ok" || status === "auth_required";
+export const isUp = (status: string) => status === "ok" || status === "auth_required" || status === "payment_required";
 
 /** 7-day uptime from per-day scan outcomes (date -> answered). Never fills days without a scan. */
 export function uptimeFrom(days: { date: string; up: boolean }[], latestScan: string, windowDays = 7): Uptime7d | undefined {
@@ -489,6 +498,7 @@ export function findServer(servers: ServerFacts[], query: string): ServerMatch |
 const STATUS_TEXT: Record<ScanStatus, string> = {
   ok: "tools/list answered",
   auth_required: "credentials required",
+  payment_required: "payment required (HTTP 402 with a payment offer)",
   unreachable: "unreachable (DNS, timeout or connection error)",
   error: "error (HTTP or protocol error)",
 };
@@ -608,7 +618,7 @@ export function cleanServerQuery(raw: unknown): CleanQuery {
 export function formatServer(s: ServerFacts, methodUrl: string): string {
   const L: string[] = [];
   L.push(`MCP server: ${s.name}${s.registryId && s.registryId !== s.name ? ` (registry name: ${s.registryId})` : ""}`);
-  L.push(`URL: ${s.url} (${s.transport})`);
+  L.push(`URL: ${s.url} (${s.transport}${s.answeredTransport && s.answeredTransport !== s.transport ? `; answered on ${s.answeredTransport} in the latest scan` : ""})`);
   L.push(`Tracking: ${trackingText(s)}`);
   L.push(`Last scanned: ${s.lastScanned}, result: ${statusText(s.lastStatus)}${s.lastStatusDetail ? ` (${s.lastStatusDetail})` : ""}`);
   L.push(`Last successful tools/list: ${s.lastOk ?? "never"}`);
@@ -617,6 +627,7 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   if (lat) L.push(`Latency: ${lat}`);
   if (s.tracking === "daily") L.push(`Uptime, last 7 days: ${uptimeText(s.uptime7d)}`);
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
+  if (s.lastStatus === "payment_required") L.push(`Payment: HTTP 402 with a payment offer (${s.paymentScheme === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid`);
   if (s.authCheck) L.push(`OAuth discovery (read-only metadata GETs, no login): ${authCheckText(s.authCheck)}`);
   if (s.serverVersion) L.push(`Server version (serverInfo): ${s.serverVersion}`);
   if (s.toolCount === null) {

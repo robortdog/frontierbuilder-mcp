@@ -281,7 +281,7 @@ npm run audit:summary          # rebuild summary.md from results on disk, no net
 npm run test:audit             # unit tests for the checks
 ```
 
-- **Read-only.** Each server receives only `initialize`, `notifications/initialized` and `tools/list`, never `tools/call`. 10 s timeout, at most 1 retry, 5 servers in parallel and at most 1 per host, public hosts only, User-Agent `frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. A 401/403 or OAuth challenge is recorded as `auth_required` and the probe stops.
+- **Read-only.** Each server receives only `initialize`, `notifications/initialized` and `tools/list`, never `tools/call`. 10 s timeout, at most 1 retry, 5 servers in parallel and at most 1 per host, public hosts only, User-Agent `frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. A 401/403 or OAuth challenge is recorded as `auth_required` and the probe stops; an HTTP 402 with a payment offer (e.g. x402) as `payment_required` (nothing is paid). If the listed transport answers 404/405, the other one (SSE vs streamable HTTP) is tried once.
 - **Checks:** blast radius and annotation coverage, token overhead of the tool list, LLM-friendliness of descriptions, and suspicious patterns (signals, not verdicts), combined into an A–F grade. The checks are a pure module ([`audit/src/checks.ts`](audit/src/checks.ts)), so they can later back an `audit_mcp` tool. Rubric and details: [`audit/README.md`](audit/README.md).
 - **Published results:** [`audit/results/2026-12-19/sample-1000/`](audit/results/2026-12-19/sample-1000/) holds a fixed-seed random sample of 1,000 registry servers (`summary.md`, plus per-server metrics in `results.json`; raw tool lists are not included).
 

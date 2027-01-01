@@ -78,7 +78,8 @@ async function main() {
       status: p.status, reason: p.reason, httpStatus: p.httpStatus, finalUrl: p.finalUrl, ms: p.ms, protocolVersion: p.protocolVersion,
       serverInfo: p.serverInfo ? { name: p.serverInfo.name, version: p.serverInfo.version } : undefined, pages: p.pages, flags: [],
       initializeMs: lat ? lat.initializeMs : p.initializeMs, toolsListMs: lat ? lat.toolsListMs : p.toolsListMs,
-      latencyTries: lat ? lat.tries : 1, auth: p.auth,
+      latencyTries: lat ? lat.tries : 1, auth: p.auth, payment: p.payment,
+      ...(p.fallbackFrom ? { answeredTransport: p.transport } : {}),
     };
     if (p.status === "ok" && p.tools) {
       rec.metrics = analyzeTools(p.tools, { countTokens, tokenizerName: TOKENIZER_NAME });

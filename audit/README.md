@@ -29,7 +29,15 @@ Never `tools/call` or anything else. 10 s per-request timeout, concurrency 5, on
 User-Agent `frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)`. Hosts that are IP literals in private
 ranges, resolve to private/loopback/link-local addresses, or look internal (`localhost`, `*.local`, …) are skipped;
 redirects are followed manually (max 3) and re-checked. 401/403, `WWW-Authenticate`, or an auth-sounding JSON-RPC
-error => `auth_required`, and the probe stops.
+error => `auth_required`, and the probe stops. Since 2027-01-01:
+- `MCP-Protocol-Version` is sent on `initialize` too (the version asked for in the body), then the negotiated one.
+- If the registry's transport answers its first request (initialize POST, or the SSE GET) with 404/405, the other
+  transport (streamable HTTP vs legacy SSE) is tried once, no retry. Its answer is kept only if it is one (`ok`,
+  `auth_required` or `payment_required`); the record then carries `answeredTransport`.
+- HTTP 402 that carries a payment offer for the caller (x402 `PAYMENT-REQUIRED` header or `x402Version` body, an
+  `accepts` list, or a `payment_required` code) => `payment_required`, with `payment.scheme` `x402` or `other`. A 402
+  without an offer (a hosting platform that disabled the project, e.g. Vercel `X-Vercel-Error: DEPLOYMENT_DISABLED`,
+  quota notices) stays `error`. Nothing is ever paid.
 
 Source list: `GET https://registry.modelcontextprotocol.io/v0/servers?version=latest&limit=100` with cursor
 pagination. Only `streamable-http` and `sse` remotes; one remote per server (streamable-http preferred,
@@ -169,7 +177,8 @@ Stable public URLs (CORS `*`):
   metadata names an authorization server. Servers from the 2026-12-19 sample that were scanned once and then join
   the daily list keep their slug.
 - **Uptime and latency** (2026-12-29). *Up* on a day = the server answered that day's scan: `tools/list` answered
-  (`ok`) or it refused with a credentials challenge (`auth_required`). *Down* = `unreachable` (DNS, timeout,
+  (`ok`), it refused with a credentials challenge (`auth_required`) or it answered with a payment offer
+  (`payment_required`, from 2027-01-01). *Down* = `unreachable` (DNS, timeout,
   connection) or `error` (HTTP 5xx, invalid MCP answer). `skipped` and `not_scanned` days do not count. One day = the
   last scan of that UTC day. `uptime7d` in servers.json covers the 7 days ending on `latestScan`: `daysScanned`,
   `daysUp`, and `pct` (daysUp / 7) only when all 7 days were scanned; otherwise "n of m days". Cohort history comes

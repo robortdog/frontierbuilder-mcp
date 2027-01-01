@@ -17,7 +17,12 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_PAGES = 50;
 const MAX_REDIRECTS = 3;
 
-export type ProbeStatus = "ok" | "auth_required" | "unreachable" | "error" | "skipped";
+/**
+ * payment_required (added 2027-01-01): HTTP 402 that carries a payment offer for the caller (x402 `PAYMENT-REQUIRED`
+ * header or body, an `accepts` list, or a `payment_required` code). A 402 from a hosting platform that disabled the
+ * project (Vercel DEPLOYMENT_DISABLED, quota notices) has no offer and stays `error`.
+ */
+export type ProbeStatus = "ok" | "auth_required" | "payment_required" | "unreachable" | "error" | "skipped";
 
 export interface ProbeResult {
   status: ProbeStatus;
@@ -39,7 +44,14 @@ export interface ProbeResult {
   toolsListMs?: number;
   /** Only when refused (401/403 or WWW-Authenticate): what the server itself advertised. */
   auth?: AuthAdvertised;
+  /** Only for payment_required: what the 402 offered (facts only, nothing is paid). */
+  payment?: PaymentAdvertised;
+  /** Set when the registry's transport answered 404/405 and the other transport answered instead (2027-01-01). */
+  fallbackFrom?: "streamable-http" | "sse";
 }
+
+/** What an HTTP 402 offered. `x402` = x402 protocol (PAYMENT-REQUIRED header or x402Version in the body). */
+export interface PaymentAdvertised { scheme: "x402" | "other" }
 
 /** Auth the server advertised when it refused us. We never send credentials. */
 export interface AuthAdvertised {
@@ -57,6 +69,7 @@ export interface AuthAdvertised {
 
 class ProbeError extends Error {
   wwwAuthenticate?: string;
+  payment?: PaymentAdvertised;
   constructor(public status: ProbeStatus, message: string, public httpStatus?: number, public retryable = false) {
     super(message);
   }
@@ -262,6 +275,32 @@ function authFromResponse(res: Response): boolean {
   return res.status === 401 || res.status === 403 || !!res.headers.get("www-authenticate");
 }
 
+/**
+ * HTTP 402 with a payment offer for the caller -> its scheme; null for a 402 without one (a hosting platform that
+ * disabled the project: Vercel `X-Vercel-Error: DEPLOYMENT_DISABLED`, quota notices). Reads headers and body text only.
+ */
+export function paymentOffer(headers: Headers, body: string): PaymentAdvertised | null {
+  if (headers.get("x-vercel-error")) return null;
+  if (headers.get("payment-required") || headers.get("x-payment-required") || /"x402Version"|\bx402\b/i.test(body)) return { scheme: "x402" };
+  if (/"accepts"\s*:\s*[[{]/.test(body) || /\bpayment_required\b/i.test(body)) return { scheme: "other" };
+  return null;
+}
+
+/** Error for a non-2xx answer; a 402 with a payment offer becomes payment_required. */
+function httpError(step: string, res: Response, text: string): ProbeError {
+  const short = text.slice(0, 200).replace(/\s+/g, " ");
+  if (res.status === 402) {
+    const offer = paymentOffer(res.headers, text);
+    if (offer) {
+      const e = new ProbeError("payment_required", `${step}: HTTP 402${offer.scheme === "x402" ? " (x402)" : ""} ${short}`.trim(), 402);
+      e.payment = offer;
+      return e;
+    }
+  }
+  const status: ProbeStatus = AUTH_RE.test(short) ? "auth_required" : "error";
+  return new ProbeError(status, `${step}: HTTP ${res.status} ${short}`.trim(), res.status, res.status >= 500 || res.status === 429);
+}
+
 interface JsonRpcResponse { jsonrpc: "2.0"; id?: number | string; result?: any; error?: { code: number; message: string } }
 
 function checkRpc(msg: JsonRpcResponse, step: string): any {
@@ -287,7 +326,9 @@ interface Session {
 
 async function streamableSession(url: string, timeoutMs: number): Promise<Session> {
   let sessionId: string | undefined;
-  let protocolVersion: string | undefined;
+  // Sent on initialize too (the version we ask for in the body), then the negotiated one: a few servers reject an
+  // initialize without it (2027-01-01 error sample). Servers that do not need it on initialize ignore it.
+  let protocolVersion: string | undefined = PROTOCOL_VERSION;
   let endpoint = url;
   const s: Session = {
     finalUrl: url,
@@ -309,11 +350,7 @@ async function streamableSession(url: string, timeoutMs: number): Promise<Sessio
         await res.body?.cancel().catch(() => {});
         throw authError(`${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res);
       }
-      if (!res.ok) {
-        const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
-        const status: ProbeStatus = AUTH_RE.test(text) ? "auth_required" : "error";
-        throw new ProbeError(status, `${method}: HTTP ${res.status} ${text}`.trim(), res.status, res.status >= 500 || res.status === 429);
-      }
+      if (!res.ok) throw httpError(method, res, await readCapped(res).catch(() => ""));
       const sid = res.headers.get("mcp-session-id");
       if (sid) sessionId = sid;
       const ct = res.headers.get("content-type") ?? "";
@@ -363,8 +400,9 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
     throw authError(`GET sse: HTTP ${res.status}`, res);
   }
   if (!res.ok || !res.body) {
-    const text = (await readCapped(res).catch(() => "")).slice(0, 200).replace(/\s+/g, " ");
-    throw new ProbeError(AUTH_RE.test(text) ? "auth_required" : "error", `GET sse: HTTP ${res.status} ${text}`.trim(), res.status, res.status >= 500);
+    const e = httpError("GET sse", res, await readCapped(res).catch(() => ""));
+    if (res.status === 429) e.retryable = false; // as before for the SSE GET: 5xx retried, 429 not
+    throw e;
   }
   const events = sseEvents(res.body);
   const next = async (ms: number): Promise<SseEvent> => {
@@ -389,7 +427,10 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
     });
     if (authFromResponse(r)) { await r.body?.cancel().catch(() => {}); throw authError(`POST sse endpoint: HTTP ${r.status}`, r); }
     const text = await readCapped(r).catch(() => "");
-    if (!r.ok) throw new ProbeError("error", `POST sse endpoint: HTTP ${r.status} ${text.slice(0, 120)}`, r.status);
+    if (!r.ok) {
+      if (r.status === 402 && paymentOffer(r.headers, text)) throw httpError("POST sse endpoint", r, text);
+      throw new ProbeError("error", `POST sse endpoint: HTTP ${r.status} ${text.slice(0, 120)}`, r.status);
+    }
     return text;
   };
   const s: Session = {
@@ -425,6 +466,8 @@ export interface ProbeOptions {
    * published document (single GET, no credentials) to record its authorization_servers. Never guesses paths.
    */
   readAuthMetadata?: boolean;
+  /** Try the other transport when the registry's answers 404/405 (default true). */
+  fallback?: boolean;
 }
 
 const MAX_META_BYTES = 64 * 1024;
@@ -468,7 +511,26 @@ export async function describeAuth(wwwAuthenticate: string | undefined, opts: { 
   return out;
 }
 
+/** The first request of a transport (initialize POST / SSE GET) answered 404 or 405: nothing is served there on it. */
+export const wrongTransport = (p: Pick<ProbeResult, "status" | "httpStatus" | "reason">) =>
+  p.status === "error" && (p.httpStatus === 404 || p.httpStatus === 405) && /^(initialize|GET sse): HTTP 40[45]\b/.test(p.reason ?? "");
+
+/**
+ * Probe with the registry's transport; if its first request answers 404/405, try the other transport once (no retry,
+ * same read-only requests). The other transport's answer is kept only if it is one (ok, auth_required or
+ * payment_required), with `transport` = the one that answered and `fallbackFrom` = the registry's.
+ */
 export async function probe(url: string, transport: "streamable-http" | "sse", opts: ProbeOptions = {}): Promise<ProbeResult> {
+  const first = await probeOnce(url, transport, opts);
+  if (opts.fallback === false || !wrongTransport(first)) return first;
+  const other = transport === "sse" ? "streamable-http" : "sse";
+  await new Promise((r) => setTimeout(r, 1000));
+  const alt = await probeOnce(url, other, { ...opts, retries: 0 });
+  if (alt.status !== "ok" && alt.status !== "auth_required" && alt.status !== "payment_required") return first;
+  return { ...alt, fallbackFrom: transport, ms: first.ms + alt.ms };
+}
+
+async function probeOnce(url: string, transport: "streamable-http" | "sse", opts: ProbeOptions): Promise<ProbeResult> {
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const retries = opts.retries ?? 1;
   const t0 = Date.now();
@@ -519,6 +581,7 @@ export async function probe(url: string, transport: "streamable-http" | "sse", o
       return {
         ...out,
         ...(refused ? { auth: await describeAuth(pe.wwwAuthenticate, { readAuthMetadata: opts.readAuthMetadata, timeoutMs }) } : {}),
+        ...(pe.payment ? { payment: pe.payment } : {}),
         status: pe.status,
         reason: pe.message.slice(0, 300),
         httpStatus: pe.httpStatus ?? session?.httpStatus,

@@ -46,6 +46,7 @@ interface IndexEntry {
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
   /** Latest-scan transport facts (added 2026-12-28; not used by the diff). */
   httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: ServerRecord["auth"];
+  payment?: ServerRecord["payment"]; answeredTransport?: string;
   /** Tries the latencies are the median of (added 2026-12-29). */
   latencyTries?: number;
   /** Tool-description safety hits in the initialize instructions (added 2026-12-29; status ok only). */
@@ -81,7 +82,7 @@ async function writeIndex(data: string, run: string, scan: string, prev: Index |
   let newObjects = 0;
   for (const [k, r] of recs) {
     const p = prev?.servers[k];
-    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth, ...(r.instructionsHits ? { instructionsHits: r.instructionsHits } : {}) };
+    const e: IndexEntry = { url: r.url, name: r.name, registryId: r.registryId, transport: r.transport, status: r.status, reason: r.reason, lastOkSha: p?.lastOkSha, lastOkRun: p?.lastOkRun, lastOkServerVersion: p?.lastOkServerVersion, httpStatus: r.httpStatus, initializeMs: r.initializeMs, toolsListMs: r.toolsListMs, latencyTries: r.latencyTries, auth: r.auth, ...(r.payment ? { payment: r.payment } : {}), ...(r.answeredTransport ? { answeredTransport: r.answeredTransport } : {}), ...(r.instructionsHits ? { instructionsHits: r.instructionsHits } : {}) };
     const s = snaps.get(k);
     if (r.status === "ok" && s) {
       const canon = canonicalTools(s.tools);

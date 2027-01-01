@@ -130,6 +130,23 @@ describe("findServer", () => {
 });
 
 describe("formatServerCheck", () => {
+  it("states a payment offer and the transport that answered as facts", async () => {
+    const { formatServer } = await import("../src/servers");
+    const { serverFactsOut, serverFactsSchema } = await import("../src/structured");
+    const pay = srv({
+      lastStatus: "payment_required", lastStatusDetail: "initialize: HTTP 402 (x402) {}", lastOk: null, toolCount: null, httpStatus: 402,
+      paymentScheme: "x402", transport: "sse", answeredTransport: "streamable-http", auth: "unknown", authEvidence: "payment offer (HTTP 402) on 2026-12-27",
+    });
+    const t = formatServer(pay, METHOD_URL);
+    expect(t).toContain("URL: https://x.example/mcp (sse; answered on streamable-http in the latest scan)");
+    expect(t).toContain("result: payment required (HTTP 402 with a payment offer) (initialize: HTTP 402 (x402) {})");
+    expect(t).toContain("Payment: HTTP 402 with a payment offer (x402 protocol); nothing was paid");
+    expect(t).not.toMatch(/\b(dangerous|risky|unsafe|scam|score:)\b/i);
+    const out = serverFactsOut(pay);
+    expect(out).toMatchObject({ last_status: "payment_required", payment_scheme: "x402", answered_transport: "streamable-http" });
+    expect(serverFactsSchema.safeParse(out).success).toBe(true);
+    expect(serverFactsOut(srv({})).payment_scheme).toBeNull();
+  });
   it("returns facts for a scanned server and ends with scan date, method and source", () => {
     const t = ask("https://sona.audio/api/mcp");
     expect(t).toContain("MCP server: Sona: AI music, sound effects and voice (registry name: audio.sona/sona)");

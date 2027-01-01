@@ -120,7 +120,7 @@ export const serverFactsSchema = z.looseObject({
   transport: z.string(),
   tracking: z.enum(["daily", "once"]).describe('"daily": re-scanned every day; "once": only scanned on 2026-12-19.'),
   last_scanned: z.string(),
-  last_status: z.enum(["ok", "auth_required", "unreachable", "error"]),
+  last_status: z.enum(["ok", "auth_required", "payment_required", "unreachable", "error"]).describe("payment_required = HTTP 402 with a payment offer for the caller (e.g. x402); added 2027-01-01."),
   last_status_detail: z.string().nullable(),
   last_ok: z.string().nullable().describe("Date of the last scan where tools/list answered; null if it never did."),
   auth_seen: z.enum(["none", "api_key", "oauth", "unknown"]),
@@ -149,7 +149,7 @@ export const serverFactsSchema = z.looseObject({
       pct: z.number().nullable().describe("days_up / 7 in percent, only when all 7 days were scanned; otherwise null (say 'n of m days')."),
     })
     .nullable()
-    .describe("Share of daily scans in the 7 days ending on the latest scan where the server answered (ok or credentials challenge). Never backfilled."),
+    .describe("Share of daily scans in the 7 days ending on the latest scan where the server answered (ok, credentials challenge or payment offer). Never backfilled."),
   auth_check: z
     .looseObject({
       prm_ok: z.boolean().describe("OAuth protected-resource metadata (RFC 9728) parsed and names an authorization server."),
@@ -163,6 +163,8 @@ export const serverFactsSchema = z.looseObject({
     })
     .nullable()
     .describe("OAuth discovery facts from read-only GETs of published metadata (no login, no client registration, no tokens). Only for servers that refused with auth_required in the latest scan; null otherwise. Facts, not a score."),
+  payment_scheme: z.enum(["x402", "other"]).nullable().describe("payment_required only: x402 (x402 protocol offer) or other; null otherwise. Facts only: nothing is paid."),
+  answered_transport: z.string().nullable().describe("Transport that answered in the latest scan when the registry's one answered 404/405 and the other one answered; null otherwise."),
   description_safety: z
     .looseObject({
       ruleset_date: z.string().describe("Date the check_tool_description rule set last changed."),
@@ -244,6 +246,8 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
           dcr: bool(s.authCheck.dcr),
         }
       : null,
+    payment_scheme: s.lastStatus === "payment_required" ? (s.paymentScheme === "x402" ? "x402" : "other") : null,
+    answered_transport: typeof s.answeredTransport === "string" ? s.answeredTransport : null,
     description_safety: s.descriptionSafety
       ? {
           ruleset_date: String(s.descriptionSafety.rulesetDate ?? ""),

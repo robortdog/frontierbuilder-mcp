@@ -25,6 +25,10 @@ export interface ServerRecord {
   /** Tries initializeMs / toolsListMs are the median of (cohort re-scan: up to 3; absent = 1). */
   latencyTries?: number;
   auth?: import("./probe.ts").AuthAdvertised;
+  /** payment_required only (added 2027-01-01). */
+  payment?: import("./probe.ts").PaymentAdvertised;
+  /** Transport that answered when the listed one answered 404/405 (added 2027-01-01). */
+  answeredTransport?: string;
   /** Tool-description safety rule hits in the initialize instructions (added 2026-12-29; set when tools/list answered). */
   instructionsHits?: import("./descsafety.ts").InstructionsHit[];
 }
@@ -83,6 +87,7 @@ export function buildSummary(inp: SummaryInput): string {
   L.push(`| Unique remote URLs probed (after dedupe) | ${recs.length} |`);
   L.push(`| Reachable without auth (tools/list OK) | ${ok.length} |`);
   L.push(`| auth_required (401/403/OAuth) | ${by("auth_required").length} |`);
+  L.push(`| payment_required (HTTP 402 with a payment offer) | ${by("payment_required").length} |`);
   L.push(`| unreachable (DNS/timeout/connection) | ${by("unreachable").length} |`);
   L.push(`| error (HTTP/protocol) | ${by("error").length} |`);
   L.push(`| skipped (templated URL / private host) | ${by("skipped").length} |`);

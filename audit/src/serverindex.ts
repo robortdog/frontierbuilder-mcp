@@ -12,7 +12,7 @@ import { scanSuspicious, type McpTool } from "./checks.ts";
 import { scanInstructions, writeSignal } from "./drift.ts";
 import { normalizeUrl } from "./registry.ts";
 import { authKind, authSchemeText, type ExpandState } from "./expand.ts";
-import type { AuthAdvertised } from "./probe.ts";
+import type { AuthAdvertised, PaymentAdvertised } from "./probe.ts";
 import { descriptionSafety, memoScan, type InstructionsHit } from "./descsafety.ts";
 import type { ServerRecord } from "./report.ts";
 import {
@@ -38,6 +38,7 @@ export interface DailyIndexEntry {
   sha?: string; toolCount?: number; serverVersion?: string;
   lastOkSha?: string; lastOkRun?: string; lastOkServerVersion?: string;
   httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised; latencyTries?: number;
+  payment?: PaymentAdvertised; answeredTransport?: string;
   instructionsHits?: InstructionsHit[];
 }
 export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
@@ -58,23 +59,25 @@ export interface BuildInput {
 }
 
 /** Latest-scan transport facts shared by both lists. */
-function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: number; toolsListMs?: number; latencyTries?: number; auth?: AuthAdvertised } | undefined) {
+function scanFacts(status: ScanStatus, e: { httpStatus?: number; initializeMs?: number; toolsListMs?: number; latencyTries?: number; auth?: AuthAdvertised; payment?: PaymentAdvertised; answeredTransport?: string } | undefined) {
   if (!e) return {};
   const hasLatency = e.initializeMs !== undefined || e.toolsListMs !== undefined;
   return {
-    reachable: status === "ok" || status === "auth_required" || e.httpStatus !== undefined,
+    reachable: isUp(status) || e.httpStatus !== undefined,
     ...(e.httpStatus !== undefined ? { httpStatus: e.httpStatus } : {}),
     ...(e.initializeMs !== undefined ? { initializeMs: e.initializeMs } : {}),
     ...(e.toolsListMs !== undefined ? { toolsListMs: e.toolsListMs } : {}),
     ...(hasLatency ? { latencyTries: e.latencyTries ?? 1 } : {}),
     ...(status === "auth_required" && e.auth ? { authScheme: authSchemeText(e.auth) } : {}),
     ...(status === "auth_required" && e.auth?.check ? { authCheck: e.auth.check } : {}),
+    ...(status === "payment_required" ? { paymentScheme: e.payment?.scheme ?? "other" } : {}),
+    ...(e.answeredTransport && isUp(status) ? { answeredTransport: e.answeredTransport } : {}),
   };
 }
 
 const runDate = (run: string) => run.slice(0, 10);
 const withUptime = (u: ReturnType<typeof uptimeFrom>) => (u ? { uptime7d: u } : {});
-const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "unreachable" ? s : "error");
+const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "payment_required" || s === "unreachable" ? s : "error");
 
 interface Snap { date: string; names: string[]; version?: string }
 
@@ -130,6 +133,10 @@ function authFrom(lastStatus: ScanStatus, lastStatusDetail: string | undefined, 
   if (lastStatus === "ok") return { auth: "none", authEvidence: `tools/list answered without credentials on ${lastScanned}` };
   if (lastStatus === "auth_required") {
     const ev = `credentials required on ${lastScanned}${lastStatusDetail ? ` (${lastStatusDetail})` : ""}; the scanner does not record whether it is an API key or OAuth`;
+    return { auth: "unknown", authEvidence: lastOk ? `${ev}; it answered without credentials on ${lastOk}` : ev };
+  }
+  if (lastStatus === "payment_required") {
+    const ev = `payment offer (HTTP 402) on ${lastScanned}${lastStatusDetail ? ` (${lastStatusDetail})` : ""}; no payment or credentials were tried`;
     return { auth: "unknown", authEvidence: lastOk ? `${ev}; it answered without credentials on ${lastOk}` : ev };
   }
   return {

@@ -142,7 +142,8 @@ async function scan() {
     }
     let rec: DayRecord = {
       ...base, status: p.status, reason: p.reason, httpStatus: p.httpStatus, ms: p.ms,
-      initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth,
+      initializeMs: p.initializeMs, toolsListMs: p.toolsListMs, auth: p.auth, payment: p.payment,
+      ...(p.fallbackFrom ? { answeredTransport: p.transport } : {}),
       serverVersion: p.serverInfo?.version, protocolVersion: p.protocolVersion,
     };
     if (p.status === "ok" && p.tools) {
