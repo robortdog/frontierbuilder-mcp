@@ -1,0 +1,79 @@
+# npm / PyPI package profiles for official MCP Registry servers that ship packages (audit/scripts/packages.ts).
+# Reads the MCP Registry (version=latest), then each npm / PyPI package once: conditional GETs (ETag / Last-Modified
+# from the last read, so unchanged packages are HTTP 304), least recently checked first with a 60 min budget (a run that
+# stops early resumes the next day), at most 6 npm / 3 PyPI requests in flight with a minimum gap, HTTP 429 / 503 pause
+# that registry for Retry-After and 20 of them leave it for the next run. GET only, no secrets: GITHUB_TOKEN only.
+#
+# Public files (drift-data branch, next to servers.json; read by check_mcp_server and the frontierbuilder.ai server pages):
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/packages.json          manifest
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/packages/part-NNN.json registryId -> profiles
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/packages/names-NN.json package name -> registry IDs
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/export/packages.json   all profiles (CC BY 4.0)
+name: Package profiles
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06:30 UTC daily, after the 02:00 drift / expansion jobs
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Read at most `max` packages and push nothing (uploads the output as an artifact)"
+        type: boolean
+        default: false
+      max:
+        description: "Dry run: packages to read"
+        type: string
+        default: "200"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mcp-packages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: drift-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Refresh package profiles (read-only GETs)
+        run: >-
+          npx tsx audit/scripts/packages.ts refresh --data data --budget-min 60
+          ${{ inputs.dry_run && format('--max {0}', inputs.max) || '' }}
+      - name: Commit drift-data
+        if: ${{ !inputs.dry_run }}
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages latest/packages.json latest/packages latest/export/packages.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "packages: $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin drift-data && git push -q origin HEAD:drift-data && break
+            sleep 15
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.dry_run }}
+        with:
+          name: packages-dry-run
+          path: |
+            data/latest/packages.json
+            data/latest/packages/
+            data/packages/runs/
+          retention-days: 7
+      - name: Report elapsed time
+        if: always()
+        run: echo "Package profiles ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"

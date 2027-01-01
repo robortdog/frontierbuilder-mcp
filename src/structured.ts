@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { ATTRIBUTION, type RadarRecord } from "./radar";
 import { coverage, pageUrl, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
+import { PACKAGE_SOURCES, type PackageFacts, type PackagesManifest } from "./packages";
 
 /** Every structured reply carries this exact string in `source`. */
 export const SOURCE = ATTRIBUTION;
@@ -295,4 +296,89 @@ export function checkMcpServerOut(query: string, idx: ServersIndex, match: Serve
     loaded_from: loadedFrom,
     source: SOURCE,
   } satisfies z.infer<typeof checkMcpServerOutput>;
+}
+
+// ---------------------------------------------------------------------------
+// npm / PyPI package profiles (check_mcp_server `packages`)
+// ---------------------------------------------------------------------------
+
+const ownerChangeSchema = z.looseObject({
+  seen: z.string().describe("Date we first saw the change (YYYY-MM-DD)."),
+  previous: z.string().describe("Date of our previous read: the change happened between previous and seen."),
+  field: z.enum(["maintainers", "publishedBy", "organization"]),
+  added: z.array(z.string()).optional(),
+  removed: z.array(z.string()).optional(),
+  from: z.string().nullable().optional(),
+  to: z.string().nullable().optional(),
+});
+
+export const packageSchema = z.looseObject({
+  registry_type: z.enum(["npm", "pypi"]),
+  name: z.string(),
+  package_url: z.string(),
+  registry_ids: z.array(z.string()).describe("Official MCP Registry server names that list this package."),
+  registry_version: z.string().nullable().describe("Version named in the MCP Registry entry."),
+  status: z.enum(["ok", "not_found", "error"]).describe("ok = read from npm / PyPI; not_found = HTTP 404 there; error = could not be read on the last try."),
+  latest_version: z.string().nullable(),
+  latest_published: z.string().nullable().describe("Publish date of the latest version (ISO 8601), from npm / PyPI."),
+  first_published: z.string().nullable(),
+  version_count: z.number().int().nullable(),
+  releases_90d: z.number().int().nullable().describe("Versions first published in the 90 days up to as_of."),
+  as_of: z.string(),
+  maintainers: z.array(z.string()).describe("npm maintainers (usernames) or PyPI ownership roles."),
+  published_by: z.string().nullable().describe("npm: account that published the latest version; null for PyPI."),
+  trusted_publisher: z.boolean().nullable().describe("npm: latest version published via trusted publishing (OIDC); null for PyPI."),
+  organization: z.string().nullable().describe("PyPI: owning organization; null for npm or none."),
+  deprecated: z.string().nullable().describe("npm deprecation message of the latest version, if any."),
+  owner_changes: z.array(ownerChangeSchema).describe("Maintainer / publisher changes seen between our reads (newest last)."),
+  install: z.string().describe("Install command derived from the package entry (not run by us)."),
+  run: z.string().describe("Run command derived from the MCP Registry runtime hint (not run by us)."),
+  repository: z.looseObject({ url: z.string(), source: z.enum(["mcp-registry", "npm", "pypi"]) }).nullable(),
+  last_read: z.string().nullable().describe("Date of our last successful read from npm / PyPI."),
+  tracked_since: z.string(),
+});
+export type PackageOut = z.infer<typeof packageSchema>;
+
+export const withPackages = {
+  packages: z
+    .array(packageSchema)
+    .describe("npm / PyPI package profiles of the matched server (or of the queried registry ID / package name); empty when none. Facts from the official MCP Registry and npm / PyPI, no scores."),
+  packages_data_date: z.string().nullable().describe("Run date of the package profiles; null when they could not be loaded."),
+  packages_sources: z.array(z.looseObject({ name: z.string(), url: z.string() })).describe("Where the package facts come from; cite them."),
+};
+
+export function packageOut(p: PackageFacts): PackageOut {
+  return {
+    registry_type: p.registryType,
+    name: p.name,
+    package_url: p.packageUrl,
+    registry_ids: p.registryIds,
+    registry_version: p.registryVersion ?? null,
+    status: p.status,
+    latest_version: p.latestVersion,
+    latest_published: p.latestPublished,
+    first_published: p.firstPublished,
+    version_count: p.versionCount,
+    releases_90d: p.releases90d,
+    as_of: p.asOf,
+    maintainers: p.maintainers,
+    published_by: p.publishedBy ?? null,
+    trusted_publisher: p.registryType === "npm" ? !!p.trustedPublisher : null,
+    organization: p.organization ?? null,
+    deprecated: p.deprecated ?? null,
+    owner_changes: p.ownerChanges.map((c) => ({ ...c })),
+    install: p.install,
+    run: p.run,
+    repository: p.repository,
+    last_read: p.lastRead,
+    tracked_since: p.trackedSince,
+  };
+}
+
+export function packagesOut(list: PackageFacts[], m: PackagesManifest | null) {
+  return {
+    packages: list.map(packageOut),
+    packages_data_date: m?.latestRun ?? null,
+    packages_sources: PACKAGE_SOURCES,
+  };
 }
