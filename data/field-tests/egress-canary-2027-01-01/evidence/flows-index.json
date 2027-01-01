@@ -1,0 +1,2233 @@
+{
+ "chrome-default": [
+  {
+   "n": 1,
+   "method": "POST",
+   "host": "play.googleapis.com",
+   "path": "/log?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "Content-Type",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding",
+    "content-length"
+   ],
+   "req_body_bytes": 2309,
+   "status": 200,
+   "resp_bytes": 261,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 2,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/chrome-devtools-mcp/latest",
+   "header_names": [
+    "host",
+    "connection",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 1980,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 3,
+   "method": "GET",
+   "host": "clients2.google.com",
+   "path": "/time/1/current?<query removed>",
+   "header_names": [
+    "Host",
+    "Proxy-Connection",
+    "Pragma",
+    "Cache-Control",
+    "User-Agent",
+    "Accept-Encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 103,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 4,
+   "method": "GET",
+   "host": "www.gstatic.com",
+   "path": "/ohttp_gateway/hpke_public_keys/v1/sbc_prod?<query removed>",
+   "header_names": [
+    "x-ohttppublickey-fst",
+    "accept",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 43,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 5,
+   "method": "POST",
+   "host": "accounts.google.com",
+   "path": "/ListAccounts?<query removed>",
+   "header_names": [
+    "content-length",
+    "origin",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 1,
+   "status": 200,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 6,
+   "method": "GET",
+   "host": "www.google.com",
+   "path": "/async/folae?<query removed>",
+   "header_names": [
+    "user-agent",
+    "sec-ch-ua-full-version-list",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 81,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 7,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json?<query removed>",
+   "header_names": [
+    "content-length",
+    "x-goog-update-appid",
+    "x-goog-update-interactivity",
+    "x-goog-update-updater",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 916,
+   "status": 200,
+   "resp_bytes": 619,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 8,
+   "method": "GET",
+   "host": "www.google.com",
+   "path": "/async/folae?<query removed>",
+   "header_names": [
+    "user-agent",
+    "sec-ch-ua-full-version-list",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 81,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 9,
+   "method": "GET",
+   "host": "edgedl.me.gvt1.com",
+   "path": "/edgedl/diffgen-puffin/ceofaddefefcbblgcgnibnonglccbfja/8fb065ab808a77986239e3fd1fe01b7d86ffc5bc225b37b494a8a386f97f99de",
+   "header_names": [
+    "Host",
+    "Proxy-Connection",
+    "User-Agent",
+    "Accept-Encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 14340,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 10,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json",
+   "header_names": [
+    "content-length",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 1657,
+   "status": 200,
+   "resp_bytes": 171,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 11,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json?<query removed>",
+   "header_names": [
+    "content-length",
+    "x-goog-update-appid",
+    "x-goog-update-interactivity",
+    "x-goog-update-updater",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 4035,
+   "status": 200,
+   "resp_bytes": 4421,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 12,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json",
+   "header_names": [
+    "content-length",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 1480,
+   "status": 200,
+   "resp_bytes": 172,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 13,
+   "method": "POST",
+   "host": "play.googleapis.com",
+   "path": "/log?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "Content-Type",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding",
+    "content-length"
+   ],
+   "req_body_bytes": 2581,
+   "status": 200,
+   "resp_bytes": 261,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  }
+ ],
+ "chrome-optout": [
+  {
+   "n": 1,
+   "method": "GET",
+   "host": "clients2.google.com",
+   "path": "/time/1/current?<query removed>",
+   "header_names": [
+    "Host",
+    "Proxy-Connection",
+    "Pragma",
+    "Cache-Control",
+    "User-Agent",
+    "Accept-Encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 106,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "event": "tls_failed_client",
+   "sni": "www.google.com",
+   "error": "connection closed early"
+  },
+  {
+   "event": "tls_failed_client",
+   "sni": "update.googleapis.com",
+   "error": "connection closed early"
+  },
+  {
+   "event": "tls_failed_client",
+   "sni": "www.gstatic.com",
+   "error": "connection closed early"
+  },
+  {
+   "n": 2,
+   "method": "GET",
+   "host": "www.gstatic.com",
+   "path": "/ohttp_gateway/hpke_public_keys/v1/sbc_prod?<query removed>",
+   "header_names": [
+    "x-ohttppublickey-fst",
+    "accept",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 43,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 3,
+   "method": "POST",
+   "host": "accounts.google.com",
+   "path": "/ListAccounts?<query removed>",
+   "header_names": [
+    "content-length",
+    "origin",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 1,
+   "status": 200,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 4,
+   "method": "GET",
+   "host": "www.google.com",
+   "path": "/async/folae?<query removed>",
+   "header_names": [
+    "user-agent",
+    "sec-ch-ua-full-version-list",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 81,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 5,
+   "method": "GET",
+   "host": "www.google.com",
+   "path": "/async/folae?<query removed>",
+   "header_names": [
+    "user-agent",
+    "sec-ch-ua-full-version-list",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "accept-encoding",
+    "accept-language",
+    "priority"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 81,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 6,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json?<query removed>",
+   "header_names": [
+    "content-length",
+    "x-goog-update-appid",
+    "x-goog-update-interactivity",
+    "x-goog-update-updater",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 916,
+   "status": 200,
+   "resp_bytes": 620,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 7,
+   "method": "GET",
+   "host": "edgedl.me.gvt1.com",
+   "path": "/edgedl/diffgen-puffin/ceofaddefefcbblgcgnibnonglccbfja/8fb065ab808a77986239e3fd1fe01b7d86ffc5bc225b37b494a8a386f97f99de",
+   "header_names": [
+    "Host",
+    "Proxy-Connection",
+    "User-Agent",
+    "Accept-Encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 14340,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 8,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json",
+   "header_names": [
+    "content-length",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 1657,
+   "status": 200,
+   "resp_bytes": 171,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 9,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json?<query removed>",
+   "header_names": [
+    "content-length",
+    "x-goog-update-appid",
+    "x-goog-update-interactivity",
+    "x-goog-update-updater",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 4035,
+   "status": 200,
+   "resp_bytes": 4412,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 10,
+   "method": "POST",
+   "host": "update.googleapis.com",
+   "path": "/service/update2/json",
+   "header_names": [
+    "content-length",
+    "content-type",
+    "sec-fetch-site",
+    "sec-fetch-mode",
+    "sec-fetch-dest",
+    "user-agent",
+    "accept-encoding",
+    "priority"
+   ],
+   "req_body_bytes": 1480,
+   "status": 200,
+   "resp_bytes": 172,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  }
+ ],
+ "context7-default": [
+  {
+   "n": 1,
+   "method": "GET",
+   "host": "context7.com",
+   "path": "/api/v2/libs/search?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "X-Context7-Source",
+    "X-Context7-Server-Version",
+    "mcp-session-id",
+    "X-Context7-Client-IDE",
+    "X-Context7-Client-Version",
+    "X-Context7-Transport",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 623,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 2,
+   "method": "GET",
+   "host": "context7.com",
+   "path": "/api/v2/context?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "X-Context7-Source",
+    "X-Context7-Server-Version",
+    "mcp-session-id",
+    "X-Context7-Client-IDE",
+    "X-Context7-Client-Version",
+    "X-Context7-Transport",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 1328,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  }
+ ],
+ "context7-optout": [
+  {
+   "n": 1,
+   "method": "GET",
+   "host": "context7.com",
+   "path": "/api/v2/libs/search?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "X-Context7-Source",
+    "X-Context7-Server-Version",
+    "mcp-session-id",
+    "X-Context7-Client-IDE",
+    "X-Context7-Client-Version",
+    "X-Context7-Transport",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 623,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 2,
+   "method": "GET",
+   "host": "context7.com",
+   "path": "/api/v2/context?<query removed>",
+   "header_names": [
+    "host",
+    "connection",
+    "X-Context7-Source",
+    "X-Context7-Server-Version",
+    "mcp-session-id",
+    "X-Context7-Client-IDE",
+    "X-Context7-Client-Version",
+    "X-Context7-Transport",
+    "accept",
+    "accept-language",
+    "sec-fetch-mode",
+    "user-agent",
+    "accept-encoding"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 1396,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  }
+ ],
+ "fetch-default": [
+  {
+   "n": 1,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@mozilla%2freadability",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 2,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/jsdom",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 3,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/canvas",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 4,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/minimist",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 5,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/saxes",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 36079,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 6,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/undici",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 7,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/symbol-tree",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 11018,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 8,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/data-urls",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 12749,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 9,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/lru-cache",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 105943,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 10,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tough-cookie",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 29030,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 11,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@exodus%2fbytes",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 23629,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 12,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/whatwg-url",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 13,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/decimal.js",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 24936,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 14,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/html-encoding-sniffer",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 7723,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 15,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/xml-name-validator",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 3067,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 16,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/is-potential-custom-element-name",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 2680,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 17,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/w3c-xmlserializer",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 12972,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 18,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcss-syntax-patches-for-csstree",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 15726,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 19,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/css-tree",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 39667,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 20,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@bramus%2fspecificity",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 26600,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 21,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/webidl-conversions",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 22,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@asamuzakjp%2fcss-color",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 34850,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 23,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@asamuzakjp%2fdom-selector",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 90294,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 24,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/whatwg-mimetype",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 9919,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 25,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/parse5",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 26,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@noble%2fhashes",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 41117,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 27,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/xmlchars",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 9971,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 28,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/entities",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 29,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcss-parser-algorithms",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 14199,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 30,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/bidi-js",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 7543,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 31,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/mdn-data",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 51211,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 32,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@asamuzakjp%2fnwsapi",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 12658,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 33,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcss-color-parser",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 22523,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 34,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcss-calc",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 16458,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 35,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@asamuzakjp%2fgenerational-cache",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 8765,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 36,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@asamuzakjp%2fgenerational-cache",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 8787,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 37,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/source-map-js",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 38,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tr46",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 39,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcss-tokenizer",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 13959,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 40,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tldts",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 646319,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 41,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools%2fcolor-helpers",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 9848,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 42,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/require-from-string",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 43,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tldts-core",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 615044,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 44,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/punycode",
+   "header_names": [
+    "accept",
+    "npm-auth-type",
+    "npm-command",
+    "pacote-pkg-id",
+    "pacote-req-type",
+    "pacote-version",
+    "user-agent",
+    "if-none-match",
+    "if-modified-since",
+    "connection",
+    "Accept-Encoding",
+    "Host"
+   ],
+   "req_body_bytes": 0,
+   "status": 304,
+   "resp_bytes": 0,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 45,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/bidi-js/-/bidi-js-1.1.0.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 47353,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 46,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/css-calc/-/css-calc-3.4.4.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 14335,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 47,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/css-tokenizer/-/css-tokenizer-4.0.3.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 10476,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 48,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.3.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 9118,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 49,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/color-helpers/-/color-helpers-6.1.3.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 10945,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 50,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@exodus/bytes/-/bytes-1.16.0.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 145999,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 51,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/css-color-parser/-/css-color-parser-4.2.8.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 13751,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 52,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tldts-core/-/tldts-core-7.6.10.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 123698,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 53,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.17.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 20295,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 54,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tough-cookie/-/tough-cookie-6.1.1.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 164649,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 55,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/@bramus/specificity/-/specificity-2.4.7.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 185074,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 56,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/lru-cache/-/lru-cache-11.6.9.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 403970,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  },
+  {
+   "n": 57,
+   "method": "GET",
+   "host": "registry.npmjs.org",
+   "path": "/tldts/-/tldts-7.6.10.tgz",
+   "header_names": [
+    "user-agent",
+    "pacote-version",
+    "pacote-req-type",
+    "pacote-pkg-id",
+    "pacote-integrity",
+    "npm-auth-type",
+    "npm-command",
+    "Accept",
+    "Accept-Encoding",
+    "Host",
+    "connection"
+   ],
+   "req_body_bytes": 0,
+   "status": 200,
+   "resp_bytes": 755912,
+   "canary_hits": {
+    "url": [],
+    "headers": [],
+    "body": []
+   }
+  }
+ ],
+ "fetch-noreadjs": [],
+ "fetch-optout": [],
+ "filesystem-default": [],
+ "filesystem-optout": [],
+ "git-default": [],
+ "git-optout": [],
+ "memory-default": [],
+ "memory-optout": []
+}
