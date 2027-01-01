@@ -214,6 +214,8 @@ Counts only: no query text, looked-up names, IP, User-Agent string, patch versio
 
 **Test traffic.** Our own scripts and tests send `X-FB-Test: 1`: the audit scanner when it probes `mcp.frontierbuilder.ai` (`audit/src/probe.ts`) and the e2e tests. Do the same in any manual check against production (`curl -H 'X-FB-Test: 1' ...`, or add `?fb_test=1` to the URL in a client config).
 
+**Site usage (`POST /event`, `src/events.ts`).** frontierbuilder.ai's beacon counts two things in the same dataset, one point each: `site_check_search` (a lookup on /check/; `blob5` = `form`, `example` or `link`) and `site_download` (a click on a data download link; `blob5` = a file id from a fixed list such as `state-json` or `servers-csv`). `blob4` is `site`. Anything outside those fixed labels is stored as `other`; the searched name or URL, page URL, referrer, IP and User-Agent string are never stored. `blob3` is `real` only for requests whose `Origin` is `https://frontierbuilder.ai` (previews and other origins count as `test`). The endpoint always answers 204.
+
 **Client names.** The server is stateless. A 2026-protocol client sends `clientInfo` on every request, so its tool calls carry the client name. A 2025-protocol client sends it only in `initialize`, so its tool calls show `unknown` and the Worker counts the `initialize` itself (one `initialize` point per handshake, with the client name) as the per-client signal. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
 
 每次工具调用写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名、客户端主次版本号（如 2.3）和 User-Agent 类别（固定标签，如 claude-user、curl、browser，不存 UA 原文），不含查询内容、IP 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
