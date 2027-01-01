@@ -1,6 +1,6 @@
 {
   "name": "frontierbuilder-mcp",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Read-only remote MCP server: check an MCP server before connecting (auth seen, write/delete-type tools, recent tool changes), plus AI tool pitfalls and dated deadlines (Cloudflare Workers)",
   "scripts": {
     "dev": "wrangler dev",
