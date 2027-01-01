@@ -14,7 +14,7 @@
  *   prepare   --data D --out <dir>      rebuild the previous run as a drift-scan dir (meta.json, records.jsonl, snapshots.jsonl)
  *   confirm   --data D --scan S --out <unstable.json>   re-probe servers whose hash changed; list ones that disagree
  *   publish   --data D --scan S --report R [--unstable U] [--run-url URL]   write objects/index/reports/latest, alerts
- *   servers   --data D --baseline <2026-12-19 results.json> [--out F] [--single]   write latest/servers.json (+ servers/part-NNN.json, servers/lookup.json; --single: one file) (per-server facts for
+ *   servers   --data D --baseline <2026-12-19 results.json> [--out F] [--single]   write latest/servers.json (+ servers/part-NNN.json, servers/lookup.json, export/servers.{json,csv}; --single: one file) (per-server facts for
  *             check_mcp_server and the /mcp/servers/ pages), built from index/*.json + objects + the baseline sample
  */
 import { mkdir, readFile, writeFile, copyFile, readdir } from "node:fs/promises";
@@ -29,6 +29,7 @@ import { hostPool, readJsonl } from "../src/pool.ts";
 import { normalizeUrl } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import { buildServerIndex, splitIndex, type DailyIndex } from "../src/serverindex.ts";
+import { buildExport, exportCsv } from "../../src/export.ts";
 import { safetyMarkdown, safetyTotals, withSafetySection } from "../src/descsafety.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
@@ -327,6 +328,14 @@ async function servers() {
     await writeFile(join(dir, "lookup.json"), JSON.stringify(split.lookup));
     for (const [n, l] of split.lookupParts.entries()) await writeFile(join(dir, `lookup-${String(n).padStart(2, "0")}.json`), JSON.stringify(l));
     await writeFile(out, JSON.stringify(split.index));
+    // Bulk download (latest/export/servers.json + .csv): every server, a flat row each. Served at
+    // https://mcp.frontierbuilder.ai/data/servers.json and /data/servers.csv.
+    const exp = buildExport(idx.servers, idx.latestScan, idx.generated);
+    const expDir = join(out, "..", "export");
+    await mkdir(expDir, { recursive: true });
+    await writeFile(join(expDir, "servers.json"), JSON.stringify(exp));
+    await writeFile(join(expDir, "servers.csv"), exportCsv(exp));
+    log(`export: ${exp.count} servers -> export/servers.json, export/servers.csv`);
     const size = (x: unknown) => Buffer.byteLength(JSON.stringify(x));
     log(`split: servers.json ${size(split.index)} B (${split.index.servers.length} servers), ${split.parts.length} parts (largest ${Math.max(...split.parts.map(size))} B), lookup ${size(split.lookup)} B (${split.lookup.rows.length} rows)`);
   }

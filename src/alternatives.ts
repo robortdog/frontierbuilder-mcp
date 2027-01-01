@@ -11,7 +11,7 @@ import { z } from "zod";
 import { READ_VERBS, WRITE_VERBS, tokenizeName } from "../audit/src/checks.ts";
 import { deadlineOut, deadlineSchema, type UpcomingDeadline } from "./deadlines";
 import { ATTRIBUTION, normalize, type RadarRecord } from "./radar";
-import { SERVERS_PAGE_URL, AUTH_TEXT, brandLabels, footer, listNames, urlKey, type ServerFacts, type ServersIndex } from "./servers";
+import { SERVERS_PAGE_URL, AUTH_TEXT, pageUrl, brandLabels, footer, listNames, urlKey, type ServerFacts, type ServersIndex } from "./servers";
 import { SOURCE, dataDateField, loadedFromField, radarEntry, radarEntrySchema, sourceField } from "./structured";
 
 export const MIN_SHARED = 2;
@@ -138,7 +138,7 @@ export function serverRow(s: ServerFacts, deadlines: UpcomingDeadline[]): string
     `  Tools: ${s.toolCount ?? "not seen"}; write/delete-type: ${s.writeTools.length}${s.writeTools.length ? ` (${listNames(s.writeTools, 8)})` : ""}; destructive: ${s.destructiveTools.length}`,
     `  Suspicious-text rule hits: ${s.suspiciousRules.length ? s.suspiciousRules.join(", ") : "none"}; recent changes: ${recentShort(s)}`,
     `  Upcoming deadlines: ${deadlineShort(deadlines)}`,
-    `  Page: ${SERVERS_PAGE_URL}${s.slug}/`,
+    `  Page: ${pageUrl(s) ?? "none on frontierbuilder.ai yet"}`,
   ];
 }
 
@@ -216,7 +216,7 @@ const serverSide = z.looseObject({
   name: z.string(),
   url: z.string(),
   slug: z.string(),
-  page_url: z.string(),
+  page_url: z.string().nullable(),
   tracking: z.enum(["daily", "once"]),
   last_scanned: z.string(),
   auth_seen: z.enum(["none", "api_key", "oauth", "unknown"]),
@@ -252,7 +252,7 @@ export function serverSideOut(s: ServerFacts, deadlines: UpcomingDeadline[]): z.
     name: s.name,
     url: s.url,
     slug: s.slug,
-    page_url: `${SERVERS_PAGE_URL}${s.slug}/`,
+    page_url: pageUrl(s),
     tracking: s.tracking,
     last_scanned: s.lastScanned,
     auth_seen: s.auth,

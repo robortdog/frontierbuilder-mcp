@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { ATTRIBUTION, type RadarRecord } from "./radar";
-import { SERVERS_PAGE_URL, coverage, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
+import { coverage, pageUrl, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
 
 /** Every structured reply carries this exact string in `source`. */
 export const SOURCE = ATTRIBUTION;
@@ -132,7 +132,8 @@ export const serverFactsSchema = z.looseObject({
   suspicious_rules: z.array(z.string()).describe("Distinct suspicious-text / instruction-like rule ids hit (medium and high rules)."),
   recent_changes: recentChangesSchema,
   unstable: z.boolean().describe("Tool list differed between two back-to-back calls in the latest daily run."),
-  page_url: z.string(),
+  page_url: z.string().nullable().describe("Server page on frontierbuilder.ai; null when it has no page there (most registry-wide servers)."),
+  last_tool_change: z.string().nullable().describe("Date of the most recent successful scan whose tool list (names, descriptions or input schemas) differed from the previous one; null = no change seen since tracking started, or not recorded yet."),
   // Added 2026-12-29 (all nullable: older indexes lack them).
   reachable: z.boolean().nullable().describe("The latest scan got an HTTP answer (any status) or a full MCP answer; null if not recorded."),
   http_status: z.number().int().nullable().describe("HTTP status of the last response in the latest scan."),
@@ -221,7 +222,8 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
         }
       : null,
     unstable: !!s.unstable,
-    page_url: `${SERVERS_PAGE_URL}${s.slug}/`,
+    page_url: pageUrl(s),
+    last_tool_change: typeof s.lastToolChange === "string" ? s.lastToolChange : null,
     reachable: s.reachable ?? null,
     http_status: s.httpStatus ?? null,
     initialize_ms: s.initializeMs ?? null,

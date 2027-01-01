@@ -6,11 +6,12 @@
  *
  * Checks: servers.json parses with a non-empty `servers` array and `latestScan`; it has the `parts` manifest
  * (count, path, total) and `lookup`; servers/lookup.json and every servers/part-NNN.json exist and parse; the part
- * files hold `parts.total` servers between them. The remote check retries (raw.githubusercontent.com caches ~5 min).
+ * files hold `parts.total` servers between them; export/servers.json and export/servers.csv hold one row per server. The remote check retries (raw.githubusercontent.com caches ~5 min).
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { appendFile } from "node:fs/promises";
+import { csvRecords } from "../../src/export.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const dir = arg("dir"), base = arg("url")?.replace(/\/$/, "");
@@ -21,6 +22,13 @@ async function get(rel: string): Promise<unknown> {
   const res = await fetch(`${base}/${rel}`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`${rel}: HTTP ${res.status}`);
   return await res.json();
+}
+
+async function getText(rel: string): Promise<string> {
+  if (dir) return await readFile(join(dir, rel), "utf8");
+  const res = await fetch(`${base}/${rel}`, { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`${rel}: HTTP ${res.status}`);
+  return await res.text();
 }
 
 async function check(): Promise<string> {
@@ -55,6 +63,12 @@ async function check(): Promise<string> {
     for (const g of got) { if (!Array.isArray(g.rows)) throw new Error("lookup part: no rows"); lpRows += g.rows.length; }
     if (lpRows !== lp.total || lp.total !== p.total) throw new Error(`lookup parts hold ${lpRows} rows, manifest says ${lp.total}, parts total ${p.total}`);
   }
+  // Bulk export (export/servers.json + .csv): one row per server in the index and the parts.
+  const exp = await get("export/servers.json") as { count?: number; rows?: unknown[] };
+  const want = idx.servers.length + p.total;
+  if (!Array.isArray(exp.rows) || exp.rows.length !== want || exp.count !== want) throw new Error(`export/servers.json: ${exp.rows?.length ?? "no"} rows, expected ${want}`);
+  const csvRows = csvRecords(await getText("export/servers.csv")) - 1;
+  if (csvRows !== want) throw new Error(`export/servers.csv: ${csvRows} rows, expected ${want}`);
   return `servers.json OK (${dir ?? base}): ${idx.servers.length} in the index, ${p.count} part files with ${total} servers, lookup ${lookup.rows.length} rows${lp ? ` (+ ${lp.count} lookup parts, ${lpRows} rows)` : ""}, latestScan ${idx.latestScan}`;
 }
 

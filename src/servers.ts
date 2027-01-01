@@ -97,6 +97,12 @@ export interface ServerFacts {
    * `instructions`. Absent when no full tool list is stored. Facts only: a hit is a signal, not an accusation.
    */
   descriptionSafety?: DescriptionSafety;
+  /**
+   * Date (YYYY-MM-DD) of the most recent successful scan whose tool list differed from the previous successful scan
+   * (tool names, descriptions or input schemas: the stored list's sha256; the 2026-12-19 sample compares names only).
+   * null = no change seen since tracking started. Added 2027-01-01: absent in older indexes.
+   */
+  lastToolChange?: string | null;
 }
 
 /** One rule hit of the tool-description safety scan (audit/src/descsafety.ts). */
@@ -547,6 +553,58 @@ export function trackingText(s: Pick<ServerFacts, "tracking" | "scanList" | "tra
   return `re-scanned daily in the fixed cohort since ${s.trackedSince ?? "2026-12-19"} ${ro}`;
 }
 
+/**
+ * Which servers have a page on frontierbuilder.ai: the ones kept in servers.json itself (the 2026-12-19 sample, daily
+ * cohort included). Registry-wide servers that live only in the part files have no page yet; the site's
+ * scripts/build-mcp-servers.mjs pageServers() uses the same rule.
+ */
+export const hasSitePage = (s: Pick<ServerFacts, "scanList" | "inSample">) => s.scanList !== "registry" || !!s.inSample;
+
+/** Page URL on frontierbuilder.ai, or null when the server has no page there (see hasSitePage). */
+export function pageUrl(s: Pick<ServerFacts, "slug" | "scanList" | "inSample">): string | null {
+  return s.slug && hasSitePage(s) ? `${SERVERS_PAGE_URL}${s.slug}/` : null;
+}
+
+export const MAX_QUERY_CHARS = 300;
+
+export interface CleanQuery {
+  /** The only value looked up (and echoed back). Empty when `error` is set. */
+  value: string;
+  /** What was dropped: "credentials", "query string", "fragment". */
+  removed: string[];
+  error: "empty" | "bad-url" | "scheme" | "too-long" | null;
+}
+
+/**
+ * Clean an untrusted server name or URL before it is looked up or echoed (same rules as the site's /check/ page).
+ * URLs keep scheme, host, port and path; user:password@, ?query and #fragment are dropped. Names lose a leading
+ * "user:pw@" and anything from the first ? or # on; whitespace is collapsed. Nothing here is logged or stored.
+ */
+export function cleanServerQuery(raw: unknown): CleanQuery {
+  let s = String(raw ?? "").replace(/\p{Cc}/gu, " ").trim();
+  const removed: string[] = [];
+  if (!s) return { value: "", removed, error: "empty" };
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+    let u: URL;
+    try { u = new URL(s); } catch { return { value: "", removed, error: "bad-url" }; }
+    if (u.protocol !== "https:" && u.protocol !== "http:") return { value: "", removed, error: "scheme" };
+    if (u.username || u.password) removed.push("credentials");
+    if (u.search) removed.push("query string");
+    if (u.hash) removed.push("fragment");
+    const out = `${u.protocol}//${u.host}${u.pathname}`;
+    if (out.length > MAX_QUERY_CHARS) return { value: "", removed, error: "too-long" };
+    return { value: out, removed, error: null };
+  }
+  const cut = s.search(/[?#]/);
+  if (cut !== -1) { removed.push(s.charAt(cut) === "#" ? "fragment" : "query string"); s = s.slice(0, cut).trim(); }
+  const cred = /^[^/\s@]+@(?=[^/\s@]+)/.exec(s);
+  if (cred) { s = s.slice(cred[0].length); removed.unshift("credentials"); }
+  s = s.replace(/\s+/g, " ");
+  if (!s) return { value: "", removed, error: "empty" };
+  if (s.length > MAX_QUERY_CHARS) return { value: "", removed, error: "too-long" };
+  return { value: s, removed, error: null };
+}
+
 export function formatServer(s: ServerFacts, methodUrl: string): string {
   const L: string[] = [];
   L.push(`MCP server: ${s.name}${s.registryId && s.registryId !== s.name ? ` (registry name: ${s.registryId})` : ""}`);
@@ -580,8 +638,10 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   }
   if (s.descriptionSafety || s.toolCount !== null) L.push(`Tool-description safety scan (check_tool_description rules): ${descriptionSafetyText(s.descriptionSafety)}`);
   L.push(`Recent changes (scans about 7 days apart): ${recentText(s.recent, s)}`);
+  if (s.lastToolChange !== undefined) L.push(`Last tool list change seen: ${s.lastToolChange ?? "none since tracking started"}`);
   if (s.unstable) L.push("Note: the tool list differed between two back-to-back calls in the latest run.");
-  L.push(`Page: ${SERVERS_PAGE_URL}${s.slug}/`);
+  const page = pageUrl(s);
+  L.push(page ? `Page: ${page}` : `Page: none on frontierbuilder.ai yet (the facts above are the full record). Browse: ${SERVERS_PAGE_URL}`);
   return L.join("\n");
 }
 

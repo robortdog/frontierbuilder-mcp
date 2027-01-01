@@ -3,6 +3,7 @@ import { SERVER_CARD_PATH, serveServerCard } from "./card";
 import { TEST_HEADER, clientName, countCall, trafficOf, type DataPointWriter } from "./counter";
 import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
+import { CHECK_PATH, DATA_PATH, dataIndex, exportUrl, handleCheck, handleDataFile } from "./http";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -81,6 +82,15 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
     description:
       "Read-only MCP server for Frontier Builder's pain-point radar: agents can check here before choosing an AI tool — reported pitfalls, pricing, source and workaround ideas — and before connecting to a remote MCP server — our own scan facts (auth seen, write/delete-type tools, recent tool changes); after connecting, verify the tool list against our latest scan; check a tool description for known injection-style text patterns; see similar tracked servers or tools; and get upcoming announced deadlines (retirements, shutdowns, auth and pricing changes). Every tool returns structuredContent with a published outputSchema.",
     mcp_endpoint: `${origin}/mcp`,
+    http_api: {
+      check: `${origin}${CHECK_PATH}?server=<name or URL>`,
+      check_description: "GET, no auth, CORS open: the check_mcp_server facts as JSON. Credentials, ?query and #fragment in the value are dropped server-side before the lookup.",
+      bulk_json: `${origin}${DATA_PATH}servers.json`,
+      bulk_csv: `${origin}${DATA_PATH}servers.csv`,
+      bulk_about: `${origin}${DATA_PATH}`,
+      bulk_licence: "Our scan data: CC BY 4.0, cite Frontier Builder. Names and URLs from the official MCP Registry (https://registry.modelcontextprotocol.io) keep its own terms.",
+      github_action: "https://github.com/robortdog/frontierbuilder-mcp/tree/main/action",
+    },
     server_card: `${origin}${SERVER_CARD_PATH}`,
     transport: "streamable-http (stateless)",
     auth: "none (public, read-only)",
@@ -92,6 +102,7 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
       refresh: "fetched per request through Cloudflare cache (~5 min); bundled snapshot used if the fetch fails",
       mcp_servers: {
         url: serversUrl,
+        bulk_export: { json: exportUrl(serversUrl, "servers.json"), csv: exportUrl(serversUrl, "servers.csv") },
         refresh: "generated daily by the MCP drift radar; cached ~5 min; bundled snapshot used if the fetch fails",
       },
       deadlines: {
@@ -135,11 +146,19 @@ export default {
       await countInitialize(request, env.CALLS);
       return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS).fetch(request));
     }
-    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+    const isGet = request.method === "GET" || request.method === "HEAD";
+    if (isGet && (url.pathname === CHECK_PATH || url.pathname === `${CHECK_PATH}/`)) {
+      return withCors(await handleCheck(request, { serversUrl, deadlinesUrl, deepTestVersionsUrl: versionsUrl }, env.CALLS));
+    }
+    if (isGet && (url.pathname === DATA_PATH || url.pathname === "/data")) return withCors(dataIndex(url.origin, serversUrl));
+    if (isGet && (url.pathname === `${DATA_PATH}servers.json` || url.pathname === `${DATA_PATH}servers.csv`)) {
+      return withCors(await handleDataFile(request, serversUrl, url.pathname.endsWith(".csv") ? "servers.csv" : "servers.json", env.CALLS));
+    }
+    if (url.pathname === "/" && isGet) {
       return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl, versionsUrl));
     }
     return withCors(
-      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp` }), {
+      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp`, http_check: `${url.origin}${CHECK_PATH}?server=<name or URL>`, data: `${url.origin}${DATA_PATH}` }), {
         status: 404,
         headers: { "content-type": "application/json" },
       }),
