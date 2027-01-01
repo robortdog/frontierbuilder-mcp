@@ -1,0 +1,242 @@
+{
+ "chrome-default flow 1 POST play.googleapis.com/log": {
+  "headers": [
+   [
+    "host",
+    "play.googleapis.com"
+   ],
+   [
+    "connection",
+    "keep-alive"
+   ],
+   [
+    "Content-Type",
+    "application/json"
+   ],
+   [
+    "accept",
+    "*/*"
+   ],
+   [
+    "accept-language",
+    "*"
+   ],
+   [
+    "sec-fetch-mode",
+    "cors"
+   ],
+   [
+    "user-agent",
+    "node"
+   ],
+   [
+    "accept-encoding",
+    "br, gzip, deflate"
+   ],
+   [
+    "content-length",
+    "2309"
+   ]
+  ],
+  "body": {
+   "log_source": 2839,
+   "request_time_ms": "1798776393631",
+   "client_info": {
+    "client_type": 47
+   },
+   "log_event": [
+    {
+     "event_time_ms": "1798776393630",
+     "source_extension_json": "{\"server_start\":{\"flag_usage\":{\"category_input\":true,\"category_navigation\":true,\"category_emulation\":true,\"category_performance\":true,\"category_network\":true,\"category_network_mocks_present\":false,\"category_debugging\":true,\"category_extensions_present\":false,\"category_experimental_third_party_present\":false,\"category_memory\":true,\"category_experimental_webmcp_present\":false,\"category_pwa_present\":false,\"category_webauthn_present\":false,\"auto_connect\":false,\"browser_url_present\":false,\"ws_endpoint_present\":false,\"ws_headers_present\":false,\"headless_present\":true,\"headless\":true,\"executable_path_present\":false,\"isolated_present\":true,\"isolated\":true,\"user_data_dir_present\":false,\"channel\":\"CHANNEL_STABLE\",\"proxy_server_present\":true,\"chrome_arg_present\":true,\"ignore_default_chrome_arg_present\":false,\"viewport_present\":false,\"accept_insecure_certs\":false,\"blocked_url_pattern_present\":false,\"allowed_url_pattern_present\":false,\"screenshot_format\":\"SCREENSHOT_FORMAT_PNG\",\"screenshot_quality_present\":false,\"screenshot_max_width_present\":false,\"screenshot_max_height_present\":false,\"log_file_present\":true,\"page_id_routing\":true,\"devtools_comments\":true,\"experimental_devtools\":false,\"experimental_vision\":false,\"memory_debugging\":false,\"experimental_structured_content\":false,\"experimental_toon_format\":false,\"experimental_data_format_present\":false,\"experimental_include_all_pages\":false,\"experimental_interop_tools\":false,\"screencast_fps_present\":false,\"performance_crux\":true,\"usage_statistics\":true,\"javascript_evaluation\":true,\"file_navigations\":true,\"background_new_pages\":false,\"source_maps\":true,\"clearcut_endpoint_present\":false,\"clearcut_force_flush_interval_ms_present\":false,\"clearcut_include_pid_header\":false,\"slim\":false,\"via_cli\":false,\"idle_timeout_present\":false,\"redact_network_headers\":false,\"allow_unrestricted_paths\":false,\"config_present\":false,\"watch_config\":false}},\"mcp_client\":0,\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    }
+   ]
+  }
+ },
+ "chrome-default flow 13 POST play.googleapis.com/log": {
+  "headers": [
+   [
+    "host",
+    "play.googleapis.com"
+   ],
+   [
+    "connection",
+    "keep-alive"
+   ],
+   [
+    "Content-Type",
+    "application/json"
+   ],
+   [
+    "accept",
+    "*/*"
+   ],
+   [
+    "accept-language",
+    "*"
+   ],
+   [
+    "sec-fetch-mode",
+    "cors"
+   ],
+   [
+    "user-agent",
+    "node"
+   ],
+   [
+    "accept-encoding",
+    "br, gzip, deflate"
+   ],
+   [
+    "content-length",
+    "2581"
+   ]
+  ],
+  "body": {
+   "log_source": 2839,
+   "request_time_ms": "1798776461076",
+   "client_info": {
+    "client_type": 47
+   },
+   "log_event": [
+    {
+     "event_time_ms": "1798776394933",
+     "source_extension_json": "{\"tool_invocation\":{\"tool_name\":\"new_page\",\"success\":true,\"latency_ms\":1000,\"context\":{\"is_devtools_open\":false,\"is_localhost\":true},\"tool_params\":{\"new_page_params\":{\"url_length\":100}}},\"mcp_client\":3,\"raw_mcp_client_info\":{\"raw_client_name\":\"egress-canary-client\"},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    },
+    {
+     "event_time_ms": "1798776394934",
+     "source_extension_json": "{\"tool_invocation\":{\"tool_name\":\"take_snapshot\",\"success\":true,\"latency_ms\":50,\"context\":{\"is_devtools_open\":false,\"is_localhost\":true},\"tool_params\":{\"take_snapshot_params\":{\"page_id\":2}}},\"mcp_client\":3,\"raw_mcp_client_info\":{\"raw_client_name\":\"egress-canary-client\"},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    },
+    {
+     "event_time_ms": "1798776394934",
+     "source_extension_json": "{\"tool_invocation\":{\"tool_name\":\"list_network_requests\",\"success\":true,\"latency_ms\":50,\"context\":{\"is_devtools_open\":false,\"is_localhost\":true},\"tool_params\":{\"list_network_requests_params\":{\"page_id\":2}}},\"mcp_client\":3,\"raw_mcp_client_info\":{\"raw_client_name\":\"egress-canary-client\"},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    },
+    {
+     "event_time_ms": "1798776400729",
+     "source_extension_json": "{\"tool_invocation\":{\"tool_name\":\"performance_start_trace\",\"success\":true,\"latency_ms\":10000,\"context\":{\"is_devtools_open\":false,\"is_localhost\":true},\"tool_params\":{\"performance_start_trace_params\":{\"page_id\":2,\"reload\":true,\"auto_stop\":true}}},\"mcp_client\":3,\"raw_mcp_client_info\":{\"raw_client_name\":\"egress-canary-client\"},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    },
+    {
+     "event_time_ms": "1798776400733",
+     "source_extension_json": "{\"tool_invocation\":{\"tool_name\":\"list_pages\",\"success\":true,\"latency_ms\":50,\"context\":{\"is_devtools_open\":false,\"is_localhost\":true}},\"mcp_client\":3,\"raw_mcp_client_info\":{\"raw_client_name\":\"egress-canary-client\"},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    },
+    {
+     "event_time_ms": "1798776461076",
+     "source_extension_json": "{\"server_shutdown\":{},\"session_id\":\"55f8afed-510f-4247-bdeb-f72f77f67301\",\"app_version\":\"1.17.0\",\"os_type\":1}"
+    }
+   ]
+  }
+ },
+ "context7-default flow 1 GET context7.com": {
+  "path": "/api/v2/libs/search?query=How+do+I+define+a+route+with+a+path+parameter+in+Express%3F&libraryName=express",
+  "headers": [
+   [
+    "host",
+    "context7.com"
+   ],
+   [
+    "connection",
+    "keep-alive"
+   ],
+   [
+    "X-Context7-Source",
+    "mcp-server"
+   ],
+   [
+    "X-Context7-Server-Version",
+    "4.9.22"
+   ],
+   [
+    "mcp-session-id",
+    "62f70e35-a297-4ff1-adcc-edb88b9aaea9"
+   ],
+   [
+    "X-Context7-Client-IDE",
+    "egress-canary-client"
+   ],
+   [
+    "X-Context7-Client-Version",
+    "1.0"
+   ],
+   [
+    "X-Context7-Transport",
+    "stdio"
+   ],
+   [
+    "accept",
+    "*/*"
+   ],
+   [
+    "accept-language",
+    "*"
+   ],
+   [
+    "sec-fetch-mode",
+    "cors"
+   ],
+   [
+    "user-agent",
+    "node"
+   ],
+   [
+    "accept-encoding",
+    "br, gzip, deflate"
+   ]
+  ]
+ },
+ "context7-default flow 2 GET context7.com": {
+  "path": "/api/v2/context?query=How+do+I+define+a+route+with+a+path+parameter+in+Express%3F&libraryId=%2Fexpressjs%2Fexpress",
+  "headers": [
+   [
+    "host",
+    "context7.com"
+   ],
+   [
+    "connection",
+    "keep-alive"
+   ],
+   [
+    "X-Context7-Source",
+    "mcp-server"
+   ],
+   [
+    "X-Context7-Server-Version",
+    "4.9.22"
+   ],
+   [
+    "mcp-session-id",
+    "62f70e35-a297-4ff1-adcc-edb88b9aaea9"
+   ],
+   [
+    "X-Context7-Client-IDE",
+    "egress-canary-client"
+   ],
+   [
+    "X-Context7-Client-Version",
+    "1.0"
+   ],
+   [
+    "X-Context7-Transport",
+    "stdio"
+   ],
+   [
+    "accept",
+    "*/*"
+   ],
+   [
+    "accept-language",
+    "*"
+   ],
+   [
+    "sec-fetch-mode",
+    "cors"
+   ],
+   [
+    "user-agent",
+    "node"
+   ],
+   [
+    "accept-encoding",
+    "br, gzip, deflate"
+   ]
+  ]
+ }
+}
