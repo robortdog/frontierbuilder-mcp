@@ -1,0 +1,33 @@
+{
+ "run": "2027-01-01.1619",
+ "alerts": [
+  {
+   "run": "2027-01-01.1619",
+   "prev": "2027-01-01",
+   "url": "https://biohotspot.ai4wa.com/mcp",
+   "name": "Biohotspot",
+   "status": "ok",
+   "added": 0,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 4,
+   "newDestructive": 4,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 12,
+   "kinds": {
+    "annotations_changed": 8,
+    "became_destructive": 4
+   },
+   "examples": {
+    "newWrite": [
+     "finish_upload",
+     "save_lms_answers",
+     "save_map_view",
+     "save_report_answers"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}

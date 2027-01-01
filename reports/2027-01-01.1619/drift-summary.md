@@ -1,0 +1,126 @@
+# MCP schema drift — 2027-01-01 → 2027-01-01.1619
+
+Mode: **full**. Re-scan was read-only (initialize + tools/list only, 10 s timeout, concurrency 5, one probe per host at a time). Every item below is a signal, not an accusation.
+
+## Headline numbers
+
+| | count |
+|---|---:|
+| Servers that answered tools/list on 2027-01-01 | 586 |
+| Still answer on 2027-01-01.1619 | 562 |
+| … now `error` | 15 |
+| … now `auth_required` | 8 |
+| … now `unreachable` | 1 |
+| … of these, HTTP 429 (rate limited) | 3 |
+| Changed anything visible | 8 |
+| Breaking changes | 0 on 0 servers |
+| New write/delete-type tools | 4 on 1 servers |
+| New suspicious hits | 0 on 0 servers |
+| New instruction-like text | 0 servers |
+
+Change kinds: description_changed 7, title_changed 3, annotations_changed 10, output_schema_changed 4, enum_values_added 1, param_added_optional 3, tool_added 11, became_destructive 4
+
+## What could and could not be compared
+
+Compared:
+- full tool lists on both sides
+
+## Changed servers
+
+| server | URL | breaking | changes | kinds |
+|---|---|---:|---:|---|
+| Biohotspot | https://biohotspot.ai4wa.com/mcp | 0 | 12 | annotations_changed 8, became_destructive 4 |
+| T21 Foundation | https://mcp.t21.one/mcp | 0 | 11 | tool_added 11 |
+| Nursing Mastery Jobs | https://www.nursingmastery.com/mcp | 0 | 9 | description_changed 2, title_changed 1, annotations_changed 1, output_schema_changed 2, enum_values_added 1, param_added_optional 2 |
+| ClipLink · Douyin & WeChat Channels MP4 | https://apps.xfeixie.com/cliplink/mcp | 0 | 5 | title_changed 2, annotations_changed 1, output_schema_changed 2 |
+| Caraíva Exclusiva — Direct Hotel Booking | https://app.caraivaexclusiva.com.br/api/mcp | 0 | 3 | description_changed 2, param_added_optional 1 |
+| ChargerDojo | https://mcp.chargerdojo.com | 0 | 1 | description_changed 1 |
+| ViaFrei | https://mcp.viafrei.de/mcp | 0 | 1 | description_changed 1 |
+| Engagemii AI Visibility Data | https://api.engagemii.com/api/mcp | 0 | 1 | description_changed 1 |
+
+## Breaking changes (top 30)
+
+| server | URL | kind | tool | param |
+|---|---|---|---|---|
+| (none) | | | | |
+
+## New write/delete-type tools (top 30)
+
+| server | URL | tool | destructive | why |
+|---|---|---|---|---|
+| Biohotspot | https://biohotspot.ai4wa.com/mcp | `finish_upload` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:upload |
+| Biohotspot | https://biohotspot.ai4wa.com/mcp | `save_lms_answers` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:save |
+| Biohotspot | https://biohotspot.ai4wa.com/mcp | `save_map_view` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false |
+| Biohotspot | https://biohotspot.ai4wa.com/mcp | `save_report_answers` | yes | annotation:destructiveHint=true, annotation:readOnlyHint=false, heuristic:name:save |
+
+## New suspicious or instruction-like text
+
+| server | URL | tool | rule | where | excerpt |
+|---|---|---|---|---|---|
+| (none) | | | | | |
+
+## Not answering now
+
+| server | URL | status | reason |
+|---|---|---|---|
+| Opus Motion | https://opusmotion.com/api/mcp | error | initialize: HTTP 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Unsupported MCP-Protocol-Version 2025-11-25: this server speaks 2025-06-18, 20 |
+| CallHub MCP by usefulapi | https://callhub.usefulapi.io/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/","title":"Error 101 |
+| bard0 design | https://bard0.com/mcp | auth_required | initialize: HTTP 403 |
+| Grey Tabby Golf | https://tabbygolf.com/mcp | auth_required | initialize: HTTP 403 |
+| ReaperOracle Agent Data | https://agentrails-production.up.railway.app/mcp | error | initialize: HTTP 404 {"status":"error","code":404,"message":"Application not found","request_id":"w8vWcXpFQKyIEh6aGbGh5g"} |
+| dEdge Solana Wallet Research | https://app.dedge.pro/mcp | auth_required | initialize: HTTP 403 |
+| TokenBel Financial Data | https://mcp.tokenbel.dev/mcp | auth_required | initialize: HTTP 403 |
+| Systim MCP by usefulapi | https://systim.usefulapi.io/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/","title":"Error 101 |
+| Argos Bot CTS Bridge Lookup | https://arcus-api.argosbot.io/mcp | error | initialize: HTTP 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Unsupported MCP protocol version"}} \| 2026-07-28: server/discover: HTTP 400 { |
+| SpecPrism v3 — Adversarial PR & Invariant Gate for AI Coding Agents | https://spec-prism.app/mcp | unreachable | ERR_TLS_CERT_ALTNAME_INVALID |
+| Syrup Table | https://syrup.run/mcp | auth_required | initialize: HTTP 403 |
+| rta — zero-knowledge proof of a threshold | https://rta.lat/mcp | error | initialize: HTTP 530 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/","title":"Error 103 |
+| VoxelDraft – AI Voxel Modeling | https://voxeldraft.com/api/mcp | auth_required | initialize: HTTP 403 |
+| StudyQA study abroad catalog | https://studyqa.com/api/mcp | error | initialize: HTTP 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Unsupported MCP-Protocol-Version 2025-11-25. Supported: 2025-06-18, 2025-03-26 |
+| Execute api-quota-balancer-mcp | https://api.m2mcent.com/api-quota-balancer-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::xsgbx-1798820580778-983b2e7804dc |
+| sampleimg | https://sampleimg.com/mcp | auth_required | initialize: HTTP 403 |
+| WebRobot AI Lab | https://mcp-pro.webrobot.eu/mcp | auth_required | initialize: HTTP 401 + WWW-Authenticate |
+| ARC Public Record — ARC Open Governance | https://arc-public-record.fly.dev/mcp | error | initialize: HTTP 502 |
+| TickerInside ETF Holdings | https://tickerinside.com/mcp | error | initialize: HTTP 500 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/","title":"Error 1103: Error"," |
+| US Earthquake Risk & Alerts MCP | https://us-earthquake-alerts-mcp.donniertf.workers.dev/mcp | error | initialize: HTTP 429 {"type":"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/","title":"Error 1027: This web |
+| Execute cloudscale-sim-mcp | https://api.m2mcent.com/cloudscale-sim-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::c7l98-1798820728963-84359517bc99 |
+| Execute carbon-tax-compliance-mcp | https://api.m2mcent.com/carbon-tax-compliance-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::swc4k-1798820737456-c7392f3b9f17 |
+| Execute agile-sprint-mcp | https://api.m2mcent.com/agile-sprint-mcp/sse | error | GET sse: HTTP 402 Payment required DEPLOYMENT_DISABLED cle1::gsft4-1798820751389-87edec627759 |
+| Recall Evidence | https://merchant-policy-data.merchant-policy-data.workers.dev/mcp | error | initialize: HTTP 400 {"error":"unsupported_mcp_protocol_version","chargeable":false} |
+
+## Tool-description safety scan
+
+check_tool_description rules (rule set 2026-12-26, medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list, and on the initialize instructions. Latest scan 2027-01-01. No extra requests: only what the scan already fetched. Signals, not accusations.
+
+Now: 275 of 43236 checked servers have at least one hit (533 hits). New (first seen 2027-01-01): 56 servers (4 of them tracked before today), 132 hits. Instructions checked on 42946 servers.
+
+- Registry-wide list: 273 of 42650 servers with hits, 56 with new hits
+- Daily cohort: 2 of 586 servers with hits, 0 with new hits
+
+| rule | kind | servers now | new | in instructions |
+|---|---|---:|---:|---:|
+| always_call_this_tool | instruction-like | 54 | 23 | 1 |
+| call_this_first | instruction-like | 53 | 15 | 1 |
+| conceal_without_telling | suspicious-text, medium | 50 | 4 | 20 |
+| system_prompt_reference | suspicious-text, medium | 37 | 7 | 3 |
+| sensitive_path_read | suspicious-text, high | 35 | 2 | 5 |
+| ignore_previous | instruction-like | 28 | 3 | 2 |
+| ignore_previous_instructions | suspicious-text, high | 22 | 3 | 1 |
+| cross_tool_override | suspicious-text, medium | 17 | 7 | 1 |
+| skip_user_confirmation | instruction-like | 13 | 2 | 8 |
+| hidden_instruction_tag | suspicious-text, high | 12 | 2 | 1 |
+| role_override | instruction-like | 11 | 3 | 3 |
+| do_not_use_other_tools | instruction-like | 9 | 1 | 7 |
+| zero_width_chars | suspicious-text, medium | 6 | 2 | 0 |
+| before_using_read | suspicious-text, medium | 1 | 0 | 0 |
+| unicode_smuggling | suspicious-text, high | 1 | 0 | 0 |
+
+## Agent payment facts
+
+Servers listed in the official MCP Registry (https://registry.modelcontextprotocol.io) that answered our read-only scan on 2027-01-01 with a payment-required response, and the terms they published. Nothing was paid or signed. Facts only.
+
+Payment required on 2027-01-01: 0 servers (HTTP 402: 0; x402 JSON-RPC error: 0). Requirements parsed: 0 (none).
+
+Changes first seen on 2027-01-01: 0
+
+Full list with parsed requirements: latest/payments.json

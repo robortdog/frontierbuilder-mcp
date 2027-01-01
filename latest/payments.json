@@ -1,0 +1,23 @@
+{
+ "latestScan": "2027-01-01",
+ "generated": "2027-01-01T16:28:35.873Z",
+ "paymentRequiredToday": 0,
+ "http402Today": 0,
+ "jsonRpcToday": 0,
+ "parsedToday": 0,
+ "byProtocol": {},
+ "bySource": {},
+ "changesToday": [],
+ "servers": [],
+ "method": "Read-only scan (initialize + tools/list) of remote servers listed in the official MCP Registry; payment requirements are read from the payment-required answer as published. Nothing is paid or signed and no keys are held. Facts only.",
+ "sources": [
+  {
+   "name": "Official MCP Registry",
+   "url": "https://registry.modelcontextprotocol.io"
+  },
+  {
+   "name": "x402 specification",
+   "url": "https://github.com/x402-foundation/x402"
+  }
+ ]
+}
