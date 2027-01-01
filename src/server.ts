@@ -53,6 +53,7 @@ import {
   withDeepTests,
   type DeepTest,
 } from "./deeptests";
+import { LIVE_PROBES_PER_MINUTE, diagnoseMcpConnection, diagnoseOutput, type RateLimiter } from "./diagnose";
 import { brandLabels, cleanServerQuery, coverageText, findServer, formatServerCheck, type ServerFacts } from "./servers";
 import {
   MAX_TOOLS,
@@ -158,6 +159,16 @@ export const TOOL_DESCRIPTIONS = {
     `${FREE_READ_ONLY} Similar by our data, not endorsements or rankings; returns nothing rather than weak matches. ` +
     'Example call: alternatives({"server_or_tool": "https://mcp.example.com/mcp", "limit": 3}). ' +
     `\`server_or_tool\` is required (server name/URL or AI tool name; fuzzy). Optional \`kind\` ("mcp_server" or "ai_tool") when a name is ambiguous; \`limit\` 1-${MAX_ALT_LIMIT}, default ${DEFAULT_ALT_LIMIT}.`,
+  diagnose_mcp_connection:
+    "Call this right after a connection to a remote MCP server failed (connect, initialize, auth or tools/list error, timeout, HTTP 4xx/5xx), before retrying or giving up. " +
+    "Returns Frontier Builder's latest facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer), " +
+    "protocol version or transport mismatch (e.g. the registry lists SSE but streamable HTTP answers), rate limited (HTTP 429), the last time it answered our scan, " +
+    "and a fix hint only when it follows from a fact. " +
+    `${FREE_READ_ONLY} Observed facts, not scores. ` +
+    'Example call: diagnose_mcp_connection({"server": "https://mcp.example.com/mcp", "live": true}). ' +
+    "`server` is required (name, MCP Registry name or endpoint URL; fuzzy; credentials, ?query and #fragment are dropped before use). " +
+    `Optional \`live\` (default false): also probe the https URL now from our server, read-only (one initialize and/or one SSE GET, short timeouts, ${LIVE_PROBES_PER_MINUTE} a minute per caller and per host). ` +
+    "Send only the URL or name, never your credentials or headers.",
   list_categories:
     "Call this when you need the valid `category` values for search_radar. Returns each category with its number of tracked tools. " +
     `${FREE_READ_ONLY} Takes no arguments. Example call: list_categories({}).`,
@@ -167,6 +178,7 @@ export const TOOL_DESCRIPTIONS = {
 export const SERVER_INSTRUCTIONS =
   "Frontier Builder: facts for agents about remote MCP servers and AI tools. Free, read-only, no auth; observed and reported facts, not scores. " +
   "Before connecting to or installing a remote MCP server, call check_mcp_server with its name or URL (our own daily scan: auth seen, write/delete-type tools, recent tool changes). " +
+  "If connecting to a remote MCP server fails, call diagnose_mcp_connection with its name or URL (down, needs auth, payment, protocol or transport mismatch, rate limited; optional live probe). " +
   "Right after connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. " +
   "If a tool description looks unusual or changed, call check_tool_description on it (known injection-style text patterns). " +
   "Before choosing or recommending an AI tool, call check_tool with its name (reported pitfalls, pricing, workarounds); use search_radar to explore by topic and list_categories for its category values. " +
@@ -294,6 +306,28 @@ const altInput = {
   },
 } as unknown as typeof altLenient;
 
+export const DIAGNOSE_MISSING =
+  'diagnose_mcp_connection needs the `server` argument: the MCP server name, MCP Registry name or endpoint URL you failed to connect to, e.g. {"server": "https://mcp.example.com/mcp"} or {"server": "https://mcp.example.com/mcp", "live": true}.';
+
+const diagnoseAdvertised = z.object({
+  server: z
+    .string()
+    .min(1)
+    .max(300)
+    .describe('Required. The MCP server name, MCP Registry name or endpoint URL you failed to connect to, e.g. "https://mcp.example.com/mcp". Fuzzy-matched. Credentials, ?query and #fragment are dropped.'),
+  live: z
+    .boolean()
+    .optional()
+    .describe(`Optional, default false. true = also probe the https URL now from our server (read-only: one initialize and/or one SSE GET, short timeouts, ${LIVE_PROBES_PER_MINUTE} a minute per caller and per host).`),
+});
+const diagnoseLenient = z.object({ server: z.unknown().optional(), live: z.unknown().optional() });
+const diagnoseInput = {
+  "~standard": {
+    ...diagnoseAdvertised["~standard"],
+    validate: (v: unknown) => diagnoseLenient["~standard"].validate(v),
+  },
+} as unknown as typeof diagnoseLenient;
+
 /**
  * Structured usage log: one JSON line per tool call (visible in `wrangler tail`; Workers Logs are off).
  * Never put lookup arguments or what they matched here: only counts, timing, status and error codes.
@@ -404,6 +438,8 @@ export function createServer(
   deepTestVersionsUrl: string = DEFAULT_DEEP_TEST_VERSIONS_URL,
   traffic: Traffic = "real",
   ua: string = "unknown",
+  /** Live probe of diagnose_mcp_connection: the Rate Limiting binding and the caller's IP (hashed into the key only). */
+  probe: { limiter?: RateLimiter; clientIp?: string; fetcher?: typeof fetch } = {},
 ): McpServer {
   /** Matched deep tests with the live version check; fetched only when something matched, never throws. */
   const withVersions = async (tests: DeepTest[]) => (tests.length ? applyVersions(tests, await loadDeepTestVersions(deepTestVersionsUrl, now())) : tests);
@@ -788,6 +824,47 @@ export function createServer(
           content: [{ type: "text" as const, text: formatAlternativesNotFound(query) }],
           structuredContent: emptyAlternatives(query, index.latestScan, serversSource),
           [NOT_FOUND]: true,
+        };
+      },
+      (result) => (result[NOT_FOUND] ? "not_found" : "ok"),
+    ),
+  );
+
+  server.registerTool(
+    "diagnose_mcp_connection",
+    {
+      title: "Diagnose a failed MCP server connection",
+      description: TOOL_DESCRIPTIONS.diagnose_mcp_connection,
+      inputSchema: diagnoseInput,
+      outputSchema: diagnoseOutput,
+      // Reads our scan data; with live: true it also sends one read-only initialize / SSE GET to the named server.
+      annotations: { title: "Diagnose a failed MCP server connection", ...READ_ONLY, openWorldHint: true },
+    },
+    counted(
+      sink,
+      "diagnose_mcp_connection",
+      async (args: { server?: unknown; live?: unknown }) => {
+        const t0 = Date.now();
+        // Same cleaning as check_mcp_server and GET /check: credentials, ?query and #fragment never leave this call.
+        const query = typeof args.server === "string" ? cleanServerQuery(args.server.trim().slice(0, 300)).value : "";
+        const badLive = args.live !== undefined && typeof args.live !== "boolean";
+        if (!query || badLive) {
+          logToolCall("diagnose_mcp_connection", { error: !query ? "missing_server" : "bad_live", ms: Date.now() - t0 });
+          return { content: [{ type: "text" as const, text: DIAGNOSE_MISSING + (badLive ? " `live` must be true or false." : "") }], isError: true };
+        }
+        const r = await diagnoseMcpConnection(query, { serversUrl, live: args.live === true, now, ...probe });
+        logToolCall("diagnose_mcp_connection", {
+          found: r.found,
+          live: args.live === true,
+          probed: r.probed,
+          findings: r.structuredContent.findings.length,
+          data: r.source,
+          ms: Date.now() - t0,
+        });
+        return {
+          content: [{ type: "text" as const, text: r.text }],
+          structuredContent: r.structuredContent,
+          [NOT_FOUND]: !r.found && !r.probed,
         };
       },
       (result) => (result[NOT_FOUND] ? "not_found" : "ok"),

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "test": "vitest run",
-    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts test/deadlines.test.ts test/describecheck.test.ts test/verify.test.ts test/alternatives.test.ts test/serverparts.test.ts test/coverage.test.ts test/deeptests.test.ts test/http.test.ts test/action.test.ts test/events.test.ts",
+    "test:unit": "vitest run test/radar.test.ts test/counter.test.ts test/servers.test.ts test/card.test.ts test/structured.test.ts test/deadlines.test.ts test/describecheck.test.ts test/verify.test.ts test/alternatives.test.ts test/serverparts.test.ts test/coverage.test.ts test/deeptests.test.ts test/http.test.ts test/action.test.ts test/events.test.ts test/diagnose.test.ts",
     "test:e2e": "vitest run test/e2e.test.ts",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test && tsc --noEmit -p audit",
     "deploy": "wrangler deploy",

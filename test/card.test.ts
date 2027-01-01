@@ -42,6 +42,7 @@ describe("Server Card (SEP-2127)", () => {
       "check_mcp_server",
       "check_tool",
       "check_tool_description",
+      "diagnose_mcp_connection",
       "list_categories",
       "search_radar",
       "upcoming_deadlines",

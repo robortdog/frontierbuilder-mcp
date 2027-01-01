@@ -16,6 +16,9 @@
   // blobs = [tool, outcome (ok | not_found | error), traffic (real | test), coarse client name], doubles = [1], index = tool.
   // No query text, IP, user agent or session id. Read with scripts/call-counts.ts (npm run calls).
   "analytics_engine_datasets": [{ "binding": "CALLS", "dataset": "frontierbuilder_mcp_calls" }],
+  // Live probe of diagnose_mcp_connection / GET /diagnose: 5 probes a minute per caller (key = sha256 of the IP,
+  // never stored) and per target host. Counts live only in Cloudflare's rate limiter; nothing is logged.
+  "ratelimits": [{ "name": "PROBE_LIMITER", "namespace_id": "1661", "simple": { "limit": 5, "period": 60 } }],
   "vars": {
     "RADAR_URL": "https://frontierbuilder.ai/data/radar.json",
     // Per-server MCP scan facts for check_mcp_server, regenerated daily by .github/workflows/mcp-drift.yml
