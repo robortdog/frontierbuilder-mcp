@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { ATTRIBUTION, type RadarRecord } from "./radar";
-import { coverage, pageUrl, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
+import { coverage, pageUrl, type LatencyWindow, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
 import { PACKAGE_SOURCES, type PackageFacts, type PackagesManifest } from "./packages";
 import { paymentChangeOut, paymentFactsOut, paymentPeriodOut } from "./paymentfacts";
 
@@ -162,6 +162,16 @@ export const paymentChangeSchema = z.looseObject({
   percent: z.number().nullable().describe("amount_changed: (to - from) / from * 100, two decimals."),
 });
 
+const latencyWindowSchema = z
+  .looseObject({
+    from: z.string(),
+    to: z.string(),
+    days: z.number().int().describe("Days in the window with a latency figure."),
+    initialize_ms_median: z.number().nullable(),
+    tools_list_ms_median: z.number().nullable(),
+  })
+  .nullable();
+
 export const serverFactsSchema = z.looseObject({
   slug: z.string(),
   name: z.string(),
@@ -249,14 +259,38 @@ export const serverFactsSchema = z.looseObject({
     })
     .nullable()
     .describe("Tool-description safety scan: check_tool_description rules (medium/high and instruction-like) on every tool name, description and parameter description of the latest stored tool list and on the initialize instructions. null = no stored tool list. Pattern matches, not a judgement."),
+  // Added 2027-01-01 (all nullable: older indexes lack them).
+  latency_7d: latencyWindowSchema.describe("Median of the daily initialize / tools/list figures over the 7 days ending on the latest scan (one figure per scanned day, the day's last scan), from a GitHub Actions runner in one region; not the user's latency. null = no figure in the window."),
+  latency_30d: latencyWindowSchema.describe("Same over 30 days. Recorded from 2027-01-01 for the registry-wide list (cohort: from its stored daily runs), never backfilled, so `days` can be below 30."),
+  edge_providers: z.array(z.string()).nullable().describe('CDN / edge providers proven by a documented response header (cloudflare: CF-Ray, vercel: X-Vercel-Id, fastly: X-Served-By cache-*, cloudfront: X-Amz-Cf-Id/-Pop, netlify: X-Nf-Request-Id, fly: Fly-Request-Id, render: Rndr-Id, azure-front-door: X-Azure-Ref) in the latest scan with an HTTP answer. [] = unknown (no such header seen; not a claim that none is used). null = not recorded. No IP lookups or geolocation.'),
+  edge_seen: z.string().nullable().describe("Date of the scan edge_providers comes from."),
+  dry_run: z
+    .looseObject({
+      tool_count: z.number().int().describe("Tools whose inputSchema has a top-level dry-run / preview / confirm / validate-only style parameter (matched by parameter name)."),
+      write_tool_count: z.number().int().describe("Of write_tools, how many have one."),
+      destructive_tool_count: z.number().int().describe("Of destructive_tools, how many have one."),
+      tools: z.array(z.looseObject({
+        tool: z.string(),
+        params: z.array(z.looseObject({ name: z.string(), kind: z.enum(["dry_run", "preview", "confirm", "validate_only"]) })),
+      })).describe("Per tool (at most 100), the matching parameter names and kinds."),
+    })
+    .nullable()
+    .describe("Facts from the published inputSchema of the latest stored tool list: a parameter by that name exists. Not tested: nothing says it works. null = no stored tool list."),
 });
 export type ServerFactsOut = z.infer<typeof serverFactsSchema>;
 
 // Published data is ours, but read defensively so a malformed field never fails output validation.
 const bool = (v: unknown) => (typeof v === "boolean" ? v : null);
 const str = (v: unknown) => (typeof v === "string" ? v : null);
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 export function serverFactsOut(s: ServerFacts): ServerFactsOut {
+  const win = (w: LatencyWindow | null | undefined) =>
+    w && typeof w === "object"
+      ? { from: String(w.from ?? ""), to: String(w.to ?? ""), days: Number.isInteger(w.days) ? w.days : 0, initialize_ms_median: num(w.initializeMs), tools_list_ms_median: num(w.toolsListMs) }
+      : null;
+  const edge = s.edge && Array.isArray(s.edge.providers) ? s.edge : undefined;
+  const dr = s.dryRun && typeof s.dryRun === "object" ? s.dryRun : undefined;
   return {
     slug: s.slug,
     name: s.name,
@@ -332,8 +366,25 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
           })),
         }
       : null,
+    latency_7d: win(s.latencyHistory?.d7),
+    latency_30d: win(s.latencyHistory?.d30),
+    edge_providers: edge ? edge.providers.filter((x) => typeof x === "string") : null,
+    edge_seen: edge ? str(edge.date) : null,
+    dry_run: dr
+      ? {
+          tool_count: Number.isInteger(dr.toolCount) ? dr.toolCount : 0,
+          write_tool_count: Number.isInteger(dr.writeToolCount) ? dr.writeToolCount : 0,
+          destructive_tool_count: Number.isInteger(dr.destructiveToolCount) ? dr.destructiveToolCount : 0,
+          tools: (Array.isArray(dr.tools) ? dr.tools : []).map((t) => ({
+            tool: String(t.tool),
+            params: (Array.isArray(t.params) ? t.params : []).map((p) => ({ name: String(p.name), kind: KINDS.has(p.kind) ? p.kind : "confirm" as const })),
+          })),
+        }
+      : null,
   };
 }
+
+const KINDS = new Set<string>(["dry_run", "preview", "confirm", "validate_only"]);
 
 export const checkMcpServerOutput = z.looseObject({
   query: z.string(),

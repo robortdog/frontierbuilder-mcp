@@ -121,6 +121,110 @@ export interface ServerFacts {
    * null = no change seen since tracking started. Added 2027-01-01: absent in older indexes.
    */
   lastToolChange?: string | null;
+  // Added 2027-01-01. All optional: older indexes lack them.
+  /**
+   * Medians of the daily latency figures (initializeMs / toolsListMs of each scanned day, last scan of the day) over
+   * the 7 and 30 days ending on latestScan. Same runner caveat as initializeMs. Never backfilled.
+   */
+  latencyHistory?: LatencyHistory;
+  /** CDN / edge providers proven by a documented response header in the latest scan with an HTTP answer. */
+  edge?: EdgeSeen;
+  /**
+   * Tools whose inputSchema has a top-level dry-run / preview / confirm / validate-only style parameter (by name,
+   * see audit/src/dryrun.ts). Absent when no full tool list is stored.
+   */
+  dryRun?: DryRunFacts;
+}
+
+export interface LatencyWindow {
+  /** First and last day of the window (YYYY-MM-DD, UTC), inclusive. */
+  from: string;
+  to: string;
+  /** Days in the window with a latency figure. */
+  days: number;
+  /** Median over those days, ms; null when no day had that figure. */
+  initializeMs: number | null;
+  toolsListMs: number | null;
+}
+
+export interface LatencyHistory { d7: LatencyWindow | null; d30: LatencyWindow | null }
+
+/** Median of the numbers (mean of the middle two for an even count), rounded to whole ms; null if empty. */
+export function medianMs(xs: number[]): number | null {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2);
+}
+
+/** 7- and 30-day medians from per-day figures (oldest first; a later entry for the same day wins). */
+export function latencyHistoryFrom(points: { date: string; initializeMs?: number | null; toolsListMs?: number | null }[], latestScan: string): LatencyHistory | undefined {
+  const byDay = new Map<string, { i: number | null; t: number | null }>();
+  for (const p of points) {
+    if (p.date > latestScan) continue;
+    const i = typeof p.initializeMs === "number" ? p.initializeMs : null, t = typeof p.toolsListMs === "number" ? p.toolsListMs : null;
+    if (i === null && t === null) continue;
+    byDay.set(p.date, { i, t });
+  }
+  const win = (n: number): LatencyWindow | null => {
+    const d = new Date(`${latestScan}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - (n - 1));
+    const from = d.toISOString().slice(0, 10);
+    const xs = [...byDay].filter(([day]) => day >= from).map(([, v]) => v);
+    if (!xs.length) return null;
+    return {
+      from, to: latestScan, days: xs.length,
+      initializeMs: medianMs(xs.map((x) => x.i).filter((x): x is number => x !== null)),
+      toolsListMs: medianMs(xs.map((x) => x.t).filter((x): x is number => x !== null)),
+    };
+  };
+  const d7 = win(7), d30 = win(30);
+  return d7 || d30 ? { d7, d30 } : undefined;
+}
+
+export function latencyHistoryText(h: LatencyHistory | undefined): string | null {
+  if (!h) return null;
+  const one = (label: string, w: LatencyWindow | null) => {
+    if (!w) return `${label}: no figures`;
+    const parts = [w.initializeMs !== null ? `initialize ${w.initializeMs} ms` : null, w.toolsListMs !== null ? `tools/list ${w.toolsListMs} ms` : null].filter(Boolean);
+    return `${label}: ${parts.join(", ")} (median of ${w.days} day(s) with a figure, ${w.from} to ${w.to})`;
+  };
+  return `${one("7 days", h.d7)}; ${one("30 days", h.d30)}; from a GitHub Actions runner in one region, not your latency`;
+}
+
+/** CDN / edge providers proven by documented response headers on `date`; [] = HTTP answer without one (unknown). */
+export interface EdgeSeen { date: string; providers: string[] }
+
+export const EDGE_NAMES: Record<string, string> = {
+  cloudflare: "Cloudflare", vercel: "Vercel", fastly: "Fastly", cloudfront: "Amazon CloudFront", netlify: "Netlify",
+  fly: "Fly.io", render: "Render", "azure-front-door": "Azure Front Door",
+};
+
+export function edgeText(e: EdgeSeen | undefined): string | null {
+  if (!e) return null;
+  if (!e.providers.length) return `unknown (no documented CDN/edge response header seen on ${e.date})`;
+  return `${e.providers.map((p) => EDGE_NAMES[p] ?? p).join(", ")} (documented response header seen on ${e.date})`;
+}
+
+export type DryRunKind = "dry_run" | "preview" | "confirm" | "validate_only";
+
+export interface DryRunFacts {
+  /** Tools with at least one such parameter. */
+  toolCount: number;
+  /** Write/delete-type tools (writeTools) / destructive/delete-type tools (destructiveTools) that have one. */
+  writeToolCount: number;
+  destructiveToolCount: number;
+  /** Per tool (sorted by name; at most DRY_RUN_MAX_TOOLS): the matching parameter names and their kind. */
+  tools: { tool: string; params: { name: string; kind: DryRunKind }[] }[];
+}
+
+export const DRY_RUN_MAX_TOOLS = 100;
+
+export function dryRunText(d: DryRunFacts | undefined, writeTools: number, destructiveTools: number): string | null {
+  if (!d) return null;
+  if (!d.toolCount) return "0 tools";
+  const shown = d.tools.slice(0, 10).map((t) => `${t.tool} (${t.params.map((p) => `${p.name}: ${p.kind}`).join(", ")})`);
+  return `${d.toolCount} tool(s); write/delete-type tools with one: ${d.writeToolCount} of ${writeTools}, destructive/delete-type: ${d.destructiveToolCount} of ${destructiveTools}. ${shown.join("; ")}${d.toolCount > shown.length ? `; +${d.toolCount - shown.length} more` : ""}`;
 }
 
 /** One rule hit of the tool-description safety scan (audit/src/descsafety.ts). */
@@ -635,6 +739,10 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   if (s.httpStatus !== undefined) L.push(`HTTP status (latest scan): ${s.httpStatus}`);
   const lat = latencyText(s);
   if (lat) L.push(`Latency: ${lat}`);
+  const latH = latencyHistoryText(s.latencyHistory);
+  if (latH) L.push(`Latency medians: ${latH}`);
+  const edge = edgeText(s.edge);
+  if (edge) L.push(`CDN / edge provider: ${edge}`);
   if (s.tracking === "daily") L.push(`Uptime, last 7 days: ${uptimeText(s.uptime7d)}`);
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
   if (s.lastStatus === "payment_required") L.push(`Payment: ${s.httpStatus === 402 ? "HTTP 402" : "JSON-RPC error"} with a payment offer (${s.paymentScheme === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid`);
@@ -659,6 +767,8 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
         : "  of which destructive/delete-type: 0",
     );
     L.push(`Suspicious-text rule hits: ${s.suspiciousRules.length ? s.suspiciousRules.join(", ") : "none"}`);
+    const dr = dryRunText(s.dryRun, s.writeTools.length, s.destructiveTools.length);
+    if (dr) L.push(`Tools with a dry-run / preview / confirm / validate-only parameter: ${dr}`);
   }
   if (s.descriptionSafety || s.toolCount !== null) L.push(`Tool-description safety scan (check_tool_description rules): ${descriptionSafetyText(s.descriptionSafety)}`);
   L.push(`Recent changes (scans about 7 days apart): ${recentText(s.recent, s)}`);

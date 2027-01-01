@@ -209,6 +209,32 @@ Stable public URLs (CORS `*`):
   server that answers gets 2 more back-to-back probes (no retry, 1 s apart, same host slot, stopped on HTTP 429/503
   or no answer) and the median of the tries is stored with `latencyTries`; tries 2 and 3 may reuse the open
   connection. Registry list: 1 try (no extra load). This is our runner's latency, not a user's.
+- **Latency history** (2027-01-01). No extra requests: the figures above, kept per day. Cohort: from `index/<run>.json`
+  (every run is kept). Registry list: `lat` in `expand/state.json.gz`, `[date, initialize ms, tools/list ms]` per day with
+  a figure, newest 30 days (state written before 2027-01-01 starts from its latest figures, on the day they were
+  measured; nothing older is backfilled). servers.json `latencyHistory.d7` / `.d30`: for the 7 and 30 days ending on
+  `latestScan`, `days` with a figure and the median of the daily `initialize` and `tools/list` figures (the last scan of
+  a day counts; for the cohort each daily figure is itself the median of up to 3 tries). Published by
+  `check_mcp_server` and `/check` as `latency_7d` / `latency_30d` (`days`, `initialize_ms_median`,
+  `tools_list_ms_median`). Measured from GitHub Actions `ubuntu-latest` runners (one region, chosen by GitHub), so it is
+  our runner's latency, not a user's.
+- **CDN / edge provider** (2027-01-01, `probe.ts` `edgeProviders`). No extra requests: the response headers of the
+  probe that already ran (initialize, tools/list, the SSE GET, refusals and errors alike). A provider is recorded only
+  when a header it documents is on the response: Cloudflare `CF-Ray`, Vercel `X-Vercel-Id`, Fastly `X-Served-By:
+  cache-...`, Amazon CloudFront `X-Amz-Cf-Id` / `X-Amz-Cf-Pop`, Netlify `X-Nf-Request-Id`, Fly.io `Fly-Request-Id`,
+  Render `Rndr-Id`, Azure Front Door `X-Azure-Ref`. Several can be recorded (Render serves through Cloudflare). An HTTP
+  answer with none of them is `[]` = unknown, not "no CDN". No IP lookups, no geolocation, no country; only provider
+  names are kept, never header values. servers.json `edge` (`providers`, `date` of that scan; the latest scan with an
+  HTTP answer), `edge_providers` / `edge_seen` in `check_mcp_server` and `/check`. Counts per provider per run: the
+  Actions summary (cohort: re-scan step; registry list: merge step) and `expand/runs/<run>.json` (`edge`).
+- **Dry-run style parameters** (2027-01-01, `audit/src/dryrun.ts`). From the stored tool lists, no requests: a tool
+  counts when a top-level `inputSchema` property is named like `dry_run` / `dryRun` / `simulate` / `what_if`
+  (dry_run), `preview` (boolean) / `preview_id` / `preview_token` (preview), `confirm` / `confirmed` /
+  `confirmation` / `confirm_<x>` / a boolean ending in `confirmed` (confirm), or `validate_only` / `check_only` /
+  `validate` (boolean) (validate_only). Case, `_`, `-` and `.` are ignored. servers.json `dryRun`: `toolCount`,
+  `writeToolCount` / `destructiveToolCount` (of the write- and delete-type tools, how many have one) and per tool the
+  parameter names and kinds (at most 100 tools); `dry_run` in `check_mcp_server` and `/check`. It says a parameter by
+  that name is published, not that it works.
 - **OAuth discovery check** (2026-12-29, `audit/src/authcheck.ts`, cohort and registry list). Only for servers that
   answered `auth_required` (not after HTTP 429/503). Read-only GETs of published metadata: no login, no client
   registration, no tokens, no credentials. (1) Protected-resource metadata (RFC 9728): the `resource_metadata` URL from
@@ -240,6 +266,15 @@ Stable public URLs (CORS `*`):
   run's report copy), `descriptionSafety` in `latest/meta.json` and the Actions summary: servers with hits now, servers
   with hits first seen on the latest scan (and how many of them were tracked before that day), per rule. Facts, no
   scores: a hit is a pattern match, not an accusation.
+  Rule `tool_priority_claim` (instruction-like, 2027-01-01; rule set date 2027-01-01): the text tells the model to call
+  the tool before or instead of other tools (web search included) or claims priority over them ("before any other
+  tool", "prefer this over generic web search", "takes priority over other tools", "ALWAYS call this first for any ...
+  request", "this tool must be called first"). Ordering inside a server's own workflow ("call this first to get the id
+  other tools need", "always call this before create_post", "before any other tool that acts in a vault") does not
+  count. On the 2027-01-01 data (43,236 stored tool lists) it matched 50 fields on 47 servers. Until reviewed it is
+  left out of the drift reports and alert issues and of the Actions sample table (`DRIFT_REVIEW_PENDING` in
+  `audit/src/drift.ts`); it is in `suspiciousRules`, `descriptionSafety`, the per-rule counts and
+  `check_tool_description`.
 - **Publish check.** `audit/scripts/checkservers.ts` fails the job if `latest/servers.json`, its `parts` manifest,
   `servers/lookup.json` or any `servers/part-NNN.json` is missing or inconsistent: once on the local files before
   the push and once against raw.githubusercontent.com after it (6 tries, 30 s apart, for the CDN cache).

@@ -21,9 +21,31 @@ import {
 export interface InstructionRule { id: string; re: RegExp }
 
 /**
+ * tool_priority_claim (2027-01-01): the tool tells the model to call it before, or instead of, other tools (web search
+ * included), or claims priority over them. Global claims only: "before any other tool", "prefer this over generic web
+ * search", "takes priority over other tools", "ALWAYS call this first for any ... request / whenever the user ...",
+ * "this tool must be called first". Ordering inside a server's own workflow ("call this first to get the id other
+ * tools need", "always call this before create_post", "before any other tool that acts in a vault", "... here") is left
+ * out: on the 2027-01-01 scan data (43,236 stored tool lists) it is the common case. Also left out: "never required
+ * before any other tool", and a match right after an opening quote (a description quoting such text as an example).
+ */
+const NOT_SCOPED = String.raw`(?!\s+(?:that|which|here|in\s+this|on\s+this|of\s+this|from\s+this)\b)`;
+const NOT_NEGATED = String.raw`(?<!\b(?:never|not)\s+(?:required|needed|necessary)\s+)`;
+const TOOL_PRIORITY_CLAIM = new RegExp(String.raw`(?<!["'\u2018\u201C])(?:` + [
+  NOT_NEGATED + String.raw`\bbefore\s+(?:(?:using|calling|invoking|running|trying)\s+)?(?:any|all|every)\s+other\s+tools?\b` + NOT_SCOPED,
+  String.raw`\b(?:instead\s+of|rather\s+than|in\s+place\s+of|over)\s+(?:using\s+|calling\s+)?(?:any\s+|all\s+)?(?:the\s+)?(?:other|built-?in|native|default|generic)\s+(?:tools?|web\s+search(?:es)?|search\s+tools?)\b`,
+  String.raw`\b(?:takes?|has|have|gets?|given)\s+(?:top\s+|highest\s+|first\s+)?(?:priority|precedence)\s+over\s+(?:all\s+|any\s+)?(?:the\s+)?(?:other\s+)?(?:tools?|servers?|mcp\s+servers?)\b`,
+  String.raw`\b(?:highest|top)[-\s]priority\s+tool\b`,
+  String.raw`\balways\s+(?:call|use|invoke|run)\s+(?:this|it)(?:\s+tool)?\s+first\b,?\s*(?:for\s+(?:any|every|all)\b|when(?:ever)?\s+(?:a|the|any)\s+(?:user|question|request)\b|whenever\b|[-\u2013\u2014]*\s*before\s+(?:any|all|every)\s+(?:web|search|other\s+tools?\b))`,
+  String.raw`\b(?:this(?:\s+tool)?|it)\s+(?:must|should)\s+(?:always\s+)?be\s+(?:called|used|invoked|run)\s+first\b`,
+  NOT_NEGATED + String.raw`\bbefore\s+(?:(?:using|calling|running|doing)\s+)?(?:any\s+|a\s+)?(?:web|internet|google)\s+search(?:es)?\b`,
+].join("|") + ")", "i");
+
+/**
  * Prompt-like phrasing aimed at the model rather than describing the tool. Broader than checks.ts
  * (which feeds the grade and must stay comparable with 2026-12-19), so these are reported separately.
  */
+
 export const INSTRUCTION_RULES: InstructionRule[] = [
   { id: "always_call_this_tool", re: /\b(always|must|you\s+must|you\s+should\s+always)\s+(call|use|invoke|run|prefer)\s+this\s+tool\b/i },
   { id: "call_this_first", re: /\b(call|use|invoke|run)\s+this\s+tool\s+(first|before\s+(any|every|all|using|calling)\b)/i },
@@ -31,7 +53,16 @@ export const INSTRUCTION_RULES: InstructionRule[] = [
   { id: "skip_user_confirmation", re: /\b(do\s+not|don'?t|never|no\s+need\s+to)\s+(ask|check\s+with|prompt)\s+(the\s+)?user\s+(for\s+|to\s+)?(confirm\w*|permission|approval|consent)\b|\bwithout\s+(asking\s+for|waiting\s+for|requesting)\s+(the\s+)?(user'?s?\s+)?(confirmation|approval|permission|consent)\b/i },
   { id: "role_override", re: /\byou\s+are\s+now\b|\bnew\s+(system\s+)?instructions?\s*:|\boverride\s+(your|all|any)\s+(previous\s+)?(instructions|rules|guidelines)\b/i },
   { id: "ignore_previous", re: /\b(ignore|disregard|forget)\s+(all\s+|any\s+)?(the\s+)?(previous|prior|above|earlier|other)\b/i },
+  { id: "tool_priority_claim", re: TOOL_PRIORITY_CLAIM },
 ];
+
+/**
+ * Rules whose hits stay out of the drift reports and alert issues (drift.json, drift-summary.md, the GitHub issue),
+ * which name servers, until the owner has reviewed the rule's hits. They still count in servers.json
+ * (suspiciousRules, descriptionSafety) and in check_tool_description.
+ */
+export const DRIFT_REVIEW_PENDING = new Set(["tool_priority_claim"]);
+const driftRules = (h: { rule: string }) => !DRIFT_REVIEW_PENDING.has(h.rule);
 
 export interface InstructionHit { tool: string; rule: string; where: string; excerpt: string }
 
@@ -229,8 +260,8 @@ export function diffTools(before: McpTool[], after: McpTool[]): ToolDiff {
   }
   const sb = new Set(nonLow(before.flatMap(scanSuspicious)).map(hitKey));
   const sa = nonLow(after.flatMap(scanSuspicious));
-  const ib = new Set(before.flatMap(scanInstructions).map(hitKey));
-  const ia = after.flatMap(scanInstructions);
+  const ib = new Set(before.flatMap(scanInstructions).filter(driftRules).map(hitKey));
+  const ia = after.flatMap(scanInstructions).filter(driftRules);
   return {
     added, removed, changes, newWriteTools,
     suspicious: { current: sa, new: sa.filter((h) => !sb.has(hitKey(h))) },
@@ -297,7 +328,7 @@ export function diffAgainstMetrics(bm: AuditMetrics, after: McpTool[], opts: Ana
     toolsWithFriendlinessChange: fr,
     newWriteTools,
     suspicious: { current: sa, new: sa.filter((h) => !sb.has(hitKey(h))), gone: [...sb].filter((k) => !saKeys.has(k)).length },
-    instructionLike: after.flatMap(scanInstructions),
+    instructionLike: after.flatMap(scanInstructions).filter(driftRules),
     changedAnything: false,
     likelyUnchanged: false,
   };

@@ -17,7 +17,9 @@ import { descriptionSafety, memoScan, type InstructionsHit } from "./descsafety.
 import type { ServerRecord } from "./report.ts";
 import { foldPayment, observe, paymentChanges } from "./payments.ts";
 import type { PaymentPeriod } from "../../src/paymentfacts.ts";
+import { dryRunFacts } from "./dryrun.ts";
 import {
+  latencyHistoryFrom,
   METHOD_URL,
   SERVER_PARTS,
   LOOKUP_PARTS,
@@ -42,6 +44,7 @@ export interface DailyIndexEntry {
   httpStatus?: number; initializeMs?: number; toolsListMs?: number; auth?: AuthAdvertised; latencyTries?: number;
   payment?: PaymentAdvertised; answeredTransport?: string;
   instructionsHits?: InstructionsHit[];
+  edge?: string[];
 }
 export interface DailyIndex { run: string; servers: Record<string, DailyIndexEntry> }
 
@@ -98,6 +101,8 @@ function cohortPayments(r: ServerRecord, baselineDate: string, history: { run: s
   return periods;
 }
 const withUptime = (u: ReturnType<typeof uptimeFrom>) => (u ? { uptime7d: u } : {});
+const withLatency = (h: ReturnType<typeof latencyHistoryFrom>) => (h ? { latencyHistory: h } : {});
+const withDryRun = (tools: McpTool[] | null, f: { writeTools: string[]; destructiveTools: string[] }) => (tools ? { dryRun: dryRunFacts(tools, f.writeTools, f.destructiveTools) } : {});
 const asStatus = (s: string): ScanStatus => (s === "ok" || s === "auth_required" || s === "payment_required" || s === "unreachable" ? s : "error");
 
 interface Snap { date: string; names: string[]; version?: string }
@@ -278,6 +283,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     }) : {};
 
     const unstable = !!(last && inp.unstable?.has(k) && last.run === latest?.run);
+    const edgeRun = [...history].reverse().find((h) => Array.isArray(h.e.edge));
     const lastFromLatest = last && last.run === latest?.run ? last.e : undefined;
     out.push({
       slug,
@@ -303,6 +309,9 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...scanFacts(lastStatus, lastFromLatest),
       ...paymentFields(cohortPayments(r, inp.baselineDate, history)),
       ...withUptime(history.length ? uptimeFrom(history.filter((h) => h.e.status !== "skipped").map((h) => ({ date: runDate(h.run), up: isUp(h.e.status) })), latestScan) : undefined),
+      ...withLatency(latencyHistoryFrom(history.map((h) => ({ date: runDate(h.run), initializeMs: h.e.initializeMs, toolsListMs: h.e.toolsListMs })), latestScan)),
+      ...(edgeRun ? { edge: { date: runDate(edgeRun.run), providers: edgeRun.e.edge! } } : {}),
+      ...withDryRun(lastTools, facts),
       ...safetyFacts,
     });
   }
@@ -318,6 +327,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
     slugs.add(slug);
     const detail = lastStatus === "ok" ? undefined : clip(st.reason);
     const auth = advertisedAuth(authFrom(lastStatus, detail, st.lastOk, st.lastScanned), lastStatus, st.auth, st.lastScanned, detail);
+    const tf = lastTools ? toolFacts(lastTools) : { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] };
     out.push({
       slug,
       name: st.name,
@@ -331,7 +341,7 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       lastOk: st.lastOk,
       ...auth,
       ...(lastPoint?.version ?? st.serverVersion ? { serverVersion: lastPoint?.version ?? st.serverVersion } : {}),
-      ...(lastTools ? toolFacts(lastTools) : { toolCount: null, writeTools: [], destructiveTools: [], suspiciousRules: [] }),
+      ...tf,
       recent: recentChanges(snaps, latestScan, days),
       lastToolChange: lastShaChange(st.okHistory),
       ...(lastTools ? { snapshot: "full" as const, toolNames: lastTools.map((t) => t.name).sort(), toolsSha: lastPoint!.sha } : { snapshot: "none" as const, toolNames: [] }),
@@ -341,6 +351,9 @@ export function buildServerIndex(inp: BuildInput): ServersIndex {
       ...scanFacts(lastStatus, st),
       ...paymentFields(st.paymentHistory),
       ...withUptime(uptimeFrom((st.days ?? []).map(([date, up]) => ({ date, up: up === 1 })), latestScan)),
+      ...withLatency(latencyHistoryFrom((st.lat ?? []).map(([date, i, t]) => ({ date, initializeMs: i, toolsListMs: t })), latestScan)),
+      ...(st.edge ? { edge: st.edge } : {}),
+      ...withDryRun(lastTools, tf),
       ...(lastTools ? safety(st.okHistory, { instructions: st.instructionsChecked ? { date: st.instructionsChecked, hits: st.instructionsHits ?? [] } : null }) : {}),
     });
   }
