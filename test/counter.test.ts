@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { clientName, countCall, dailyCountsSql, formatCounts, trafficOf, type DataPointWriter } from "../src/counter";
+import { clientName, clientVersion, countCall, dailyCountsSql, formatCounts, trafficOf, uaFamily, type DataPointWriter } from "../src/counter";
 import worker, { countInitialize } from "../src/index";
 import { createServer } from "../src/server";
 
@@ -13,13 +13,15 @@ function fakeDataset() {
 }
 
 describe("countCall", () => {
-  it("writes only tool name, outcome, traffic and coarse client", () => {
+  it("writes only tool name, outcome, traffic, coarse client, major.minor version and UA family", () => {
     const ds = fakeDataset();
     countCall(ds, "check_tool", "not_found");
     countCall(ds, "check_tool", "ok", { traffic: "test", client: "claude-code" });
+    countCall(ds, "check_tool", "ok", { traffic: "real", client: "cursor", version: "1.7", ua: "node" });
     expect(ds.points).toEqual([
-      { blobs: ["check_tool", "not_found", "real", "unknown"], doubles: [1], indexes: ["check_tool"] },
-      { blobs: ["check_tool", "ok", "test", "claude-code"], doubles: [1], indexes: ["check_tool"] },
+      { blobs: ["check_tool", "not_found", "real", "unknown", "unknown", "unknown"], doubles: [1], indexes: ["check_tool"] },
+      { blobs: ["check_tool", "ok", "test", "claude-code", "unknown", "unknown"], doubles: [1], indexes: ["check_tool"] },
+      { blobs: ["check_tool", "ok", "real", "cursor", "1.7", "node"], doubles: [1], indexes: ["check_tool"] },
     ]);
   });
 
@@ -60,6 +62,43 @@ describe("clientName", () => {
   });
 });
 
+describe("clientVersion", () => {
+  it("keeps major.minor only", () => {
+    expect(clientVersion("2.3.4")).toBe("2.3");
+    expect(clientVersion("v1.7.2-beta+build.5")).toBe("1.7");
+    expect(clientVersion("10")).toBe("10");
+    expect(clientVersion("0.0.0")).toBe("0.0");
+    expect(clientVersion("007.08")).toBe("7.8");
+    expect(clientVersion("nightly-2027-01-01")).toBe("unknown");
+    expect(clientVersion("me@example.com")).toBe("unknown");
+    expect(clientVersion("")).toBe("unknown");
+    expect(clientVersion(undefined)).toBe("unknown");
+    expect(clientVersion(3)).toBe("unknown");
+  });
+});
+
+describe("uaFamily", () => {
+  const req = (ua?: string) => new Request("https://x.test/check", ua === undefined ? {} : { headers: { "user-agent": ua } });
+  it("maps known User-Agents to fixed labels", () => {
+    expect(uaFamily(req("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)"))).toBe("claude-user");
+    expect(uaFamily(req("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"))).toBe("chatgpt-user");
+    expect(uaFamily(req("Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)"))).toBe("gptbot");
+    expect(uaFamily(req("Mozilla/5.0 (compatible; PerplexityBot/1.0)"))).toBe("perplexitybot");
+    expect(uaFamily(req("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"))).toBe("googlebot");
+    expect(uaFamily(req("curl/8.5.0"))).toBe("curl");
+    expect(uaFamily(req("python-requests/2.32.3"))).toBe("python-requests");
+    expect(uaFamily(req("node"))).toBe("node");
+    expect(uaFamily(req("frontierbuilder-mcp-check-action/1"))).toBe("fb-github-action");
+    expect(uaFamily(req("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"))).toBe("browser");
+  });
+  it("never returns any part of an unknown header", () => {
+    expect(uaFamily(req("jane.doe@example.com private-script/0.1"))).toBe("other");
+    expect(uaFamily(req(""))).toBe("none");
+    expect(uaFamily(req())).toBe("none");
+    expect(uaFamily(undefined)).toBe("none");
+  });
+});
+
 describe("dailyCountsSql", () => {
   it("groups by UTC day, tool and outcome over the window", () => {
     const sql = dailyCountsSql(7);
@@ -68,7 +107,9 @@ describe("dailyCountsSql", () => {
     expect(sql).toContain("SUM(_sample_interval * double1) AS calls");
     expect(sql).toContain("blob3 AS traffic");
     expect(sql).toContain("blob4 AS client");
-    expect(sql).toContain("GROUP BY day, tool, outcome, traffic, client");
+    expect(sql).toContain("blob5 AS client_version");
+    expect(sql).toContain("blob6 AS ua_family");
+    expect(sql).toContain("GROUP BY day, tool, outcome, traffic, client, client_version, ua_family");
   });
 
   it("rejects bad input", () => {
@@ -108,6 +149,25 @@ describe("formatCounts", () => {
     expect(out).toMatch(/^cursor\s+0\s+0\s+0\s+5\s+0$/m);
     expect(out).toMatch(/^counter-test\s+0\s+2\s+0\s+0\s+0$/m);
     expect(out).toMatch(/^frontierbuilder-audit\s+0\s+0\s+0\s+0\s+1$/m);
+  });
+
+  it("counts real traffic per client@version and per User-Agent family, test traffic excluded", () => {
+    const out = formatCounts([
+      { day: "2027-01-02 00:00:00", tool: "check_mcp_server", outcome: "ok", traffic: "real", client: "claude-code", client_version: "2.3", ua_family: "node", calls: 4 },
+      { day: "2027-01-02 00:00:00", tool: "initialize", outcome: "ok", traffic: "real", client: "cursor", client_version: "1.7", ua_family: "other", calls: 2 },
+      { day: "2027-01-02 00:00:00", tool: "http_check", outcome: "ok", traffic: "real", client: "http", client_version: "n/a", ua_family: "curl", calls: 3 },
+      { day: "2027-01-02 00:00:00", tool: "http_data_csv", outcome: "ok", traffic: "real", client: "http", client_version: "n/a", ua_family: "curl", calls: 1 },
+      { day: "2027-01-02 00:00:00", tool: "check_tool", outcome: "ok", traffic: "test", client: "counter-test", client_version: "0.0", ua_family: "node", calls: 9 },
+      { day: "2026-12-31 00:00:00", tool: "check_tool", outcome: "ok", traffic: "real", client: "unknown", calls: 1 },
+    ]);
+    expect(out).toMatch(/^claude-code@2\.3\s+4\s+0$/m);
+    expect(out).toMatch(/^cursor@1\.7\s+0\s+2$/m);
+    expect(out).toMatch(/^unknown@\(not recorded\)\s+1\s+0$/m);
+    expect(out).not.toMatch(/^counter-test@/m);
+    expect(out).not.toMatch(/^http@/m);
+    expect(out).toMatch(/^curl\s+0\s+0\s+3\s+1$/m);
+    expect(out).toMatch(/^node\s+4\s+0\s+0\s+0$/m);
+    expect(out).toMatch(/^other\s+0\s+2\s+0\s+0$/m);
   });
 
   it("says so when there are no rows", () => {
@@ -160,7 +220,7 @@ describe("server counts each tool call once", () => {
     const counted = JSON.stringify(ds.points);
     expect(counted).not.toContain("stripe");
     expect(counted).not.toContain("secret");
-    for (const p of ds.points) expect(p).toEqual({ blobs: [p.blobs![0], p.blobs![1], "real", "counter-test"], doubles: [1], indexes: ["check_mcp_server"] });
+    for (const p of ds.points) expect(p).toEqual({ blobs: [p.blobs![0], p.blobs![1], "real", "counter-test", "0.0", "unknown"], doubles: [1], indexes: ["check_mcp_server"] });
   });
 
   it("check_mcp_server does not leak the internal not_found marker", async () => {
@@ -187,18 +247,18 @@ describe("server counts each tool call once", () => {
 });
 
 describe("server records test traffic and the coarse client name", () => {
-  it("marks calls test when createServer gets traffic 'test'; client name from initialize, no version", async () => {
+  it("marks calls test when createServer gets traffic 'test'; client name and major.minor from initialize, UA family passed in", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const ds = fakeDataset();
     const [clientT, serverT] = InMemoryTransport.createLinkedPair();
-    await createServer("http://127.0.0.1:9/radar.json", ds, "http://127.0.0.1:9/servers.json", undefined, Date.now, undefined, undefined, undefined, "test").connect(serverT);
+    await createServer("http://127.0.0.1:9/radar.json", ds, "http://127.0.0.1:9/servers.json", undefined, Date.now, undefined, undefined, undefined, "test", "node").connect(serverT);
     const client = new Client({ name: "Claude Code", version: "2.3.4" });
     await client.connect(clientT);
     await client.callTool({ name: "list_categories", arguments: {} });
     await client.close();
     vi.restoreAllMocks();
-    expect(ds.points).toEqual([{ blobs: ["list_categories", "ok", "test", "claude-code"], doubles: [1], indexes: ["list_categories"] }]);
-    expect(JSON.stringify(ds.points)).not.toContain("2.3");
+    expect(ds.points).toEqual([{ blobs: ["list_categories", "ok", "test", "claude-code", "2.3", "node"], doubles: [1], indexes: ["list_categories"] }]);
+    expect(JSON.stringify(ds.points)).not.toContain("2.3.4");
   });
 });
 
@@ -212,10 +272,10 @@ describe("Worker counts initialize handshakes", () => {
 
   it("records one point with coarse name and traffic; body still reaches the MCP handler", async () => {
     const ds = fakeDataset();
-    const res = await worker.fetch(init({ "x-fb-test": "1" }), { CALLS: ds as never });
+    const res = await worker.fetch(init({ "x-fb-test": "1", "user-agent": "node" }), { CALLS: ds as never });
     expect(res.status).toBe(200);
     expect(await res.text()).toContain("serverInfo");
-    expect(ds.points).toEqual([{ blobs: ["initialize", "ok", "test", "cursor"], doubles: [1], indexes: ["initialize"] }]);
+    expect(ds.points).toEqual([{ blobs: ["initialize", "ok", "test", "cursor", "1.7", "node"], doubles: [1], indexes: ["initialize"] }]);
   });
 
   it("real without the marker; ignores other methods and non-JSON bodies", async () => {
@@ -224,7 +284,7 @@ describe("Worker counts initialize handshakes", () => {
     await countInitialize(new Request("https://mcp.test/mcp", { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }) }), ds);
     await countInitialize(new Request("https://mcp.test/mcp", { method: "POST", body: "not json \"initialize\"" }), ds);
     await countInitialize(new Request("https://mcp.test/mcp", { method: "GET" }), ds);
-    expect(ds.points.map((p) => p.blobs)).toEqual([["initialize", "ok", "real", "cursor"]]);
+    expect(ds.points.map((p) => p.blobs)).toEqual([["initialize", "ok", "real", "cursor", "1.7", "none"]]);
   });
 
   it("CORS allows the test header", async () => {

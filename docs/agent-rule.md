@@ -18,7 +18,7 @@ Add the server (read-only, no auth) in any MCP client:
 
 Claude Code: `claude mcp add --transport http frontierbuilder https://mcp.frontierbuilder.ai/mcp`
 
-What the agent sends: `check_mcp_server` gets only the server name or URL; `verify_tool_list` gets that server's tool list (names, and descriptions and input schemas if the agent passes them). Our server stores one count per tool call (tool name, outcome, real/test, coarse client name), not the query. Details: [README, Usage metrics](../README.md#usage-metrics--调用统计).
+What the agent sends: `check_mcp_server` gets only the server name or URL; `verify_tool_list` gets that server's tool list (names, and descriptions and input schemas if the agent passes them). Our server stores one count per tool call (tool name, outcome, real/test, coarse client name and major.minor version, User-Agent family label), not the query. Details: [README, Usage metrics](../README.md#usage-metrics--调用统计).
 
 Claude Code users can install the plugin instead: see [`plugins/claude-code/README.md`](../plugins/claude-code/README.md).
 

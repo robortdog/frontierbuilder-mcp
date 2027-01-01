@@ -43,6 +43,8 @@ The same facts are available over plain HTTPS, with no auth, CORS open and no re
 
 **Look up one server:** `GET https://mcp.frontierbuilder.ai/check?server=<name, registry name or URL>`. It returns the `check_mcp_server` structuredContent as JSON: `found`, `match_confidence`, `server` (`auth_seen`, `tool_count`, `write_tools`, `destructive_tools`, `recent_changes`, `last_tool_change`, `last_scanned`, `page_url`, ...), `upcoming_deadlines`, `deep_tests`, `data_date` and `source`, plus `removed_from_input`. Credentials (`user:pw@`), the `?query` and the `#fragment` are removed on the server before the lookup and are never echoed back. `Cache-Control: public, max-age=300`. A missing or unusable `server` returns HTTP 400 with an `error` code. `page_url` is `null` when the server has no page on frontierbuilder.ai (most servers on the registry-wide list).
 
+**OpenAPI:** `https://mcp.frontierbuilder.ai/openapi.json` is an OpenAPI 3.1 description of `/check` and the bulk downloads (`src/openapi.ts`). The `/check` response schema is generated from the same zod schema the MCP tool publishes as its `outputSchema`, and `test/http.test.ts` validates real replies against it.
+
 ```sh
 # by URL (quote it; curl encodes it)
 curl -sG https://mcp.frontierbuilder.ai/check --data-urlencode "server=https://api.githubcopilot.com/mcp/"
@@ -203,16 +205,18 @@ For a per-tool, per-day history, every tool call writes **one** Workers Analytic
 | `blob1` | tool name (`search_radar`, `check_tool`, `list_categories`, `check_mcp_server`, `upcoming_deadlines`, ...), or `initialize` for a 2025-protocol handshake |
 | `blob2` | outcome: `ok`, `not_found` (check_tool / check_mcp_server found nothing tracked, upcoming_deadlines returned no entries) or `error` (missing name, `isError` result or thrown error) |
 | `blob3` | traffic: `test` when the request has `X-FB-Test: 1` (or `?fb_test=1` on the URL), else `real`. Empty on points written before this field existed |
-| `blob4` | coarse client name from MCP `clientInfo.name`: lowercased, versions stripped, `[a-z0-9._-]` only, max 32 chars; `unknown` when not sent |
+| `blob4` | coarse client name from MCP `clientInfo.name`: lowercased, versions stripped, `[a-z0-9._-]` only, max 32 chars; `unknown` when not sent. `http` for the plain HTTP routes (`http_check`, `http_data_json`, `http_data_csv`) |
+| `blob5` | client version from MCP `clientInfo.version`, cut to `major.minor` (`2.3.4` -> `2.3`); `unknown` when missing or not numeric; `n/a` on the HTTP routes. Empty before 2027-01-01 |
+| `blob6` | User-Agent family: a fixed label from a list in `src/counter.ts` (`claude-user`, `chatgpt-user`, `gptbot`, `perplexity-user`, `googlebot`, `cursor`, `glama`, `curl`, `python-requests`, `node`, `browser`, ...), `other` when nothing matches, `none` without the header. Never any part of the header itself. Empty before 2027-01-01 |
 | `double1` | `1` |
 
-Counts only: no query text, looked-up names, IP, user agent string, client version or session id go into this dataset.
+Counts only: no query text, looked-up names, IP, User-Agent string, patch version or session id go into this dataset. `npm run calls` prints, besides the per-day tables, real traffic per `client@major.minor` and per User-Agent family (MCP tool calls, initialize handshakes, `/check`, bulk downloads), so we can see which clients and fetchers (Claude, Cursor, ChatGPT, directory probers) call us.
 
 **Test traffic.** Our own scripts and tests send `X-FB-Test: 1`: the audit scanner when it probes `mcp.frontierbuilder.ai` (`audit/src/probe.ts`) and the e2e tests. Do the same in any manual check against production (`curl -H 'X-FB-Test: 1' ...`, or add `?fb_test=1` to the URL in a client config).
 
 **Client names.** The server is stateless. A 2026-protocol client sends `clientInfo` on every request, so its tool calls carry the client name. A 2025-protocol client sends it only in `initialize`, so its tool calls show `unknown` and the Worker counts the `initialize` itself (one `initialize` point per handshake, with the client name) as the per-client signal. Analytics Engine keeps data for 3 months; check Cloudflare's current limits.
 
-每次工具调用写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名（不含版本），不含查询内容、IP、UA 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
+每次工具调用写一条 Analytics Engine 数据点，只含工具名、结果（ok / not_found / error）、real/test 标记和粗粒度客户端名、客户端主次版本号（如 2.3）和 User-Agent 类别（固定标签，如 claude-user、curl、browser，不存 UA 原文），不含查询内容、IP 或会话 id。我们自己的脚本和测试带 `X-FB-Test: 1`，计为 test。
 
 **One-time setup (owner) / 一次性设置：**
 

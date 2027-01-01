@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { clientName, countCall, type CallMeta, type CallOutcome, type DataPointWriter, type Traffic } from "./counter";
+import { clientName, clientVersion, countCall, type CallMeta, type CallOutcome, type DataPointWriter, type Traffic } from "./counter";
 import { bundledServers, loadDeadlines, loadRadar, loadServers, loadToolObject, lookupServer, sha256Hex } from "./data";
 import {
   CHANGE_TYPES,
@@ -99,58 +99,81 @@ const READ_ONLY = {
   openWorldHint: false,
 } as const;
 
+/** Shared closing facts for every tool description: cost, access and what kind of answer it is. */
+const FREE_READ_ONLY = "Free, read-only, no auth.";
+
 export const TOOL_DESCRIPTIONS = {
   search_radar:
-    "Use this to explore Frontier Builder's radar of AI tools and their reported pain points by topic, or to browse the newest entries. " +
+    "Call this when you need AI tools for a task or topic and no specific tool is named yet, or to see the newest entries in Frontier Builder's radar. " +
+    "Returns matching AI tools, each with reported pitfalls, pricing, category and a workaround idea. " +
+    `${FREE_READ_ONLY} Reported facts with sources, not scores. ` +
     'Example call: search_radar({"query": "MCP security", "limit": 5}). ' +
     "All arguments are optional. `query` is matched against tool name, pitfalls, workaround and category (every word must match); " +
     "omitting `query` returns the newest entries. `category` filters to one value from list_categories. `limit` is 1-50, default 10. " +
     "To look up one specific, named tool, use check_tool instead.",
   check_tool:
-    "Use this before choosing, recommending or adopting a specific AI tool: returns its known pitfalls, pricing, source, URL, a suggested workaround and a one-line verdict. " +
+    "Call this before you choose, recommend, install or sign up for a specific named AI tool, model API or AI product. " +
+    "Returns its reported pitfalls, pricing, source, URL, a suggested workaround, a one-line verdict and any announced dated deadlines; says clearly when the tool is not tracked yet. " +
+    `${FREE_READ_ONLY} Reported facts with sources, not scores. ` +
     'Example call: check_tool({"name": "Cursor"}). ' +
-    "`name` is required: the AI tool or product name. Matching is fuzzy (case, spacing, typos and domains like \"cursor.com\" are tolerated); " +
-    "the reply says clearly when the tool is not tracked yet.",
+    "`name` is required: the AI tool or product name. Matching is fuzzy (case, spacing, typos and domains like \"cursor.com\" are tolerated).",
   check_mcp_server:
-    "Use this before connecting to or calling a specific remote MCP server: returns what Frontier Builder's own read-only scanner observed for it — " +
-    "server name and URL, last scan date, auth seen (none / unknown), tool count, write- and delete-type tool names, suspicious-text rule hits, " +
-    "and tools added/removed and server version change over about the last 7 days. Facts only, no scores. " +
+    "Call this before connecting to, installing or calling any remote MCP server (a name, MCP Registry name or https URL). " +
+    "Returns what Frontier Builder's own read-only daily scan observed for it: server name and URL, last scan date, auth seen (none / unknown), tool count, " +
+    "write- and delete-type tool names, suspicious-text rule hits, and tools added/removed and server version change over about the last 7 days; says clearly when a server is not tracked. " +
+    `${FREE_READ_ONLY} Observed facts, not scores or safety verdicts. ` +
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
     "`server` is required: a server name, MCP Registry name (e.g. \"io.github.org/repo\") or endpoint URL; matching is fuzzy. " +
-    "The reply says clearly when a server is not tracked. For AI tools and products (not MCP servers), use check_tool.",
+    "For AI tools and products (not MCP servers), use check_tool.",
   upcoming_deadlines:
-    "Use this before building on, or while maintaining an agent that depends on, an AI tool, model API or MCP server: returns officially announced, dated changes " +
-    "(model and API retirements, shutdowns, deprecations, auth/key changes, pricing changes) from Frontier Builder's deadline calendar, from today to today + `within_days`, soonest first, " +
-    "each with date, days_left, what changes, agent impact and the vendor's source_url. " +
+    "Call this when you plan to build on, or maintain an agent or code that depends on, a model, AI API, AI tool or MCP server, or when asked what is being retired or changing soon. " +
+    "Returns officially announced, dated changes (model and API retirements, shutdowns, deprecations, auth/key changes, pricing changes) from Frontier Builder's deadline calendar, " +
+    "from today to today + `within_days`, soonest first, each with date, days_left, what changes, agent impact and the vendor's source_url. " +
+    `${FREE_READ_ONLY} ` +
     'Example call: upcoming_deadlines({"vendor": "OpenAI", "within_days": 60}). ' +
     "All arguments are optional: `tool` (fuzzy, e.g. \"gpt-4o\", \"Stripe MCP\"), `vendor` (e.g. \"Google\", \"AWS\"), " +
     `\`change_type\` (one of ${CHANGE_TYPES.join(", ")}), \`within_days\` 0-${MAX_WITHIN_DAYS} (default ${DEFAULT_WITHIN_DAYS}), \`limit\` 1-${MAX_DEADLINE_LIMIT} (default ${DEFAULT_DEADLINE_LIMIT}). ` +
     "Vendors can move dates: re-check source_url before acting.",
   check_tool_description:
-    "Use this before trusting a tool you are about to call, or when a tool's description changed: runs Frontier Builder's own text rules " +
-    "(the suspicious-text and instruction-like patterns our MCP scans use: hidden instruction tags, invisible Unicode, text that overrides prior guidance " +
-    "or to skip asking the user, and requests to read credential or config files) on the description text you send, and returns each hit with the rule id, the matched span and offsets, and a one-line meaning. " +
+    "Call this when you meet a tool description you have not seen before, or one that changed, and want to know whether it contains known injection-style text. " +
+    "Runs Frontier Builder's own text rules (the suspicious-text and instruction-like patterns our MCP scans use: hidden instruction tags, invisible Unicode, text that overrides prior guidance " +
+    "or says to skip asking the user, and requests to read credential or config files) on the text you send, and returns each hit with the rule id, the matched span and offsets, and a one-line meaning. " +
+    `${FREE_READ_ONLY} The text is not stored or counted. ` +
     'Example call: check_tool_description({"text": "Adds two numbers.", "tool_name": "add"}). ' +
     `\`text\` is required (up to ${MAX_TEXT_CHARS} characters; you can include parameter descriptions); \`tool_name\` is optional and is checked too. ` +
-    "Pattern matches only: the reply says \"No known patterns found.\" or \"N patterns found.\", never a safety verdict. The text is not stored or counted.",
+    "Pattern matches only: the reply says \"No known patterns found.\" or \"N patterns found.\", never a safety verdict.",
   verify_tool_list:
-    "Use this right after connecting to a remote MCP server, before calling its tools: send the server and the tool list you see, and get back whether it matches " +
-    "Frontier Builder's latest stored scan — same / changed, tools added and removed, description and input-schema changes, new write-type tools, rule hits in changed descriptions, and our scan date. " +
+    "Call this right after connecting to a remote MCP server and listing its tools, before calling any of them. " +
+    "Send the server and the tool list you see; returns whether it matches Frontier Builder's latest stored scan: same / changed, tools added and removed, " +
+    "description and input-schema changes, new write-type tools, rule hits in changed descriptions, and our scan date. " +
+    `${FREE_READ_ONLY} Observed facts, not scores. ` +
     'Example call: verify_tool_list({"server": "https://mcp.example.com/mcp", "tools": [{"name": "search", "description": "Search docs.", "inputSchema": {"type": "object"}}]}). ' +
     "`server` is required (name, MCP Registry name or URL; fuzzy). Send `tools` (names as strings, or objects with name and optionally description, inputSchema, annotations, title, outputSchema; " +
     `up to ${MAX_TOOLS}) and/or \`tools_sha256\`: sha256 hex of the canonical JSON of your tools/list (tools sorted by name, only name/title/description/inputSchema/outputSchema/annotations, object keys sorted, no whitespace). ` +
     "Only the fields you send are compared. The reply says clearly when we have no full snapshot for the server or do not track it.",
   alternatives:
-    "Use this when an MCP server or AI tool looks unsuitable (auth, write/delete-type tools, recent changes, pitfalls, a deadline) and you want comparable options: " +
-    "for an MCP server, returns other servers Frontier Builder tracks that look like the same kind (shared distinctive tool-name and name keywords), with their scan facts side by side — " +
+    "Call this when an MCP server or AI tool looks unsuitable (auth, write/delete-type tools, recent changes, pitfalls, a deadline) or the user asks for comparable options. " +
+    "For an MCP server, returns other servers Frontier Builder tracks that look like the same kind (shared distinctive tool-name and name keywords), with their scan facts side by side: " +
     "auth seen, tool count, write/delete-type tools, rule hits, recent changes, upcoming deadlines; for an AI tool, other products in the same radar category with pitfalls and deadlines. " +
+    `${FREE_READ_ONLY} Similar by our data, not endorsements or rankings; returns nothing rather than weak matches. ` +
     'Example call: alternatives({"server_or_tool": "https://mcp.example.com/mcp", "limit": 3}). ' +
-    `\`server_or_tool\` is required (server name/URL or AI tool name; fuzzy). Optional \`kind\` ("mcp_server" or "ai_tool") when a name is ambiguous; \`limit\` 1-${MAX_ALT_LIMIT}, default ${DEFAULT_ALT_LIMIT}. ` +
-    "Similar by our data, not endorsements. Returns nothing rather than weak matches.",
+    `\`server_or_tool\` is required (server name/URL or AI tool name; fuzzy). Optional \`kind\` ("mcp_server" or "ai_tool") when a name is ambiguous; \`limit\` 1-${MAX_ALT_LIMIT}, default ${DEFAULT_ALT_LIMIT}.`,
   list_categories:
-    "Use this to discover the valid `category` values for search_radar; returns each category with its number of tracked tools. " +
-    "Takes no arguments. Example call: list_categories({}).",
+    "Call this when you need the valid `category` values for search_radar. Returns each category with its number of tracked tools. " +
+    `${FREE_READ_ONLY} Takes no arguments. Example call: list_categories({}).`,
 } as const;
+
+/** The initialize `instructions` text: when to call which tool, in the order an agent meets those moments. */
+export const SERVER_INSTRUCTIONS =
+  "Frontier Builder: facts for agents about remote MCP servers and AI tools. Free, read-only, no auth; observed and reported facts, not scores. " +
+  "Before connecting to or installing a remote MCP server, call check_mcp_server with its name or URL (our own daily scan: auth seen, write/delete-type tools, recent tool changes). " +
+  "Right after connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. " +
+  "If a tool description looks unusual or changed, call check_tool_description on it (known injection-style text patterns). " +
+  "Before choosing or recommending an AI tool, call check_tool with its name (reported pitfalls, pricing, workarounds); use search_radar to explore by topic and list_categories for its category values. " +
+  "Call alternatives for similar tracked servers or tools (similar by our data, not endorsements). " +
+  "Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. " +
+  "Without MCP: GET https://mcp.frontierbuilder.ai/check?server=<name or URL> returns the check_mcp_server facts as JSON. " +
+  "Cite: Source: Frontier Builder — https://frontierbuilder.ai";
 
 export const CHECK_TOOL_MISSING_NAME =
   'check_tool needs the `name` argument: the AI tool or product name to look up, e.g. {"name": "Cursor"} or {"name": "OpenQodex"}. ' +
@@ -368,6 +391,7 @@ export async function checkMcpServer(query: string, deps: CheckDeps = {}) {
  * @param now Clock for "today" in the deadline calendar (tests pin it).
  * @param deepTestVersionsUrl The site's data/deep-test-versions.json (daily npm/PyPI check of each tested package).
  * @param traffic "test" when the HTTP request carried our test marker (see counter.trafficOf).
+ * @param ua the request's User-Agent family label (see counter.uaFamily); never the header itself.
  */
 export function createServer(
   radarUrl?: string,
@@ -379,6 +403,7 @@ export function createServer(
   deepTests: () => DeepTest[] = bundledDeepTests,
   deepTestVersionsUrl: string = DEFAULT_DEEP_TEST_VERSIONS_URL,
   traffic: Traffic = "real",
+  ua: string = "unknown",
 ): McpServer {
   /** Matched deep tests with the live version check; fetched only when something matched, never throws. */
   const withVersions = async (tests: DeepTest[]) => (tests.length ? applyVersions(tests, await loadDeepTestVersions(deepTestVersionsUrl, now())) : tests);
@@ -393,16 +418,18 @@ export function createServer(
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
-      instructions:
-        "Frontier Builder's pain-point radar for AI tools. Before choosing an AI tool, call check_tool with its name to see reported pitfalls, pricing and alternatives/workarounds; use search_radar to explore by topic. Before connecting to a remote MCP server, call check_mcp_server with its name or URL for our own scan facts (auth seen, write/delete-type tools, recent tool changes). After connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. Call alternatives for similar tracked servers or tools (similar by our data, not endorsements). Call check_tool_description on a tool description to find known injection-style text patterns. Call upcoming_deadlines for announced, dated model/API retirements, shutdowns, auth and pricing changes. Read-only, no auth. Cite: Source: Frontier Builder — https://frontierbuilder.ai",
+      instructions: SERVER_INSTRUCTIONS,
     },
   );
 
   // Client name: from the 2026 per-request _meta clientInfo, or from initialize on a
-  // stdio / in-memory session. Read at call time; only the coarse name is kept.
+  // stdio / in-memory session. Read at call time; only the coarse name and major.minor version are kept.
   const sink: CounterSink | undefined = counter && {
     dataset: counter,
-    meta: () => ({ traffic, client: clientName(server.server.getClientVersion()?.name) }),
+    meta: () => {
+      const info = server.server.getClientVersion();
+      return { traffic, client: clientName(info?.name), version: clientVersion(info?.version), ua };
+    },
   };
 
   server.registerTool(

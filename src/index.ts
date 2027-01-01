@@ -1,9 +1,10 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { SERVER_CARD_PATH, serveServerCard } from "./card";
-import { TEST_HEADER, clientName, countCall, trafficOf, type DataPointWriter } from "./counter";
+import { TEST_HEADER, clientName, clientVersion, countCall, trafficOf, uaFamily, type DataPointWriter } from "./counter";
 import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
 import { CHECK_PATH, DATA_PATH, dataIndex, exportUrl, handleCheck, handleDataFile } from "./http";
+import { OPENAPI_PATH, serveOpenApi } from "./openapi";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -40,7 +41,7 @@ function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, 
   let h = handlers.get(key);
   if (!h) {
     h = createMcpHandler((ctx) =>
-      createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl, trafficOf(ctx?.requestInfo)),
+      createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl, trafficOf(ctx?.requestInfo), uaFamily(ctx?.requestInfo)),
     );
     handlers.set(key, h);
   }
@@ -52,7 +53,7 @@ const MAX_PEEK_BYTES = 64 * 1024;
 /**
  * 2025-protocol clients send clientInfo only in `initialize`, and this server is
  * stateless, so their later tool calls cannot carry a client name. Count each
- * initialize once with the coarse client name (name only) and real/test traffic.
+ * initialize once with the coarse client name, major.minor version, User-Agent family and real/test traffic.
  * Reads a clone of the body; never throws and never changes the request.
  */
 export async function countInitialize(request: Request, dataset: DataPointWriter | undefined): Promise<void> {
@@ -64,9 +65,14 @@ export async function countInitialize(request: Request, dataset: DataPointWriter
     if (text.length > MAX_PEEK_BYTES || !text.includes('"initialize"')) return;
     const parsed: unknown = JSON.parse(text);
     for (const msg of Array.isArray(parsed) ? parsed : [parsed]) {
-      const m = msg as { method?: unknown; params?: { clientInfo?: { name?: unknown } } } | null;
+      const m = msg as { method?: unknown; params?: { clientInfo?: { name?: unknown; version?: unknown } } } | null;
       if (m?.method !== "initialize") continue;
-      countCall(dataset, "initialize", "ok", { traffic: trafficOf(request), client: clientName(m.params?.clientInfo?.name) });
+      countCall(dataset, "initialize", "ok", {
+        traffic: trafficOf(request),
+        client: clientName(m.params?.clientInfo?.name),
+        version: clientVersion(m.params?.clientInfo?.version),
+        ua: uaFamily(request),
+      });
     }
   } catch {
     // Not JSON or unreadable: the MCP handler answers it; counting is best effort.
@@ -90,6 +96,7 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
       bulk_about: `${origin}${DATA_PATH}`,
       bulk_licence: "Our scan data: CC BY 4.0, cite Frontier Builder. Names and URLs from the official MCP Registry (https://registry.modelcontextprotocol.io) keep its own terms.",
       github_action: "https://github.com/robortdog/frontierbuilder-mcp/tree/main/action",
+      openapi: `${origin}${OPENAPI_PATH}`,
     },
     server_card: `${origin}${SERVER_CARD_PATH}`,
     transport: "streamable-http (stateless)",
@@ -150,6 +157,7 @@ export default {
     if (isGet && (url.pathname === CHECK_PATH || url.pathname === `${CHECK_PATH}/`)) {
       return withCors(await handleCheck(request, { serversUrl, deadlinesUrl, deepTestVersionsUrl: versionsUrl }, env.CALLS));
     }
+    if (isGet && url.pathname === OPENAPI_PATH) return withCors(serveOpenApi(request));
     if (isGet && (url.pathname === DATA_PATH || url.pathname === "/data")) return withCors(dataIndex(url.origin, serversUrl));
     if (isGet && (url.pathname === `${DATA_PATH}servers.json` || url.pathname === `${DATA_PATH}servers.csv`)) {
       return withCors(await handleDataFile(request, serversUrl, url.pathname.endsWith(".csv") ? "servers.csv" : "servers.json", env.CALLS));
@@ -158,7 +166,7 @@ export default {
       return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl, versionsUrl));
     }
     return withCors(
-      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp`, http_check: `${url.origin}${CHECK_PATH}?server=<name or URL>`, data: `${url.origin}${DATA_PATH}` }), {
+      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp`, http_check: `${url.origin}${CHECK_PATH}?server=<name or URL>`, openapi: `${url.origin}${OPENAPI_PATH}`, data: `${url.origin}${DATA_PATH}` }), {
         status: 404,
         headers: { "content-type": "application/json" },
       }),

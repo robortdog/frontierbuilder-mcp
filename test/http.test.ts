@@ -1,7 +1,10 @@
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
 import { buildExport, csvField, csvRecords, exportCsv, exportObjects, EXPORT_FIELDS } from "../src/export";
 import { exportUrl, handleCheck } from "../src/http";
+import { OPENAPI_SPEC } from "../src/openapi";
 import { checkMcpServerOutputWithDeadlines } from "../src/server";
 import { cleanServerQuery, formatServer, pageUrl, partOf, type ServerFacts, type ServersIndex } from "../src/servers";
 
@@ -101,12 +104,58 @@ describe("GET /check", () => {
     expect(res.status).toBe(400);
     expect(((await res.json()) as { error: string }).error).toBe("empty");
   });
+  it("counts route, outcome, traffic and the User-Agent family only", async () => {
+    const base = stub();
+    const blobs: string[][] = [];
+    const ds = { writeDataPoint: (p: { blobs?: string[] }) => void blobs.push(p.blobs ?? []) };
+    const req = (q: string, ua: string) => new Request(`https://mcp.frontierbuilder.ai/check?server=${encodeURIComponent(q)}`, { headers: { "user-agent": ua } });
+    await handleCheck(req("https://cohort.example.com/mcp", "curl/8.5.0"), deps(base), ds);
+    await handleCheck(req("zzqx-secret.example", "Mozilla/5.0 (compatible; Claude-User/1.0)"), deps(base), ds);
+    expect(blobs).toEqual([
+      ["http_check", "ok", "real", "http", "n/a", "curl"],
+      ["http_check", "not_found", "real", "http", "n/a", "claude-user"],
+    ]);
+  });
   it("is routed by the Worker with CORS open", async () => {
     const base = stub();
     const res = await worker.fetch(get("/check?server=Cohort%20Notes"), { SERVERS_URL: base, DEADLINES_URL: "http://none.test/d.json" });
     expect(res.status).toBe(200);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     expect(((await res.json()) as { found: boolean }).found).toBe(true);
+  });
+});
+
+describe("GET /openapi.json", () => {
+  /** Validate a value against one component schema of the served spec (refs resolved inside the spec). */
+  function validator(name: string) {
+    const ajv = new Ajv2020({ strict: false, allErrors: true });
+    addFormats(ajv);
+    ajv.addSchema({ $id: "spec", components: OPENAPI_SPEC.components });
+    return ajv.compile({ $ref: `spec#/components/schemas/${name}` });
+  }
+
+  it("is served by the Worker as OpenAPI 3.1 with /check documented", async () => {
+    const res = await worker.fetch(get("/openapi.json"), {});
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    const spec = (await res.json()) as typeof OPENAPI_SPEC;
+    expect(spec.openapi).toBe("3.1.0");
+    expect(spec.servers[0].url).toBe("https://mcp.frontierbuilder.ai");
+    expect(spec.paths["/check"].get.operationId).toBe("checkMcpServer");
+    expect(spec.paths["/check"].get.parameters[0]).toMatchObject({ name: "server", in: "query", required: true });
+  });
+
+  it("describes real /check replies: found, not tracked and 400", async () => {
+    const base = stub();
+    const ok = validator("CheckResponse");
+    for (const q of ["https://cohort.example.com/mcp?token=x", "https://mcp.acme.example/weather", "https://nothing.invalid.example/mcp"]) {
+      const body = await (await handleCheck(get(`/check?server=${encodeURIComponent(q)}`), deps(base))).json();
+      expect(ok(body), JSON.stringify(ok.errors)).toBe(true);
+    }
+    const err = validator("Error");
+    const bad = await (await handleCheck(get("/check"), deps(base))).json();
+    expect(err(bad), JSON.stringify(err.errors)).toBe(true);
   });
 });
 

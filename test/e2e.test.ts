@@ -106,7 +106,8 @@ describe("official MCP client over Streamable HTTP", () => {
     const { tools } = await client.listTools();
     const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
     for (const t of tools) {
-      expect(t.description).toMatch(/^Use this /);
+      expect(t.description).toMatch(/^Call this /);
+      expect(t.description).toContain("Free, read-only, no auth.");
       expect(t.description).toContain(`Example call: ${t.name}(`);
     }
 
