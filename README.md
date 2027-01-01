@@ -88,6 +88,17 @@ claude mcp add --transport http frontierbuilder https://mcp.frontierbuilder.ai/m
 # or the workers.dev URL / 或用 workers.dev 地址
 ```
 
+Claude Code plugin (check an MCP server before you add or use it / 添加或使用 MCP 服务器前先检查): bundles this server, a `/frontier-builder:check-mcp-server <name or URL>` skill (`check_mcp_server`, then `verify_tool_list` with the tool list Claude sees once connected) and an optional suggest-only hook for new servers in your config.
+
+```
+/plugin marketplace add robortdog/frontierbuilder-mcp
+/plugin install frontier-builder@frontierbuilder
+```
+
+Only the server name or URL (credentials, query and fragment removed) and, after connecting, that server's tool list leave your machine; the hook sends nothing. Details: [`plugins/claude-code/README.md`](plugins/claude-code/README.md).
+
+插件只发送服务器名或 URL（去掉凭据、查询串和片段），连接后再发送该服务器的工具列表；hook 不发送任何内容。
+
 Cursor: add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
 
 ```json

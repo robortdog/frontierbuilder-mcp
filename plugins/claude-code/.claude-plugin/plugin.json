@@ -1,0 +1,26 @@
+{
+  "name": "frontier-builder",
+  "displayName": "Frontier Builder",
+  "version": "0.1.0",
+  "description": "Check an MCP server against Frontier Builder's own scan facts (scan history, auth seen, write/delete-type tools, recent tool changes) before you add or use it. Bundles the read-only Frontier Builder Radar MCP server (no auth).",
+  "author": {
+    "name": "Frontier Builder",
+    "url": "https://frontierbuilder.ai"
+  },
+  "homepage": "https://github.com/robortdog/frontierbuilder-mcp/tree/main/plugins/claude-code",
+  "repository": "https://github.com/robortdog/frontierbuilder-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "security",
+    "tool-list",
+    "drift"
+  ],
+  "privacyPolicyUrl": "https://frontierbuilder.ai/privacy/",
+  "network": {
+    "hosts": [
+      "mcp.frontierbuilder.ai"
+    ]
+  }
+}

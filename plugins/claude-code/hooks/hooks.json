@@ -1,0 +1,22 @@
+{
+  "description": "Suggest (never block) a Frontier Builder check when a new MCP server appears in the Claude Code config. Reads only server names and URLs, locally; sends nothing over the network.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/new-mcp-servers.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "if": "Bash(claude mcp add*)", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/new-mcp-servers.mjs\"", "timeout": 10 },
+          { "type": "command", "if": "PowerShell(claude mcp add*)", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/new-mcp-servers.mjs\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
