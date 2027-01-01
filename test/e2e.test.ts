@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["alternatives", "check_mcp_server", "check_tool", "check_tool_description", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
+const TOOLS = ["alternatives", "check_mcp_server", "check_tool", "check_tool_description", "diagnose_mcp_connection", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
 
 let proc: ChildProcess | undefined;
 let logs = "";
@@ -98,7 +98,8 @@ describe("official MCP client over Streamable HTTP", () => {
       expect(t.description).toBeTruthy();
       expect(t.inputSchema.type).toBe("object");
       expect(t.annotations?.readOnlyHint).toBe(true);
-      expect(t.annotations?.openWorldHint).toBe(false);
+      // diagnose_mcp_connection's live probe contacts the named server; every other tool reads only our data.
+      expect(t.annotations?.openWorldHint).toBe(t.name === "diagnose_mcp_connection");
     }
   });
 

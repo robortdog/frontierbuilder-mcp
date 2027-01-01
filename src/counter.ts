@@ -268,7 +268,7 @@ export function formatCounts(rows: CountRow[]): string {
       const uaKey = recordedLabel(r.ua_family);
       const u = byUa.get(uaKey) ?? { mcp: 0, init: 0, check: 0, data: 0 };
       if (isInit) u.init += n;
-      else if (r.tool === "http_check") u.check += n;
+      else if (r.tool === "http_check" || r.tool === "http_diagnose") u.check += n;
       else if (isHttp) u.data += n;
       else u.mcp += n;
       byUa.set(uaKey, u);
@@ -305,6 +305,6 @@ export function formatCounts(rows: CountRow[]): string {
   for (const [name, u] of uas) lines.push(`${name.padEnd(25)}  ${pad(u.mcp, 9)}  ${pad(u.init, 8)}  ${pad(u.check, 10)}  ${pad(u.data, 9)}`);
   if (byUa.size === 0) lines.push("(none)");
 
-  lines.push("", "unmarked = recorded before the test marker existed. init_* = 2025-protocol initialize handshakes (their tool calls show client \"unknown\"). (not recorded) = written before version / user-agent family were recorded (2027-01-01).");
+  lines.push("", "unmarked = recorded before the test marker existed. init_* = 2025-protocol initialize handshakes (their tool calls show client \"unknown\"). (not recorded) = written before version / user-agent family were recorded (2027-01-01). http_check counts GET /check and GET /diagnose.");
   return lines.join("\n");
 }

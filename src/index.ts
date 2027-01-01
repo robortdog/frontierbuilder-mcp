@@ -3,7 +3,8 @@ import { SERVER_CARD_PATH, serveServerCard } from "./card";
 import { TEST_HEADER, clientName, clientVersion, countCall, trafficOf, uaFamily, type DataPointWriter } from "./counter";
 import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRadar } from "./data";
 import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
-import { CHECK_PATH, DATA_PATH, dataIndex, exportUrl, handleCheck, handleDataFile } from "./http";
+import { DIAGNOSE_PATH, clientIp, type RateLimiter } from "./diagnose";
+import { CHECK_PATH, DATA_PATH, dataIndex, exportUrl, handleCheck, handleDataFile, handleDiagnose } from "./http";
 import { OPENAPI_PATH, serveOpenApi } from "./openapi";
 import { EVENT_PATH, handleEvent } from "./events";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
@@ -19,6 +20,8 @@ export interface Env {
   OBJECTS_URL?: string;
   /** The site's data/deep-test-versions.json (daily registry check of each deep-tested package). */
   DEEP_TEST_VERSIONS_URL?: string;
+  /** Rate Limiting binding for the live probe of diagnose_mcp_connection / GET /diagnose (keys: hashed IP, target host). */
+  PROBE_LIMITER?: RateLimiter;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -37,12 +40,15 @@ function withCors(res: Response): Response {
 
 // Handlers are keyed by data URLs so the env vars can differ between dev and prod.
 const handlers = new Map<string, ReturnType<typeof createMcpHandler>>();
-function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, objectsUrl: string | undefined, versionsUrl: string, counter?: AnalyticsEngineDataset) {
+function getHandler(radarUrl: string, serversUrl: string, deadlinesUrl: string, objectsUrl: string | undefined, versionsUrl: string, counter?: AnalyticsEngineDataset, limiter?: RateLimiter) {
   const key = `${radarUrl} ${serversUrl} ${deadlinesUrl} ${objectsUrl ?? ""} ${versionsUrl}`;
   let h = handlers.get(key);
   if (!h) {
     h = createMcpHandler((ctx) =>
-      createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl, trafficOf(ctx?.requestInfo), uaFamily(ctx?.requestInfo)),
+      createServer(radarUrl, counter, serversUrl, deadlinesUrl, Date.now, objectsUrl, undefined, versionsUrl, trafficOf(ctx?.requestInfo), uaFamily(ctx?.requestInfo), {
+        limiter,
+        clientIp: clientIp(ctx?.requestInfo),
+      }),
     );
     handlers.set(key, h);
   }
@@ -92,6 +98,8 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
     http_api: {
       check: `${origin}${CHECK_PATH}?server=<name or URL>`,
       check_description: "GET, no auth, CORS open: the check_mcp_server facts as JSON. Credentials, ?query and #fragment in the value are dropped server-side before the lookup.",
+      diagnose: `${origin}${DIAGNOSE_PATH}?server=<name or URL>&live=1`,
+      diagnose_description: "GET, no auth, CORS open: the diagnose_mcp_connection facts as JSON (why a connection failed: down, needs auth, payment, protocol or transport mismatch, rate limited). live=1 adds a rate-limited read-only probe. Same input cleaning as /check.",
       bulk_json: `${origin}${DATA_PATH}servers.json`,
       bulk_csv: `${origin}${DATA_PATH}servers.csv`,
       bulk_about: `${origin}${DATA_PATH}`,
@@ -152,7 +160,7 @@ export default {
     }
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       await countInitialize(request, env.CALLS);
-      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS).fetch(request));
+      return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS, env.PROBE_LIMITER).fetch(request));
     }
     // Site usage beacon (frontierbuilder.ai /check/ lookups and download clicks): counts fixed labels only, always 204.
     if (request.method === "POST" && url.pathname === EVENT_PATH) {
@@ -161,6 +169,9 @@ export default {
     const isGet = request.method === "GET" || request.method === "HEAD";
     if (isGet && (url.pathname === CHECK_PATH || url.pathname === `${CHECK_PATH}/`)) {
       return withCors(await handleCheck(request, { serversUrl, deadlinesUrl, deepTestVersionsUrl: versionsUrl }, env.CALLS));
+    }
+    if (isGet && (url.pathname === DIAGNOSE_PATH || url.pathname === `${DIAGNOSE_PATH}/`)) {
+      return withCors(await handleDiagnose(request, { serversUrl, limiter: env.PROBE_LIMITER }, env.CALLS));
     }
     if (isGet && url.pathname === OPENAPI_PATH) return withCors(serveOpenApi(request));
     if (isGet && (url.pathname === DATA_PATH || url.pathname === "/data")) return withCors(dataIndex(url.origin, serversUrl));
@@ -171,7 +182,7 @@ export default {
       return withCors(await describe(request, radarUrl, serversUrl, deadlinesUrl, versionsUrl));
     }
     return withCors(
-      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp`, http_check: `${url.origin}${CHECK_PATH}?server=<name or URL>`, openapi: `${url.origin}${OPENAPI_PATH}`, data: `${url.origin}${DATA_PATH}` }), {
+      new Response(JSON.stringify({ error: "not found", mcp_endpoint: `${url.origin}/mcp`, http_check: `${url.origin}${CHECK_PATH}?server=<name or URL>`, http_diagnose: `${url.origin}${DIAGNOSE_PATH}?server=<name or URL>`, openapi: `${url.origin}${OPENAPI_PATH}`, data: `${url.origin}${DATA_PATH}` }), {
         status: 404,
         headers: { "content-type": "application/json" },
       }),

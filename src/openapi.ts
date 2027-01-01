@@ -4,6 +4,7 @@
 // outputSchema (checkMcpServerOutputWithDeadlines), so the two cannot drift apart.
 // Static metadata, not a tool call: nothing here touches the call counter.
 import { z } from "zod";
+import { DIAGNOSE_PATH, diagnoseOutput } from "./diagnose";
 import { CHECK_CACHE, CHECK_PATH, DATA_PATH } from "./http";
 import { ATTRIBUTION, SITE_URL } from "./radar";
 import { SERVER_VERSION, checkMcpServerOutputWithDeadlines } from "./server";
@@ -14,6 +15,29 @@ export const PUBLIC_ORIGIN = "https://mcp.frontierbuilder.ai";
 
 const checkFacts = z.toJSONSchema(checkMcpServerOutputWithDeadlines, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
 delete checkFacts.$schema;
+const diagnoseFacts = z.toJSONSchema(diagnoseOutput, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
+delete diagnoseFacts.$schema;
+
+const removedFromInput = {
+  type: "array",
+  items: { type: "string", enum: ["credentials", "query string", "fragment"] },
+  description: "What was dropped from the input before the lookup. The dropped values are never echoed or stored.",
+};
+
+const diagnoseResponse = {
+  allOf: [
+    { $ref: "#/components/schemas/DiagnoseMcpConnectionFacts" },
+    {
+      type: "object",
+      properties: {
+        removed_from_input: removedFromInput,
+        mcp_tool: { type: "string", const: "diagnose_mcp_connection", description: "The MCP tool that returns the same facts." },
+        mcp_endpoint: { type: "string", format: "uri", description: "The MCP endpoint of this server." },
+      },
+      required: ["removed_from_input", "mcp_tool", "mcp_endpoint"],
+    },
+  ],
+};
 
 const checkResponse = {
   allOf: [
@@ -21,11 +45,7 @@ const checkResponse = {
     {
       type: "object",
       properties: {
-        removed_from_input: {
-          type: "array",
-          items: { type: "string", enum: ["credentials", "query string", "fragment"] },
-          description: "What was dropped from the input before the lookup. The dropped values are never echoed or stored.",
-        },
+        removed_from_input: removedFromInput,
         mcp_tool: { type: "string", const: "check_mcp_server", description: "The MCP tool that returns the same facts." },
         mcp_endpoint: { type: "string", format: "uri", description: "The MCP endpoint of this server." },
       },
@@ -54,7 +74,8 @@ export const OPENAPI_SPEC = {
       "Plain HTTP version of the check_mcp_server MCP tool. Call GET /check before connecting to or installing a remote MCP server. " +
       "It returns what Frontier Builder's own read-only daily scan (initialize + tools/list only) observed: auth seen, tool count, write- and delete-type tool names, " +
       "suspicious-text rule hits, and tools added/removed over about the last 7 days. Observed facts, not scores or safety verdicts. " +
-      "Free, no auth, CORS open. The MCP endpoint with all 8 tools is https://mcp.frontierbuilder.ai/mcp. " +
+      "GET /diagnose is the plain HTTP version of diagnose_mcp_connection: call it after a connection to a remote MCP server failed, for our latest facts on why (optional live probe). " +
+      "Free, no auth, CORS open. The MCP endpoint with all 9 tools is https://mcp.frontierbuilder.ai/mcp. " +
       `Cite: ${ATTRIBUTION}`,
     license: { name: "CC BY 4.0 (scan data)", url: "https://creativecommons.org/licenses/by/4.0/" },
     contact: { name: "Frontier Builder", url: SITE_URL },
@@ -95,6 +116,45 @@ export const OPENAPI_SPEC = {
         },
       },
     },
+    [DIAGNOSE_PATH]: {
+      get: {
+        operationId: "diagnoseMcpConnection",
+        summary: "Why a connection to a remote MCP server failed: our latest facts",
+        description:
+          "Call this right after a connection to a remote MCP server failed (connect, initialize, auth or tools/list error, timeout, HTTP 4xx/5xx). " +
+          "Returns our latest scan facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer), " +
+          "protocol version or transport mismatch, rate limited (HTTP 429), the last time it answered, and fix hints only when they follow from a fact. Facts only, no scores. " +
+          "live=1 adds a read-only probe from our server now (one initialize and/or one SSE GET, 4 s timeouts, https on port 443 only, 5 a minute per caller and per host; not cached). " +
+          "Credentials, ?query and #fragment in the value are dropped server-side before use. found: false means the server is not tracked (still HTTP 200).",
+        parameters: [
+          {
+            name: "server",
+            in: "query",
+            required: true,
+            description: `Server name, MCP Registry name or remote endpoint URL you failed to connect to. Up to ${MAX_QUERY_CHARS} characters after cleaning. \`url\` is accepted as an alias.`,
+            schema: { type: "string", minLength: 1 },
+            examples: { url: { value: "https://mcp.example.com/mcp" } },
+          },
+          {
+            name: "live",
+            in: "query",
+            required: false,
+            description: "1 or true: also probe the https URL live (rate-limited; replies are not cached). Default: scan facts only.",
+            schema: { type: "string", enum: ["0", "1", "true", "false"] },
+          },
+        ],
+        responses: {
+          "200": {
+            description: `The facts. Cache-Control: ${CHECK_CACHE} without live, no-store with live=1.`,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/DiagnoseResponse" } } },
+          },
+          "400": {
+            description: "The server value is missing, does not parse as a URL, uses a non-http(s) scheme, or is too long.",
+            content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } },
+          },
+        },
+      },
+    },
     [`${DATA_PATH}servers.json`]: {
       get: {
         operationId: "exportServersJson",
@@ -122,6 +182,8 @@ export const OPENAPI_SPEC = {
     schemas: {
       CheckMcpServerFacts: checkFacts,
       CheckResponse: checkResponse,
+      DiagnoseMcpConnectionFacts: diagnoseFacts,
+      DiagnoseResponse: diagnoseResponse,
       Error: errorResponse,
     },
   },
