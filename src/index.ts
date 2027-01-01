@@ -5,6 +5,7 @@ import { DEFAULT_DEADLINES_URL, DEFAULT_RADAR_URL, DEFAULT_SERVERS_URL, loadRada
 import { DEFAULT_DEEP_TEST_VERSIONS_URL } from "./deeptests";
 import { CHECK_PATH, DATA_PATH, dataIndex, exportUrl, handleCheck, handleDataFile } from "./http";
 import { OPENAPI_PATH, serveOpenApi } from "./openapi";
+import { EVENT_PATH, handleEvent } from "./events";
 import { ATTRIBUTION, SITE_URL, SUBMIT_URL } from "./radar";
 import { SERVER_NAME, SERVER_VERSION, TOOL_DESCRIPTIONS, createServer } from "./server";
 
@@ -152,6 +153,10 @@ export default {
     if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
       await countInitialize(request, env.CALLS);
       return withCors(await getHandler(radarUrl, serversUrl, deadlinesUrl, env.OBJECTS_URL || undefined, versionsUrl, env.CALLS).fetch(request));
+    }
+    // Site usage beacon (frontierbuilder.ai /check/ lookups and download clicks): counts fixed labels only, always 204.
+    if (request.method === "POST" && url.pathname === EVENT_PATH) {
+      return withCors(await handleEvent(request, env.CALLS));
     }
     const isGet = request.method === "GET" || request.method === "HEAD";
     if (isGet && (url.pathname === CHECK_PATH || url.pathname === `${CHECK_PATH}/`)) {
