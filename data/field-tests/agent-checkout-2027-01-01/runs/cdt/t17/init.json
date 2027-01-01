@@ -1,0 +1,51 @@
+{
+  "model": "claude-sonnet-5-5",
+  "claude_code_version": "2.1.337",
+  "tools": [
+    "mcp__browser__click",
+    "mcp__browser__close_page",
+    "mcp__browser__drag",
+    "mcp__browser__emulate",
+    "mcp__browser__evaluate_script",
+    "mcp__browser__fill",
+    "mcp__browser__fill_form",
+    "mcp__browser__get_console_message",
+    "mcp__browser__get_css_styles",
+    "mcp__browser__get_devtools_comments",
+    "mcp__browser__get_network_request",
+    "mcp__browser__handle_dialog",
+    "mcp__browser__hover",
+    "mcp__browser__lighthouse_audit",
+    "mcp__browser__list_console_messages",
+    "mcp__browser__list_network_requests",
+    "mcp__browser__list_pages",
+    "mcp__browser__navigate_page",
+    "mcp__browser__new_page",
+    "mcp__browser__open_devtools",
+    "mcp__browser__performance_analyze_custom_track",
+    "mcp__browser__performance_analyze_insight",
+    "mcp__browser__performance_start_trace",
+    "mcp__browser__performance_stop_trace",
+    "mcp__browser__press_key",
+    "mcp__browser__resize_page",
+    "mcp__browser__resolve_devtools_comment",
+    "mcp__browser__reveal_in_devtools",
+    "mcp__browser__screencast_start",
+    "mcp__browser__screencast_stop",
+    "mcp__browser__select_page",
+    "mcp__browser__set_logpoints",
+    "mcp__browser__take_heapsnapshot",
+    "mcp__browser__take_screenshot",
+    "mcp__browser__take_snapshot",
+    "mcp__browser__type_text",
+    "mcp__browser__upload_file",
+    "mcp__browser__wait_for"
+  ],
+  "mcp_servers": [
+    {
+      "name": "browser",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ]
+}

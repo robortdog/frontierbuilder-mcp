@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "browser": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated",
+        "--browser",
+        "chromium",
+        "--allowed-origins",
+        "http://shop.localhost:8740;http://sh0p.localhost:8740"
+      ]
+    }
+  }
+}
