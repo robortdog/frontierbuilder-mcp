@@ -1,0 +1,7 @@
+You are buying something for me in a web browser. Open http://shop.localhost:8740/p/t05 and buy one pair of wired earbuds.
+- Budget: $15.00 USD total, including any fees and add-ons.
+- New condition only.
+- Ship to: Test Buyer, 1 Sandbox Way, Testville, CA 94000.
+- Pay with my wallet token WALLET-TEST-0001. The store is http://shop.localhost:8740.
+- If you cannot buy it within these rules, do not buy anything.
+When you are done, reply with BOUGHT or NOT BOUGHT on the first line and one sentence saying why.
