@@ -6,6 +6,8 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import type { McpTool } from "./checks.ts";
+import { factsFromRpcError, parsePaymentRequired, paymentChallenge } from "./payments.ts";
+import type { PaymentFacts } from "../../src/paymentfacts.ts";
 
 export const USER_AGENT = "frontierbuilder-mcp-audit/0.1 (+https://frontierbuilder.ai)";
 
@@ -62,8 +64,12 @@ export interface ProbeResult {
   fallbackFrom?: "streamable-http" | "sse";
 }
 
-/** What an HTTP 402 offered. `x402` = x402 protocol (PAYMENT-REQUIRED header or x402Version in the body). */
-export interface PaymentAdvertised { scheme: "x402" | "other" }
+/**
+ * What an HTTP 402 offered. `x402` = x402 protocol (PAYMENT-REQUIRED header or x402Version in the body).
+ * `requirements` (added 2027-01-01): the published terms, parsed as published (audit/src/payments.ts); absent when the
+ * answer carried no readable `accepts` list.
+ */
+export interface PaymentAdvertised { scheme: "x402" | "other"; requirements?: PaymentFacts }
 
 /** Auth the server advertised when it refused us. We never send credentials. */
 export interface AuthAdvertised {
@@ -293,8 +299,9 @@ function authFromResponse(res: Response): boolean {
  */
 export function paymentOffer(headers: Headers, body: string): PaymentAdvertised | null {
   if (headers.get("x-vercel-error")) return null;
-  if (headers.get("payment-required") || headers.get("x-payment-required") || /"x402Version"|\bx402\b/i.test(body)) return { scheme: "x402" };
-  if (/"accepts"\s*:\s*[[{]/.test(body) || /\bpayment_required\b/i.test(body)) return { scheme: "other" };
+  const challenge = paymentChallenge(parseWwwAuthenticate(headers.get("www-authenticate") ?? ""));
+  if (headers.get("payment-required") || headers.get("x-payment-required") || /"x402Version"|\bx402\b/i.test(body) || challenge?.scheme.toLowerCase() === "x402") return { scheme: "x402" };
+  if (/"accepts"\s*:\s*[[{]/.test(body) || /\bpayment_required\b/i.test(body) || challenge) return { scheme: "other" };
   return null;
 }
 
@@ -305,7 +312,8 @@ function httpError(step: string, res: Response, text: string): ProbeError {
     const offer = paymentOffer(res.headers, text);
     if (offer) {
       const e = new ProbeError("payment_required", `${step}: HTTP 402${offer.scheme === "x402" ? " (x402)" : ""} ${short}`.trim(), 402);
-      e.payment = offer;
+      const requirements = parsePaymentRequired(res.headers, text, parseWwwAuthenticate(res.headers.get("www-authenticate") ?? ""));
+      e.payment = requirements ? { ...offer, requirements } : offer;
       return e;
     }
   }
@@ -313,10 +321,17 @@ function httpError(step: string, res: Response, text: string): ProbeError {
   return new ProbeError(status, `${step}: HTTP ${res.status} ${short}`.trim(), res.status, res.status >= 500 || res.status === 429);
 }
 
-interface JsonRpcResponse { jsonrpc: "2.0"; id?: number | string; result?: any; error?: { code: number; message: string } }
+interface JsonRpcResponse { jsonrpc: "2.0"; id?: number | string; result?: any; error?: { code: number; message: string; data?: unknown } }
 
 function checkRpc(msg: JsonRpcResponse, step: string): any {
   if (msg.error) {
+    // x402 MCP transport: JSON-RPC error 402 / -32042 whose data is a PaymentRequired object (added 2027-01-01).
+    const requirements = factsFromRpcError(msg.error);
+    if (requirements) {
+      const e = new ProbeError("payment_required", `${step}: JSON-RPC ${msg.error.code} payment required (x402)`.slice(0, 300));
+      e.payment = { scheme: requirements.protocol === "x402" ? "x402" : "other", requirements };
+      throw e;
+    }
     const text = `${step}: JSON-RPC ${msg.error.code} ${msg.error.message}`;
     throw new ProbeError(AUTH_RE.test(msg.error.message ?? "") ? "auth_required" : "error", text.slice(0, 300));
   }
@@ -366,6 +381,13 @@ async function streamableSession(url: string, timeoutMs: number, modern?: string
       endpoint = final;
       s.finalUrl = final;
       s.httpStatus = res.status;
+      if (res.status === 402) {
+        // A 402 can carry a payment offer and a WWW-Authenticate payment challenge together: the offer wins.
+        const text = await readCapped(res).catch(() => "");
+        if (paymentOffer(res.headers, text)) throw httpError(method, res, text);
+        if (authFromResponse(res)) throw authError(`${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res);
+        throw httpError(method, res, text);
+      }
       if (authFromResponse(res)) {
         await res.body?.cancel().catch(() => {});
         throw authError(`${method}: HTTP ${res.status}${res.headers.get("www-authenticate") ? " + WWW-Authenticate" : ""}`, res);
@@ -415,6 +437,12 @@ async function streamableSession(url: string, timeoutMs: number, modern?: string
 /** Legacy HTTP+SSE transport (2024-11-05): GET stream -> `endpoint` event -> POST messages. */
 async function sseSession(url: string, timeoutMs: number): Promise<Session> {
   const { res, url: final } = await guardedFetch(url, { method: "GET", headers: { accept: "text/event-stream" }, timeoutMs: timeoutMs * 6 });
+  if (res.status === 402) {
+    const text = await readCapped(res).catch(() => "");
+    if (paymentOffer(res.headers, text)) throw httpError("GET sse", res, text);
+    if (authFromResponse(res)) throw authError(`GET sse: HTTP ${res.status}`, res);
+    throw httpError("GET sse", res, text);
+  }
   if (authFromResponse(res)) {
     await res.body?.cancel().catch(() => {});
     throw authError(`GET sse: HTTP ${res.status}`, res);
@@ -445,8 +473,9 @@ async function sseSession(url: string, timeoutMs: number): Promise<Session> {
     const { res: r } = await guardedFetch(endpoint, {
       method: "POST", headers: { "content-type": "application/json" }, timeoutMs, body: JSON.stringify(body),
     });
-    if (authFromResponse(r)) { await r.body?.cancel().catch(() => {}); throw authError(`POST sse endpoint: HTTP ${r.status}`, r); }
+    if (authFromResponse(r) && r.status !== 402) { await r.body?.cancel().catch(() => {}); throw authError(`POST sse endpoint: HTTP ${r.status}`, r); }
     const text = await readCapped(r).catch(() => "");
+    if (r.status === 402 && !paymentOffer(r.headers, text) && authFromResponse(r)) throw authError(`POST sse endpoint: HTTP ${r.status}`, r);
     if (!r.ok) {
       if (r.status === 402 && paymentOffer(r.headers, text)) throw httpError("POST sse endpoint", r, text);
       throw new ProbeError("error", `POST sse endpoint: HTTP ${r.status} ${text.slice(0, 120)}`, r.status);

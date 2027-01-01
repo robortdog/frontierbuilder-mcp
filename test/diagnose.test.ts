@@ -180,6 +180,11 @@ describe("live probe", () => {
     expect(b.findings[0]).toMatchObject({ code: "payment_required", http_status: 402 });
     expect(b.findings[0].fact).toContain("x402");
 
+    // A 402 that carries a payment challenge in WWW-Authenticate is a payment answer, not a credentials one.
+    const { fetcher: fChal } = stub(() => new Response('{"error":"payment_required"}', { status: 402, headers: { "www-authenticate": 'Payment realm="x"' } }));
+    const b2 = await liveProbe("https://paid.x402data.com/mcp", undefined, { limiter: allow, fetcher: fChal });
+    expect(b2.findings.map((x) => x.code)).toEqual(["payment_required"]);
+
     const { fetcher: fTimeout } = stub(() => { throw Object.assign(new Error("The operation timed out"), { name: "TimeoutError" }); });
     const c = await liveProbe("https://slow.timeout-mcp.com/mcp", undefined, { limiter: allow, fetcher: fTimeout });
     expect(c.findings.map((x) => x.code)).toEqual(["down_timeout"]);

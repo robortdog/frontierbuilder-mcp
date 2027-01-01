@@ -337,8 +337,10 @@ function networkFinding(s: Sent, at: string, what: string): Finding {
 /** x402 / other payment offer in a 402 (same rule as the scanner: a hosting platform's 402 is not an offer). */
 function paymentOffer(headers: Headers, body: string): "x402" | "other" | null {
   if (headers.get("x-vercel-error")) return null;
-  if (headers.get("payment-required") || headers.get("x-payment-required") || /"x402Version"|\bx402\b/i.test(body)) return "x402";
-  if (/"accepts"\s*:\s*[[{]/.test(body) || /\bpayment_required\b/i.test(body)) return "other";
+  // Payment challenge in WWW-Authenticate (x402, the HTTP "Payment" scheme, L402 / LSAT): first token of each challenge.
+  const ch = (headers.get("www-authenticate") ?? "").split(",").map((x) => x.trim().split(/\s+/)[0]?.toLowerCase() ?? "");
+  if (headers.get("payment-required") || headers.get("x-payment-required") || /"x402Version"|\bx402\b/i.test(body) || ch.includes("x402")) return "x402";
+  if (/"accepts"\s*:\s*[[{]/.test(body) || /\bpayment_required\b/i.test(body) || ch.some((c) => c === "payment" || c === "l402" || c === "lsat")) return "other";
   return null;
 }
 
@@ -349,6 +351,16 @@ async function httpFailure(s: Sent, at: string, what: string, findings: Finding[
   const res = s.res!;
   const st = res.status;
   const www = res.headers.get("www-authenticate");
+  // A 402 with a payment offer is a payment answer even when it also carries a WWW-Authenticate challenge.
+  let body402: string | null = null;
+  if (st === 402) {
+    body402 = await readSome(res);
+    const offer = paymentOffer(res.headers, body402);
+    if (offer) {
+      findings.push(finding("payment_required", "live", at, `Live probe ${what}: HTTP 402 with a payment offer (${offer === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid.`, 402));
+      return { kind: "refused" };
+    }
+  }
   if (st === 401 || st === 403 || www) {
     const scheme = www ? clean(www.split(/[\s,]/)[0] ?? "", 30) : "";
     findings.push(finding("needs_auth", "live", at, `Live probe ${what}: HTTP ${st}${www ? ` + WWW-Authenticate (scheme ${scheme || "not named"})` : ""}: the server wants credentials.`, st));
@@ -357,7 +369,7 @@ async function httpFailure(s: Sent, at: string, what: string, findings: Finding[
     try {
       prmUrl = m ? new URL(m[1], s.finalUrl).toString() : new URL("/.well-known/oauth-protected-resource", s.finalUrl).toString();
     } catch { prmUrl = null; }
-    await res.body?.cancel().catch(() => {});
+    if (body402 === null) await res.body?.cancel().catch(() => {});
     if (prmUrl && steps.length < MAX_LIVE_REQUESTS && !probeTargetError(prmUrl)) {
       const p = await send(prmUrl, { method: "GET", headers: { accept: "application/json" } }, fetcher);
       steps.push(stepOf("GET oauth-protected-resource", prmUrl, p));
@@ -375,12 +387,6 @@ async function httpFailure(s: Sent, at: string, what: string, findings: Finding[
     return { kind: "refused" };
   }
   if (st === 402) {
-    const body = await readSome(res);
-    const offer = paymentOffer(res.headers, body);
-    if (offer) {
-      findings.push(finding("payment_required", "live", at, `Live probe ${what}: HTTP 402 with a payment offer (${offer === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid.`, 402));
-      return { kind: "refused" };
-    }
     const v = res.headers.get("x-vercel-error");
     findings.push(finding("http_error", "live", at, `Live probe ${what}: HTTP 402 without a payment offer${v ? ` (X-Vercel-Error: ${clean(v, 60)})` : ""}.`, 402));
     return { kind: "failed" };

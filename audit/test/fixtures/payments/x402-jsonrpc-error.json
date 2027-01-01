@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32042,
+    "message": "Payment required",
+    "data": {
+      "x402": {
+        "x402Version": 2,
+        "resource": { "url": "mcp://server/initialize", "description": "Paid MCP server" },
+        "accepts": [
+          { "scheme": "exact", "network": "eip155:8453", "amount": "250000", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "payTo": "0x1111111111111111111111111111111111111111", "maxTimeoutSeconds": 300 }
+        ]
+      }
+    }
+  }
+}

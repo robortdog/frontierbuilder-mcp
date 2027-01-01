@@ -6,6 +6,7 @@
 // no scores, ratings or judgements.
 
 import { ATTRIBUTION, editDistance, normalize } from "./radar";
+import { paymentChangeText, paymentFactsText, type PaymentChange, type PaymentFacts, type PaymentPeriod } from "./paymentfacts";
 
 export const METHOD_URL = "https://frontierbuilder.ai/mcp/servers/#method";
 export const SERVERS_PAGE_URL = "https://frontierbuilder.ai/mcp/servers/";
@@ -92,6 +93,15 @@ export interface ServerFacts {
   authCheck?: AuthCheckFacts;
   /** payment_required only: what the HTTP 402 offered, "x402" (x402 protocol) or "other" (added 2027-01-01). */
   paymentScheme?: "x402" | "other";
+  /**
+   * payment_required only: the payment requirements the server published in the latest scan, parsed as published
+   * (x402 v1 body, x402 v2 PAYMENT-REQUIRED header, x402 JSON-RPC error data). Added 2027-01-01; absent when not parsed.
+   */
+  payment?: PaymentFacts;
+  /** Payment terms per run of scan days, oldest first (only for servers that answered payment-required at least once). */
+  paymentHistory?: PaymentPeriod[];
+  /** Day-to-day payment changes derived from paymentHistory (payTo, network or asset, amount, newly / no longer required). */
+  paymentChanges?: PaymentChange[];
   /**
    * The transport that answered in the latest scan when it is not the registry's: the listed one answered 404/405 and
    * the other one (SSE vs streamable HTTP) answered (added 2027-01-01).
@@ -627,7 +637,10 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   if (lat) L.push(`Latency: ${lat}`);
   if (s.tracking === "daily") L.push(`Uptime, last 7 days: ${uptimeText(s.uptime7d)}`);
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
-  if (s.lastStatus === "payment_required") L.push(`Payment: HTTP 402 with a payment offer (${s.paymentScheme === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid`);
+  if (s.lastStatus === "payment_required") L.push(`Payment: ${s.httpStatus === 402 ? "HTTP 402" : "JSON-RPC error"} with a payment offer (${s.paymentScheme === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid`);
+  if (s.lastStatus === "payment_required" && s.payment) L.push(...paymentFactsText(s.payment, s.lastScanned));
+  if (s.paymentChanges?.length) L.push(`Payment changes seen (day to day): ${s.paymentChanges.slice(-5).map(paymentChangeText).join("; ")}`);
+  else if (s.paymentHistory?.length) L.push(`Payment changes seen (day to day): none since ${s.paymentHistory[0].from}`);
   if (s.authCheck) L.push(`OAuth discovery (read-only metadata GETs, no login): ${authCheckText(s.authCheck)}`);
   if (s.serverVersion) L.push(`Server version (serverInfo): ${s.serverVersion}`);
   if (s.toolCount === null) {

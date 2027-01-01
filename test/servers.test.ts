@@ -146,6 +146,7 @@ describe("formatServerCheck", () => {
     expect(out).toMatchObject({ last_status: "payment_required", payment_scheme: "x402", answered_transport: "streamable-http" });
     expect(serverFactsSchema.safeParse(out).success).toBe(true);
     expect(serverFactsOut(srv({})).payment_scheme).toBeNull();
+    expect(serverFactsOut(srv({}))).toMatchObject({ payment: null, payment_history: [], payment_changes: [] });
   });
   it("returns facts for a scanned server and ends with scan date, method and source", () => {
     const t = ask("https://sona.audio/api/mcp");

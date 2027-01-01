@@ -31,6 +31,7 @@ import type { ServerRecord } from "../src/report.ts";
 import { buildServerIndex, splitIndex, type DailyIndex } from "../src/serverindex.ts";
 import { buildExport, exportCsv } from "../../src/export.ts";
 import { safetyMarkdown, safetyTotals, withSafetySection } from "../src/descsafety.ts";
+import { PAYMENTS_SECTION, paymentsMarkdown, paymentsReport, withSection } from "../src/payments.ts";
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const need = (n: string) => { const v = arg(n); if (!v) throw new Error(`--${n} is required`); return v; };
@@ -363,6 +364,26 @@ ${md}
 `);
     }
     log(`description safety: ${totals.serversWithHits}/${totals.serversChecked} servers with hits now, ${totals.serversWithNewHits} with new hits`);
+
+    // Agent payment facts (2027-01-01): latest/payments.json + a section in the daily report with the day's changes.
+    const pay = paymentsReport(idx.servers, idx.latestScan, idx.generated);
+    const payMd = paymentsMarkdown(pay);
+    await writeFile(join(latestDir, "payments.json"), JSON.stringify(pay, null, 1));
+    for (const p of [sumPath, ...(meta.run ? [join(data, "reports", meta.run, "drift-summary.md")] : [])]) {
+      if (existsSync(p)) await writeFile(p, withSection(await readFile(p, "utf8"), PAYMENTS_SECTION, payMd));
+    }
+    if (existsSync(metaPath)) {
+      const m = JSON.parse(await readFile(metaPath, "utf8"));
+      m.payments = { latestScan: pay.latestScan, paymentRequiredToday: pay.paymentRequiredToday, http402Today: pay.http402Today, jsonRpcToday: pay.jsonRpcToday, parsedToday: pay.parsedToday, changesToday: pay.changesToday.length, url: `https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/${DATA_BRANCH}/latest/payments.json` };
+      await writeFile(metaPath, JSON.stringify(m, null, 1));
+    }
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      const { appendFile } = await import("node:fs/promises");
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, `
+${payMd}
+`);
+    }
+    log(`payments: ${pay.paymentRequiredToday} servers answered payment-required on ${pay.latestScan} (HTTP 402 ${pay.http402Today}), ${pay.parsedToday} parsed, ${pay.changesToday.length} changes`);
   }
   const okCount = idx.servers.filter((s) => s.lastOk).length;
   log(`servers ${idx.latestRun}: ${idx.servers.length} servers (${okCount} with a successful scan, ${idx.servers.filter((s) => s.scanList === "registry").length} from the registry-wide list) -> ${out}`);
