@@ -156,6 +156,12 @@ Stable public URLs (CORS `*`):
   `WWW-Authenticate`) records the status and the schemes the server advertised; if its own Bearer challenge names a
   `resource_metadata` URL (RFC 9728), that one document is read (single GET) for its `authorization_servers`. Then
   the OAuth discovery check below runs.
+- **Dead sites and HTTP 429** (2027-01-01). After 3 timeouts in a row on one site, the rest of that site's servers
+  get one try each (no retry) until one answers: on 2026-12-31 textforagents.com timed out on 128 of 130 servers at
+  ~21.5 s each (10 s + 1.5 s pause + 10 s retry) and made shard 32 take 48 min. Every server is still probed. An
+  HTTP 429 answer (after the probe's own retry) is recorded as `not_scanned` with reason `rate limited: ...`, not
+  `error`: the site is telling us to slow down, so that day says nothing about the server and its previous facts
+  stay (the 30 s site hold is unchanged). Shard meta counts both (`rateLimited`, `singleTry`).
 - **Per server per day** (`drift-data/expand/state.json.gz`): status, reachable, HTTP status, `initialize` and
   `tools/list` latency, advertised auth, tool count, server version, tool-list history (objects shared with the cohort).
   These feed `latest/servers.json` with optional fields `scanList`, `trackedSince`, `reachable`, `httpStatus`,
