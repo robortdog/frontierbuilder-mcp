@@ -149,6 +149,20 @@ export function resourceOut(r: BazaarResource) {
     pay_to_shared: (Array.isArray(r.payToShared) ? r.payToShared : []).map((x) => ({
       pay_to: String(x.payTo), resources: Number(x.resources) || 0, hosts: Number(x.hosts) || 0, sample_hosts: Array.isArray(x.sampleHosts) ? x.sampleHosts.map(String) : [],
     })),
+    known_from: (Array.isArray(r.knownFrom) ? r.knownFrom : r.listed ? ["catalog"] : []).map(String),
+    scan_402: s(r.scan402),
+    payto_onchain: (Array.isArray(r.payToOnchain) ? r.payToOnchain : []).map((o) => ({
+      pay_to: String(o.payTo),
+      network: String(o.network),
+      first_seen: s(o.firstSeen),
+      last_inbound: s(o.lastInbound),
+      inbound_7d: typeof o.inbound7d === "number" ? o.inbound7d : null,
+      is_contract: typeof o.isContract === "boolean" ? o.isContract : null,
+      history_from: s(o.historyFrom),
+      history_complete: o.historyComplete === true,
+      source: String(o.source ?? ""),
+      checked: String(o.checked ?? ""),
+    })),
   };
 }
 
@@ -179,6 +193,20 @@ export const paymentResourceSchema = z.looseObject({
   payment_changes: z.array(paymentChangeSchema).describe("Day-to-day changes with dates: payTo, network or asset, amount (with percent), newly / no longer required. Facts, not a judgement."),
   pay_to_shared: z.array(z.looseObject({ pay_to: z.string(), resources: z.number().int(), hosts: z.number().int(), sample_hosts: z.array(z.string()) }))
     .describe("payTo values in the latest terms that also appear on other listed resources: how many resources (this one included) and hosts."),
+  known_from: z.array(z.string()).describe('Why we check it: "catalog" (Bazaar catalog), "mcp_scan" (our MCP Registry scan saw a payment offer), "payment_history" (an earlier check saw one).'),
+  scan_402: z.string().nullable().describe("Latest date our MCP Registry scan saw this URL answer HTTP 402 with a payment offer."),
+  payto_onchain: z.array(z.looseObject({
+    pay_to: z.string(),
+    network: z.string().describe("CAIP-2 network; Base mainnet (eip155:8453) only for now."),
+    first_seen: z.string().nullable().describe("Date of the first inbound USDC transfer in the blocks read (complete only when history_complete)."),
+    last_inbound: z.string().nullable().describe("Date of the latest inbound USDC transfer in the blocks read."),
+    inbound_7d: z.number().int().nullable().describe("Inbound USDC transfers in the 7 days before `checked`; null until those blocks are read."),
+    is_contract: z.boolean().nullable().describe("The address holds contract code (an EIP-7702 delegation counts as not a contract)."),
+    history_from: z.string().nullable().describe("Date of the oldest block read for this address."),
+    history_complete: z.boolean().describe("true when blocks were read back to the USDC deployment on Base."),
+    source: z.string().describe("Public data source: Base JSON-RPC eth_getLogs (USDC Transfer event) and eth_getCode; no keys."),
+    checked: z.string(),
+  })).describe("On-chain facts per Base payTo in the latest terms: USDC transfers received, read from public Base RPC. Facts only, not a judgement."),
 });
 
 export const checkPaymentEndpointOutput = z.looseObject({

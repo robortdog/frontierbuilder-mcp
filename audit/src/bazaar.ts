@@ -14,6 +14,8 @@ import { BAZAAR_API_URL, BAZAAR_DOCS_URL, BAZAAR_PARTS, BAZAAR_SOURCE_NAME, BAZA
 import type { PaymentFacts, PaymentPeriod } from "../../src/paymentfacts.ts";
 import { factsFrom, foldPayment, observe, parsePaymentRequired, paymentChanges, type PaymentObservation } from "./payments.ts";
 import { guardedFetch, parseWwwAuthenticate, paymentOffer, probe, USER_AGENT } from "./probe.ts";
+import type { ExpandState } from "./expand.ts";
+import { basePayTo, payToOnchain, WEEK_BLOCKS, type OnchainState } from "./onchain.ts";
 
 // ---------------------------------------------------------------------------
 // Catalog
@@ -148,9 +150,42 @@ export function mergeCatalog(prev: BazaarState | null, cat: CatalogRead, date: s
   return { version: 1, run: date, catalog: { read: cat.items.length, reportedTotal: cat.reportedTotal, complete: cat.complete, hosts }, resources };
 }
 
-/** Today's plan: listed resources, never checked first, then least recently checked; at most maxPerHost per host. */
+/**
+ * Add the URLs our MCP Registry scan (expand state) saw answer HTTP 402 with a payment offer, now or in its payment
+ * history (added 2027-01-02). Catalog entries at the same URL just get the date; the rest join as type "mcp".
+ */
+export function mergeScan402(state: BazaarState, scan: ExpandState | null): BazaarState {
+  if (!scan) return state;
+  for (const sv of Object.values(scan.servers ?? {})) {
+    const now = sv.status === "payment_required" && !!sv.payment;
+    if (!now && !(sv.paymentHistory ?? []).some((p) => p.required)) continue;
+    const key = resourceKey(sv.url);
+    if (!key) continue;
+    const seen = now ? sv.lastScanned : (sv.paymentHistory ?? []).filter((p) => p.required).at(-1)?.to ?? sv.lastScanned;
+    const r = state.resources[sv.url];
+    if (r) { state.resources[sv.url] = { ...r, scan402: seen > (r.scan402 ?? "") ? seen : r.scan402 }; continue; }
+    state.resources[sv.url] = {
+      url: sv.url.slice(0, 500), key, host: new URL(key).host, type: "mcp", method: null, description: null,
+      listed: false, firstListed: "", lastListed: "", catalogUpdated: null, listing: null,
+      lastProbed: null, probeStatus: null, httpStatus: null, probeDetail: null, probeRequest: null,
+      payment: null, paymentDate: null, paymentHistory: [], scan402: seen,
+    };
+  }
+  return state;
+}
+
+/** Why a resource is checked: listed, seen by the MCP scan, or a payment offer on an earlier check. */
+export function knownFrom(r: ResourceState): NonNullable<BazaarResource["knownFrom"]> {
+  const out: NonNullable<BazaarResource["knownFrom"]> = [];
+  if (r.listed) out.push("catalog");
+  if (r.scan402) out.push("mcp_scan");
+  if (r.paymentHistory.some((p) => p.required)) out.push("payment_history");
+  return out;
+}
+
+/** Today's plan: every known 402 resource (knownFrom not empty), never checked first, then least recently checked; at most maxPerHost per host. */
 export function planProbes(state: BazaarState, maxPerHost: number): ResourceState[] {
-  const listed = Object.values(state.resources).filter((r) => r.listed);
+  const listed = Object.values(state.resources).filter((r) => knownFrom(r).length);
   listed.sort((a, b) => (a.lastProbed ?? "").localeCompare(b.lastProbed ?? "") || a.url.localeCompare(b.url));
   const per = new Map<string, number>();
   const out: ResourceState[] = [];
@@ -211,14 +246,31 @@ function compactFacts(f: PaymentFacts | null, termsOnly = false, dropText = fals
 /** History periods as published: options cut to the terms that define a period. */
 const slimPeriod = (p: PaymentPeriod): PaymentPeriod => (p.facts ? { ...p, facts: compactFacts(p.facts, true) } : p);
 
-export function publish(state: BazaarState, generated = new Date().toISOString(), count = BAZAAR_PARTS): { manifest: BazaarManifest; parts: BazaarPart[] } {
+/** Distinct Base payTo addresses (lower-cased) in the latest terms of every known 402 resource. */
+export function basePayTos(state: BazaarState): string[] {
+  const out = new Set<string>();
+  for (const r of Object.values(state.resources)) {
+    if (!knownFrom(r).length) continue;
+    for (const o of latestTerms(r)?.options ?? []) { const a = basePayTo(o.network, o.payTo); if (a) out.add(a); }
+  }
+  return [...out].sort();
+}
+
+export function publish(state: BazaarState, generated = new Date().toISOString(), count = BAZAAR_PARTS, onchain: OnchainState | null = null): { manifest: BazaarManifest; parts: BazaarPart[] } {
   const shared = sharedPayTo(state);
   const parts: BazaarPart[] = Array.from({ length: count }, (_, part) => ({ part, latestRun: state.run, resources: {} }));
   const changesToday: BazaarManifest["changesToday"] = [];
   const byStatus: Record<string, number> = {};
   let probedToday = 0, parsedToday = 0, neverProbed = 0;
+  const union = { catalog: 0, mcpScan: 0, mcpScanOnly: 0, paymentHistoryOnly: 0, total: 0 };
   for (const r of Object.values(state.resources).sort((a, b) => a.url.localeCompare(b.url))) {
     const changes = paymentChanges(r.paymentHistory);
+    const from = knownFrom(r);
+    if (from.length) union.total++;
+    if (from.includes("catalog")) union.catalog++;
+    if (from.includes("mcp_scan")) { union.mcpScan++; if (!r.listed) union.mcpScanOnly++; }
+    if (from.length === 1 && from[0] === "payment_history") union.paymentHistoryOnly++;
+    const chain = onchain ? (latestTerms(r)?.options ?? []).map((o) => basePayTo(o.network, o.payTo) && o.payTo).filter((p, i, a): p is string => !!p && a.findIndex((q) => q?.toLowerCase() === p.toLowerCase()) === i).map((p) => payToOnchain(onchain, p)).filter((x) => !!x) : [];
     const mine = payTos(latestTerms(r)).map((p) => shared.get(/^0x[0-9a-fA-F]{40}$/.test(p) ? p.toLowerCase() : p)).filter((x): x is SharedPayTo & { urls: string[] } => !!x);
     const out: BazaarResource = {
       ...r,
@@ -227,6 +279,8 @@ export function publish(state: BazaarState, generated = new Date().toISOString()
       paymentHistory: r.paymentHistory.map(slimPeriod),
       paymentChanges: changes,
       payToShared: r.listed ? mine.map(({ urls: _u, ...s }) => s) : [],
+      knownFrom: from,
+      ...(chain.length ? { payToOnchain: chain } : {}),
     };
     (parts[bazaarPartOf(r.key, count)].resources[r.key] ??= []).push(out);
     if (r.lastProbed === state.run) {
@@ -234,7 +288,7 @@ export function publish(state: BazaarState, generated = new Date().toISOString()
       byStatus[r.probeStatus ?? "other"] = (byStatus[r.probeStatus ?? "other"] ?? 0) + 1;
       if (r.probeStatus === "payment_required" && r.payment) parsedToday++;
     }
-    if (r.listed && !r.lastProbed) neverProbed++;
+    if (from.length && !r.lastProbed) neverProbed++;
     for (const c of changes) if (c.date === state.run) changesToday.push({ ...c, url: r.url, host: r.host });
   }
   const multiHost = [...shared.values()].filter((s) => s.hosts > 1).sort((a, b) => b.hosts - a.hosts || b.resources - a.resources || a.payTo.localeCompare(b.payTo));
@@ -254,9 +308,24 @@ export function publish(state: BazaarState, generated = new Date().toISOString()
       sharedPayTo: multiHost.slice(0, 200).map(({ urls: _u, ...s }) => s),
       sharedPayToCount: multiHost.length,
       parts: { count, path: "bazaar/part-{n}.json.gz" },
-      method: `Catalog: ${BAZAAR_SOURCE_NAME} discovery list (${BAZAAR_DOCS_URL}), read daily. Check: one read-only request per resource in rotation (GET with no body for HTTP resources, one MCP initialize for MCP resources), at most a fixed number per host per day; payment terms parsed as published. Nothing is paid or signed; no keys are held. Facts only; separate from the official MCP Registry scan.`,
+      union,
+      ...(onchain ? { onchain: onchainSummary(onchain) } : {}),
+      method: `Catalog: ${BAZAAR_SOURCE_NAME} discovery list (${BAZAAR_DOCS_URL}), read daily. Check: one read-only request per resource in rotation (GET with no body for HTTP resources, one MCP initialize for MCP resources), at most a fixed number per host per day; payment terms parsed as published. Also checked: URLs our MCP Registry scan saw answer HTTP 402 with a payment offer, and resources with a payment offer on an earlier check. On-chain: inbound USDC transfers to each Base payTo, from ${ONCHAIN_SOURCE_NOTE}. Nothing is paid or signed; no keys are held. Facts only; separate from the official MCP Registry scan.`,
     },
     parts,
+  };
+}
+
+const ONCHAIN_SOURCE_NOTE = "a free public Base JSON-RPC (eth_getLogs on the USDC Transfer event in ranges under 50,000 blocks, eth_getCode), read forward daily and backfilled to the USDC deployment within a daily time budget";
+
+export function onchainSummary(o: OnchainState): NonNullable<BazaarManifest["onchain"]> {
+  const all = Object.values(o.addrs);
+  const read = all.filter((s) => o.head !== null && s.from <= o.head);
+  const week = read.filter((s) => s.from <= (o.head ?? 0) - WEEK_BLOCKS + 1);
+  return {
+    network: o.network, checked: o.checked, addresses: all.length, withFacts: read.length, with7d: week.length,
+    inbound7dAny: week.filter((s) => s.recent.length > 0).length, historyComplete: all.filter((s) => s.from <= 2_680_000).length,
+    contracts: all.filter((s) => s.code === true).length,
   };
 }
 
@@ -273,6 +342,8 @@ export function bazaarMarkdown(m: BazaarManifest): string {
     `Catalog on ${m.latestRun}: ${m.catalog.read} resources read (catalog total ${m.catalog.reportedTotal ?? "not reported"}${m.catalog.complete ? "" : "; read incomplete"}), ${m.catalog.hosts} hosts. Tracked: ${m.tracked}. Not checked yet: ${m.neverProbed}.`,
     `Checked on ${m.latestRun}: ${m.probedToday} (payment required ${st("payment_required")}, terms parsed ${m.parsedToday}; no payment request ${st("no_payment")}; nothing about payment ${st("other")}; no answer ${st("unreachable")}).`,
     `payTo values on more than one host: ${m.sharedPayToCount}.`,
+    ...(m.union ? [`Known 402 endpoints checked: ${m.union.total} (catalog ${m.union.catalog}; seen by our MCP Registry scan ${m.union.mcpScan}, of which not in the catalog ${m.union.mcpScanOnly}; earlier payment offer only ${m.union.paymentHistoryOnly}).`] : []),
+    ...(m.onchain ? [`On-chain (${m.onchain.network}, read ${m.onchain.checked}): ${m.onchain.addresses} payTo addresses; ${m.onchain.with7d} with the last 7 days read, ${m.onchain.inbound7dAny} of them received USDC in those 7 days; history back to the USDC deployment read for ${m.onchain.historyComplete}; ${m.onchain.contracts} hold contract code.`] : []),
     "",
     `Changes first seen on ${m.latestRun}: ${m.changesToday.length}`,
   ];
