@@ -420,16 +420,19 @@ export interface ShardMeta { shard: number; shards: number; planned: number; sca
   rateLimited?: number;
   /** Probes sent without a retry because their site had timed out 3 times in a row (2027-01-01). */
   singleTry?: number;
-  authChecks?: import("./authcheck.ts").AuthCheckCounts }
+  authChecks?: import("./authcheck.ts").AuthCheckCounts;
+  /** Seconds spent on the server probes alone (2027-01-02), and the agent-readability pass after them (readability.ts). */
+  probeSeconds?: number;
+  readability?: { hosts: number; checked: number; skipped: number; seconds: number } }
 
 export function runtimeTable(metas: ShardMeta[]): string {
   const rows = [...metas].sort((a, b) => a.shard - b.shard);
   const total = rows.reduce((a, m) => a + m.scanned, 0);
   const max = rows.reduce((a, m) => Math.max(a, m.seconds), 0);
   return [
-    "| shard | planned | scanned | not scanned (time budget) | seconds | ok | auth_required | payment_required | unreachable | error | skipped |",
-    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ...rows.map((m) => `| ${m.shard} | ${m.planned} | ${m.scanned} | ${m.notScanned} | ${m.seconds} | ${m.counts.ok ?? 0} | ${m.counts.auth_required ?? 0} | ${m.counts.payment_required ?? 0} | ${m.counts.unreachable ?? 0} | ${m.counts.error ?? 0} | ${m.counts.skipped ?? 0} |`),
+    "| shard | planned | scanned | not scanned (time budget) | seconds | ok | auth_required | payment_required | unreachable | error | skipped | readability hosts | readability s |",
+    "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ...rows.map((m) => `| ${m.shard} | ${m.planned} | ${m.scanned} | ${m.notScanned} | ${m.seconds} | ${m.counts.ok ?? 0} | ${m.counts.auth_required ?? 0} | ${m.counts.payment_required ?? 0} | ${m.counts.unreachable ?? 0} | ${m.counts.error ?? 0} | ${m.counts.skipped ?? 0} | ${m.readability ? m.readability.checked : ""} | ${m.readability ? m.readability.seconds : ""} |`),
     "",
     `${rows.length} shards, ${total} servers scanned; slowest shard ${max} s.`,
   ].join("\n");

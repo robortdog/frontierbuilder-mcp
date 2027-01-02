@@ -14,6 +14,10 @@
  *         records the status and what the server advertised (WWW-Authenticate; the protected-resource metadata
  *         document only if the server's own challenge names it), then runs the OAuth discovery check
  *         (audit/src/authcheck.ts: read-only GETs of RFC 9728 / RFC 8414 metadata, no login; --no-auth-check skips it). Writes S/records.jsonl, S/objects/, S/meta.json.
+ *         Then the agent-readability pass on the plan's hosts-<I>.json (audit/src/readability.ts; --no-readability
+ *         skips it): S/readability.jsonl.
+ *   readability --plan P --shard I --out S [--limit N] [--concurrency 5]
+ *         The agent-readability pass alone (audit/src/readability.ts) on the plan's hosts-<I>.json (dry runs, timing).
  *   merge --data D --plan P --scans <dir of shard outputs> [--run RUN]
  *         Folds the day into D/expand/state.json.gz, copies new tool-list objects to D/objects/, writes
  *         D/expand/scanlist.json and D/expand/runs/<run>.json, and prints the per-shard runtime table.
@@ -34,7 +38,11 @@ import { canonicalTools, DRIFT_REVIEW_PENDING } from "../src/drift.ts";
 import { probe } from "../src/probe.ts";
 import { authCheckCounts, authCheckLine, checkAuth, type AsFacts } from "../src/authcheck.ts";
 import { scanInstructionsText } from "../src/descsafety.ts";
-import { appendSerial, hostPool, readJsonl } from "../src/pool.ts";
+import { appendSerial, hostPool, readJsonl, SiteBusy, withSite } from "../src/pool.ts";
+import {
+  appendTrend, checkHost, dayChecks, distinctOrigins, MAX_HOSTS_PER_SITE, foldReadability, readabilityCounts, readabilityMarkdown, trendRow, READABILITY_SOURCES,
+  type HostCheck, type ReadabilityState, type Trend,
+} from "../src/readability.ts";
 import { fetchRegistry, normalizeUrl, selectTargets, type RegistryEntry } from "../src/registry.ts";
 import type { ServerRecord } from "../src/report.ts";
 import {
@@ -92,12 +100,24 @@ async function plan() {
   const parts = splitShards(today, shards);
   for (let i = 0; i < shards; i++) await writeFile(join(out, `shard-${i}.json`), JSON.stringify(parts[i]));
   await writeFile(join(out, "scanlist.json"), JSON.stringify(g.list));
+  // Agent-readability check (audit/src/readability.ts): the distinct hosts of today's servers (registry list + the
+  // drift cohort), once per host per day, in the shard that holds the host's site. Hosts already checked today are left out.
+  const rdPath = join(data, "readability", "state.json.gz");
+  const rd = existsSync(rdPath) ? JSON.parse(gunzipSync(await readFile(rdPath)).toString("utf8")) as ReadabilityState : null;
+  const checkedToday = new Set(Object.entries(rd?.hosts ?? {}).filter(([, h]) => h.lastChecked === run).map(([k]) => k));
+  const cohortUrls = sample > 0 ? [] : base.servers.filter((s) => s.status === "ok" && !s.isReference).map((s) => s.url);
+  const { origins, deferred: readabilityDeferred } = distinctOrigins([...today.map((e) => e.url), ...cohortUrls], {
+    checkedToday, lastChecked: (h) => rd?.hosts[h]?.lastChecked, siteOf: rateKey, maxPerSite: num("readability-per-site", MAX_HOSTS_PER_SITE),
+  });
+  const hostParts = splitShards(origins.map((url) => ({ url })), shards);
+  for (let i = 0; i < shards; i++) await writeFile(join(out, `hosts-${i}.json`), JSON.stringify(hostParts[i].map((h) => h.url)));
   const info = {
     run, sample: sample || undefined, registryEntries: entries.length, latestNames: latest.length, withRemotes, uniqueRemoteUrls: targets.length,
     eligible: g.eligible, cohort: cohort.size, onList: g.list.servers.length, today: today.length, added: g.added.length,
     pending: g.pending, siteCap: num("max-per-site", 300), deferredSiteCap: cap.deferred, cappedSites: cap.sites.slice(0, 10),
     removedOptOut: g.removedOptOut, delisted: g.delisted, shards, shardSizes: parts.map((p) => p.length),
-    optOutEntries: optOut.hosts.length + optOut.urls.size + optOut.names.size, seconds: Math.round((Date.now() - t0) / 1000),
+    optOutEntries: optOut.hosts.length + optOut.urls.size + optOut.names.size,
+    readabilityHosts: origins.length, readabilityDeferredSiteCap: readabilityDeferred, readabilityCheckedToday: checkedToday.size, readabilityHostsPerShard: hostParts.map((p) => p.length), seconds: Math.round((Date.now() - t0) / 1000),
   };
   await writeFile(join(out, "plan.json"), JSON.stringify(info, null, 1));
   await ghOut(`shards=${JSON.stringify(Array.from({ length: shards }, (_, i) => i))}`);
@@ -167,11 +187,52 @@ async function scan() {
     counts[rec.status] = (counts[rec.status] ?? 0) + 1;
     if (++n % 100 === 0) log(`${n}/${queue.length} ${JSON.stringify(counts)}`);
   }, rateKey);
+  const probeSeconds = Math.round((Date.now() - t0) / 1000);
+  const readability = process.argv.includes("--no-readability") ? undefined : await readabilityPass(planDir, shard, out, deadline, num("concurrency", 5));
   const authChecks = authCheckCounts(await readJsonl<DayRecord>(recPath));
-  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs, rateLimited, singleTry, authChecks };
+  const meta: ShardMeta = { shard, shards: info.shards, planned: items.length, scanned: n + done.size, notScanned, seconds: Math.round((Date.now() - t0) / 1000), counts, backoffs, rateLimited, singleTry, authChecks, probeSeconds, readability };
   await writeFile(join(out, "meta.json"), JSON.stringify(meta, null, 1));
   await ghSummary(`Shard ${shard}/${info.shards}: ${meta.scanned} scanned, ${notScanned} not scanned (time budget), ${meta.seconds} s, ${JSON.stringify(counts)}`);
   log(`shard ${shard} done: ${JSON.stringify(meta)}`);
+}
+
+/**
+ * Agent-readability pass of one shard: the plan's hosts-<shard>.json, one host per site at a time (same pool and site
+ * keys as the probes), each file once, 5 s timeout, no retries. Hosts past the time budget are recorded as skipped.
+ */
+async function readabilityPass(planDir: string, shard: number, out: string, deadline: number, concurrency: number, limit = Infinity) {
+  const hostsPath = join(planDir, `hosts-${shard}.json`);
+  if (!existsSync(hostsPath)) return undefined;
+  const t = Date.now();
+  const origins = (JSON.parse(await readFile(hostsPath, "utf8")) as string[]).slice(0, limit);
+  const path = join(out, "readability.jsonl");
+  const done = new Set((await readJsonl<HostCheck>(path)).map((h) => h.host));
+  const date = runId();
+  const queue = origins.filter((o) => !done.has(new URL(o).host.toLowerCase())).map((url) => ({ url }));
+  let checked = 0, skipped = 0;
+  // A site that answered HTTP 429 / 503 gets no more readability GETs today (its other hosts are left for tomorrow).
+  const limitedSites = new Set<string>();
+  await hostPool(queue, concurrency, async ({ url }) => {
+    let h: HostCheck;
+    const host = new URL(url).host.toLowerCase();
+    if (Date.now() > deadline) { skipped++; h = { host, date, skipped: "time budget", files: {} }; }
+    else if (limitedSites.has(rateKey(url))) { skipped++; h = { host, date, skipped: "site rate limited", files: {} }; }
+    else {
+      const held = rateKey(url);
+      h = await checkHost(url, date, {
+        onSite: (u, fn) => withSite(rateKey(u), fn, held).catch((e) => {
+          if (e instanceof SiteBusy) return { status: null, error: "site busy" } as Awaited<ReturnType<typeof fn>>;
+          throw e;
+        }),
+      });
+      checked++;
+      if (/^HTTP (429|503)$/.test(h.skipped ?? "")) limitedSites.add(rateKey(url));
+    }
+    await appendSerial(path, JSON.stringify(h) + "\n");
+  }, rateKey);
+  const seconds = Math.round((Date.now() - t) / 1000);
+  log(`readability: ${checked} hosts checked, ${skipped} skipped (time budget or site rate limited), ${seconds} s`);
+  return { hosts: origins.length, checked: checked + done.size, skipped, seconds };
 }
 
 async function merge() {
@@ -180,12 +241,14 @@ async function merge() {
   const run = arg("run") ?? info.run;
   const records: DayRecord[] = [];
   const metas: ShardMeta[] = [];
+  const hostChecks: HostCheck[] = [];
   let newObjects = 0;
   await mkdir(join(data, "objects"), { recursive: true });
   for (const d of (await readdir(scans, { withFileTypes: true })).filter((x) => x.isDirectory()).map((x) => join(scans, x.name))) {
     if (!existsSync(join(d, "meta.json"))) { log(`skip ${d}: no meta.json (shard did not finish)`); continue; }
     metas.push(JSON.parse(await readFile(join(d, "meta.json"), "utf8")));
     records.push(...await readJsonl<DayRecord>(join(d, "records.jsonl")));
+    hostChecks.push(...await readJsonl<HostCheck>(join(d, "readability.jsonl")));
     const od = join(d, "objects");
     if (existsSync(od)) for (const f of await readdir(od)) {
       if (!existsSync(join(data, "objects", f))) { await copyFile(join(od, f), join(data, "objects", f)); newObjects++; }
@@ -209,10 +272,46 @@ async function merge() {
   // A second run on the same UTC date keeps the first summary: runs/<run>.<HHMM>.json (as the drift index does).
   const runFile = existsSync(join(data, "expand", "runs", `${run}.json`)) ? `${run}.${new Date().toISOString().slice(11, 16).replace(":", "")}` : run;
   await writeFile(join(data, "expand", "runs", `${runFile}.json`), JSON.stringify(summary, null, 1));
+  const rdSummary = hostChecks.length ? await mergeReadability(data, hostChecks, run, runFile) : null;
   const table = runtimeTable(metas);
   await ghSummary(`### Registry expansion ${run}\n\n${table}\n\nStatuses: \`${JSON.stringify(counts)}\`. HTTP 429 (rate limited, recorded as not_scanned): ${rateLimited}; 30 s back-offs after 429/503: ${backoffs}. New tool-list objects: ${newObjects}. ${edgeLine(edge)} ${missing.length ? `Missing shards: ${missing.join(", ")}.` : "All shards reported."} Servers in state: ${Object.keys(state.servers).length}.\n\n${authCheckLine(authChecks)}`);
   log(`merge ${run}: ${records.length} records, ${newObjects} new objects, ${Object.keys(state.servers).length} servers in state; missing shards ${missing.join(",") || "none"}`);
+  if (rdSummary) await ghSummary(rdSummary);
   process.stdout.write(table + "\n");
+}
+
+/**
+ * Fold the day's readability checks into drift-data:
+ *   readability/state.json.gz     latest facts per host and file (status, JSON valid, spec version, hash, first seen, last changed)
+ *   readability/runs/<run>.json   the day's counts
+ *   readability/trend.json        one row per day, grows (adoption history; it cannot be backfilled)
+ *   latest/readability.json       the day's counts + per-host facts of hosts with at least one file answering 2xx
+ */
+async function mergeReadability(data: string, checks: HostCheck[], run: string, runFile: string): Promise<string> {
+  const dir = join(data, "readability");
+  await mkdir(join(dir, "runs"), { recursive: true });
+  const statePath = join(dir, "state.json.gz");
+  const prev = existsSync(statePath) ? JSON.parse(gunzipSync(await readFile(statePath)).toString("utf8")) as ReadabilityState : null;
+  const state = foldReadability(prev, checks, run);
+  await writeFile(statePath, gzipSync(JSON.stringify(state), { level: 9 }));
+  const day = dayChecks(prev, checks, run);
+  const counts = readabilityCounts(day, run, state);
+  await writeFile(join(dir, "runs", `${runFile}.json`), JSON.stringify(counts, null, 1));
+  const trend = appendTrend(await readJson<Trend | null>(join(dir, "trend.json"), null), trendRow(counts));
+  await writeFile(join(dir, "trend.json"), JSON.stringify(trend, null, 1));
+  const today = new Set(day.filter((c) => Object.keys(c.files).length).map((c) => c.host));
+  const hosts = Object.entries(state.hosts)
+    .filter(([k, h]) => today.has(k) && [...Object.values(h.files), ...(h.listedCards ?? [])].some((f) => f && f.status !== null && f.status >= 200 && f.status <= 299))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([host, h]) => ({ host, ...h }));
+  await mkdir(join(data, "latest"), { recursive: true });
+  await writeFile(join(data, "latest", "readability.json"), JSON.stringify({
+    latestScan: run, counts, trend: "readability/trend.json", hosts,
+    method: "Read-only GETs of /.well-known/ai-catalog.json, /.well-known/mcp/server-card.json (plus server cards the catalog lists, at most 3) and /llms.txt on each distinct host of the remote MCP servers scanned that day; one request per file per host per day, 5 s timeout, no retries, stopped on HTTP 429/503. Facts only, no scores.",
+    sources: READABILITY_SOURCES,
+  }));
+  log(`readability ${run}: ${counts.hostsChecked} hosts checked, ${counts.hostsWithAny} with a valid file, trend rows ${trend.rows.length}`);
+  return readabilityMarkdown(counts);
 }
 
 /** Markdown sample of today's registry-list rows in servers.json (for the Actions summary). */
@@ -245,7 +344,18 @@ async function sample() {
   ].join("\n"));
 }
 
-const cmds: Record<string, () => Promise<void>> = { plan, scan, merge, sample };
+/** Readability pass alone for one shard (dry runs and measurements): writes S/readability.jsonl and S/meta.json. */
+async function readabilityOnly() {
+  const planDir = need("plan"), out = need("out");
+  const shard = Number(need("shard"));
+  await mkdir(out, { recursive: true });
+  const info = JSON.parse(await readFile(join(planDir, "plan.json"), "utf8")) as { shards: number };
+  const r = await readabilityPass(planDir, shard, out, t0 + num("budget-min", 100) * 60_000, num("concurrency", 5), num("limit", Infinity));
+  const meta: ShardMeta = { shard, shards: info.shards, planned: 0, scanned: 0, notScanned: 0, seconds: Math.round((Date.now() - t0) / 1000), counts: {}, readability: r };
+  await writeFile(join(out, "meta.json"), JSON.stringify(meta, null, 1));
+}
+
+const cmds: Record<string, () => Promise<void>> = { plan, scan, merge, sample, readability: readabilityOnly };
 const cmd = process.argv[2];
 if (!cmds[cmd]) { console.error(`usage: expand.ts <${Object.keys(cmds).join("|")}> ...`); process.exit(2); }
 cmds[cmd]().catch((e) => { console.error(e); process.exit(1); });

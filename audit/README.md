@@ -191,6 +191,26 @@ Stable public URLs (CORS `*`):
   HTTP 429 answer (after the probe's own retry) is recorded as `not_scanned` with reason `rate limited: ...`, not
   `error`: the site is telling us to slow down, so that day says nothing about the server and its previous facts
   stay (the 30 s site hold is unchanged). Shard meta counts both (`rateLimited`, `singleTry`).
+- **Agent-readability check** (2027-01-02, `audit/src/readability.ts`). For each distinct host of the day's scanned
+  servers (registry list + the drift cohort; server list from the official MCP Registry), once per host per day:
+  `GET /.well-known/ai-catalog.json` ([AI Catalog](https://github.com/Agent-Card/ai-catalog)),
+  `GET /.well-known/mcp/server-card.json` ([SEP-2127](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)),
+  up to 3 server-card URLs the catalog lists (https only; on another site they wait for that site's slot), and
+  `GET /llms.txt`. Recorded per host and file: HTTP status, valid JSON yes/no (JSON object; JSON files only), spec
+  version as published (`specVersion`, else `schemaVersion` / `$schema`; never the card's own `version`, which is
+  the server's), SHA-256 of the body, first-seen date (first day it answered 2xx) and last-changed date (last day
+  the hash changed, including removal). llms.txt 2xx answers that are HTML pages (catch-all routes) count as invalid.
+  Polite: 5 s timeout, no retries, runs after the shard's server probes in the same per-site pool (one request per
+  site at a time, same shard as the site's servers), at most 50 hosts of one site per day (least recently checked
+  first; the 300-servers-per-site cap is unchanged), a host that answers 429/503 gets no more requests that day and
+  neither do the other hosts of its site, and a host with no HTTP answer to the first file gets no more GETs. The plan
+  leaves out hosts already checked that UTC day, so a second run does not repeat them. Runtime (measured 2027-01-02,
+  3 shards x 300 hosts, concurrency 5): 88-93 s per 300 hosts, about 0.3 s per host per shard; a 1,300-host shard
+  adds about 6-7 minutes. Published on drift-data: `readability/state.json.gz` (per host), `readability/runs/<run>.json`
+  (day's counts: hosts checked, per file HTTP answer / 2xx / valid / invalid, spec versions, first seen and changed
+  today), `readability/trend.json` (one row per day, grows; the adoption history cannot be backfilled) and
+  `latest/readability.json` (counts + per-host facts of hosts with a file answering 2xx). Facts only, no scores.
+  `expand.ts readability --plan P --shard I --out S --limit N` runs the pass alone (dry runs, timing).
 - **Per server per day** (`drift-data/expand/state.json.gz`): status, reachable, HTTP status, `initialize` and
   `tools/list` latency, advertised auth, tool count, server version, tool-list history (objects shared with the cohort).
   These feed `latest/servers.json` with optional fields `scanList`, `trackedSince`, `reachable`, `httpStatus`,

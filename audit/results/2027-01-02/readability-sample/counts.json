@@ -1,0 +1,63 @@
+{
+ "date": "2027-01-02",
+ "hostsChecked": 866,
+ "hostsSkipped": 34,
+ "files": {
+  "aiCatalog": {
+   "answered": 860,
+   "present": 182,
+   "valid": 138,
+   "invalid": 44,
+   "withSpecVersion": 128,
+   "specVersions": {
+    "1.0": 96,
+    "0.9": 32
+   },
+   "firstSeenToday": 179,
+   "changedToday": 0
+  },
+  "serverCard": {
+   "answered": 856,
+   "present": 207,
+   "valid": 168,
+   "invalid": 39,
+   "withSpecVersion": 71,
+   "specVersions": {
+    "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json": 9,
+    "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json": 50,
+    "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json": 4,
+    "https://modelcontextprotocol.io/schemas/server-card.json": 2,
+    "https://modelcontextprotocol.io/schemas/server-card/v1.0": 1,
+    "https://modelcontextprotocol.io/schemas/server-card/v1.json": 1,
+    "SEP-2127/v1": 1,
+    "https://static.modelcontextprotocol.io/schemas/server-card.schema.json": 1,
+    "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/schema/2026-07-28/server-card.json": 1,
+    "https://modelcontextprotocol.io/schemas/2025/server-card.json": 1
+   },
+   "firstSeenToday": 205,
+   "changedToday": 0
+  },
+  "llmsTxt": {
+   "answered": 852,
+   "present": 480,
+   "valid": 435,
+   "invalid": 45,
+   "firstSeenToday": 476,
+   "changedToday": 0
+  }
+ },
+ "catalogsListingCards": 94,
+ "listedCards": {
+  "answered": 107,
+  "present": 107,
+  "valid": 106,
+  "invalid": 1,
+  "withSpecVersion": 102,
+  "specVersions": {
+   "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json": 100,
+   "https://modelcontextprotocol.io/schemas/server-card.json": 1,
+   "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json": 1
+  }
+ },
+ "hostsWithAny": 482
+}

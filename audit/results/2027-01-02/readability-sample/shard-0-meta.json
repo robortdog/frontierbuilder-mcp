@@ -1,0 +1,15 @@
+{
+ "shard": 0,
+ "shards": 12,
+ "planned": 0,
+ "scanned": 0,
+ "notScanned": 0,
+ "seconds": 88,
+ "counts": {},
+ "readability": {
+  "hosts": 300,
+  "checked": 300,
+  "skipped": 0,
+  "seconds": 88
+ }
+}
