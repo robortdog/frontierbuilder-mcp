@@ -98,6 +98,8 @@ async function describe(request: Request, radarUrl: string, serversUrl: string, 
     http_api: {
       check: `${origin}${CHECK_PATH}?server=<name or URL>`,
       check_description: "GET, no auth, CORS open: the check_mcp_server facts as JSON. Credentials, ?query and #fragment in the value are dropped server-side before the lookup.",
+      check_payment_endpoint: `${origin}${CHECK_PATH}?resource=<x402 endpoint URL>`,
+      check_payment_endpoint_description: "GET, no auth, CORS open: the check_payment_endpoint facts as JSON for a paid x402 endpoint from the Coinbase x402 Bazaar catalog (terms it published, day-to-day payTo / amount changes, payTo shared across hosts). Call before paying. Nothing is paid or signed.",
       diagnose: `${origin}${DIAGNOSE_PATH}?server=<name or URL>&live=1`,
       diagnose_description: "GET, no auth, CORS open: the diagnose_mcp_connection facts as JSON (why a connection failed: down, needs auth, payment, protocol or transport mismatch, rate limited). live=1 adds a rate-limited read-only probe. Same input cleaning as /check.",
       bulk_json: `${origin}${DATA_PATH}servers.json`,

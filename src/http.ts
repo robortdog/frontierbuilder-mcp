@@ -10,6 +10,8 @@ import { EXPORT_FIELDS, EXPORT_LICENCE } from "./export";
 import { ATTRIBUTION, SITE_URL } from "./radar";
 import { DIAGNOSE_PATH, clientIp, diagnoseMcpConnection, type RateLimiter } from "./diagnose";
 import { checkMcpServer, type CheckDeps } from "./server";
+import { checkPaymentEndpoint, cleanResourceQuery } from "./bazaarcheck";
+import { DEFAULT_SERVERS_URL } from "./data";
 import { MAX_QUERY_CHARS, cleanServerQuery } from "./servers";
 
 export const CHECK_PATH = "/check";
@@ -50,8 +52,19 @@ function badQuery(error: string, origin: string, path: string): Response {
 export async function handleCheck(request: Request, deps: CheckDeps, counter?: DataPointWriter): Promise<Response> {
   const url = new URL(request.url);
   const origin = url.origin;
-  const q = serverParam(url);
   const meta = { traffic: trafficOf(request), client: "http", version: "n/a", ua: uaFamily(request) };
+  // ?resource=<x402 endpoint URL>: the check_payment_endpoint facts (Coinbase x402 Bazaar catalog + our daily check).
+  if (url.searchParams.has("resource")) {
+    const rq = cleanResourceQuery(url.searchParams.get("resource"));
+    if (!rq.key) {
+      countCall(counter, "http_check", "error", meta);
+      return json({ error: "bad-url", message: "Pass the http(s) URL of an x402 endpoint in ?resource=", example: `${origin}${CHECK_PATH}?resource=${encodeURIComponent("https://api.example.com/paid/resource")}` }, 400, "no-store");
+    }
+    const r = await checkPaymentEndpoint(rq.value, { serversUrl: deps.serversUrl || DEFAULT_SERVERS_URL, now: deps.now });
+    countCall(counter, "http_check", r.found ? "ok" : "not_found", meta);
+    return json({ ...r.structuredContent, removed_from_input: rq.removed, mcp_tool: "check_payment_endpoint", mcp_endpoint: `${origin}/mcp` }, 200, r.loaded ? CHECK_CACHE : "no-store");
+  }
+  const q = serverParam(url);
   if (q.error) {
     countCall(counter, "http_check", "error", meta);
     return badQuery(q.error, origin, CHECK_PATH);

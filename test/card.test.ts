@@ -40,6 +40,7 @@ describe("Server Card (SEP-2127)", () => {
     expect(SERVER_CARD._meta["ai.frontierbuilder/radar"].tools).toEqual([
       "alternatives",
       "check_mcp_server",
+      "check_payment_endpoint",
       "check_tool",
       "check_tool_description",
       "diagnose_mcp_connection",

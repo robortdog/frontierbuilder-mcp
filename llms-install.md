@@ -4,7 +4,7 @@ Frontier Builder Radar is a **remote** MCP server. There is nothing to clone, bu
 
 - Endpoint: `https://mcp.frontierbuilder.ai/mcp`
 - Transport: Streamable HTTP
-- Auth: none. All 9 tools are read-only.
+- Auth: none. All 10 tools are read-only.
 
 ## Steps
 
@@ -22,7 +22,7 @@ Frontier Builder Radar is a **remote** MCP server. There is nothing to clone, bu
    }
    ```
 
-3. Save the file. The server should connect and list 9 tools: `search_radar`, `check_tool`, `check_mcp_server`, `upcoming_deadlines`, `check_tool_description`, `verify_tool_list`, `diagnose_mcp_connection`, `alternatives`, `list_categories`.
+3. Save the file. The server should connect and list 10 tools: `search_radar`, `check_tool`, `check_mcp_server`, `upcoming_deadlines`, `check_tool_description`, `verify_tool_list`, `diagnose_mcp_connection`, `check_payment_endpoint`, `alternatives`, `list_categories`.
 4. To check it works, call `list_categories` (no arguments), or `check_tool` with `{"name": "Cursor"}`.
 
 ## Troubleshooting

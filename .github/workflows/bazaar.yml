@@ -1,0 +1,82 @@
+# Coinbase x402 Bazaar payment facts (audit/scripts/bazaar.ts, audit/src/bazaar.ts). A second source, kept separate
+# from the official MCP Registry scan: the Bazaar discovery catalog (https://docs.cdp.coinbase.com/x402/bazaar).
+# Reads the whole catalog (limit 1000 per page, 1 s between pages, retry on 429/5xx), then sends each planned resource ONE
+# read-only request (GET with no body; MCP resources: the scanner's initialize), never-checked first then least recently
+# checked, at most 100 per host per day, 16 hosts in parallel and one request per host at a time with a 300 ms gap,
+# a host that answers 429/503 is left for the next run, 80 min budget (a run that stops early resumes the next day).
+# Payment terms are parsed as published. Nothing is paid or signed; no keys are held. No secrets: GITHUB_TOKEN only.
+#
+# Public files (drift-data branch, next to servers.json; read by check_mcp_server / check_payment_endpoint / GET /check?resource=):
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/bazaar.json              manifest
+#   https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/bazaar/part-NNN.json.gz  resource key -> facts
+name: x402 Bazaar payment facts
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 05:00 UTC daily; queued behind the drift radar (same concurrency group, both edit latest/)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check at most `limit` resources and push nothing (uploads the output as an artifact)"
+        type: boolean
+        default: false
+      limit:
+        description: "Dry run: resources to check"
+        type: string
+        default: "300"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mcp-drift
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: drift-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Read the catalog and check resources (read-only)
+        run: >-
+          npx tsx audit/scripts/bazaar.ts --data data --budget-min 80 --max-per-host 100 --concurrency 16 --gap-ms 300 --no-report
+          ${{ inputs.dry_run && format('--limit {0}', inputs.limit) || '' }}
+      - name: Commit drift-data
+        if: ${{ !inputs.dry_run }}
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bazaar latest/bazaar.json latest/bazaar
+          git commit -q -m "bazaar: $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin drift-data || { git rebase --abort; sleep 15; continue; }
+            # The drift report section and meta.json are applied after the rebase, on top of the newest report.
+            (cd .. && npx tsx audit/scripts/bazaar.ts --report-only --data data)
+            git add latest/drift-summary.md latest/meta.json reports
+            git diff --cached --quiet || git commit -q -m "bazaar report: $(date -u +%F)"
+            git push -q origin HEAD:drift-data && break
+            sleep 15
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.dry_run }}
+        with:
+          name: bazaar-dry-run
+          path: |
+            data/latest/bazaar.json
+            data/latest/bazaar/
+          retention-days: 7
+      - name: Report elapsed time
+        if: always()
+        run: echo "Bazaar job ran for $(( $(date +%s) - START )) seconds" >> "$GITHUB_STEP_SUMMARY"

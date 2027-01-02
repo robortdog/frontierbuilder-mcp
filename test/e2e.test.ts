@@ -8,7 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 const PORT = 8799;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ATTRIBUTION = "Source: Frontier Builder — https://frontierbuilder.ai";
-const TOOLS = ["alternatives", "check_mcp_server", "check_tool", "check_tool_description", "diagnose_mcp_connection", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
+const TOOLS = ["alternatives", "check_mcp_server", "check_payment_endpoint", "check_tool", "check_tool_description", "diagnose_mcp_connection", "list_categories", "search_radar", "upcoming_deadlines", "verify_tool_list"].sort();
 
 let proc: ChildProcess | undefined;
 let logs = "";

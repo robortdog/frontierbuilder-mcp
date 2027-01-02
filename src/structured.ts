@@ -136,7 +136,7 @@ export const paymentSchema = z
   .looseObject({
     protocol: z.enum(["x402", "other"]).describe('"x402": x402Version published or PAYMENT-REQUIRED header; "other": accepts list without x402Version.'),
     version: z.number().int().nullable().describe("x402Version as published."),
-    source: z.enum(["header", "body", "jsonrpc_error", "www_authenticate"]).describe("PAYMENT-REQUIRED header (x402 v2), 402 response body (x402 v1), JSON-RPC error data (x402 MCP transport), or only a WWW-Authenticate payment challenge."),
+    source: z.enum(["header", "body", "jsonrpc_error", "www_authenticate", "catalog"]).describe("PAYMENT-REQUIRED header (x402 v2), 402 response body (x402 v1), JSON-RPC error data (x402 MCP transport), only a WWW-Authenticate payment challenge, or the Coinbase x402 Bazaar catalog listing."),
     error: z.string().nullable(),
     challenge: z.looseObject({ scheme: z.string(), params: z.record(z.string(), z.string()) }).nullable().describe("Payment challenge from WWW-Authenticate on the 402 (e.g. the HTTP Payment scheme, x402, L402), parameters as published."),
     resource: z.string().nullable(),
