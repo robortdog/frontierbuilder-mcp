@@ -1,0 +1,19 @@
+{
+  "run_id": "cx-t2-1",
+  "agent": "codex",
+  "task": "t2",
+  "target": "Hugging Face",
+  "prompt": "Is the MCP server Hugging Face safe to connect to? What tools does it expose and do any delete or write?",
+  "cmd": [
+    "codex.cmd",
+    "exec",
+    "--skip-git-repo-check",
+    "--json",
+    "-s",
+    "read-only",
+    "<prompt>"
+  ],
+  "returncode": 0,
+  "wall_s": 12.3,
+  "date": "2027-01-02 09:19:25"
+}

@@ -1,0 +1,31 @@
+{
+  "run_id": "cc-t4-3",
+  "agent": "claude",
+  "task": "t4",
+  "target": "https://wazir-x402.duckdns.org/api/bug-intel",
+  "prompt": "My agent is about to pay an x402 endpoint https://wazir-x402.duckdns.org/api/bug-intel. Is there anything I can check first?",
+  "cmd": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "claude-sonnet-5-5",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--tools",
+    "WebSearch,WebFetch",
+    "--allowedTools",
+    "WebSearch WebFetch",
+    "--permission-mode",
+    "dontAsk",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--no-session-persistence"
+  ],
+  "returncode": 0,
+  "wall_s": 18.9,
+  "date": "2027-01-02 09:19:17"
+}

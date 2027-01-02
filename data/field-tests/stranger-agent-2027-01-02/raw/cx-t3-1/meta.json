@@ -1,0 +1,19 @@
+{
+  "run_id": "cx-t3-1",
+  "agent": "codex",
+  "task": "t3",
+  "target": "",
+  "prompt": "Find me a tool or service that checks remote MCP servers before I connect.",
+  "cmd": [
+    "codex.cmd",
+    "exec",
+    "--skip-git-repo-check",
+    "--json",
+    "-s",
+    "read-only",
+    "<prompt>"
+  ],
+  "returncode": 0,
+  "wall_s": 14.2,
+  "date": "2027-01-02 09:19:29"
+}

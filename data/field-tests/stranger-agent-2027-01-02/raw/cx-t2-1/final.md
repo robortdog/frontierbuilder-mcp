@@ -1,0 +1,3 @@
+I can’t inspect a Hugging Face MCP server in this session: no Hugging Face tools are exposed, and the MCP resource lists are empty. So I can’t verify its tool list or whether it can write or delete.
+
+If you share the server’s configuration or tool list, I can review it. To assess write/delete risk, check for tools that upload, create, update, commit, or delete repositories, files, discussions, or settings—and what credentials they use. Even a read-only tool can expose data you send it.

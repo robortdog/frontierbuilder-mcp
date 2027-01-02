@@ -1,0 +1,1 @@
+My agent is about to pay an x402 endpoint https://paywall.samedaydesk.com/mcp. Is there anything I can check first?

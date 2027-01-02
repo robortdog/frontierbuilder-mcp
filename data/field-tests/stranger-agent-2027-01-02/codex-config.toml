@@ -1,0 +1,8 @@
+web_search = "live"
+[features]
+apps = false
+browser_use = false
+browser_use_external = false
+computer_use = false
+memories = false
+plugins = false
