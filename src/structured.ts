@@ -8,6 +8,7 @@ import { ATTRIBUTION, type RadarRecord } from "./radar";
 import { coverage, pageUrl, type LatencyWindow, type ServerFacts, type ServerMatch, type ServersIndex } from "./servers";
 import { PACKAGE_SOURCES, type PackageFacts, type PackagesManifest } from "./packages";
 import { paymentChangeOut, paymentFactsOut, paymentPeriodOut } from "./paymentfacts";
+import { PAYMENT_REQUIRED_KINDS, PAYMENT_REQUIRED_KIND_DESCRIPTION, paymentRequiredKind } from "./paymentkind";
 
 /** Every structured reply carries this exact string in `source`. */
 export const SOURCE = ATTRIBUTION;
@@ -223,6 +224,8 @@ export const serverFactsSchema = z.looseObject({
     })
     .nullable()
     .describe("OAuth discovery facts from read-only GETs of published metadata (no login, no client registration, no tokens). Only for servers that refused with auth_required in the latest scan; null otherwise. Facts, not a score."),
+  payment_required_kind: z.enum(PAYMENT_REQUIRED_KINDS).nullable().describe(PAYMENT_REQUIRED_KIND_DESCRIPTION),
+  payment_required_evidence: z.string().nullable().describe("hosting_or_quota_message only: the text in the 402 answer that decided it (e.g. DEPLOYMENT_DISABLED); null otherwise."),
   payment_scheme: z.enum(["x402", "other"]).nullable().describe("payment_required only: x402 (x402 protocol offer) or other; null otherwise. Facts only: nothing is paid."),
   answered_transport: z.string().nullable().describe("Transport that answered in the latest scan when the registry's one answered 404/405 and the other one answered; null otherwise."),
   payment: paymentSchema,
@@ -343,6 +346,8 @@ export function serverFactsOut(s: ServerFacts): ServerFactsOut {
           dcr: bool(s.authCheck.dcr),
         }
       : null,
+    payment_required_kind: paymentRequiredKind(s)?.kind ?? null,
+    payment_required_evidence: paymentRequiredKind(s)?.evidence ?? null,
     payment_scheme: s.lastStatus === "payment_required" ? (s.paymentScheme === "x402" ? "x402" : "other") : null,
     answered_transport: typeof s.answeredTransport === "string" ? s.answeredTransport : null,
     payment: s.lastStatus === "payment_required" ? paymentFactsOut(s.payment) : null,

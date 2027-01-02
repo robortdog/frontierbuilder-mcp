@@ -148,7 +148,7 @@ export const OPENAPI_SPEC = {
         summary: "Why a connection to a remote MCP server failed: our latest facts",
         description:
           "Call this right after a connection to a remote MCP server failed (connect, initialize, auth or tools/list error, timeout, HTTP 4xx/5xx). " +
-          "Returns our latest scan facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer), " +
+          "Returns our latest scan facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer) or an HTTP 402 without payment terms (hosting or quota message, or generic), " +
           "protocol version or transport mismatch, rate limited (HTTP 429), the last time it answered, and fix hints only when they follow from a fact. Facts only, no scores. " +
           "live=1 adds a read-only probe from our server now (one initialize and/or one SSE GET, 4 s timeouts, https on port 443 only, 5 a minute per caller and per host; not cached). " +
           "Credentials, ?query and #fragment in the value are dropped server-side before use. found: false means the server is not tracked (still HTTP 200).",

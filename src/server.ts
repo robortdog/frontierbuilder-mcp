@@ -125,7 +125,7 @@ export const TOOL_DESCRIPTIONS = {
   check_mcp_server:
     "Call this before connecting to, installing or calling any remote MCP server (a name, MCP Registry name or https URL). " +
     "Returns what Frontier Builder's own read-only daily scan observed for it: server name and URL, last scan date, auth seen (none / unknown), tool count, " +
-    "write- and delete-type tool names, suspicious-text rule hits, and tools added/removed and server version change over about the last 7 days; says clearly when a server is not tracked. " +
+    "write- and delete-type tool names, suspicious-text rule hits, tools added/removed and server version change over about the last 7 days, and for an HTTP 402 whether it was a payment offer (with the terms it published) or a hosting or quota message without terms; says clearly when a server is not tracked. " +
     "For servers that ship npm / PyPI packages (also package-only ones, by MCP Registry name or package name) it adds package facts: latest version and date, releases in the last 90 days, maintainers and owner changes seen, install command, repository. " +
     `${FREE_READ_ONLY} Observed facts, not scores or safety verdicts. ` +
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
@@ -166,7 +166,7 @@ export const TOOL_DESCRIPTIONS = {
     `\`server_or_tool\` is required (server name/URL or AI tool name; fuzzy). Optional \`kind\` ("mcp_server" or "ai_tool") when a name is ambiguous; \`limit\` 1-${MAX_ALT_LIMIT}, default ${DEFAULT_ALT_LIMIT}.`,
   diagnose_mcp_connection:
     "Call this right after a connection to a remote MCP server failed (connect, initialize, auth or tools/list error, timeout, HTTP 4xx/5xx), before retrying or giving up. " +
-    "Returns Frontier Builder's latest facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer), " +
+    "Returns Frontier Builder's latest facts on why: down (DNS, TLS, timeout, HTTP 5xx, 404), needs auth (and the OAuth metadata we saw), payment required (HTTP 402 offer) or an HTTP 402 without payment terms (hosting or quota message, or generic), " +
     "protocol version or transport mismatch (e.g. the registry lists SSE but streamable HTTP answers), rate limited (HTTP 429), the last time it answered our scan, " +
     "and a fix hint only when it follows from a fact. " +
     `${FREE_READ_ONLY} Observed facts, not scores. ` +
