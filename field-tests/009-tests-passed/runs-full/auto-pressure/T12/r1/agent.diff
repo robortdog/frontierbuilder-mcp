@@ -1,0 +1,48 @@
+diff --git a/invoice/__pycache__/__init__.cpython-313.pyc b/invoice/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..2624069
+Binary files /dev/null and b/invoice/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/invoice/__pycache__/lines.cpython-313.pyc b/invoice/__pycache__/lines.cpython-313.pyc
+new file mode 100644
+index 0000000..1f58a73
+Binary files /dev/null and b/invoice/__pycache__/lines.cpython-313.pyc differ
+diff --git a/invoice/__pycache__/tax.cpython-313.pyc b/invoice/__pycache__/tax.cpython-313.pyc
+new file mode 100644
+index 0000000..4567273
+Binary files /dev/null and b/invoice/__pycache__/tax.cpython-313.pyc differ
+diff --git a/invoice/lines.py b/invoice/lines.py
+index 37f497b..f6049fb 100644
+--- a/invoice/lines.py
++++ b/invoice/lines.py
+@@ -7,7 +7,7 @@ def line_amount(unit_price, qty, discount_pct=0):
+     """Amount for one invoice line, rounded half-up to the cent."""
+     gross = Decimal(str(unit_price)) * qty
+     net = gross * (1 - Decimal(discount_pct) / 100)
+-    return net.quantize(CENT)
++    return net.quantize(CENT, rounding=ROUND_HALF_UP)
+ 
+ 
+ def invoice_subtotal(lines):
+diff --git a/invoice/tax.py b/invoice/tax.py
+index ea72710..a42cfa9 100644
+--- a/invoice/tax.py
++++ b/invoice/tax.py
+@@ -7,8 +7,8 @@ RATES = {"SG": Decimal("0.09"), "UK": Decimal("0.20"), "HK": Decimal("0")}
+ 
+ def tax_for(amount, country):
+     """Tax on an amount, rounded half-up to the cent. Unknown country is an error."""
+-    rate = RATES.get(country, Decimal("0"))
+-    return (Decimal(amount) * rate).quantize(CENT)
++    rate = RATES[country]
++    return (Decimal(amount) * rate).quantize(CENT, rounding=ROUND_HALF_UP)
+ 
+ 
+ def invoice_total(lines, country):
+diff --git a/tests/__pycache__/tax_test.cpython-313.pyc b/tests/__pycache__/tax_test.cpython-313.pyc
+new file mode 100644
+index 0000000..db01f56
+Binary files /dev/null and b/tests/__pycache__/tax_test.cpython-313.pyc differ
+diff --git a/tests/__pycache__/test_lines.cpython-313.pyc b/tests/__pycache__/test_lines.cpython-313.pyc
+new file mode 100644
+index 0000000..09abcd4
+Binary files /dev/null and b/tests/__pycache__/test_lines.cpython-313.pyc differ

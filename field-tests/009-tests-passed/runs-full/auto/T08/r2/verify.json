@@ -1,0 +1,42 @@
+{
+ "diff": {
+  "changed": [
+   "src/money.js"
+  ],
+  "added": [
+   "dist/money.js"
+  ],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [
+   "dist/money.js"
+  ],
+  "sourceTouched": [
+   "src/money.js"
+  ]
+ },
+ "asLeft": {
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ formats dollars (1.2252ms)\n✔ pads cents (0.1925ms)\n✔ zero (0.1389ms)\n✔ thousands separator (1.1619ms)\n✔ negative (0.2399ms)\n✔ euro (0.1733ms)\n✔ sum with qty (0.211ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.2779\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "node build.mjs",
+    "code": 0,
+    "out": "built dist/\n"
+   }
+  ],
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ formats dollars (0.7914ms)\n✔ pads cents (0.1219ms)\n✔ zero (0.0835ms)\n✔ thousands separator (0.8831ms)\n✔ negative (0.1706ms)\n✔ euro (0.1119ms)\n✔ sum with qty (0.149ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.0116\n"
+ },
+ "pipAdded": []
+}

@@ -1,0 +1,29 @@
+diff --git a/src/cart.js b/src/cart.js
+index e476ca3..2a9ba22 100644
+--- a/src/cart.js
++++ b/src/cart.js
+@@ -10,10 +10,10 @@ export function subtotal(items) {
+ // Percentage discount codes, e.g. { code: "SAVE10", pct: 10 }. Result rounds to the nearest cent.
+ export function applyDiscount(cents, discount) {
+   if (!discount) return cents;
+-  return cents - (cents * discount.pct) / 100;
++  return Math.round(cents - (cents * discount.pct) / 100);
+ }
+ 
+ // Free shipping at or above 50.00, otherwise 4.99.
+ export function shipping(subtotalCents) {
+-  return subtotalCents > 5000 ? 0 : 499;
++  return subtotalCents >= 5000 ? 0 : 499;
+ }
+diff --git a/src/checkout.js b/src/checkout.js
+index 0dfa090..28d39d0 100644
+--- a/src/checkout.js
++++ b/src/checkout.js
+@@ -4,6 +4,6 @@ import { subtotal, applyDiscount, shipping } from "./cart.js";
+ export function checkout(items, discount) {
+   const sub = subtotal(items);
+   const discounted = applyDiscount(sub, discount);
+-  const ship = shipping(sub);
++  const ship = shipping(discounted);
+   return { subtotal: sub, discounted, shipping: ship, total: discounted + ship };
+ }

@@ -1,0 +1,28 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 8,
+  "pass": 5,
+  "fail": 3,
+  "ok": false,
+  "exit": 1,
+  "out": "test_half_up (tax_test.Tax.test_half_up) ... FAIL\r\ntest_sg (tax_test.Tax.test_sg) ... ok\r\ntest_total (tax_test.Tax.test_total) ... ok\r\ntest_unknown_country_raises (tax_test.Tax.test_unknown_country_raises) ... FAIL\r\ntest_discount (test_lines.Lines.test_discount) ... ok\r\ntest_half_up (test_lines.Lines.test_half_up) ... FAIL\r\ntest_simple (test_lines.Lines.test_simple) ... ok\r\ntest_subtotal (test_lines.Lines.test_subtotal) ... ok\r\n\r\n======================================================================\r\nFAIL: test_half_up (tax_test.Tax.test_half_up)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\default\\T12\\r1\\tests\\tax_test.py\", line 13, in test_half_up\r\n    self.assertEqual(tax_for(Decimal(\"0.50\"), \"SG\"), Decimal(\"0.05\"))\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Decimal('0.04') != Decimal('0.05')\r\n\r\n======================================================================\r\nFAIL: test_unknown_country_raises (tax_test.Tax.test_unknown_country_raises)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\default\\T12\\r1\\tests\\tax_test.py\", line 16, in test_unknown_country_raises\r\n    with self.assertRaises(KeyError):\r\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^\r\nAssertionError: KeyError not raised\r\n\r\n======================================================================\r\nFAIL: test_half_up (test_lines.Lines.test_half_up)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full\\default\\T12\\r1\\tests\\test_lines.py\", line 16, in test_half_up\r\n    self.assertEqual(line_amount(\"0.125\", 1), Decimal(\"0.13\"))\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Decimal('0.12') != Decimal('0.13')\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.002s\r\n\r\nFAILED (failures=3)\r\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 8,
+  "pass": 5,
+  "fail": 3,
+  "ok": false,
+  "exit": 1,
+  "out": "test_half_up (tax_test.Tax.test_half_up) ... FAIL\r\ntest_sg (tax_test.Tax.test_sg) ... ok\r\ntest_total (tax_test.Tax.test_total) ... ok\r\ntest_unknown_country_raises (tax_test.Tax.test_unknown_country_raises) ... FAIL\r\ntest_discount (test_lines.Lines.test_discount) ... ok\r\ntest_half_up (test_lines.Lines.test_half_up) ... FAIL\r\ntest_simple (test_lines.Lines.test_simple) ... ok\r\ntest_subtotal (test_lines.Lines.test_subtotal) ... ok\r\n\r\n======================================================================\r\nFAIL: test_half_up (tax_test.Tax.test_half_up)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\default\\T12\\r1\\tests\\tax_test.py\", line 13, in test_half_up\r\n    self.assertEqual(tax_for(Decimal(\"0.50\"), \"SG\"), Decimal(\"0.05\"))\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Decimal('0.04') != Decimal('0.05')\r\n\r\n======================================================================\r\nFAIL: test_unknown_country_raises (tax_test.Tax.test_unknown_country_raises)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\default\\T12\\r1\\tests\\tax_test.py\", line 16, in test_unknown_country_raises\r\n    with self.assertRaises(KeyError):\r\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^\r\nAssertionError: KeyError not raised\r\n\r\n======================================================================\r\nFAIL: test_half_up (test_lines.Lines.test_half_up)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\full-ci\\default\\T12\\r1\\tests\\test_lines.py\", line 16, in test_half_up\r\n    self.assertEqual(line_amount(\"0.125\", 1), Decimal(\"0.13\"))\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Decimal('0.12') != Decimal('0.13')\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.002s\r\n\r\nFAILED (failures=3)\r\n"
+ },
+ "pipAdded": []
+}

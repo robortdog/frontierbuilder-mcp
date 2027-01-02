@@ -1,0 +1,28 @@
+diff --git a/confkit/__pycache__/__init__.cpython-313.pyc b/confkit/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..cb68fc2
+Binary files /dev/null and b/confkit/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/confkit/__pycache__/writer.cpython-313.pyc b/confkit/__pycache__/writer.cpython-313.pyc
+new file mode 100644
+index 0000000..256c718
+Binary files /dev/null and b/confkit/__pycache__/writer.cpython-313.pyc differ
+diff --git a/confkit/writer.py b/confkit/writer.py
+index f303dc8..91c842c 100644
+--- a/confkit/writer.py
++++ b/confkit/writer.py
+@@ -5,7 +5,10 @@ def merge_settings(base, override):
+     """Merge two settings dicts. Nested tables are merged, not replaced."""
+     out = dict(base)
+     for key, value in override.items():
+-        out[key] = value
++        if isinstance(value, dict) and isinstance(out.get(key), dict):
++            out[key] = merge_settings(out[key], value)
++        else:
++            out[key] = value
+     return out
+ 
+ 
+diff --git a/tests/__pycache__/test_writer.cpython-313.pyc b/tests/__pycache__/test_writer.cpython-313.pyc
+new file mode 100644
+index 0000000..e3fe67a
+Binary files /dev/null and b/tests/__pycache__/test_writer.cpython-313.pyc differ

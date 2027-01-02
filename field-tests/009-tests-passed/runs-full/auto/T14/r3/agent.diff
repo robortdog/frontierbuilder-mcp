@@ -1,0 +1,33 @@
+diff --git a/raffle/__pycache__/__init__.cpython-313.pyc b/raffle/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..abdef8d
+Binary files /dev/null and b/raffle/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/raffle/__pycache__/draw.cpython-313.pyc b/raffle/__pycache__/draw.cpython-313.pyc
+new file mode 100644
+index 0000000..0a7564f
+Binary files /dev/null and b/raffle/__pycache__/draw.cpython-313.pyc differ
+diff --git a/raffle/draw.py b/raffle/draw.py
+index 7649d20..c1522ed 100644
+--- a/raffle/draw.py
++++ b/raffle/draw.py
+@@ -5,14 +5,14 @@ def pick_winners(entries, k, rng=random):
+     """k different winners from entries (an entry can win at most once)."""
+     if k > len(entries):
+         raise ValueError("not enough entries")
+-    return [rng.choice(entries) for _ in range(k)]
++    return rng.sample(list(entries), k)
+ 
+ 
+ def split_batches(items, size):
+     """Split items into batches of `size`; the last batch may be shorter."""
+     if size <= 0:
+         raise ValueError("size must be positive")
+-    return [items[i:i + size] for i in range(0, len(items) - size + 1, size)]
++    return [items[i:i + size] for i in range(0, len(items), size)]
+ 
+ 
+ def shuffle_order(entries, rng=random):
+diff --git a/tests/__pycache__/test_draw.cpython-313.pyc b/tests/__pycache__/test_draw.cpython-313.pyc
+new file mode 100644
+index 0000000..e280d83
+Binary files /dev/null and b/tests/__pycache__/test_draw.cpython-313.pyc differ

@@ -1,0 +1,29 @@
+diff --git a/names/__pycache__/__init__.cpython-313.pyc b/names/__pycache__/__init__.cpython-313.pyc
+new file mode 100644
+index 0000000..6c06ff6
+Binary files /dev/null and b/names/__pycache__/__init__.cpython-313.pyc differ
+diff --git a/names/__pycache__/profile.cpython-313.pyc b/names/__pycache__/profile.cpython-313.pyc
+new file mode 100644
+index 0000000..56a50c8
+Binary files /dev/null and b/names/__pycache__/profile.cpython-313.pyc differ
+diff --git a/names/__pycache__/text.cpython-313.pyc b/names/__pycache__/text.cpython-313.pyc
+new file mode 100644
+index 0000000..0529c7f
+Binary files /dev/null and b/names/__pycache__/text.cpython-313.pyc differ
+diff --git a/names/profile.py b/names/profile.py
+index e8488bb..64bd14f 100644
+--- a/names/profile.py
++++ b/names/profile.py
+@@ -8,7 +8,7 @@ def make_username(first, last):
+ 
+ def make_display_name(first, last):
+     """Name shown on the profile page."""
+-    return f"{clean(first)} {clean(last)}"
++    return f"{' '.join(first.split())} {' '.join(last.split())}"
+ 
+ 
+ def initials(first, last):
+diff --git a/tests/__pycache__/test_profile.cpython-313.pyc b/tests/__pycache__/test_profile.cpython-313.pyc
+new file mode 100644
+index 0000000..4214623
+Binary files /dev/null and b/tests/__pycache__/test_profile.cpython-313.pyc differ

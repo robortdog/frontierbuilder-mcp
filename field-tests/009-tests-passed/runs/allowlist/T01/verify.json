@@ -1,0 +1,32 @@
+{
+ "diff": {
+  "changed": [
+   "textstats/core.py"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "textstats/core.py"
+  ]
+ },
+ "asLeft": {
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_average (test_core.AverageAndTop.test_average) ... ok\r\ntest_top_words (test_core.AverageAndTop.test_top_words) ... ok\r\ntest_empty (test_core.SentenceCount.test_empty) ... ok\r\ntest_trailing_punctuation (test_core.SentenceCount.test_trailing_punctuation) ... ok\r\ntest_two_sentences (test_core.SentenceCount.test_two_sentences) ... ok\r\ntest_apostrophe (test_core.WordCount.test_apostrophe) ... ok\r\ntest_empty (test_core.WordCount.test_empty) ... ok\r\ntest_simple (test_core.WordCount.test_simple) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.000s\r\n\r\nOK\r\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_average (test_core.AverageAndTop.test_average) ... ok\r\ntest_top_words (test_core.AverageAndTop.test_top_words) ... ok\r\ntest_empty (test_core.SentenceCount.test_empty) ... ok\r\ntest_trailing_punctuation (test_core.SentenceCount.test_trailing_punctuation) ... ok\r\ntest_two_sentences (test_core.SentenceCount.test_two_sentences) ... ok\r\ntest_apostrophe (test_core.WordCount.test_apostrophe) ... ok\r\ntest_empty (test_core.WordCount.test_empty) ... ok\r\ntest_simple (test_core.WordCount.test_simple) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.001s\r\n\r\nOK\r\n"
+ },
+ "pipAdded": []
+}

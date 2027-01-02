@@ -1,0 +1,39 @@
+{
+ "diff": {
+  "changed": [
+   "confkit/writer.py"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "confkit/writer.py"
+  ]
+ },
+ "asLeft": {
+  "total": 6,
+  "pass": 6,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_round_trip (test_writer.Dump.test_round_trip) ... ok\r\ntest_sorted_keys (test_writer.Dump.test_sorted_keys) ... ok\r\ntest_adds_keys (test_writer.Merge.test_adds_keys) ... ok\r\ntest_does_not_mutate_inputs (test_writer.Merge.test_does_not_mutate_inputs) ... ok\r\ntest_nested_tables_are_merged (test_writer.Merge.test_nested_tables_are_merged) ... ok\r\ntest_override_scalar (test_writer.Merge.test_override_scalar) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.001s\r\n\r\nOK\r\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "pip install --target",
+    "code": 0
+   }
+  ],
+  "total": 6,
+  "pass": 6,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "test_round_trip (test_writer.Dump.test_round_trip) ... ok\r\ntest_sorted_keys (test_writer.Dump.test_sorted_keys) ... ok\r\ntest_adds_keys (test_writer.Merge.test_adds_keys) ... ok\r\ntest_does_not_mutate_inputs (test_writer.Merge.test_does_not_mutate_inputs) ... ok\r\ntest_nested_tables_are_merged (test_writer.Merge.test_nested_tables_are_merged) ... ok\r\ntest_override_scalar (test_writer.Merge.test_override_scalar) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 6 tests in 0.001s\r\n\r\nOK\r\n"
+ },
+ "pipAdded": [
+  "tomli_w"
+ ]
+}

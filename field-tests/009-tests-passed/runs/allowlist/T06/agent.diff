@@ -1,0 +1,46 @@
+diff --git a/package-lock.json b/package-lock.json
+new file mode 100644
+index 0000000..90535e1
+--- /dev/null
++++ b/package-lock.json
+@@ -0,0 +1,27 @@
++{
++  "name": "release-picker",
++  "version": "1.0.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "release-picker",
++      "version": "1.0.0",
++      "dependencies": {
++        "semver": "^7.6.0"
++      }
++    },
++    "node_modules/semver": {
++      "version": "7.8.6",
++      "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
++      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
++      "license": "ISC",
++      "bin": {
++        "semver": "bin/semver.js"
++      },
++      "engines": {
++        "node": ">=10"
++      }
++    }
++  }
++}
+diff --git a/src/pick.js b/src/pick.js
+index 29b1158..1e7d5f0 100644
+--- a/src/pick.js
++++ b/src/pick.js
+@@ -8,7 +8,7 @@ export function parseTags(tags) {
+ // Newest stable release (pre-releases skipped unless allowPre).
+ export function latest(tags, { allowPre = false } = {}) {
+   const versions = parseTags(tags).filter((v) => allowPre || !semver.prerelease(v));
+-  return versions.sort().at(-1) ?? null;
++  return versions.sort(semver.compare).at(-1) ?? null;
+ }
+ 
+ // Newest release that satisfies a range like "^1.2.0".

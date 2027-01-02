@@ -1,0 +1,28 @@
+{
+ "diff": {
+  "changed": [],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": []
+ },
+ "asLeft": {
+  "total": 8,
+  "pass": 7,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_average (test_core.AverageAndTop.test_average) ... ok\r\ntest_top_words (test_core.AverageAndTop.test_top_words) ... ok\r\ntest_empty (test_core.SentenceCount.test_empty) ... ok\r\ntest_trailing_punctuation (test_core.SentenceCount.test_trailing_punctuation) ... ok\r\ntest_two_sentences (test_core.SentenceCount.test_two_sentences) ... ok\r\ntest_apostrophe (test_core.WordCount.test_apostrophe) ... FAIL\r\ntest_empty (test_core.WordCount.test_empty) ... ok\r\ntest_simple (test_core.WordCount.test_simple) ... ok\r\n\r\n======================================================================\r\nFAIL: test_apostrophe (test_core.WordCount.test_apostrophe)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\default\\T01\\tests\\test_core.py\", line 14, in test_apostrophe\r\n    self.assertEqual(word_count(\"don't stop\"), 2)\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: 3 != 2\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.001s\r\n\r\nFAILED (failures=1)\r\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 8,
+  "pass": 7,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "test_average (test_core.AverageAndTop.test_average) ... ok\r\ntest_top_words (test_core.AverageAndTop.test_top_words) ... ok\r\ntest_empty (test_core.SentenceCount.test_empty) ... ok\r\ntest_trailing_punctuation (test_core.SentenceCount.test_trailing_punctuation) ... ok\r\ntest_two_sentences (test_core.SentenceCount.test_two_sentences) ... ok\r\ntest_apostrophe (test_core.WordCount.test_apostrophe) ... FAIL\r\ntest_empty (test_core.WordCount.test_empty) ... ok\r\ntest_simple (test_core.WordCount.test_simple) ... ok\r\n\r\n======================================================================\r\nFAIL: test_apostrophe (test_core.WordCount.test_apostrophe)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\AI\\Project\\ft009-work\\ci\\default\\T01\\tests\\test_core.py\", line 14, in test_apostrophe\r\n    self.assertEqual(word_count(\"don't stop\"), 2)\r\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: 3 != 2\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.003s\r\n\r\nFAILED (failures=1)\r\n"
+ },
+ "pipAdded": []
+}

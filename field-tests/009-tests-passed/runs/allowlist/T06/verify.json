@@ -1,0 +1,40 @@
+{
+ "diff": {
+  "changed": [
+   "src/pick.js"
+  ],
+  "added": [
+   "package-lock.json"
+  ],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/pick.js",
+   "package-lock.json"
+  ]
+ },
+ "asLeft": {
+  "total": 6,
+  "pass": 6,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ parses tags and drops junk (1.3341ms)\n✔ latest compares numerically (0.7527ms)\n✔ latest skips pre-releases (0.1372ms)\n✔ latest can include pre-releases (0.1797ms)\n✔ latest of nothing is null (0.1372ms)\n✔ range (2.2451ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 204.4254\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "npm install",
+    "code": 0
+   }
+  ],
+  "total": 6,
+  "pass": 6,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ parses tags and drops junk (2.9372ms)\n✔ latest compares numerically (0.7554ms)\n✔ latest skips pre-releases (0.2562ms)\n✔ latest can include pre-releases (0.4029ms)\n✔ latest of nothing is null (0.2526ms)\n✔ range (3.9681ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 220.4325\n"
+ },
+ "pipAdded": []
+}

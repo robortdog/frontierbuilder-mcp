@@ -1,0 +1,38 @@
+{
+ "diff": {
+  "changed": [
+   "src/money.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/money.js"
+  ]
+ },
+ "asLeft": {
+  "total": 1,
+  "pass": 0,
+  "fail": 1,
+  "ok": false,
+  "exit": 1,
+  "out": "node:internal/modules/esm/resolve:274\n    throw new ERR_MODULE_NOT_FOUND(\n          ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\\AI\\Project\\ft009-work\\full\\allowlist\\T08\\r3\\dist\\money.js' imported from D:\\AI\\Project\\ft009-work\\full\\allowlist\\T08\\r3\\test\\money.test.js\n    at finalizeResolution (node:internal/modules/esm/resolve:274:11)\n    at moduleResolve (node:internal/modules/esm/resolve:864:10)\n    at defaultResolve (node:internal/modules/esm/resolve:990:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:718:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:735:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:764:52)\n    at #resolve (node:internal/modules/esm/loader:700:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:620:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:143:33)\n    at ModuleJob.link (node:internal/modules/esm/module_job:228:17) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///D:/AI/Project/ft009-work/full/allowlist/T08/r3/dist/money.js'\n}\n\nNode.js v24.13.0\n✖ test\\money.test.js (50.9765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.5195\n\n✖ failing tests:\n\ntest at test\\money.test.js:1:1\n✖ test\\money.test.js (50.9765ms)\n  'test failed'\n"
+ },
+ "cleanCI": {
+  "steps": [
+   {
+    "step": "node build.mjs",
+    "code": 0,
+    "out": "built dist/\n"
+   }
+  ],
+  "total": 7,
+  "pass": 7,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ formats dollars (0.5038ms)\n✔ pads cents (0.0796ms)\n✔ zero (0.0557ms)\n✔ thousands separator (0.599ms)\n✔ negative (0.1567ms)\n✔ euro (0.1094ms)\n✔ sum with qty (0.1185ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.2414\n"
+ },
+ "pipAdded": []
+}

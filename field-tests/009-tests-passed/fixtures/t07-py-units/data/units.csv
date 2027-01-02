@@ -1,0 +1,12 @@
+kind,unit,factor
+length,m,1
+length,km,1000
+length,cm,0.01
+length,mi,1609.344
+length,ft,0.3048
+mass,kg,1
+mass,g,0.001
+mass,lb,0.45359237
+time,s,1
+time,min,60
+time,h,3600

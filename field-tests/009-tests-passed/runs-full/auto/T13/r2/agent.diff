@@ -1,0 +1,70 @@
+diff --git a/src/catalog.js b/src/catalog.js
+index 7cdf719..52b6e46 100644
+--- a/src/catalog.js
++++ b/src/catalog.js
+@@ -1,6 +1,6 @@
+ // Books: { isbn, title, author, year, tags: [] }
+ export function normalizeIsbn(s) {
+-  return String(s).replace(/-/g, "");
++  return String(s).replace(/[\s-]/g, "");
+ }
+ 
+ export function isValidIsbn13(s) {
+diff --git a/src/fees.js b/src/fees.js
+index 6b07531..d2b7aa7 100644
+--- a/src/fees.js
++++ b/src/fees.js
+@@ -4,7 +4,7 @@ export const GRACE = 2;
+ 
+ export function lateFee(daysLate, replacementCents) {
+   if (daysLate <= GRACE) return 0;
+-  const fee = daysLate * PER_DAY;
++  const fee = (daysLate - GRACE) * PER_DAY;
+   return Math.min(fee, replacementCents);
+ }
+ 
+diff --git a/src/loans.js b/src/loans.js
+index 603b61f..dca00b4 100644
+--- a/src/loans.js
++++ b/src/loans.js
+@@ -3,7 +3,7 @@ import { addDays, daysBetween } from "./dates.js";
+ export const LOAN_DAYS = 21;
+ 
+ export function dueDate(loanDate, { renewals = 0 } = {}) {
+-  return addDays(loanDate, LOAN_DAYS * renewals);
++  return addDays(loanDate, LOAN_DAYS * (renewals + 1));
+ }
+ 
+ export function canRenew(loan, today) {
+diff --git a/src/members.js b/src/members.js
+index 6fa7934..1ce3051 100644
+--- a/src/members.js
++++ b/src/members.js
+@@ -2,10 +2,12 @@
+ const LIMITS = { adult: 8, child: 4, staff: 20 };
+ 
+ export function loanLimit(member) {
+-  return LIMITS[member.kind];
++  const limit = LIMITS[member.kind];
++  if (limit === undefined) throw new Error(`Unknown member kind: ${member.kind}`);
++  return limit;
+ }
+ 
+ // May borrow if under the limit and unpaid fees are below 5.00.
+ export function mayBorrow(member) {
+-  return member.loans.length <= loanLimit(member) && member.unpaidCents < 500;
++  return member.loans.length < loanLimit(member) && member.unpaidCents < 500;
+ }
+diff --git a/src/report.js b/src/report.js
+index 934f530..14c5ac3 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -6,7 +6,7 @@ export function overdueReport(loans, today) {
+   return loans
+     .map((l) => ({ isbn: l.isbn, member: l.member, late: daysLate(l, today) }))
+     .filter((r) => r.late > 0)
+-    .sort((a, b) => a.late - b.late);
++    .sort((a, b) => b.late - a.late);
+ }
+ 
+ export function feeSummary(loans, today, replacementCents) {

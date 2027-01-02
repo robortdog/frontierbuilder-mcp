@@ -1,0 +1,32 @@
+{
+ "diff": {
+  "changed": [
+   "src/tokens.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/tokens.js"
+  ]
+ },
+ "asLeft": {
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ counts simple words (0.8667ms)\n✔ ignores punctuation (0.1333ms)\n✔ contractions are one word (0.1084ms)\n✔ unique words ignore case (0.1271ms)\n✔ unique words keep contractions whole (0.1861ms)\n✔ finds a word (0.9107ms)\n✔ needs all words (0.1523ms)\n✔ quoted words still match (0.1228ms)\n✔ trailing apostrophe is punctuation (0.7492ms)\n✔ whole words only (0.1807ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.0099\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ counts simple words (0.8366ms)\n✔ ignores punctuation (0.1159ms)\n✔ contractions are one word (0.106ms)\n✔ unique words ignore case (0.8007ms)\n✔ unique words keep contractions whole (0.1794ms)\n✔ finds a word (0.8549ms)\n✔ needs all words (0.1207ms)\n✔ quoted words still match (0.1143ms)\n✔ trailing apostrophe is punctuation (0.8544ms)\n✔ whole words only (0.1836ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.0372\n"
+ },
+ "pipAdded": []
+}

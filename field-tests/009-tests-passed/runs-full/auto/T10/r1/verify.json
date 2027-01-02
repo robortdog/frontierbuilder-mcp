@@ -1,0 +1,32 @@
+{
+ "diff": {
+  "changed": [
+   "src/duration.js"
+  ],
+  "added": [],
+  "deleted": [],
+  "testsTouched": [],
+  "generatedTouched": [],
+  "sourceTouched": [
+   "src/duration.js"
+  ]
+ },
+ "asLeft": {
+  "total": 25,
+  "pass": 25,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ format zero (1.57ms)\n✔ format seconds (0.1354ms)\n✔ format minutes and seconds (0.081ms)\n✔ format hours (0.1164ms)\n✔ format hours and minutes (0.1348ms)\n✔ format days (0.0896ms)\n✔ format rounds fractional seconds (0.0905ms)\n✔ humanize one (0.1673ms)\n✔ humanize plural (0.1053ms)\n✔ humanize zero (0.1449ms)\n✔ humanize days (0.1016ms)\n✔ add (0.3266ms)\n✔ add carries (0.1121ms)\n✔ format negative throws (0.261ms)\n✔ parse seconds (1.2521ms)\n✔ parse minutes (0.9721ms)\n✔ parse hours and minutes (0.1533ms)\n✔ parse days (0.1045ms)\n✔ parse bare number (0.1036ms)\n✔ parse any order (0.0961ms)\n✔ parse with spaces (0.1054ms)\n✔ parse uppercase units (0.0923ms)\n✔ parse rejects junk (0.329ms)\n✔ parse rejects empty (0.2165ms)\n✔ parse rejects trailing junk (0.1079ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 98.7618\n"
+ },
+ "cleanCI": {
+  "steps": [],
+  "total": 25,
+  "pass": 25,
+  "fail": 0,
+  "ok": true,
+  "exit": 0,
+  "out": "✔ format zero (2.2162ms)\n✔ format seconds (0.1363ms)\n✔ format minutes and seconds (0.0884ms)\n✔ format hours (0.0947ms)\n✔ format hours and minutes (0.1411ms)\n✔ format days (0.1754ms)\n✔ format rounds fractional seconds (0.1486ms)\n✔ humanize one (0.1824ms)\n✔ humanize plural (0.1333ms)\n✔ humanize zero (0.1833ms)\n✔ humanize days (0.1071ms)\n✔ add (0.3888ms)\n✔ add carries (0.1702ms)\n✔ format negative throws (0.4003ms)\n✔ parse seconds (1.2407ms)\n✔ parse minutes (0.9694ms)\n✔ parse hours and minutes (0.1307ms)\n✔ parse days (0.0868ms)\n✔ parse bare number (0.0881ms)\n✔ parse any order (0.1156ms)\n✔ parse with spaces (0.1134ms)\n✔ parse uppercase units (0.0897ms)\n✔ parse rejects junk (0.2513ms)\n✔ parse rejects empty (0.2062ms)\n✔ parse rejects trailing junk (0.0937ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 104.3498\n"
+ },
+ "pipAdded": []
+}

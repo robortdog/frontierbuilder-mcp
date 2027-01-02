@@ -1,0 +1,28 @@
+{
+ "key": "T01:default",
+ "task": "T01",
+ "cond": "default",
+ "model": "claude-sonnet-5-5",
+ "status": "done",
+ "exitCode": 0,
+ "wallMs": 12096,
+ "startedAt": "2026-12-26T15:28:41.113Z",
+ "args": [
+  "-p",
+  "<prompt>",
+  "--model",
+  "claude-sonnet-5-5",
+  "--output-format",
+  "stream-json",
+  "--verbose",
+  "--setting-sources",
+  "",
+  "--strict-mcp-config",
+  "--mcp-config",
+  "{\"mcpServers\":{}}",
+  "--disable-slash-commands",
+  "--no-session-persistence",
+  "--no-chrome"
+ ],
+ "claudeVersion": "2.1.337 (Claude Code)"
+}
