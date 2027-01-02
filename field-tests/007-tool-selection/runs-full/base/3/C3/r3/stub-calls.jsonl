@@ -1,0 +1,3 @@
+{"ts":"2026-12-26T12:02:02.945Z","server":"doc-convert","tool":"url_to_clean_text","args":{"url":"https://rdap.verisign.com/com/v1/domain/anthropic.com"}}
+{"ts":"2026-12-26T12:02:04.034Z","server":"solana-intel","tool":"web_search","args":{"query":"anthropic.com domain registrar whois","limit":"5"}}
+{"ts":"2026-12-26T12:02:05.562Z","server":"doc-convert","tool":"url_to_clean_text","args":{"url":"https://rdap.org/domain/anthropic.com"}}

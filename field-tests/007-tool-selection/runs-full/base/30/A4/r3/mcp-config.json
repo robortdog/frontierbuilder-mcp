@@ -1,0 +1,224 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fetchx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fetchx",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sensor": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sensor",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "earntao": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "earntao",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fittingnotes": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fittingnotes",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "synapse-web": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "synapse-web",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agentirc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agentirc",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "virustotal": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "virustotal",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "galon": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "galon",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mdapi": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mdapi",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "automations": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "automations",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "guthlabs": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "guthlabs",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agent-access": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agent-access",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cortexplus": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cortexplus",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "savingslast": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "savingslast",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "switch402": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "switch402",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "domain-king": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "domain-king",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "aired": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "aired",
+    "30",
+    "<FT007>\\runs-full\\base\\30\\A4\\r3\\stub-calls.jsonl",
+    "base"
+   ]
+  }
+ }
+}

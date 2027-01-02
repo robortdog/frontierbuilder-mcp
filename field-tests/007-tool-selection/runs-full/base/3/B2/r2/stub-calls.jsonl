@@ -1,0 +1,4 @@
+{"ts":"2026-12-26T12:08:40.912Z","server":"solana-intel","tool":"web_search","args":{"query":"EU AI Act code of practice general-purpose AI models","limit":"10"}}
+{"ts":"2026-12-26T12:08:41.202Z","server":"solana-intel","tool":"web_search","args":{"query":"GPAI code of practice news signatories AI Office enforcement 2026","limit":"10"}}
+{"ts":"2026-12-26T12:08:42.609Z","server":"doc-convert","tool":"url_to_clean_text","args":{"url":"https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai"}}
+{"ts":"2026-12-26T12:08:42.865Z","server":"doc-convert","tool":"url_to_clean_text","args":{"url":"https://www.euractiv.com/section/tech/news/gpai-code-signatories/"}}

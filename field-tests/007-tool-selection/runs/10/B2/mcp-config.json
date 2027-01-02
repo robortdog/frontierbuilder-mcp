@@ -1,0 +1,104 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "fetchx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fetchx",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "sensor": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sensor",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "earntao": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "earntao",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "fittingnotes": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fittingnotes",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "synapse-web": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "synapse-web",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "agentirc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agentirc",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  },
+  "virustotal": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "virustotal",
+    "10",
+    "<FT007>\\runs\\10\\B2\\stub-calls.jsonl"
+   ]
+  }
+ }
+}

@@ -1,0 +1,851 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fetchx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fetchx",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sensor": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sensor",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "earntao": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "earntao",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fittingnotes": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fittingnotes",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "synapse-web": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "synapse-web",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agentirc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agentirc",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "virustotal": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "virustotal",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "galon": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "galon",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mdapi": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mdapi",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "automations": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "automations",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "guthlabs": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "guthlabs",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agent-access": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agent-access",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cortexplus": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cortexplus",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "savingslast": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "savingslast",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "switch402": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "switch402",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "domain-king": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "domain-king",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "aired": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "aired",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "phishhop": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "phishhop",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "myworker": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "myworker",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "rankroot": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "rankroot",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "openkrill": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "openkrill",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "camfeed": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "camfeed",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mozilla-data": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mozilla-data",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "finance-fdn": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "finance-fdn",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "chaqueeuro": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "chaqueeuro",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sap-analytics": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sap-analytics",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "imidaily": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "imidaily",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "trustcertia": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "trustcertia",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "seo-backlinks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "seo-backlinks",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "agent-payments-virtual-cards": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agent-payments-virtual-cards",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "site": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "site",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "verified-ai-free-tiers": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "verified-ai-free-tiers",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "apkbuild": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "apkbuild",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "geo-uri": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "geo-uri",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "acumbamail": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "acumbamail",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cc-ai": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cc-ai",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "uk-making-tax-digital-vat": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "uk-making-tax-digital-vat",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "walletmcp-guide": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "walletmcp-guide",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "autosxchange-mcp": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "autosxchange-mcp",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "patents-trademarks-ip-mcp-se": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "patents-trademarks-ip-mcp-se",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fm-m": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fm-m",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cloudpulse-x402": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cloudpulse-x402",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "faultydata": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "faultydata",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "gitshine": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "gitshine",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "fgo": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fgo",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "openplag": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "openplag",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "nearwick": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "nearwick",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "catalog": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "catalog",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "data-uri-ok": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "data-uri-ok",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "recharge-domicile": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "recharge-domicile",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cvepulse-x402": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cvepulse-x402",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "google-sign-in-claude-agent": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "google-sign-in-claude-agent",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "marketing": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "marketing",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mcp": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mcp",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "ranktracker": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "ranktracker",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "landmark-ok": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "landmark-ok",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "inkspira-mcp": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "inkspira-mcp",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "catalogx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "catalogx",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mihenk": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mihenk",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "tasas": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "tasas",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sitex": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sitex",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "booking": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "booking",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "nukebg": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "nukebg",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "pref-sp-mogi-cruzes-cnd-mcp": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "pref-sp-mogi-cruzes-cnd-mcp",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "moloni": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "moloni",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "hefestoai": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "hefestoai",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "pref-pr-curitiba-cnd-mcp": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "pref-pr-curitiba-cnd-mcp",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "ai-rate-card": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "ai-rate-card",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "vanmenh": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "vanmenh",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "util-130": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "util-130",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "sitexx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sitexx",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "mcpx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "mcpx",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "cc-nc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "cc-nc",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  },
+  "swellmeter-api": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "swellmeter-api",
+    "100",
+    "<FT007>\\runs-full\\base\\100\\C3\\r2\\stub-calls.jsonl",
+    "base"
+   ]
+  }
+ }
+}

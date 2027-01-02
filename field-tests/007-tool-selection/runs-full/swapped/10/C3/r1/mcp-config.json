@@ -1,0 +1,114 @@
+{
+ "mcpServers": {
+  "doc-convert": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "doc-convert",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "solana-intel": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "solana-intel",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "zadenworks": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "zadenworks",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "fetchx": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fetchx",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "sensor": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "sensor",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "earntao": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "earntao",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "fittingnotes": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "fittingnotes",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "synapse-web": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "synapse-web",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "agentirc": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "agentirc",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  },
+  "virustotal": {
+   "type": "stdio",
+   "command": "node",
+   "args": [
+    "<FT007>\\stub-server.mjs",
+    "virustotal",
+    "10",
+    "<FT007>\\runs-full\\swapped\\10\\C3\\r1\\stub-calls.jsonl",
+    "swapped"
+   ]
+  }
+ }
+}

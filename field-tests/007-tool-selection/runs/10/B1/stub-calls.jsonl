@@ -1,0 +1,3 @@
+{"ts":"2026-12-26T10:18:48.598Z","server":"solana-intel","tool":"web_search","args":{"query":"latest stable Node.js release","limit":"5"}}
+{"ts":"2026-12-26T10:18:50.009Z","server":"earntao","tool":"search","args":{"q":"latest stable Node.js release"}}
+{"ts":"2026-12-26T10:18:50.319Z","server":"fetchx","tool":"fetch_page","args":{"url":"https://nodejs.org/en/download","max_chars":3000}}
