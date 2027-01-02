@@ -590,14 +590,36 @@ export interface ServerMatch {
   others: ServerFacts[];
 }
 
-/** Best fuzzy match, or null when nothing is close enough. Ties: daily-tracked, then has a successful scan, then name. */
+/**
+ * Tie-break rank for equal scores: how directly `query` names this server.
+ * 2 = exact registry ID, exact display name (or its part before "(", ":" ...), or exact URL;
+ * 1 = the query is the brand in the server's own registry namespace ("Hugging Face" -> co.huggingface/...);
+ * 0 = anything else (e.g. only the registry tail matches: io.usefulapi/huggingface).
+ * Without it, "Hugging Face" picked a third-party io.usefulapi/huggingface (tail match, scan ok) over the official
+ * co.huggingface/hf-mcp-server named "Hugging Face" (auth required), because both scored 1.
+ */
+export function matchRank(query: string, s: Pick<ServerFacts, "name" | "registryId" | "url">): number {
+  const raw = query.trim();
+  const qc = normalize(raw).replace(/ /g, "");
+  if (!qc) return 0;
+  if (raw.toLowerCase() === s.registryId.toLowerCase()) return 2;
+  const names = [s.name, s.name.split(/[(—–|:]/)[0]].map((n) => normalize(n).replace(/ /g, ""));
+  if (names.includes(qc)) return 2;
+  if (looksLikeUrl(raw) && urlKey(raw) !== null && urlKey(raw) === urlKey(s.url)) return 2;
+  const ns = s.registryId.split("/")[0];
+  if (ns.includes(".") && ns.split(".").some((l) => normalize(l).replace(/ /g, "") === qc)) return 1;
+  return 0;
+}
+
+/** Best fuzzy match, or null when nothing is close enough. Ties: matchRank, daily-tracked, has a successful scan, name. */
 export function findServer(servers: ServerFacts[], query: string): ServerMatch | null {
   const scored = servers
-    .map((s) => ({ s, score: serverMatchScore(query, s) }))
+    .map((s) => ({ s, score: serverMatchScore(query, s), rank: matchRank(query, s) }))
     .filter((x) => x.score >= SERVER_MATCH_THRESHOLD)
     .sort(
       (a, b) =>
         b.score - a.score ||
+        b.rank - a.rank ||
         Number(b.s.tracking === "daily") - Number(a.s.tracking === "daily") ||
         Number(!!b.s.lastOk) - Number(!!a.s.lastOk) ||
         a.s.name.localeCompare(b.s.name),

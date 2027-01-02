@@ -121,6 +121,21 @@ describe("findServer", () => {
     expect(findServer(SERVERS, "GreenlndAI")?.server.slug).toBe("ai-greenlandai-greenlandai");
     expect(findServer(SERVERS, "stripe")?.server.slug).toBe("com-stripe-mcp");
   });
+  it("prefers the server named exactly so, or by its own namespace, over a registry-tail match (Hugging Face case)", () => {
+    const thirdParty = srv({ slug: "io-usefulapi-huggingface", name: "Hugging Face MCP by usefulapi", registryId: "io.usefulapi/huggingface", url: "https://huggingface.usefulapi.io/mcp" });
+    const official = srv({ slug: "co-huggingface-hf-mcp-server", name: "Hugging Face", registryId: "co.huggingface/hf-mcp-server", url: "https://huggingface.co/mcp", lastStatus: "auth_required", lastOk: null });
+    const nsOnly = srv({ slug: "co-huggingface-other", name: "HF Hub", registryId: "co.huggingface/huggingface", url: "https://hf.co/mcp", lastStatus: "auth_required", lastOk: null });
+    // Both score 1; without the rank the third party won on "scan ok".
+    expect(serverMatchScore("Hugging Face", thirdParty)).toBe(1);
+    expect(serverMatchScore("Hugging Face", official)).toBe(1);
+    expect(findServer([thirdParty, official], "Hugging Face")?.server.slug).toBe("co-huggingface-hf-mcp-server");
+    expect(findServer([thirdParty, official], "hugging face")?.others.map((s) => s.slug)).toEqual(["io-usefulapi-huggingface"]);
+    // Namespace brand beats a foreign registry tail when neither display name is exact.
+    expect(findServer([thirdParty, nsOnly], "huggingface")?.server.slug).toBe("co-huggingface-other");
+    // Exact URL / registry ID still win outright.
+    expect(findServer([thirdParty, official], "https://huggingface.usefulapi.io/mcp")?.server.slug).toBe("io-usefulapi-huggingface");
+    expect(findServer([thirdParty, official], "io.usefulapi/huggingface")?.server.slug).toBe("io-usefulapi-huggingface");
+  });
   it("returns null for unknown or generic queries", () => {
     for (const q of ["notion", "mcp", "github", "https://example.org/mcp", "   "]) {
       expect(findServer(SERVERS, q)).toBeNull();
