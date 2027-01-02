@@ -26,19 +26,19 @@
  "unstable": [],
  "descriptionSafety": {
   "latestScan": "2027-01-02",
-  "serversChecked": 44662,
-  "serversWithHits": 318,
-  "serversWithNewHits": 0,
-  "hitsNow": 590,
-  "hitsNew": 0,
+  "serversChecked": 46240,
+  "serversWithHits": 357,
+  "serversWithNewHits": 47,
+  "hitsNow": 644,
+  "hitsNew": 54,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/description-safety.json"
  },
  "payments": {
   "latestScan": "2027-01-02",
-  "paymentRequiredToday": 0,
-  "http402Today": 0,
+  "paymentRequiredToday": 16,
+  "http402Today": 16,
   "jsonRpcToday": 0,
-  "parsedToday": 0,
+  "parsedToday": 13,
   "changesToday": 0,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/payments.json"
  }

@@ -1,0 +1,35 @@
+{
+ "description": "Daily agent-readability adoption among the hosts of remote MCP servers listed in the official MCP Registry: hosts checked, and hosts where /.well-known/ai-catalog.json, /.well-known/mcp/server-card.json and /llms.txt answered HTTP 2xx with a valid file (JSON object for the JSON files; not an HTML page for llms.txt), plus invalid 2xx answers. One read-only GET per file per host per day. Facts only, no scores.",
+ "sources": [
+  {
+   "name": "Official MCP Registry (server list)",
+   "url": "https://registry.modelcontextprotocol.io"
+  },
+  {
+   "name": "AI Catalog",
+   "url": "https://github.com/Agent-Card/ai-catalog"
+  },
+  {
+   "name": "MCP Server Cards (SEP-2127)",
+   "url": "https://modelcontextprotocol.io/seps/2127-mcp-server-cards"
+  },
+  {
+   "name": "llms.txt",
+   "url": "https://llmstxt.org"
+  }
+ ],
+ "rows": [
+  {
+   "date": "2027-01-02",
+   "hostsChecked": 59870,
+   "hostsWithAny": 35811,
+   "aiCatalog": 7551,
+   "aiCatalogInvalid": 2087,
+   "serverCard": 11726,
+   "serverCardInvalid": 1965,
+   "llmsTxt": 33088,
+   "llmsTxtInvalid": 1721,
+   "listedCards": 5177
+  }
+ ]
+}
