@@ -1,6 +1,8 @@
 # Proposed fixes (from the 2027-01-02 stranger-agent test)
 
-These are proposals only; none of them is applied to live files in this PR. They are ordered by how much they would have changed the 20 runs. Every proposed text states facts about what we publish and makes no safety claims.
+These were written as proposals; none of them is applied to live files in this PR.
+
+**Status (2027-01-02, later the same day):** the owner approved them. The code fixes are open as frontierbuilder-site #99 (#2, #3 titles, #4, #5, #6) and frontierbuilder-mcp #82 (#6 card, #7, #8). The login steps (#1) are in `owner-steps.md`, and the re-test is in `retest-plan.md`. Correction to #1: IndexNow already pings on every deploy (`.github/workflows/indexnow.yml` in frontierbuilder-site). Not done: #3's "more pages" (only the title and summary changed) and the `/check.txt` plain-text variant from #5 (the static JSON API lines were added instead). They are ordered by how much they would have changed the 20 runs. Every proposed text states facts about what we publish and makes no safety claims.
 
 ## 1. Get frontierbuilder.ai indexed at all (blocks everything else)
 
