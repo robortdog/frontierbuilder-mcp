@@ -1,18 +1,18 @@
 {
- "run": "2027-01-01.1619",
- "prev": "2027-01-01",
+ "run": "2027-01-02",
+ "prev": "2027-01-01.1619",
  "mode": "full",
- "generated": "2027-01-01T16:26:59.747Z",
+ "generated": "2027-01-02T08:47:23.922Z",
  "headline": {
   "tracked": 586,
-  "stillAnswer": 562,
-  "changed": 8,
-  "breakingServers": 0,
-  "breakingChanges": 0,
-  "toolsAdded": 11,
-  "toolsRemoved": 0,
-  "newWriteTools": 4,
-  "newDestructiveTools": 4,
+  "stillAnswer": 564,
+  "changed": 49,
+  "breakingServers": 2,
+  "breakingChanges": 50,
+  "toolsAdded": 15,
+  "toolsRemoved": 17,
+  "newWriteTools": 7,
+  "newDestructiveTools": 5,
   "suspiciousNewServers": 0,
   "instructionNewServers": 0,
   "unstableServers": 0
@@ -20,46 +20,26 @@
  "urls": {
   "drift": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/drift.json",
   "timeline": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/timeline.json",
-  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2027-01-01.1619/drift-summary.md"
+  "summary": "https://github.com/robortdog/frontierbuilder-mcp/blob/drift-data/reports/2027-01-02/drift-summary.md"
  },
- "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/53161572025",
+ "runUrl": "https://github.com/robortdog/frontierbuilder-mcp/actions/runs/53273404660",
  "unstable": [],
  "descriptionSafety": {
-  "latestScan": "2027-01-01",
+  "latestScan": "2027-01-02",
   "serversChecked": 44662,
-  "serversWithHits": 277,
-  "serversWithNewHits": 58,
-  "hitsNow": 539,
-  "hitsNew": 138,
+  "serversWithHits": 318,
+  "serversWithNewHits": 0,
+  "hitsNow": 590,
+  "hitsNew": 0,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/description-safety.json"
  },
  "payments": {
-  "latestScan": "2027-01-01",
-  "paymentRequiredToday": 16,
-  "http402Today": 16,
+  "latestScan": "2027-01-02",
+  "paymentRequiredToday": 0,
+  "http402Today": 0,
   "jsonRpcToday": 0,
-  "parsedToday": 13,
+  "parsedToday": 0,
   "changesToday": 0,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/payments.json"
- },
- "bazaar": {
-  "latestRun": "2027-01-02",
-  "catalog": {
-   "read": 59997,
-   "reportedTotal": 60008,
-   "complete": true,
-   "hosts": 3742
-  },
-  "probedToday": 33933,
-  "byStatusToday": {
-   "payment_required": 28032,
-   "other": 5434,
-   "no_payment": 428,
-   "unreachable": 39
-  },
-  "parsedToday": 28028,
-  "changesToday": 0,
-  "sharedPayToCount": 453,
-  "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/bazaar.json"
  }
 }

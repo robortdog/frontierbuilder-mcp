@@ -1,0 +1,135 @@
+{
+ "run": "2027-01-02",
+ "alerts": [
+  {
+   "run": "2027-01-02",
+   "prev": "2027-01-01.1619",
+   "url": "https://cuentamo.com/api/v1/mcp",
+   "name": "Cuéntamo",
+   "status": "ok",
+   "added": 5,
+   "removed": 0,
+   "breaking": 0,
+   "newWrite": 4,
+   "newDestructive": 3,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 0,
+   "kinds": {
+    "tool_added": 5
+   },
+   "examples": {
+    "newWrite": [
+     "attach_expense_file",
+     "set_expense_scope",
+     "undo_tax_change",
+     "update_tax_document"
+    ],
+    "added": [
+     "attach_expense_file",
+     "list_expenses_without_file",
+     "set_expense_scope",
+     "undo_tax_change",
+     "update_tax_document"
+    ]
+   }
+  },
+  {
+   "run": "2027-01-02",
+   "prev": "2027-01-01.1619",
+   "url": "https://vermarco.com/api/mcp",
+   "name": "Vermarco",
+   "status": "ok",
+   "added": 2,
+   "removed": 16,
+   "breaking": 22,
+   "newWrite": 2,
+   "newDestructive": 2,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 16,
+   "kinds": {
+    "tool_removed": 16,
+    "tool_added": 2,
+    "description_changed": 8,
+    "param_removed": 6,
+    "param_added_optional": 2
+   },
+   "examples": {
+    "newWrite": [
+     "change_room_lead",
+     "remove_room_members"
+    ],
+    "added": [
+     "change_room_lead",
+     "remove_room_members"
+    ],
+    "removed": [
+     "become_seller",
+     "bulk_purchase",
+     "buy_data",
+     "configure_auto_recharge",
+     "deactivate_listing",
+     "fund_wallet",
+     "get_purchase",
+     "get_wallet_balance",
+     "list_health_data",
+     "rate_listing"
+    ],
+    "breaking": [
+     "tool_removed become_seller",
+     "tool_removed bulk_purchase",
+     "tool_removed buy_data",
+     "tool_removed configure_auto_recharge",
+     "tool_removed deactivate_listing",
+     "tool_removed fund_wallet",
+     "tool_removed get_purchase",
+     "tool_removed get_wallet_balance",
+     "tool_removed list_health_data",
+     "tool_removed rate_listing"
+    ]
+   }
+  },
+  {
+   "run": "2027-01-02",
+   "prev": "2027-01-01.1619",
+   "url": "https://api.firstmention.uk/mcp",
+   "name": "uk.firstmention.api/automaton",
+   "status": "ok",
+   "added": 0,
+   "removed": 1,
+   "breaking": 28,
+   "newWrite": 0,
+   "newDestructive": 0,
+   "suspiciousNew": 0,
+   "instructionNew": 0,
+   "edits": 72,
+   "kinds": {
+    "tool_removed": 1,
+    "description_changed": 19,
+    "param_removed": 15,
+    "param_added_required": 8,
+    "param_added_optional": 26,
+    "param_became_required": 4
+   },
+   "examples": {
+    "removed": [
+     "x402index__demandreport_json"
+    ],
+    "breaking": [
+     "tool_removed x402index__demandreport_json",
+     "param_removed x402index__batchcheck.resource",
+     "param_added_required x402index__batchcheck.urls",
+     "param_removed x402index__cheapest.resource",
+     "param_removed x402index__demandreport.resource",
+     "param_removed x402index__demandreport_md.resource",
+     "param_removed x402index__depcheck.resource",
+     "param_added_required x402index__depcheck.packages",
+     "param_removed x402index__diff.resource",
+     "param_removed x402index__dns.resource"
+    ]
+   }
+  }
+ ],
+ "unstable": []
+}
