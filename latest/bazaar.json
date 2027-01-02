@@ -10,24 +10,24 @@
    "url": "https://github.com/x402-foundation/x402"
   }
  ],
- "generated": "2027-01-02T01:57:20.329Z",
+ "generated": "2027-01-02T12:18:28.780Z",
  "latestRun": "2027-01-02",
  "catalog": {
-  "read": 59997,
-  "reportedTotal": 60008,
+  "read": 60053,
+  "reportedTotal": 60055,
   "complete": true,
-  "hosts": 3742
+  "hosts": 3768
  },
- "tracked": 59997,
- "probedToday": 33933,
+ "tracked": 60631,
+ "probedToday": 40646,
  "byStatusToday": {
-  "payment_required": 28032,
-  "other": 5434,
-  "no_payment": 428,
-  "unreachable": 39
+  "unreachable": 207,
+  "payment_required": 33558,
+  "other": 6375,
+  "no_payment": 506
  },
- "parsedToday": 28028,
- "neverProbed": 26064,
+ "parsedToday": 33554,
+ "neverProbed": 19781,
  "changesToday": [],
  "sharedPayTo": [
   {
@@ -56,7 +56,7 @@
   },
   {
    "payTo": "0x2880EdfFF13100677Bf97A3CBdF3Bc34771C4E5E",
-   "resources": 7365,
+   "resources": 7368,
    "hosts": 159,
    "sampleHosts": [
     "agent.halowerk.com",
@@ -199,6 +199,18 @@
    ]
   },
   {
+   "payTo": "0x7B97303d62517eA9E26D1E1b199Eac42a487F430",
+   "resources": 125,
+   "hosts": 27,
+   "sampleHosts": [
+    "agent-api-map.restockalarm.workers.dev",
+    "ai-calls.restockalarm.workers.dev",
+    "api-keys.restockalarm.workers.dev",
+    "auto-calls.restockalarm.workers.dev",
+    "bal-check.restockalarm.workers.dev"
+   ]
+  },
+  {
    "payTo": "0xA0f3bab8f298766610005F2BCcDef6964b40b5e6",
    "resources": 42,
    "hosts": 27,
@@ -272,8 +284,8 @@
   },
   {
    "payTo": "0x318A4B4764eb37c3FCBcE434713128143815FD57",
-   "resources": 36,
-   "hosts": 21,
+   "resources": 35,
+   "hosts": 20,
    "sampleHosts": [
     "agentaudit.waltsoft.net",
     "certprep.waltsoft.net",
@@ -284,26 +296,14 @@
   },
   {
    "payTo": "GsKr5q9TmiJQcEgUpBp2X6SmvSg3dnXuw2uxYJxgPTk8",
-   "resources": 36,
-   "hosts": 21,
+   "resources": 35,
+   "hosts": 20,
    "sampleHosts": [
     "agentaudit.waltsoft.net",
     "certprep.waltsoft.net",
     "codepulse.waltsoft.net",
     "costpulse.waltsoft.net",
     "datapulse.waltsoft.net"
-   ]
-  },
-  {
-   "payTo": "0x7B97303d62517eA9E26D1E1b199Eac42a487F430",
-   "resources": 100,
-   "hosts": 19,
-   "sampleHosts": [
-    "ai-calls.restockalarm.workers.dev",
-    "api-keys.restockalarm.workers.dev",
-    "auto-calls.restockalarm.workers.dev",
-    "bal-check.restockalarm.workers.dev",
-    "base-risk-feed.restockalarm.workers.dev"
    ]
   },
   {
@@ -316,6 +316,18 @@
     "california-conditions.vercel.app",
     "castingagent.vercel.app",
     "crypto-intel-agent.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xa1CaAEcE13804f600dF4aFfd88455395422d5eac",
+   "resources": 42,
+   "hosts": 19,
+   "sampleHosts": [
+    "aircraft-renewal.amacunia.fr",
+    "authority.amacunia.fr",
+    "broadcast-renewal.amacunia.fr",
+    "carrier-history.amacunia.fr",
+    "cbca.amacunia.fr"
    ]
   },
   {
@@ -452,7 +464,7 @@
   },
   {
    "payTo": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
-   "resources": 877,
+   "resources": 878,
    "hosts": 11,
    "sampleHosts": [
     "agent-data-tools.revmesh2074.workers.dev",
@@ -476,7 +488,7 @@
   },
   {
    "payTo": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
-   "resources": 34,
+   "resources": 33,
    "hosts": 11,
    "sampleHosts": [
     "content.hugen.tokyo",
@@ -512,7 +524,7 @@
   },
   {
    "payTo": "82wfSCZhCmZA7zwqqt6Q3FG8nqYBwUvbThP6M97fa9Q6",
-   "resources": 872,
+   "resources": 873,
    "hosts": 10,
    "sampleHosts": [
     "agent-data-tools.revmesh2074.workers.dev",
@@ -596,7 +608,7 @@
   },
   {
    "payTo": "0x3574999dd4c96eB73Bd6e11D4177010C83E14f5b",
-   "resources": 253,
+   "resources": 254,
    "hosts": 9,
    "sampleHosts": [
     "agents.taifoon.dev",
@@ -608,7 +620,7 @@
   },
   {
    "payTo": "GQcEn5pLcweo7qaiy3rDdsiUPiygygmFBaixNtNqhQVD",
-   "resources": 253,
+   "resources": 254,
    "hosts": 9,
    "sampleHosts": [
     "agents.taifoon.dev",
@@ -632,7 +644,7 @@
   },
   {
    "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
-   "resources": 230,
+   "resources": 231,
    "hosts": 9,
    "sampleHosts": [
     "agents.taifoon.dev",
@@ -640,18 +652,6 @@
     "data.taifoon.dev",
     "inference.taifoon.dev",
     "next.moonbeam.network"
-   ]
-  },
-  {
-   "payTo": "0xe9030014F5DAe217d0A152f02A043567b16c1aBf",
-   "resources": 156,
-   "hosts": 9,
-   "sampleHosts": [
-    "blockrun-staging-0802885-194803-vbsbhh7lea-uc.a.run.app",
-    "blockrun-staging-27a16bb-085656-vbsbhh7lea-uc.a.run.app",
-    "blockrun-staging-3c90d85-192632-vbsbhh7lea-uc.a.run.app",
-    "blockrun-staging-5f63504-204922-vbsbhh7lea-uc.a.run.app",
-    "blockrun-staging-82b88d5-191617-vbsbhh7lea-uc.a.run.app"
    ]
   },
   {
@@ -668,7 +668,7 @@
   },
   {
    "payTo": "4du4AfkjJEwch2zk3shkPJVZfyJHNDnNjEWC6AboaS5Z",
-   "resources": 30,
+   "resources": 29,
    "hosts": 9,
    "sampleHosts": [
     "content.hugen.tokyo",
@@ -776,7 +776,7 @@
   },
   {
    "payTo": "0x9b8a27e03ceba490953cda8ab1291c0e13baf72f",
-   "resources": 29,
+   "resources": 27,
    "hosts": 8,
    "sampleHosts": [
     "contract-eye-x402.fly.dev",
@@ -847,6 +847,18 @@
    ]
   },
   {
+   "payTo": "0xbd75E254042EFD522764fA9f34377c9112F97eb6",
+   "resources": 10,
+   "hosts": 7,
+   "sampleHosts": [
+    "agent-browser-render.tychebe.workers.dev",
+    "agent-edge-render.tychebe.workers.dev",
+    "agent-live-oracle.tychebe.workers.dev",
+    "agent-serp-evidence.tychebe.workers.dev",
+    "agent-webhook-vault.tychebe.workers.dev"
+   ]
+  },
+  {
    "payTo": "0xc87a06DEE4c0E85912296002617120BBfd5EF990",
    "resources": 10,
    "hosts": 7,
@@ -856,18 +868,6 @@
     "sanctions.nsgoods.org",
     "schema.nsgoods.org",
     "signals.nsgoods.org"
-   ]
-  },
-  {
-   "payTo": "0xbd75E254042EFD522764fA9f34377c9112F97eb6",
-   "resources": 8,
-   "hosts": 7,
-   "sampleHosts": [
-    "agent-browser-render.tychebe.workers.dev",
-    "agent-edge-render.tychebe.workers.dev",
-    "agent-live-oracle.tychebe.workers.dev",
-    "agent-serp-evidence.tychebe.workers.dev",
-    "agent-webhook-vault.tychebe.workers.dev"
    ]
   },
   {
@@ -907,6 +907,30 @@
    ]
   },
   {
+   "payTo": "0xe99A1210BBDd353Ddd8b999E4b9bB6C3714C941e",
+   "resources": 26,
+   "hosts": 6,
+   "sampleHosts": [
+    "base-safety-dossier.apps.grok.bot",
+    "dex-flow-radar.apps.grok.bot",
+    "dex.automatonapi.com",
+    "odds.automatonapi.com",
+    "prediction-odds-radar.apps.grok.bot"
+   ]
+  },
+  {
+   "payTo": "76jiGhYhEPimEMMzB9Jife7g9xHoadN8Uu6zSzrW8Qdc",
+   "resources": 9,
+   "hosts": 6,
+   "sampleHosts": [
+    "agent-browser-render.tychebe.workers.dev",
+    "agent-edge-render.tychebe.workers.dev",
+    "agent-live-oracle.tychebe.workers.dev",
+    "agent-serp-evidence.tychebe.workers.dev",
+    "agent-webhook-vault.tychebe.workers.dev"
+   ]
+  },
+  {
    "payTo": "0xf444abc53f5e1e73caec7df64d147ddb119514a0",
    "resources": 8,
    "hosts": 6,
@@ -916,18 +940,6 @@
     "api.moltalyzer.xyz",
     "api.orcatrace.dev",
     "api.signalis.dev"
-   ]
-  },
-  {
-   "payTo": "76jiGhYhEPimEMMzB9Jife7g9xHoadN8Uu6zSzrW8Qdc",
-   "resources": 7,
-   "hosts": 6,
-   "sampleHosts": [
-    "agent-browser-render.tychebe.workers.dev",
-    "agent-edge-render.tychebe.workers.dev",
-    "agent-live-oracle.tychebe.workers.dev",
-    "agent-serp-evidence.tychebe.workers.dev",
-    "agent-webhook-vault.tychebe.workers.dev"
    ]
   },
   {
@@ -1062,8 +1074,19 @@
    ]
   },
   {
+   "payTo": "0xe9030014F5DAe217d0A152f02A043567b16c1aBf",
+   "resources": 152,
+   "hosts": 4,
+   "sampleHosts": [
+    "blockrun-staging-497bbf0-022033-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-8506a88-225640-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-e4fef89-214744-vbsbhh7lea-uc.a.run.app",
+    "blockrun.ai"
+   ]
+  },
+  {
    "payTo": "0x6B0F4651eD42893ab58139938175E4a69f175F25",
-   "resources": 147,
+   "resources": 146,
    "hosts": 4,
    "sampleHosts": [
     "api.agentfuel.eu",
@@ -1074,7 +1097,7 @@
   },
   {
    "payTo": "ATWJ82T8nRdQwZnaysB68N5EpaSvLRsQP4h6eWmaJBH9",
-   "resources": 147,
+   "resources": 146,
    "hosts": 4,
    "sampleHosts": [
     "buy.fizzl.eu",
@@ -1085,7 +1108,7 @@
   },
   {
    "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
-   "resources": 147,
+   "resources": 146,
    "hosts": 4,
    "sampleHosts": [
     "buy.fizzl.eu",
@@ -1096,7 +1119,7 @@
   },
   {
    "payTo": "LOYVFSQ6ZTS2YWUW4GQ5L6VPP2TPIOXWYDACK53CPOHQQHLDMEMKJDXAX4",
-   "resources": 147,
+   "resources": 146,
    "hosts": 4,
    "sampleHosts": [
     "buy.fizzl.eu",
@@ -1107,24 +1130,13 @@
   },
   {
    "payTo": "r9xmBsRr8Ao7jRgjjxreMiAwGiCK2FGwqw",
-   "resources": 147,
+   "resources": 146,
    "hosts": 4,
    "sampleHosts": [
     "buy.fizzl.eu",
     "ichimoku-signal.fizzl.eu",
     "presign-guard.fizzl.eu",
     "x402-doctor.fizzl.eu"
-   ]
-  },
-  {
-   "payTo": "0xd5ea5d4240ef15730fa5c1621ffbec70d7256342",
-   "resources": 76,
-   "hosts": 4,
-   "sampleHosts": [
-    "bountyfeed-arb.run402.com",
-    "bountyfeed-arb2.run402.com",
-    "openledger-weather.run402.com",
-    "watchtower-agents.run402.com"
    ]
   },
   {
@@ -1139,19 +1151,8 @@
    ]
   },
   {
-   "payTo": "0x5bbd32e0478e49a7540ef2d760e0b0f9aa6328b2",
-   "resources": 53,
-   "hosts": 4,
-   "sampleHosts": [
-    "dual.scriptmasterlabs.com",
-    "mcp-x402.onrender.com",
-    "squeezeos-api.onrender.com",
-    "token-verdict.scriptmasterlabs.com"
-   ]
-  },
-  {
    "payTo": "0x8C89E4B26eEd83fDea9618745530F510B08Cf665",
-   "resources": 53,
+   "resources": 55,
    "hosts": 4,
    "sampleHosts": [
     "os-agent-data-api.mechatomic1.workers.dev",
@@ -1162,7 +1163,7 @@
   },
   {
    "payTo": "87exaUUX1UWzLDLNwC5XQhetFRtU3y4iRari2SUvURhx",
-   "resources": 53,
+   "resources": 55,
    "hosts": 4,
    "sampleHosts": [
     "os-agent-data-api.mechatomic1.workers.dev",
@@ -1173,7 +1174,7 @@
   },
   {
    "payTo": "GCZS3H7TRO6KW3Q2JWRIQN5U6T54S7ZOABPUNI3IOZ4HGIHK745LJN22",
-   "resources": 53,
+   "resources": 55,
    "hosts": 4,
    "sampleHosts": [
     "os-agent-data-api.mechatomic1.workers.dev",
@@ -1184,13 +1185,24 @@
   },
   {
    "payTo": "rKJx581L7cHnLGJLnEgmc6n5p19napeQ7y",
-   "resources": 53,
+   "resources": 55,
    "hosts": 4,
    "sampleHosts": [
     "os-agent-data-api.mechatomic1.workers.dev",
     "os.overloadstudio.ca",
     "pw-agent-data-api.mechatomic1.workers.dev",
     "x402search.com"
+   ]
+  },
+  {
+   "payTo": "0x5bbd32e0478e49a7540ef2d760e0b0f9aa6328b2",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "dual.scriptmasterlabs.com",
+    "mcp-x402.onrender.com",
+    "squeezeos-api.onrender.com",
+    "token-verdict.scriptmasterlabs.com"
    ]
   },
   {
@@ -1481,7 +1493,7 @@
   },
   {
    "payTo": "0x106b88C3a5D88a9fA079e5Bc43CA0AA4F91e722e",
-   "resources": 799,
+   "resources": 763,
    "hosts": 3,
    "sampleHosts": [
     "api.129833.xyz",
@@ -1700,16 +1712,6 @@
    ]
   },
   {
-   "payTo": "J5ExTscQyoC1495XUAXheHsZC8Veck3BDx8pMEaBCiqp",
-   "resources": 20,
-   "hosts": 3,
-   "sampleHosts": [
-    "api.129833.xyz",
-    "consider-ticket-courses-petersburg.trycloudflare.com",
-    "rsi-x402.chickenkiller.com"
-   ]
-  },
-  {
    "payTo": "FH73WbbUe2UyNzfy72MJs5nT3NxyDf9GrqE7kzjL2Jte",
    "resources": 19,
    "hosts": 3,
@@ -1747,6 +1749,16 @@
     "manhourplan.com",
     "pagemd-x402.m-zikriz.workers.dev",
     "wallet-doctor-x402.m-zikriz.workers.dev"
+   ]
+  },
+  {
+   "payTo": "J5ExTscQyoC1495XUAXheHsZC8Veck3BDx8pMEaBCiqp",
+   "resources": 18,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.129833.xyz",
+    "consider-ticket-courses-petersburg.trycloudflare.com",
+    "rsi-x402.chickenkiller.com"
    ]
   },
   {
@@ -1820,16 +1832,6 @@
    ]
   },
   {
-   "payTo": "0xe99A1210BBDd353Ddd8b999E4b9bB6C3714C941e",
-   "resources": 9,
-   "hosts": 3,
-   "sampleHosts": [
-    "base-safety-dossier.apps.grok.bot",
-    "dex-flow-radar.apps.grok.bot",
-    "prediction-odds-radar.apps.grok.bot"
-   ]
-  },
-  {
    "payTo": "0x376d3415E3AC9E9090396737c81bB4C62a3839dF",
    "resources": 8,
    "hosts": 3,
@@ -1837,16 +1839,6 @@
     "predict.vigilix.fr",
     "read.vigilix.fr",
     "siren.vigilix.fr"
-   ]
-  },
-  {
-   "payTo": "0x4a82F147c8A4339409C9097Adc1EedFd56E85bFE",
-   "resources": 8,
-   "hosts": 3,
-   "sampleHosts": [
-    "bizintel-api.hahavoid0.workers.dev",
-    "codepulse-api.hahavoid0.workers.dev",
-    "statepulse-api.hahavoid0.workers.dev"
    ]
   },
   {
@@ -1870,16 +1862,6 @@
    ]
   },
   {
-   "payTo": "Bs3oEYkvpbzdaLN8KuCHHATfaifmSp7iLUsKBCFQyvhL",
-   "resources": 8,
-   "hosts": 3,
-   "sampleHosts": [
-    "bizintel-api.hahavoid0.workers.dev",
-    "codepulse-api.hahavoid0.workers.dev",
-    "statepulse-api.hahavoid0.workers.dev"
-   ]
-  },
-  {
    "payTo": "0x1394A802c94ab096abBd91CcC632843b03f46614",
    "resources": 7,
    "hosts": 3,
@@ -1900,6 +1882,16 @@
    ]
   },
   {
+   "payTo": "0x4a82F147c8A4339409C9097Adc1EedFd56E85bFE",
+   "resources": 7,
+   "hosts": 3,
+   "sampleHosts": [
+    "bizintel-api.hahavoid0.workers.dev",
+    "codepulse-api.hahavoid0.workers.dev",
+    "statepulse-api.hahavoid0.workers.dev"
+   ]
+  },
+  {
    "payTo": "0x5bCDA55247B238a573A968B234F788a2D35664Dd",
    "resources": 7,
    "hosts": 3,
@@ -1907,6 +1899,16 @@
     "eltociear-contract-guard.hf.space",
     "eltociear-skill-audit.hf.space",
     "eltociear-tokenguard.hf.space"
+   ]
+  },
+  {
+   "payTo": "Bs3oEYkvpbzdaLN8KuCHHATfaifmSp7iLUsKBCFQyvhL",
+   "resources": 7,
+   "hosts": 3,
+   "sampleHosts": [
+    "bizintel-api.hahavoid0.workers.dev",
+    "codepulse-api.hahavoid0.workers.dev",
+    "statepulse-api.hahavoid0.workers.dev"
    ]
   },
   {
@@ -2139,7 +2141,7 @@
   },
   {
    "payTo": "0xa96e589b5db2b43d452bcd872e85b87ac342e14e",
-   "resources": 1427,
+   "resources": 1437,
    "hosts": 2,
    "sampleHosts": [
     "astrayaoracle.com",
@@ -2148,7 +2150,7 @@
   },
   {
    "payTo": "0x73c8bed878b434fb849cc9ecbe918b2561ff1ef7",
-   "resources": 681,
+   "resources": 1003,
    "hosts": 2,
    "sampleHosts": [
     "cities-factory-live.wuryan529.workers.dev",
@@ -2157,7 +2159,7 @@
   },
   {
    "payTo": "0xC38df5C342281de85120d97df5eB1FD6F0233B9a",
-   "resources": 448,
+   "resources": 494,
    "hosts": 2,
    "sampleHosts": [
     "boternity.com",
@@ -2184,7 +2186,7 @@
   },
   {
    "payTo": "0xe92CceCd82cd37954d1bE6F96E98c51FE645013E",
-   "resources": 317,
+   "resources": 323,
    "hosts": 2,
    "sampleHosts": [
     "monimaker-tools.netlify.app",
@@ -2193,7 +2195,7 @@
   },
   {
    "payTo": "GGJBhbCC2KYW8bN6iFe1u7GBNVonDbAgm2d1N3aeKEJz",
-   "resources": 317,
+   "resources": 323,
    "hosts": 2,
    "sampleHosts": [
     "monimaker-tools.netlify.app",
@@ -2202,7 +2204,7 @@
   },
   {
    "payTo": "0x9b527Bc9D84B3bb7fDcf5C75C43AE6ea51286A24",
-   "resources": 193,
+   "resources": 191,
    "hosts": 2,
    "sampleHosts": [
     "compute.quantumatlas.xyz",
@@ -2220,7 +2222,7 @@
   },
   {
    "payTo": "0xdaDc335482AD545296Fd7b28518A251fFCbEb9Df",
-   "resources": 131,
+   "resources": 132,
    "hosts": 2,
    "sampleHosts": [
     "netintel.dev",
@@ -2228,7 +2230,7 @@
    ]
   }
  ],
- "sharedPayToCount": 453,
+ "sharedPayToCount": 457,
  "parts": {
   "count": 256,
   "path": "bazaar/part-{n}.json.gz"
