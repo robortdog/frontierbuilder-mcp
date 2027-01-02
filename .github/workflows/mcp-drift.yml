@@ -21,6 +21,9 @@
 # per site per day).
 # OAuth discovery check (both lists, audit/src/authcheck.ts): for servers that answer auth_required, read-only GETs of the
 # published RFC 9728 protected-resource and RFC 8414 / OIDC metadata (no login, no registration, no tokens), same per-site limits.
+# Agent-readability check (audit/src/readability.ts, 2027-01-02): once per host per day, GETs of /.well-known/ai-catalog.json,
+# /.well-known/mcp/server-card.json (+ up to 3 cards the catalog lists) and /llms.txt, 5 s timeout, no retries, at most 50
+# hosts per site per day, after each shard's probes. Publishes readability/trend.json, readability/runs/, latest/readability.json.
 name: MCP drift radar
 
 on:
@@ -285,7 +288,9 @@ jobs:
           name: expand-dry-run
           path: |
             data/latest/servers.json
+            data/latest/readability.json
             data/expand/
+            data/readability/
           retention-days: 7
       - name: Report elapsed time
         if: always()
