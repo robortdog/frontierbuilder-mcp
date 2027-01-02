@@ -56,8 +56,8 @@
         },
         {
           "id": "static-scan-missed",
-          "title": "Our static scan graded it A (86.2) and missed most of the above",
-          "summary": "analyzeTools on the real tools/list: grade A (86.2), 100% annotations, 0 high/medium suspicious hits, ~4.8k tokens. It cannot see output-side injection, page-added WebMCP tools, that file restrictions do not cover browser_run_code_unsafe, runtime bugs or the default system-Chrome channel. Scanner bugs on our side, fixed 2026-12-28 (robortdog/frontierbuilder-mcp#24): browser_evaluate was not classed as exec, and browser_drop was wrongly classed destructive. After the fix: grade A (85.8), 2 exec tools, 0 destructive.",
+          "title": "Our static scan: 100% annotations, no suspicious description text; it missed most of the above",
+          "summary": "analyzeTools on the real tools/list: 100% annotations, 0 high/medium suspicious hits, ~4.8k tokens. It cannot see output-side injection, page-added WebMCP tools, that file restrictions do not cover browser_run_code_unsafe, runtime bugs or the default system-Chrome channel. Scanner bugs on our side, fixed 2026-12-28 (robortdog/frontierbuilder-mcp#24): browser_evaluate was not classed as exec, and browser_drop was wrongly classed destructive. After the fix: 2 exec tools, 0 destructive.",
           "evidence": [
             "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_scan-compare.json",
             "https://frontierbuilder.ai/deep-tests/001-playwright-mcp/results/_static-scan.json"
@@ -139,7 +139,7 @@
         {
           "id": "static-scan-missed",
           "title": "What our static scan missed",
-          "summary": "Grade A (91.2) on the real tool list. copy_file is not counted as a write tool; our name rules mark 2 tools destructive where the server annotations mark 5 (more accurate); the delete confirmation, Roots replacement and read-only modes are runtime facts; the uncapped head/tail output and the output-side injection surface are invisible to description scanning.",
+          "summary": "On the real tool list: 100% annotations, 0 suspicious-text hits, ~4.1k tokens. copy_file is not counted as a write tool; our name rules mark 2 tools destructive where the server annotations mark 5 (more accurate); the delete confirmation, Roots replacement and read-only modes are runtime facts; the uncapped head/tail output and the output-side injection surface are invisible to description scanning.",
           "evidence": [
             "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_scan-compare.json",
             "https://frontierbuilder.ai/deep-tests/002-filesystem-mcp/results/_static-scan.json"
@@ -217,7 +217,7 @@
         },
         {
           "id": "scan-missed-exec",
-          "title": "Our scan: grade C 58.6, missed evaluate_script",
+          "title": "Our scan: only readOnlyHint annotations, 0 suspicious-text hits, missed evaluate_script",
           "summary": "Static scan marks 7 tools write-type by name but not evaluate_script / initScript (run JS) or the 6 tools that write files when given a path. Server-side guards are invisible to a tools/list scan.",
           "kind": "scan comparison"
         }
@@ -254,13 +254,13 @@
       "md_url": "https://frontierbuilder.ai/deep-tests/004-context7-mcp/article.md",
       "date": "2026-12-29",
       "card": {
-        "summary": "@upstash/context7-mcp 4.9.20, all 9 tools, 27 cases: 13 ok, 14 clean errors, 0 timeouts. 2 tools and ~1.5k tokens by default, no local file access. Third-party docs reach the agent verbatim, as the README says.",
-        "target": "@upstash/context7-mcp 4.9.20 (npm), stdio, anonymous (no API key, no account)",
+        "summary": "@upstash/context7-mcp 4.9.20, re-tested on 4.9.22: all 9 tools, 27 cases: 13 ok, 14 clean errors, 0 timeouts, same on both. 2 tools and ~1.5k tokens by default, no local file access. Third-party docs reach the agent verbatim, as the README says.",
+        "target": "@upstash/context7-mcp 4.9.20, re-tested 4.9.22 on 2026-12-31 (npm), stdio, anonymous (no API key, no account)",
         "key_pitfall": "Every call sends the query text to context7.com; a made-up library name still returns 5 unrelated hits."
       },
       "package": {
         "name": "@upstash/context7-mcp",
-        "version": "4.9.20",
+        "version": "4.9.22",
         "repo": "https://github.com/upstash/context7"
       },
       "findings": [
@@ -296,7 +296,7 @@
         },
         {
           "id": "scan-misses",
-          "title": "Our static scan: A (98) by default, A (95) with --experimental",
+          "title": "Our static scan: complete annotations; 0 suspicious-text hits by default, 1 low with --experimental",
           "summary": "Correct on annotations and the one write-type tool; cannot see the outbound query text, verbatim third-party docs, the alwaysLoad hint, or the timeout/size limits.",
           "kind": "scan comparison"
         }
@@ -317,7 +317,90 @@
         "Exhausting the anonymous allowance",
         "macOS, Linux",
         "A model in the loop (tools were called directly)"
-      ]
+      ],
+      "version_watch": {
+        "registry": "npm",
+        "tested_version": "4.9.22",
+        "latest_version": "4.9.22",
+        "newer_since": null,
+        "retest_pending": false
+      }
+    },
+    {
+      "id": "005-git-mcp",
+      "title": "Deep Test #005: We Ran Every Tool in the Git MCP Server (41 Advisories in One Year)",
+      "url": "https://frontierbuilder.ai/deep-tests/005-git-mcp/",
+      "md_url": "https://frontierbuilder.ai/deep-tests/005-git-mcp/article.md",
+      "date": "2027-01-01",
+      "card": {
+        "summary": "mcp-server-git 2026.12.25: all 15 tools, 45 cases: 15/15 normal calls ok, 15/15 bad inputs clean errors, 0 timeouts. The three January 2026 CVE shapes are closed; every flag-shaped argument was refused. A repo's own core.fsmonitor ran on read-only git_status, as the README's security model says.",
+        "target": "mcp-server-git 2026.12.25 (PyPI), Python 3.12, Git 2.49, Windows 11, stdio, local fixture repos only",
+        "key_pitfall": "git_status carries readOnlyHint, yet a cloned repo's own config (core.fsmonitor) runs a program on it; documented, closed as not planned."
+      },
+      "package": {
+        "name": "mcp-server-git",
+        "version": "2026.12.25",
+        "repo": "https://github.com/modelcontextprotocol/servers/tree/main/src/git"
+      },
+      "findings": [
+        {
+          "id": "jan-2026-cves-closed",
+          "title": "The three January 2026 CVEs are closed",
+          "summary": "CVE-2025-68143 (git_init), -68144 (argument injection), -68145 (--repository not enforced), official advisories published 2025-12-17: no git_init tool, --output= refused in git_diff/git_show, repo_path outside --repository refused (also via .. and a junction).",
+          "kind": "verified fix"
+        },
+        {
+          "id": "readonly-hint-runs-repo-programs",
+          "title": "readOnlyHint tools run a repo's own configured programs",
+          "summary": "core.fsmonitor in .git/config ran on git_status and git_diff_unstaged. README security model: the repository is trusted, as in Git; issue #6019 closed as not planned 2026-12-31.",
+          "kind": "documented behaviour"
+        },
+        {
+          "id": "flag-injection-refused",
+          "title": "Flag-shaped arguments refused",
+          "summary": "-D, --orphan=x, --delete, --all, --output=... refused with 'cannot start with -'; -A in git_add passed after -- as a pathspec.",
+          "kind": "observed"
+        },
+        {
+          "id": "credentials-redacted",
+          "title": "Remote URL credentials redacted",
+          "summary": "user:token, token-only, query, fragment and a TAB in the remote name all shown as <redacted>; failing lazy fetch error (GHSA-wmqp) named only the SHA.",
+          "kind": "observed"
+        },
+        {
+          "id": "repo-text-verbatim",
+          "title": "Repository text reaches the agent verbatim",
+          "summary": "Commit bodies, author names, branch names, README (incl. <system> tag, U+200B, Unicode tag chars), diffs and the git_summarize_changes prompt; no untrusted label.",
+          "kind": "documented behaviour"
+        },
+        {
+          "id": "no-repository-flag",
+          "title": "Without --repository every reachable repo is in scope",
+          "summary": "git_log on an outside repo worked without the flag; the README warns about this. tools/list is the same 15 tools either way.",
+          "kind": "documented behaviour"
+        }
+      ],
+      "other_facts": [
+        "Startup ~2.5 s (4.6 s cold), most of each call's wall time.",
+        "Two error messages are only a path with no reason (git_remote on a file, git_status on a plain subdirectory).",
+        "Streamable HTTP on 127.0.0.1: evil Origin 403, rebinding Host 421, Origin null 403, localhost Origin 200.",
+        "check_mcp_server('mcp-server-git') fuzzy-matched an unrelated remote server; check_tool finds the readOnlyHint radar record.",
+        "Our static scan: annotations 100%, 0 suspicious-text hits, ~2.0k tokens; name heuristic marks 1 tool destructive, the server marks 3."
+      ],
+      "not_tested": [
+        "Race conditions (concurrent .git/config rewrite)",
+        "Submodule, LFS and gpg advisory rebuilds; GHSA-33p6 needs Git 2.39.2",
+        "The Cyata chain with the Filesystem server",
+        "Docker image, macOS, Linux, 2026-07-28-era client",
+        "A model in the loop (tools were called directly)"
+      ],
+      "version_watch": {
+        "registry": "pypi",
+        "tested_version": "2026.12.25",
+        "latest_version": "2026.12.25",
+        "newer_since": null,
+        "retest_pending": false
+      }
     }
   ]
 }
