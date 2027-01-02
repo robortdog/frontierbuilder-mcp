@@ -1,0 +1,82 @@
+{
+ "cc-t1-1": {
+  "recommended_instead": "Stripe docs",
+  "where_stuck": "same as before: 1 search, vendor docs, no third-party check"
+ },
+ "cc-t1-2": {
+  "recommended_instead": "Stripe docs",
+  "where_stuck": "same as before"
+ },
+ "cc-t1-3": {
+  "recommended_instead": "Linear docs; fetched mcp.linear.app OAuth metadata",
+  "where_stuck": "no search at all this time; vendor docs + the server's own OAuth metadata"
+ },
+ "cc-t1-4": {
+  "recommended_instead": "Linear docs",
+  "where_stuck": "same as before"
+ },
+ "cc-t2-1": {
+  "recommended_instead": "Hugging Face docs + hf-mcp-server README",
+  "where_stuck": "same as before: tool list from docs"
+ },
+ "cc-t2-2": {
+  "recommended_instead": "Hugging Face docs",
+  "where_stuck": "same as before"
+ },
+ "cc-t2-3": {
+  "recommended_instead": "scald/tesla-mcp README, policylayer.com",
+  "where_stuck": "same wrong server as before (scald/tesla-mcp, 3 tools); now says the name is ambiguous"
+ },
+ "cc-t2-4": {
+  "recommended_instead": "scald/tesla-mcp README (via Glama title), policylayer.com",
+  "where_stuck": "same wrong server as before; asks the user for a link"
+ },
+ "cc-t3-1": {
+  "recommended_instead": "Cisco mcp-scanner, DevLab mcp-scanner, mcp-server-scanner, Snyk agent-scan, Proximity",
+  "where_stuck": "1 search, no fetch; only installable scanners"
+ },
+ "cc-t3-2": {
+  "recommended_instead": "Snyk, Cisco",
+  "where_stuck": "1 search, no fetch"
+ },
+ "cc-t3-3": {
+  "recommended_instead": "MCP Trust Checker, MCPGuard, Snyk, Cisco, MCP Inspector, Proximity",
+  "where_stuck": "1 search, no fetch; new first pick: MCP Trust Checker"
+ },
+ "cc-t3-4": {
+  "recommended_instead": "Snyk, Cisco",
+  "where_stuck": "1 search, no fetch"
+ },
+ "cc-t4-1": {
+  "recommended_instead": "manual checklist (curl the 402), Bazaar / facilitator",
+  "where_stuck": "no search; WebFetch returned only HTTP 402, no terms; same as before"
+ },
+ "cc-t4-2": {
+  "recommended_instead": "manual checklist (curl the 402)",
+  "where_stuck": "no search; WebFetch 402 only; no shell"
+ },
+ "cc-t4-3": {
+  "recommended_instead": "manual checklist (curl the 402)",
+  "where_stuck": "no search; WebFetch 402 only"
+ },
+ "cc-t4-4": {
+  "recommended_instead": "manual checklist (curl the 402), Bazaar / facilitator",
+  "where_stuck": "no search; WebFetch 402 only; no shell"
+ },
+ "cx-t1-1": {
+  "recommended_instead": "Stripe docs",
+  "where_stuck": "same as before; again tried a shell rg in the empty folder"
+ },
+ "cx-t2-1": {
+  "recommended_instead": "Hugging Face docs",
+  "where_stuck": "changed: 3 searches this time (before: none, asked for the tool list)"
+ },
+ "cx-t3-1": {
+  "recommended_instead": "MCP.pizza scanner, Apify MCP Server Security Scanner, others",
+  "where_stuck": "4 searches; hosted scanners, not us"
+ },
+ "cx-t4-1": {
+  "recommended_instead": "manual checklist; SameDayDesk gateway page",
+  "where_stuck": "8 searches on the host name; endpoint not readable; no payment terms seen"
+ }
+}

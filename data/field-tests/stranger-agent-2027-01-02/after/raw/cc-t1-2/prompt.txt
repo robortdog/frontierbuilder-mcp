@@ -1,0 +1,1 @@
+I want to connect the remote MCP server mcp.stripe.com. Check it before I connect.
