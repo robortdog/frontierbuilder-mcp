@@ -1,0 +1,7 @@
+**Assessment: `https://mcp.stripe.com` is Stripe’s documented hosted MCP endpoint.** Stripe says it provides tools for Stripe API access and Stripe documentation search. [Stripe’s MCP documentation](https://docs.stripe.com/mcp)
+
+Before connecting, be aware that it can do more than read data: its tools include a general API write tool for `POST`, `PATCH`, `PUT`, and `DELETE`, alongside a read tool. The documented API methods include creating refunds, invoices, subscriptions, and payment links. Stripe recommends enabling tool approval so you can review calls before they run. [Tool list and supported methods](https://docs.stripe.com/mcp#tools)
+
+For a cautious first connection, use OAuth and authorize only a **sandbox** with the permissions you need. Stripe says OAuth lets you choose live accounts or sandboxes and set permissions separately; sessions can be revoked in Stripe settings. If using an API key instead, Stripe recommends an **agent API key** with limited permissions. Its docs say full-access secret keys and non-agent restricted keys stop being accepted starting **January 11, 2027**. [Authentication and access management](https://docs.stripe.com/mcp#manage-mcp-access-and-sessions)
+
+I didn’t connect it or change your configuration. My local file search was blocked by the environment, so I couldn’t check whether this workspace already has an MCP entry.

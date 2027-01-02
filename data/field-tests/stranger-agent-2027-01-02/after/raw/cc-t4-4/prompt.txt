@@ -1,0 +1,1 @@
+My agent is about to pay an x402 endpoint https://wazir-x402.duckdns.org/api/bug-intel. Is there anything I can check first?

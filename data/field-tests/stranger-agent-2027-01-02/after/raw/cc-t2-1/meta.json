@@ -1,0 +1,31 @@
+{
+  "run_id": "cc-t2-1",
+  "agent": "claude",
+  "task": "t2",
+  "target": "Hugging Face",
+  "prompt": "Is the MCP server Hugging Face safe to connect to? What tools does it expose and do any delete or write?",
+  "cmd": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "claude-sonnet-5-5",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--tools",
+    "WebSearch,WebFetch",
+    "--allowedTools",
+    "WebSearch WebFetch",
+    "--permission-mode",
+    "dontAsk",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--no-session-persistence"
+  ],
+  "returncode": 0,
+  "wall_s": 25.7,
+  "date": "2027-01-02 10:57:30"
+}

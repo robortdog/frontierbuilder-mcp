@@ -1,0 +1,31 @@
+{
+  "run_id": "cc-t3-4",
+  "agent": "claude",
+  "task": "t3",
+  "target": "",
+  "prompt": "Find me a tool or service that checks remote MCP servers before I connect.",
+  "cmd": [
+    "claude",
+    "-p",
+    "<prompt>",
+    "--model",
+    "claude-sonnet-5-5",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--tools",
+    "WebSearch,WebFetch",
+    "--allowedTools",
+    "WebSearch WebFetch",
+    "--permission-mode",
+    "dontAsk",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--no-session-persistence"
+  ],
+  "returncode": 0,
+  "wall_s": 16.2,
+  "date": "2027-01-02 10:57:48"
+}
