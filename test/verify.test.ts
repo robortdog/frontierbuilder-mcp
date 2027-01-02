@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport } from "@modelcontextprotocol/server";
@@ -181,5 +182,68 @@ describe("MCP tool verify_tool_list (fixture index and object store)", () => {
       ["verify_tool_list", "ok"],
     ]);
     expect(JSON.stringify(points)).not.toMatch(/zzqx|docs\.example/);
+  });
+});
+
+// Context7, 2027-01-02: the live tools/list and our stored scan are the same list, but the live
+// inputSchema puts "type" first while the stored (canonical) copy has sorted keys. Key order must not
+// count as a change, in the sha256 or in the per-tool schema compare. (The false "changed" we saw on
+// 01-02 came from a Windows shell mangling the em dash in a curl argument, not from the server.)
+describe("verify_tool_list ignores key order (Context7 case)", () => {
+  const STORED: Tool[] = JSON.parse(readFileSync(new URL("./fixtures/context7-stored-2027-01-02.json", import.meta.url), "utf8"));
+  const LIVE: Tool[] = JSON.parse(readFileSync(new URL("./fixtures/context7-live-2027-01-02.json", import.meta.url), "utf8"));
+  const C7_CANON = canonicalTools(STORED as any);
+  const C7_SHA = createHash("sha256").update(C7_CANON).digest("hex");
+  const c7 = facts({
+    slug: "io-github-upstash-context7",
+    name: "Context7",
+    registryId: "io.github.upstash/context7",
+    url: "https://mcp.context7.com/mcp",
+    toolCount: 2,
+    toolNames: STORED.map((t) => t.name).sort(),
+    toolsSha: C7_SHA,
+  });
+  let client: Client;
+  beforeAll(async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const realFetch = globalThis.fetch;
+    const index: ServersIndex = { generated: "2027-01-02T08:00:00Z", latestRun: "2027-01-02", latestScan: "2027-01-02", baselineScan: "2026-12-19", methodUrl: METHOD_URL, servers: [c7] };
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "http://c7.test/servers.json") return new Response(JSON.stringify(index));
+      if (url === `http://c7.test/objects/${C7_SHA}.json.gz`) return new Response(gzipSync(C7_CANON));
+      return realFetch(input, init);
+    });
+    const [ct, st] = InMemoryTransport.createLinkedPair();
+    await createServer("http://127.0.0.1:9/r.json", undefined, "http://c7.test/servers.json", "http://127.0.0.1:9/d.json", Date.now, "http://c7.test/objects/").connect(st);
+    client = new Client({ name: "verify-c7-test", version: "0.0.0" });
+    await client.connect(ct);
+  });
+  afterAll(async () => {
+    await client.close();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("fixtures: same content, different key order", () => {
+    expect(JSON.stringify(LIVE[0].inputSchema)).not.toBe(JSON.stringify(STORED[0].inputSchema));
+    expect(Object.keys(LIVE[0].inputSchema!)[0]).toBe("type");
+    // Non-ASCII text (an em dash) in a schema description must survive the round trip unchanged.
+    expect(JSON.stringify(LIVE[0].inputSchema)).toContain("—");
+  });
+
+  it("pure verify: same, sha256 matches", () => {
+    const sent = normalizeSent(clone(LIVE) as any);
+    const computed = createHash("sha256").update(canonicalTools(sent.tools)).digest("hex");
+    const r = verify({ sent, sentSha: null, computedSha: computed, facts: c7, ours: STORED as any });
+    expect(r).toMatchObject({ status: "same", changed: [], added: [], removed: [] });
+    expect(r.sha).toEqual({ ours: C7_SHA, sent: C7_SHA, sent_kind: "computed", equal: true });
+  });
+
+  it("MCP tool: the live list as an agent sends it is reported as same", async () => {
+    const r: any = await client.callTool({ name: "verify_tool_list", arguments: { server: "https://mcp.context7.com/mcp", tools: clone(LIVE) } });
+    expect(r.structuredContent).toMatchObject({ found: true, status: "same", basis: "full", changed: [] });
+    expect(r.structuredContent.sha256).toMatchObject({ ours: C7_SHA, sent: C7_SHA, equal: true });
+    expect(r.content[0].text).not.toContain("schema_text_changed");
   });
 });
