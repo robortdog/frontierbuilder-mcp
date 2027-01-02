@@ -31,6 +31,9 @@ export const SERVER_CARD = {
       auth: "none",
       readOnly: true,
       tools: toolNames,
+      // Same facts without an MCP client (the stranger-agent test, 2027-01-02: agents with only web fetch never reached the MCP).
+      httpApi: "https://mcp.frontierbuilder.ai/check?server={server}",
+      openapi: "https://mcp.frontierbuilder.ai/openapi.json",
       note: `Advisory. The live tools/list is authoritative; all ${toolNames.length} tools are annotated readOnlyHint: true, destructiveHint: false, idempotentHint: true.`,
     },
   },

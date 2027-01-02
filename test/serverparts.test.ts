@@ -87,4 +87,18 @@ describe("lookupServer over the split layout", () => {
       expect((await lookupServer(BASE, idx, "https://mcp.coil.example/mcp", 9_000_000))?.server.slug).toBe("trade-coil-scanner");
     } finally { reg.pop(); }
   });
+  it("does not stop at a cohort tail match when the registry has the server named exactly so (Hugging Face)", async () => {
+    stub();
+    const official = f("co-huggingface-hf-mcp-server", "Hugging Face", "https://huggingface.co/mcp", { scanList: "registry", registryId: "co.huggingface/hf-mcp-server", lastStatus: "auth_required", lastOk: null });
+    reg.push(official);
+    try {
+      const third = f("io-usefulapi-huggingface", "Hugging Face MCP by usefulapi", "https://huggingface.usefulapi.io/mcp", { registryId: "io.usefulapi/huggingface" });
+      const idx: ServersIndex = { ...index, servers: [...index.servers, third], parts: { ...index.parts!, total: reg.length } };
+      const m = await lookupServer(BASE, idx, "Hugging Face", 10_000_000);
+      expect(m?.server.registryId).toBe("co.huggingface/hf-mcp-server");
+      expect(m?.others.map((s) => s.registryId)).toContain("io.usefulapi/huggingface");
+      // The cohort server's own URL or registry ID still answers from the cohort.
+      expect((await lookupServer(BASE, idx, "io.usefulapi/huggingface", 11_000_000))?.server.slug).toBe("io-usefulapi-huggingface");
+    } finally { reg.pop(); }
+  });
 });

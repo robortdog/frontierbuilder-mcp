@@ -42,3 +42,16 @@ describe.each([14_523, 80_000])("name lookup cost at %i rows", (n) => {
     expect(build).toBeLessThan(1000);
   });
 });
+
+describe("name lookup picks the server named exactly so (Hugging Face, 2027-01-02)", () => {
+  it("official co.huggingface/hf-mcp-server over the io.usefulapi/huggingface tail match", () => {
+    const ix = buildNameIndex([
+      ...rows(500),
+      ["Hugging Face MCP by usefulapi", "io.usefulapi/huggingface", "huggingface.usefulapi.io"],
+      ["Hugging Face", "co.huggingface/hf-mcp-server", "huggingface.co"],
+    ]);
+    const m = lookup(ix, "Hugging Face");
+    expect(m?.server.registryId).toBe("co.huggingface/hf-mcp-server");
+    expect(m?.others.map((s) => s.registryId)).toContain("io.usefulapi/huggingface");
+  });
+});

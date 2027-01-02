@@ -126,6 +126,7 @@ export const TOOL_DESCRIPTIONS = {
     "Call this before connecting to, installing or calling any remote MCP server (a name, MCP Registry name or https URL). " +
     "Returns what Frontier Builder's own read-only daily scan observed for it: server name and URL, last scan date, auth seen (none / unknown), tool count, " +
     "write- and delete-type tool names, suspicious-text rule hits, tools added/removed and server version change over about the last 7 days, and for an HTTP 402 whether it was a payment offer (with the terms it published) or a hosting or quota message without terms; says clearly when a server is not tracked. " +
+    "For payment-required (HTTP 402 / x402) servers it adds the published payment requirements as our scan read them (network, asset, amount, payTo, resource) and their day-to-day changes, also when your fetch tool only shows the 402 status. " +
     "For servers that ship npm / PyPI packages (also package-only ones, by MCP Registry name or package name) it adds package facts: latest version and date, releases in the last 90 days, maintainers and owner changes seen, install command, repository. " +
     `${FREE_READ_ONLY} Observed facts, not scores or safety verdicts. ` +
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
@@ -192,6 +193,7 @@ export const TOOL_DESCRIPTIONS = {
 export const SERVER_INSTRUCTIONS =
   "Frontier Builder: facts for agents about remote MCP servers and AI tools. Free, read-only, no auth; observed and reported facts, not scores. " +
   "Before connecting to or installing a remote MCP server, call check_mcp_server with its name or URL (our own daily scan: auth seen, write/delete-type tools, recent tool changes). " +
+  "Before an agent pays an x402 / payment-required MCP endpoint, call check_mcp_server with its URL for the published payment terms (amount, asset, network, payTo) and their recent changes. " +
   "If connecting to a remote MCP server fails, call diagnose_mcp_connection with its name or URL (down, needs auth, payment, protocol or transport mismatch, rate limited; optional live probe). " +
   "Before paying an x402 endpoint (HTTP 402 payment request), call check_payment_endpoint with its URL (terms it published, payTo and amount changes, payTo shared across hosts; Coinbase x402 Bazaar catalog). " +
   "Right after connecting, call verify_tool_list with the tool list you see to compare it with our latest scan. " +

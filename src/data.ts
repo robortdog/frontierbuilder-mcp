@@ -1,7 +1,7 @@
 import snapshot from "./snapshot.json";
 import { cleanRecords, type RadarRecord } from "./radar";
 import serversSnapshot from "./servers-snapshot.json";
-import { buildNameIndex, cleanIndex, findServer, nameCandidates, type NameIndex, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
+import { buildNameIndex, cleanIndex, findServer, matchRank, nameCandidates, type NameIndex, looksLikeUrl, lookupPartPath, partOf, partPath, type ServerFacts, type ServerMatch, type ServersIndex, type ServersLookup } from "./servers";
 import deadlinesSnapshot from "./deadlines-snapshot.json";
 import { cleanManifest, nameKey, nameKeyPart, packagePartPath, packageQueryKeys, registryIdPart, validPackage, type PackageFacts, type PackageNamesPart, type PackagesManifest, type PackagesPart } from "./packages";
 import { cleanDeadlines, type DeadlinesFile } from "./deadlines";
@@ -144,7 +144,9 @@ export function loadNameIndex(serversUrl: string, index: ServersIndex, now = Dat
 export async function lookupServer(serversUrl: string | undefined, index: ServersIndex, query: string, now = Date.now()): Promise<ServerMatch | null> {
   const base0 = serversUrl ?? DEFAULT_SERVERS_URL;
   const base = findServer(index.servers, query);
-  if (!index.parts || (base && base.score >= 1)) return base;
+  // An exact score of 1 from the cohort is final only when it is also a direct name/ID/URL match (matchRank 2): a
+  // registry-tail match ("Hugging Face" -> io.usefulapi/huggingface) must still meet the registry-wide candidates.
+  if (!index.parts || (base && base.score >= 1 && matchRank(query, base.server) >= 2)) return base;
   try {
     const count = index.parts.count;
     const load = async (parts: number[]) => (await Promise.all(parts.map((n) => loadServerPart(base0, index, n, now)))).flat();
