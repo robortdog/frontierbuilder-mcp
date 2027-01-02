@@ -1,6 +1,6 @@
 {
- "generated": "2027-01-01T15:50:53.972Z",
- "latestRun": "2027-01-01",
+ "generated": "2027-01-02T14:25:02.254Z",
+ "latestRun": "2027-01-02",
  "methodUrl": "https://frontierbuilder.ai/mcp/servers/#packages",
  "sources": [
   {
@@ -18,12 +18,12 @@
  ],
  "cadenceDays": 90,
  "counts": {
-  "registryServers": 31725,
-  "packages": 31312,
-  "npm": 24045,
-  "pypi": 7267,
-  "ok": 31310,
-  "notFound": 2,
+  "registryServers": 31887,
+  "packages": 31473,
+  "npm": 24101,
+  "pypi": 7372,
+  "ok": 31470,
+  "notFound": 3,
   "error": 0,
   "neverRead": 2
  },
