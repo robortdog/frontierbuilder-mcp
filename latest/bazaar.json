@@ -1,0 +1,2237 @@
+{
+ "source": "Coinbase x402 Bazaar",
+ "sources": [
+  {
+   "name": "Coinbase x402 Bazaar discovery catalog",
+   "url": "https://docs.cdp.coinbase.com/x402/bazaar"
+  },
+  {
+   "name": "x402 specification",
+   "url": "https://github.com/x402-foundation/x402"
+  }
+ ],
+ "generated": "2027-01-02T01:57:20.329Z",
+ "latestRun": "2027-01-02",
+ "catalog": {
+  "read": 59997,
+  "reportedTotal": 60008,
+  "complete": true,
+  "hosts": 3742
+ },
+ "tracked": 59997,
+ "probedToday": 33933,
+ "byStatusToday": {
+  "payment_required": 28032,
+  "other": 5434,
+  "no_payment": 428,
+  "unreachable": 39
+ },
+ "parsedToday": 28028,
+ "neverProbed": 26064,
+ "changesToday": [],
+ "sharedPayTo": [
+  {
+   "payTo": "0xb531320805C5BED1D46AEaDcF4F008FDF172DBDa",
+   "resources": 204,
+   "hosts": 167,
+   "sampleHosts": [
+    "address-formats.x402tookit.com",
+    "agent-card-check.x402tookit.com",
+    "agent-inputs.x402tookit.com",
+    "agent-ready.x402tookit.com",
+    "agent-safety.x402tookit.com"
+   ]
+  },
+  {
+   "payTo": "DUPiupXtuox38dcGoXUKer5mAydCzmaHjrbQ66qeEm8s",
+   "resources": 190,
+   "hosts": 166,
+   "sampleHosts": [
+    "address-formats.x402tookit.com",
+    "agent-card-check.x402tookit.com",
+    "agent-inputs.x402tookit.com",
+    "agent-ready.x402tookit.com",
+    "agent-safety.x402tookit.com"
+   ]
+  },
+  {
+   "payTo": "0x2880EdfFF13100677Bf97A3CBdF3Bc34771C4E5E",
+   "resources": 7365,
+   "hosts": 159,
+   "sampleHosts": [
+    "agent.halowerk.com",
+    "agentreadiness.halowerk.com",
+    "agri.halowerk.com",
+    "aialign.halowerk.com",
+    "algo.halowerk.com"
+   ]
+  },
+  {
+   "payTo": "0xb3f4de103F34b99f0Da19B4F16D6B53a14C2194A",
+   "resources": 244,
+   "hosts": 88,
+   "sampleHosts": [
+    "airport.openverbs.com",
+    "astro.openverbs.com",
+    "bitwise.openverbs.com",
+    "braille.openverbs.com",
+    "chain.openverbs.com"
+   ]
+  },
+  {
+   "payTo": "3nXsChcZGke6xebDPmndNMCt8L3yi6xyN4Pd6q5cQrgv",
+   "resources": 330,
+   "hosts": 84,
+   "sampleHosts": [
+    "agent-arcade.use.x402atlas.com",
+    "appstore.use.x402atlas.com",
+    "artifact-inspector.use.x402atlas.com",
+    "base64encode.use.x402atlas.com",
+    "biomedical-grants.use.x402atlas.com"
+   ]
+  },
+  {
+   "payTo": "0x52Ab53912D37759B2ad364f22dD06B16714b6C06",
+   "resources": 82,
+   "hosts": 73,
+   "sampleHosts": [
+    "aero.lonestaroracle.xyz",
+    "africa.lonestaroracle.xyz",
+    "agri.lonestaroracle.xyz",
+    "analyst.lonestaroracle.xyz",
+    "api.aidress.ai"
+   ]
+  },
+  {
+   "payTo": "0xeF2a4B6756895aAf1374640dcFCD4947959442ab",
+   "resources": 82,
+   "hosts": 73,
+   "sampleHosts": [
+    "aero.lonestaroracle.xyz",
+    "africa.lonestaroracle.xyz",
+    "agri.lonestaroracle.xyz",
+    "analyst.lonestaroracle.xyz",
+    "api.aidress.ai"
+   ]
+  },
+  {
+   "payTo": "3nmeVj5m9Uq2hSTfsVsn3tJMHRJQNMKR1AjzyUJbrSgw",
+   "resources": 82,
+   "hosts": 73,
+   "sampleHosts": [
+    "aero.lonestaroracle.xyz",
+    "africa.lonestaroracle.xyz",
+    "agri.lonestaroracle.xyz",
+    "analyst.lonestaroracle.xyz",
+    "api.aidress.ai"
+   ]
+  },
+  {
+   "payTo": "0xB2070a4A874E7141E551890a3642bF7B24a1a148",
+   "resources": 297,
+   "hosts": 67,
+   "sampleHosts": [
+    "agent-recipes.fmf-x402.workers.dev",
+    "bachelor-party-activity-finder.fmf-x402.workers.dev",
+    "black-friday-deal-monitor.fmf-x402.workers.dev",
+    "black-friday-deals.fmf-x402.workers.dev",
+    "chess-sim.fmf-x402.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x8C128f1Ee62Bb5e47867CfbAe2ad89be325Df1b2",
+   "resources": 162,
+   "hosts": 56,
+   "sampleHosts": [
+    "agent-arcade.use.x402atlas.com",
+    "artifact-inspector.use.x402atlas.com",
+    "base64encode.use.x402atlas.com",
+    "biomedical-grants.use.x402atlas.com",
+    "bluesky.use.x402atlas.com"
+   ]
+  },
+  {
+   "payTo": "0xceb6cf6bf564c9b924d8ee0734d9a2ae96b7915f",
+   "resources": 903,
+   "hosts": 49,
+   "sampleHosts": [
+    "agentid.kopachelli.workers.dev",
+    "agri.kopachelli.workers.dev",
+    "albion.kopachelli.workers.dev",
+    "bitfinex.kopachelli.workers.dev",
+    "blobkeep.kopachelli.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x8904dF3DE6DFEe6a7C8cc38619d2f17806213Cee",
+   "resources": 64,
+   "hosts": 40,
+   "sampleHosts": [
+    "a2a.samedaydesk.com",
+    "agents.samedaydesk.com",
+    "chain.samedaydesk.com",
+    "chunker.samedaydesk.com",
+    "cron.samedaydesk.com"
+   ]
+  },
+  {
+   "payTo": "0x41e991609F992AB11340391f43B5DE746d68b319",
+   "resources": 93,
+   "hosts": 34,
+   "sampleHosts": [
+    "barcode-pass.apikeg.com",
+    "calendar-ics.apikeg.com",
+    "chart-viz.apikeg.com",
+    "civic-property.apikeg.com",
+    "context-crush.apikeg.com"
+   ]
+  },
+  {
+   "payTo": "E84hKhZLrCyiFqW4uEzNmVojkXdztKRw9kBL2BM13kFN",
+   "resources": 101,
+   "hosts": 33,
+   "sampleHosts": [
+    "claim-quote-checker.fmf-x402.workers.dev",
+    "consent-revocation-checker.fmf-x402.workers.dev",
+    "deadline-sla-clock.fmf-x402.workers.dev",
+    "docs-vs-live-checker.fmf-x402.workers.dev",
+    "etag-contract-tester.fmf-x402.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xA0f3bab8f298766610005F2BCcDef6964b40b5e6",
+   "resources": 42,
+   "hosts": 27,
+   "sampleHosts": [
+    "alpha.rdxdata.xyz",
+    "coffee.rdxdata.xyz",
+    "commodity.rdxdata.xyz",
+    "compute.rdxdata.xyz",
+    "depin.rdxdata.xyz"
+   ]
+  },
+  {
+   "payTo": "0x3C5CBe28ECA3b96023c45D3f877da834F1C7d5fA",
+   "resources": 51,
+   "hosts": 26,
+   "sampleHosts": [
+    "alphavantage.x402.paywithlocus.com",
+    "anthropic.x402.paywithlocus.com",
+    "anthropic.x402.stage.paywithlocus.com",
+    "apollo.x402.paywithlocus.com",
+    "billboard.x402.paywithlocus.com"
+   ]
+  },
+  {
+   "payTo": "0xE9740820225B3918b4ddd1292C7cA4Ca0e2C2F08",
+   "resources": 26,
+   "hosts": 26,
+   "sampleHosts": [
+    "asn-lookup.underscoredone.com",
+    "bimi-checker.underscoredone.com",
+    "cors-header-checker.underscoredone.com",
+    "cpi-report-us.underscoredone.com",
+    "curl-http-request.underscoredone.com"
+   ]
+  },
+  {
+   "payTo": "8ugAWAXDB8V18kiUrGZTq1oMvU3C6Fxs8hfC6rvzQT3b",
+   "resources": 26,
+   "hosts": 26,
+   "sampleHosts": [
+    "asn-lookup.underscoredone.com",
+    "bimi-checker.underscoredone.com",
+    "cors-header-checker.underscoredone.com",
+    "cpi-report-us.underscoredone.com",
+    "curl-http-request.underscoredone.com"
+   ]
+  },
+  {
+   "payTo": "0xb5093b19A6cf2e5135B212074521d1734ADad959",
+   "resources": 110,
+   "hosts": 23,
+   "sampleHosts": [
+    "beautiful-nature-production-a883.up.railway.app",
+    "code-toll-production.up.railway.app",
+    "collateral-eligibility-production.up.railway.app",
+    "compliance-api-production-92ff.up.railway.app",
+    "compute-api-production-245d.up.railway.app"
+   ]
+  },
+  {
+   "payTo": "GKbRLTJrYTUQzJp8AcoGjunRCMuSo392jea4W7e8G7iP",
+   "resources": 110,
+   "hosts": 23,
+   "sampleHosts": [
+    "beautiful-nature-production-a883.up.railway.app",
+    "code-toll-production.up.railway.app",
+    "collateral-eligibility-production.up.railway.app",
+    "compliance-api-production-92ff.up.railway.app",
+    "compute-api-production-245d.up.railway.app"
+   ]
+  },
+  {
+   "payTo": "0x318A4B4764eb37c3FCBcE434713128143815FD57",
+   "resources": 36,
+   "hosts": 21,
+   "sampleHosts": [
+    "agentaudit.waltsoft.net",
+    "certprep.waltsoft.net",
+    "codepulse.waltsoft.net",
+    "costpulse.waltsoft.net",
+    "datapulse.waltsoft.net"
+   ]
+  },
+  {
+   "payTo": "GsKr5q9TmiJQcEgUpBp2X6SmvSg3dnXuw2uxYJxgPTk8",
+   "resources": 36,
+   "hosts": 21,
+   "sampleHosts": [
+    "agentaudit.waltsoft.net",
+    "certprep.waltsoft.net",
+    "codepulse.waltsoft.net",
+    "costpulse.waltsoft.net",
+    "datapulse.waltsoft.net"
+   ]
+  },
+  {
+   "payTo": "0x7B97303d62517eA9E26D1E1b199Eac42a487F430",
+   "resources": 100,
+   "hosts": 19,
+   "sampleHosts": [
+    "ai-calls.restockalarm.workers.dev",
+    "api-keys.restockalarm.workers.dev",
+    "auto-calls.restockalarm.workers.dev",
+    "bal-check.restockalarm.workers.dev",
+    "base-risk-feed.restockalarm.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xea8B7221507d1A0549e1ab96000a54401A7fDaC1",
+   "resources": 71,
+   "hosts": 19,
+   "sampleHosts": [
+    "agent-menu.vercel.app",
+    "agentmenu.vercel.app",
+    "california-conditions.vercel.app",
+    "castingagent.vercel.app",
+    "crypto-intel-agent.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xF6177d80E8AaB6E85fADFC1bc00dCfA2fe2eac33",
+   "resources": 36,
+   "hosts": 19,
+   "sampleHosts": [
+    "assistedliving.getregisters.com",
+    "bcchildcare.getregisters.com",
+    "bcresidentialcare.getregisters.com",
+    "bcstrata.getregisters.com",
+    "canadachildcare.getregisters.com"
+   ]
+  },
+  {
+   "payTo": "0x6f762720b8515b7091e6aa69e8361f7b9909233f",
+   "resources": 21,
+   "hosts": 19,
+   "sampleHosts": [
+    "florida-sirs-check.mick8511.workers.dev",
+    "fx-reference-rates.mick8511.workers.dev",
+    "nojunk-address-check.mick8511.workers.dev",
+    "nojunk-ai-text.mick8511.workers.dev",
+    "nojunk-chain.mick8511.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x50ab2018c06c6E4eAA9BA52057Eb55eD284912fc",
+   "resources": 31,
+   "hosts": 18,
+   "sampleHosts": [
+    "arbipulse.theaslangroupllc.com",
+    "chronicapulse.theaslangroupllc.com",
+    "citepulse.theaslangroupllc.com",
+    "clinicalintelpulse.theaslangroupllc.com",
+    "compliancepulse.theaslangroupllc.com"
+   ]
+  },
+  {
+   "payTo": "985iFjbnGQ3dJcwXnfRCMSrH4Jnc3kW1N6msR64B5KX1",
+   "resources": 31,
+   "hosts": 18,
+   "sampleHosts": [
+    "arbipulse.theaslangroupllc.com",
+    "chronicapulse.theaslangroupllc.com",
+    "citepulse.theaslangroupllc.com",
+    "clinicalintelpulse.theaslangroupllc.com",
+    "compliancepulse.theaslangroupllc.com"
+   ]
+  },
+  {
+   "payTo": "0x2dAF658B01e257206375798a15832E9f547D65dD",
+   "resources": 80,
+   "hosts": 17,
+   "sampleHosts": [
+    "60secmonitor-status-api.dario-9fa.workers.dev",
+    "aeoinspector.com",
+    "api.freesmallbiztools.com",
+    "api.inboxguardstest.com",
+    "api.isitdownapi.com"
+   ]
+  },
+  {
+   "payTo": "0xe3E4E9bD3eA69493DBa7BC5A494685E8CC594A78",
+   "resources": 99,
+   "hosts": 15,
+   "sampleHosts": [
+    "apdevjay-ai-cloud-limits-index.apdevjay.workers.dev",
+    "apdevjay-airline-policy-index.apdevjay.workers.dev",
+    "apdevjay-charity-solicitation-rules.apdevjay.workers.dev",
+    "apdevjay-consumer-warranty-rules.apdevjay.workers.dev",
+    "apdevjay-credit-card-protections.apdevjay.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x058D0Cc5CC97e61e8A9f38D6d6365bce525921B2",
+   "resources": 80,
+   "hosts": 14,
+   "sampleHosts": [
+    "canary.cyberwarex.com",
+    "chain.cyberwarex.com",
+    "domain.cyberwarex.com",
+    "localvps.tail5141c3.ts.net:10000",
+    "oracle.cyberwarex.com"
+   ]
+  },
+  {
+   "payTo": "0xc201b198e92a2C3cf819ad881E48BF6488A358E3",
+   "resources": 43,
+   "hosts": 14,
+   "sampleHosts": [
+    "agent-access.apps.grok.bot",
+    "cited-fact-check.apps.grok.bot",
+    "data-rights.apps.grok.bot",
+    "invoice-checks.apps.grok.bot",
+    "labconsensus.apps.grok.bot"
+   ]
+  },
+  {
+   "payTo": "0x9Da4B249B8afa7818de5BFf7eEd8b13e6feeb9b3",
+   "resources": 69,
+   "hosts": 13,
+   "sampleHosts": [
+    "bounty-radar.orbit-builder.workers.dev",
+    "crypto-news.orbit-builder.workers.dev",
+    "orbit-chain.orbit-builder.workers.dev",
+    "orbit-compliance.orbit-builder.workers.dev",
+    "orbit-econ.orbit-builder.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xFFc458dB291b4ABcE020fE3de4f91F2770E537b1",
+   "resources": 27,
+   "hosts": 13,
+   "sampleHosts": [
+    "currency-api-production-4a8d.up.railway.app",
+    "dns-intel-api-production.up.railway.app",
+    "dns.payapi.market",
+    "email-verify-api-production-d262.up.railway.app",
+    "hmo.payapi.market"
+   ]
+  },
+  {
+   "payTo": "62A253YPATFNJCPRKID3FKD77MYJFNTVRYRP4B4JWG36EGLPY7UXFWGI7I",
+   "resources": 18,
+   "hosts": 13,
+   "sampleHosts": [
+    "chronicapulse.theaslangroupllc.com",
+    "citepulse.theaslangroupllc.com",
+    "clinicalintelpulse.theaslangroupllc.com",
+    "compliancepulse.theaslangroupllc.com",
+    "gamepulse.theaslangroupllc.com"
+   ]
+  },
+  {
+   "payTo": "0x6293ded2684F1A76E26bEcef87c137D691Fbf800",
+   "resources": 877,
+   "hosts": 11,
+   "sampleHosts": [
+    "agent-data-tools.revmesh2074.workers.dev",
+    "company.glyphcall.com",
+    "compliance.glyphcall.com",
+    "crypto.glyphcall.com",
+    "docs.glyphtools.com"
+   ]
+  },
+  {
+   "payTo": "2RpNaPBm6gVmUeB9xJuJeDn6UL2KoyCJATgtDMgk2vi7",
+   "resources": 65,
+   "hosts": 11,
+   "sampleHosts": [
+    "crypto-news.orbit-builder.workers.dev",
+    "orbit-chain.orbit-builder.workers.dev",
+    "orbit-compliance.orbit-builder.workers.dev",
+    "orbit-econ.orbit-builder.workers.dev",
+    "orbit-geo.orbit-builder.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x29322Ea7EcB34aA6164cb2ddeB9CE650902E4f60",
+   "resources": 34,
+   "hosts": 11,
+   "sampleHosts": [
+    "content.hugen.tokyo",
+    "defi.hugen.tokyo",
+    "domain.hugen.tokyo",
+    "gotobi.hugen.tokyo",
+    "intel.hugen.tokyo"
+   ]
+  },
+  {
+   "payTo": "0x9690e09D4d713e30735b0AC98F37B4dc0d9d995c",
+   "resources": 21,
+   "hosts": 11,
+   "sampleHosts": [
+    "agentropolis-quantum-exposure.vercel.app",
+    "api.agentropolis.io",
+    "seenly-injection-screen.vercel.app",
+    "seenly-kit-finder.vercel.app",
+    "seenly-pay-guard.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xe4b5827994B7B3Cd38F9830d9ECF58b51B77721b",
+   "resources": 15,
+   "hosts": 11,
+   "sampleHosts": [
+    "addresscheck.grindfree.net",
+    "commandguard.grindfree.net",
+    "crawlsafe.grindfree.net",
+    "docread.grindfree.net",
+    "docshield.grindfree.net"
+   ]
+  },
+  {
+   "payTo": "82wfSCZhCmZA7zwqqt6Q3FG8nqYBwUvbThP6M97fa9Q6",
+   "resources": 872,
+   "hosts": 10,
+   "sampleHosts": [
+    "agent-data-tools.revmesh2074.workers.dev",
+    "company.glyphcall.com",
+    "compliance.glyphcall.com",
+    "crypto.glyphcall.com",
+    "glyphcall.com"
+   ]
+  },
+  {
+   "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
+   "resources": 99,
+   "hosts": 10,
+   "sampleHosts": [
+    "list-smith-production.up.railway.app",
+    "list-smith.verdictrow.com",
+    "lock-smith-production.up.railway.app",
+    "lock-smith.verdictrow.com",
+    "route-verdict-production.up.railway.app"
+   ]
+  },
+  {
+   "payTo": "0x085910dA18A735BAc73b8dDb58A06a99A510ebC6",
+   "resources": 14,
+   "hosts": 10,
+   "sampleHosts": [
+    "agent.caelaralabs.com",
+    "api.caelaralabs.com",
+    "compliance.caelaralabs.com",
+    "crypto.caelaralabs.com",
+    "docs.caelaralabs.com"
+   ]
+  },
+  {
+   "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+   "resources": 1266,
+   "hosts": 9,
+   "sampleHosts": [
+    "api.chainmarket-api.workers.dev",
+    "api.companyrecords-api.workers.dev",
+    "api.fadeandco.workers.dev",
+    "api.healthtravel-api.workers.dev",
+    "api.jobsproperty-api.workers.dev"
+   ]
+  },
+  {
+   "payTo": "J8vnmBx4pS1X7UUBTfz1yWBKiw69Dj2yRGRHDaXBRdhR",
+   "resources": 1266,
+   "hosts": 9,
+   "sampleHosts": [
+    "api.chainmarket-api.workers.dev",
+    "api.companyrecords-api.workers.dev",
+    "api.fadeandco.workers.dev",
+    "api.healthtravel-api.workers.dev",
+    "api.jobsproperty-api.workers.dev"
+   ]
+  },
+  {
+   "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+   "resources": 1164,
+   "hosts": 9,
+   "sampleHosts": [
+    "api.chainmarket-api.workers.dev",
+    "api.companyrecords-api.workers.dev",
+    "api.fadeandco.workers.dev",
+    "api.healthtravel-api.workers.dev",
+    "api.jobsproperty-api.workers.dev"
+   ]
+  },
+  {
+   "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+   "resources": 1164,
+   "hosts": 9,
+   "sampleHosts": [
+    "api.chainmarket-api.workers.dev",
+    "api.companyrecords-api.workers.dev",
+    "api.fadeandco.workers.dev",
+    "api.healthtravel-api.workers.dev",
+    "api.jobsproperty-api.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x3574999dd4c96eB73Bd6e11D4177010C83E14f5b",
+   "resources": 253,
+   "hosts": 9,
+   "sampleHosts": [
+    "agents.taifoon.dev",
+    "coord.taifoon.dev",
+    "data.taifoon.dev",
+    "inference.taifoon.dev",
+    "next.moonbeam.network"
+   ]
+  },
+  {
+   "payTo": "GQcEn5pLcweo7qaiy3rDdsiUPiygygmFBaixNtNqhQVD",
+   "resources": 253,
+   "hosts": 9,
+   "sampleHosts": [
+    "agents.taifoon.dev",
+    "coord.taifoon.dev",
+    "data.taifoon.dev",
+    "inference.taifoon.dev",
+    "next.moonbeam.network"
+   ]
+  },
+  {
+   "payTo": "0xb3C2776cE3F99cb3366520c27b4aC5D436942Ab6",
+   "resources": 243,
+   "hosts": 9,
+   "sampleHosts": [
+    "browser.gedx402.com",
+    "chat.gedx402.com",
+    "db.gedx402.com",
+    "embed.gedx402.com",
+    "images-api.gedx402.com"
+   ]
+  },
+  {
+   "payTo": "0x06c179fef0e4e4f779613d8b6372361cc71b5bba7a8bd931b9069d4d2dcfa35d",
+   "resources": 230,
+   "hosts": 9,
+   "sampleHosts": [
+    "agents.taifoon.dev",
+    "coord.taifoon.dev",
+    "data.taifoon.dev",
+    "inference.taifoon.dev",
+    "next.moonbeam.network"
+   ]
+  },
+  {
+   "payTo": "0xe9030014F5DAe217d0A152f02A043567b16c1aBf",
+   "resources": 156,
+   "hosts": 9,
+   "sampleHosts": [
+    "blockrun-staging-0802885-194803-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-27a16bb-085656-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-3c90d85-192632-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-5f63504-204922-vbsbhh7lea-uc.a.run.app",
+    "blockrun-staging-82b88d5-191617-vbsbhh7lea-uc.a.run.app"
+   ]
+  },
+  {
+   "payTo": "6pXwvPgqduMSx33GP8jiVCanpUhZZiPPyG784mNJ7q1Z",
+   "resources": 39,
+   "hosts": 9,
+   "sampleHosts": [
+    "atlantikland.halowerk.com",
+    "euroland.halowerk.com",
+    "landdossier.halowerk.com",
+    "landvergleich.halowerk.com",
+    "mitteleuropa.halowerk.com"
+   ]
+  },
+  {
+   "payTo": "4du4AfkjJEwch2zk3shkPJVZfyJHNDnNjEWC6AboaS5Z",
+   "resources": 30,
+   "hosts": 9,
+   "sampleHosts": [
+    "content.hugen.tokyo",
+    "defi.hugen.tokyo",
+    "domain.hugen.tokyo",
+    "gotobi.hugen.tokyo",
+    "intel.hugen.tokyo"
+   ]
+  },
+  {
+   "payTo": "0xe4E0E6f6fa7a69A9aa4977E8D579f122fFe5Ba3d",
+   "resources": 27,
+   "hosts": 9,
+   "sampleHosts": [
+    "eudr-compliance-mcp.tonilindholm1.workers.dev",
+    "eudr.heimostudio.com",
+    "global-peppol-einvoice-mcp.tonilindholm1.workers.dev",
+    "kyb.heimostudio.com",
+    "nordic-kyb-mcp.tonilindholm1.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xF1643BD00D3c071d9a0c12A4E7d3a17e6E19f8a5",
+   "resources": 23,
+   "hosts": 9,
+   "sampleHosts": [
+    "ai.kagurazaka.dev",
+    "base.kagurazaka.dev",
+    "checkup.kagurazaka.dev",
+    "data.kagurazaka.dev",
+    "finder.kagurazaka.dev"
+   ]
+  },
+  {
+   "payTo": "0x434831eB167feeC1C19502A95049e3D69c22864a",
+   "resources": 13,
+   "hosts": 9,
+   "sampleHosts": [
+    "advisories.fetchkiosk.com",
+    "api.fetchkiosk.com",
+    "chain.fetchkiosk.com",
+    "fedreg.fetchkiosk.com",
+    "filings.fetchkiosk.com"
+   ]
+  },
+  {
+   "payTo": "0x9876af0F6D8Ed5155Cd02d1ca56D128601612690",
+   "resources": 9,
+   "hosts": 9,
+   "sampleHosts": [
+    "allowance.schemasure.com",
+    "chainstate.schemasure.com",
+    "chrono.schemasure.com",
+    "payee.schemasure.com",
+    "receipt.schemasure.com"
+   ]
+  },
+  {
+   "payTo": "0x26ABDBD6cfC29e49Dae97643Ea979677744A6866",
+   "resources": 154,
+   "hosts": 8,
+   "sampleHosts": [
+    "agent-research-docs.loudtzu.workers.dev",
+    "x402-deps-preflight.loudtzu.workers.dev",
+    "x402-launch-check.loudtzu.workers.dev",
+    "x402-payee-preflight.loudtzu.workers.dev",
+    "x402-public-data.loudtzu.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xa9c371e166229AAaA4C3999FB8a203e43c7329F8",
+   "resources": 107,
+   "hosts": 8,
+   "sampleHosts": [
+    "flows.xrpl-utilities.io",
+    "ledger.xrpl-utilities.io",
+    "mcp.xrpl-utilities.io",
+    "pulse.xrpl-utilities.io",
+    "sentinel.xrpl-utilities.io"
+   ]
+  },
+  {
+   "payTo": "r9sr13PJ4u6ZvmkCWEQCs5AEenBo4zU3xF",
+   "resources": 107,
+   "hosts": 8,
+   "sampleHosts": [
+    "flows.xrpl-utilities.io",
+    "ledger.xrpl-utilities.io",
+    "mcp.xrpl-utilities.io",
+    "pulse.xrpl-utilities.io",
+    "sentinel.xrpl-utilities.io"
+   ]
+  },
+  {
+   "payTo": "0x1F0409ccD20A2fb497d4DeCeF4E17e9d0688FeA6",
+   "resources": 33,
+   "hosts": 8,
+   "sampleHosts": [
+    "afriref.dev",
+    "asiaref.dev",
+    "ausref.dev",
+    "domainref.dev",
+    "euroref.dev"
+   ]
+  },
+  {
+   "payTo": "0x9b8a27e03ceba490953cda8ab1291c0e13baf72f",
+   "resources": 29,
+   "hosts": 8,
+   "sampleHosts": [
+    "contract-eye-x402.fly.dev",
+    "nft-alpha-x402.fly.dev",
+    "opensea-swap-x402.fly.dev",
+    "power-pack-x402.fly.dev",
+    "raen-tool-worker.fly.dev"
+   ]
+  },
+  {
+   "payTo": "0x24FAcafEB49b4e3FACF0B3e69604A2F4640c9bf2",
+   "resources": 26,
+   "hosts": 8,
+   "sampleHosts": [
+    "agent.memoryapi.org",
+    "api.northeastdealintel.com",
+    "cron.memoryapi.org",
+    "econ.memoryapi.org",
+    "health.memoryapi.org"
+   ]
+  },
+  {
+   "payTo": "0x367F1b3D8Ca90D1e087481a9A40d585Bf3451a03",
+   "resources": 37,
+   "hosts": 7,
+   "sampleHosts": [
+    "agentpaystore.com",
+    "agentworld.me",
+    "aiarena.lol",
+    "crypto-currency-network.net",
+    "gibbr.app"
+   ]
+  },
+  {
+   "payTo": "6aCEuwH3PYx99cEmRz45otfxk39uF7ewGhqmvxfXisSG",
+   "resources": 37,
+   "hosts": 7,
+   "sampleHosts": [
+    "agentpaystore.com",
+    "agentworld.me",
+    "aiarena.lol",
+    "crypto-currency-network.net",
+    "gibbr.app"
+   ]
+  },
+  {
+   "payTo": "0x28410EaC7393dba041cd5a92eEfe7a8E834310bb",
+   "resources": 30,
+   "hosts": 7,
+   "sampleHosts": [
+    "companies.use.x402atlas.com",
+    "euipo.use.x402atlas.com",
+    "hotels.use.x402atlas.com",
+    "instagram.use.x402atlas.com",
+    "sanctions.use.x402atlas.com"
+   ]
+  },
+  {
+   "payTo": "AqTcGathcoqtwjuCjTZRFKp9FKQAjVNRZCMCBuQBmvhN",
+   "resources": 24,
+   "hosts": 7,
+   "sampleHosts": [
+    "agent.memoryapi.org",
+    "cron.memoryapi.org",
+    "econ.memoryapi.org",
+    "health.memoryapi.org",
+    "market.memoryapi.org"
+   ]
+  },
+  {
+   "payTo": "0xc87a06DEE4c0E85912296002617120BBfd5EF990",
+   "resources": 10,
+   "hosts": 7,
+   "sampleHosts": [
+    "payable.nsgoods.org",
+    "regime.nsgoods.org",
+    "sanctions.nsgoods.org",
+    "schema.nsgoods.org",
+    "signals.nsgoods.org"
+   ]
+  },
+  {
+   "payTo": "0xbd75E254042EFD522764fA9f34377c9112F97eb6",
+   "resources": 8,
+   "hosts": 7,
+   "sampleHosts": [
+    "agent-browser-render.tychebe.workers.dev",
+    "agent-edge-render.tychebe.workers.dev",
+    "agent-live-oracle.tychebe.workers.dev",
+    "agent-serp-evidence.tychebe.workers.dev",
+    "agent-webhook-vault.tychebe.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x20990fB239296a0A2d923C200Cb1C21187e2dA23",
+   "resources": 7,
+   "hosts": 7,
+   "sampleHosts": [
+    "api.brunopompeo.com.br",
+    "br-danfse-rtc-x402.architect-x402.workers.dev",
+    "br-docs-parser-x402.architect-x402.workers.dev",
+    "br-fin-calculators-x402.architect-x402.workers.dev",
+    "br-tax-payroll-calc-x402.architect-x402.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xeE72B902Af7466023595512e3359BB5bF312977c",
+   "resources": 7,
+   "hosts": 7,
+   "sampleHosts": [
+    "donate.0000402.xyz",
+    "leaderboard.0000402.xyz",
+    "omniac.0000402.xyz",
+    "pastebin.0000402.xyz",
+    "proxy.0000402.xyz"
+   ]
+  },
+  {
+   "payTo": "0x64eB63904Cf9688AC5B3087A72AcF9C31a273169",
+   "resources": 55,
+   "hosts": 6,
+   "sampleHosts": [
+    "fidelity.moneytools.dev",
+    "settle.moneytools.dev",
+    "slim.moneytools.dev",
+    "status.moneytools.dev",
+    "tools.moneytools.dev"
+   ]
+  },
+  {
+   "payTo": "0xf444abc53f5e1e73caec7df64d147ddb119514a0",
+   "resources": 8,
+   "hosts": 6,
+   "sampleHosts": [
+    "api.demandex.dev",
+    "api.gitbeacon.dev",
+    "api.moltalyzer.xyz",
+    "api.orcatrace.dev",
+    "api.signalis.dev"
+   ]
+  },
+  {
+   "payTo": "76jiGhYhEPimEMMzB9Jife7g9xHoadN8Uu6zSzrW8Qdc",
+   "resources": 7,
+   "hosts": 6,
+   "sampleHosts": [
+    "agent-browser-render.tychebe.workers.dev",
+    "agent-edge-render.tychebe.workers.dev",
+    "agent-live-oracle.tychebe.workers.dev",
+    "agent-serp-evidence.tychebe.workers.dev",
+    "agent-webhook-vault.tychebe.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xDeC42C75e539bf3b9ba0340236E1b9c367312E4A",
+   "resources": 6,
+   "hosts": 6,
+   "sampleHosts": [
+    "mcp-snowy-dew-9447.fly.dev",
+    "pkg-oracle.vectorhublab.com",
+    "token-oracle.fly.dev",
+    "token-oracle.vectorhublab.com",
+    "url-oracle.fly.dev"
+   ]
+  },
+  {
+   "payTo": "HZAqXffHYUPp7KLFGwx3ziHbeTYrxN5Wc5GNyrorSqcW",
+   "resources": 6,
+   "hosts": 6,
+   "sampleHosts": [
+    "mcp-snowy-dew-9447.fly.dev",
+    "pkg-oracle.vectorhublab.com",
+    "token-oracle.fly.dev",
+    "token-oracle.vectorhublab.com",
+    "url-oracle.fly.dev"
+   ]
+  },
+  {
+   "payTo": "0x6c3a7f1B187aB86909685Fa8Ef34c51625CF9A8b",
+   "resources": 40,
+   "hosts": 5,
+   "sampleHosts": [
+    "business-verify-api.agentlogic.workers.dev",
+    "chain-data-api.agentlogic.workers.dev",
+    "fetch-extract-api.agentlogic.workers.dev",
+    "flaw-audit-api.agentlogic.workers.dev",
+    "site-intel-api.agentlogic.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xc30B886C0dba8781263794b58Da45E5ea39eAFE5",
+   "resources": 17,
+   "hosts": 5,
+   "sampleHosts": [
+    "hms-data-catalog.ares-hms.workers.dev",
+    "re-data-refinery.ares-hms.workers.dev",
+    "storefront-data-hms.ares-hms.workers.dev",
+    "web-search.ares-hms.workers.dev",
+    "x402-ai-text-utilities.ares-hms.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x54f683c99c9dd0cce3d89fa3fbad84756bddd515",
+   "resources": 14,
+   "hosts": 5,
+   "sampleHosts": [
+    "identity.agentroot.dev",
+    "inbox.agentroot.dev",
+    "receipts.agentroot.dev",
+    "spendguard.agentroot.dev",
+    "trust.agentroot.dev"
+   ]
+  },
+  {
+   "payTo": "0x63EbccD826b874CE988e6498eAabB6Bd47AfC8A4",
+   "resources": 14,
+   "hosts": 5,
+   "sampleHosts": [
+    "api.wickedapi.com",
+    "broker-sync-api.wickedapi.com",
+    "filings.wickedapi.com",
+    "paywall.wickedapi.com",
+    "protocol-health-oracle.wickedapi.com"
+   ]
+  },
+  {
+   "payTo": "0xB442daCAE60C07bb5dB8f33C8a6c1572d8F24e83",
+   "resources": 7,
+   "hosts": 5,
+   "sampleHosts": [
+    "contractlens-api.appin60.com",
+    "mailferret.appin60.com",
+    "pitcrew-api.appin60.com",
+    "plainchain.appin60.com",
+    "submitcheck.appin60.com"
+   ]
+  },
+  {
+   "payTo": "0x60c402878EfcEcAe5733A88075328Aa2320C39BE",
+   "resources": 5,
+   "hosts": 5,
+   "sampleHosts": [
+    "agent-budget-guard.onrender.com",
+    "ai-agent-payment-safety-stack.onrender.com",
+    "external-fuse.onrender.com",
+    "shared-hold-api.onrender.com",
+    "tensegrity-control-mesh.onrender.com"
+   ]
+  },
+  {
+   "payTo": "0xEbA2821B8E37eb5a231c074345c991Cb1F139920",
+   "resources": 5,
+   "hosts": 5,
+   "sampleHosts": [
+    "agent-security-gate-x402-212942243360.asia-northeast3.run.app",
+    "eudr-compliance-agent-212942243360.asia-northeast3.run.app",
+    "geo-oracle-x402-212942243360.asia-northeast3.run.app",
+    "minerals-oracle-x402-212942243360.asia-northeast3.run.app",
+    "x402-cleanweb-agent-212942243360.asia-northeast3.run.app"
+   ]
+  },
+  {
+   "payTo": "G7doJyFj1tw2mTpApCoyeCPqA3QzyuuKwKNAZvzLErsT",
+   "resources": 5,
+   "hosts": 5,
+   "sampleHosts": [
+    "agent-security-gate-x402-212942243360.asia-northeast3.run.app",
+    "eudr-compliance-agent-212942243360.asia-northeast3.run.app",
+    "geo-oracle-x402-212942243360.asia-northeast3.run.app",
+    "minerals-oracle-x402-212942243360.asia-northeast3.run.app",
+    "x402-cleanweb-agent-212942243360.asia-northeast3.run.app"
+   ]
+  },
+  {
+   "payTo": "0xbc0dcc70d8b5d85541d86ffc68d988fd59c22e68",
+   "resources": 394,
+   "hosts": 4,
+   "sampleHosts": [
+    "402cron.com",
+    "402post.com",
+    "402registry.com",
+    "api.aiskills402.com"
+   ]
+  },
+  {
+   "payTo": "0x6B0F4651eD42893ab58139938175E4a69f175F25",
+   "resources": 147,
+   "hosts": 4,
+   "sampleHosts": [
+    "api.agentfuel.eu",
+    "ichimoku-signal.fizzl.eu",
+    "presign-guard.fizzl.eu",
+    "x402-doctor.fizzl.eu"
+   ]
+  },
+  {
+   "payTo": "ATWJ82T8nRdQwZnaysB68N5EpaSvLRsQP4h6eWmaJBH9",
+   "resources": 147,
+   "hosts": 4,
+   "sampleHosts": [
+    "buy.fizzl.eu",
+    "ichimoku-signal.fizzl.eu",
+    "presign-guard.fizzl.eu",
+    "x402-doctor.fizzl.eu"
+   ]
+  },
+  {
+   "payTo": "GCH2J5UAY24YNKA65MPAATVKWRCZZRZNF3JZKYYS5MIBZPG6U7WJ6CDQ",
+   "resources": 147,
+   "hosts": 4,
+   "sampleHosts": [
+    "buy.fizzl.eu",
+    "ichimoku-signal.fizzl.eu",
+    "presign-guard.fizzl.eu",
+    "x402-doctor.fizzl.eu"
+   ]
+  },
+  {
+   "payTo": "LOYVFSQ6ZTS2YWUW4GQ5L6VPP2TPIOXWYDACK53CPOHQQHLDMEMKJDXAX4",
+   "resources": 147,
+   "hosts": 4,
+   "sampleHosts": [
+    "buy.fizzl.eu",
+    "ichimoku-signal.fizzl.eu",
+    "presign-guard.fizzl.eu",
+    "x402-doctor.fizzl.eu"
+   ]
+  },
+  {
+   "payTo": "r9xmBsRr8Ao7jRgjjxreMiAwGiCK2FGwqw",
+   "resources": 147,
+   "hosts": 4,
+   "sampleHosts": [
+    "buy.fizzl.eu",
+    "ichimoku-signal.fizzl.eu",
+    "presign-guard.fizzl.eu",
+    "x402-doctor.fizzl.eu"
+   ]
+  },
+  {
+   "payTo": "0xd5ea5d4240ef15730fa5c1621ffbec70d7256342",
+   "resources": 76,
+   "hosts": 4,
+   "sampleHosts": [
+    "bountyfeed-arb.run402.com",
+    "bountyfeed-arb2.run402.com",
+    "openledger-weather.run402.com",
+    "watchtower-agents.run402.com"
+   ]
+  },
+  {
+   "payTo": "0xCD673f7e1daD254347AEab6be0DEFe8b9C6b3A39",
+   "resources": 71,
+   "hosts": 4,
+   "sampleHosts": [
+    "api.duoleads.com",
+    "derivs.duoleads.com",
+    "keywords.duoleads.com",
+    "social.duoleads.com"
+   ]
+  },
+  {
+   "payTo": "0x5bbd32e0478e49a7540ef2d760e0b0f9aa6328b2",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "dual.scriptmasterlabs.com",
+    "mcp-x402.onrender.com",
+    "squeezeos-api.onrender.com",
+    "token-verdict.scriptmasterlabs.com"
+   ]
+  },
+  {
+   "payTo": "0x8C89E4B26eEd83fDea9618745530F510B08Cf665",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "os-agent-data-api.mechatomic1.workers.dev",
+    "os.overloadstudio.ca",
+    "pw-agent-data-api.mechatomic1.workers.dev",
+    "x402search.com"
+   ]
+  },
+  {
+   "payTo": "87exaUUX1UWzLDLNwC5XQhetFRtU3y4iRari2SUvURhx",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "os-agent-data-api.mechatomic1.workers.dev",
+    "os.overloadstudio.ca",
+    "pw-agent-data-api.mechatomic1.workers.dev",
+    "x402search.com"
+   ]
+  },
+  {
+   "payTo": "GCZS3H7TRO6KW3Q2JWRIQN5U6T54S7ZOABPUNI3IOZ4HGIHK745LJN22",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "os-agent-data-api.mechatomic1.workers.dev",
+    "os.overloadstudio.ca",
+    "pw-agent-data-api.mechatomic1.workers.dev",
+    "x402search.com"
+   ]
+  },
+  {
+   "payTo": "rKJx581L7cHnLGJLnEgmc6n5p19napeQ7y",
+   "resources": 53,
+   "hosts": 4,
+   "sampleHosts": [
+    "os-agent-data-api.mechatomic1.workers.dev",
+    "os.overloadstudio.ca",
+    "pw-agent-data-api.mechatomic1.workers.dev",
+    "x402search.com"
+   ]
+  },
+  {
+   "payTo": "0xa3091005a76b1480F1897a9D0C2e1c55B7767674",
+   "resources": 31,
+   "hosts": 4,
+   "sampleHosts": [
+    "almanac.locomot.io",
+    "almanac.spandrel.games",
+    "touchstone.locomot.io",
+    "touchstone.spandrel.games"
+   ]
+  },
+  {
+   "payTo": "0x6b11C413f916eCFA846302ff05c171c3B497924e",
+   "resources": 30,
+   "hosts": 4,
+   "sampleHosts": [
+    "chain.tollkit.dev",
+    "data.tollkit.dev",
+    "extract.tollkit.dev",
+    "web.tollkit.dev"
+   ]
+  },
+  {
+   "payTo": "E5Z17Jxsr4cimRUpgcZV29PnX3SqBWH3TqzUsS3DBgkU",
+   "resources": 30,
+   "hosts": 4,
+   "sampleHosts": [
+    "chain.tollkit.dev",
+    "data.tollkit.dev",
+    "extract.tollkit.dev",
+    "web.tollkit.dev"
+   ]
+  },
+  {
+   "payTo": "0x751fd2618DEf5623b3766673160DD9a4dcDb6618",
+   "resources": 29,
+   "hosts": 4,
+   "sampleHosts": [
+    "dimension-kit.walletstarter.workers.dev",
+    "imgsellkit.walletstarter.workers.dev",
+    "makememoneynomistakes.ai",
+    "parts-kit.walletstarter.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x7cc5aB4543372a6556C16c6F01e829c537F31871",
+   "resources": 29,
+   "hosts": 4,
+   "sampleHosts": [
+    "convert.ioconnex.dev",
+    "prices.ioconnex.dev",
+    "search.ioconnex.dev",
+    "trust.ioconnex.dev"
+   ]
+  },
+  {
+   "payTo": "493Nootn8nMvfs57JmZuui5dVvAGxaj7Rq2Mywybmu21",
+   "resources": 29,
+   "hosts": 4,
+   "sampleHosts": [
+    "convert.ioconnex.dev",
+    "prices.ioconnex.dev",
+    "search.ioconnex.dev",
+    "trust.ioconnex.dev"
+   ]
+  },
+  {
+   "payTo": "0x0d25A44f74868eCE53B305C97139CF4B62963410",
+   "resources": 27,
+   "hosts": 4,
+   "sampleHosts": [
+    "alpha-sentinel-mcp.vercel.app",
+    "apexseo-geo-mcp.vercel.app",
+    "oracle.kwizzlesurp.com",
+    "x402-mcp.onrender.com"
+   ]
+  },
+  {
+   "payTo": "0xf6C8EdA067CAd4784F1DfB0bf17498795D6C3D60",
+   "resources": 27,
+   "hosts": 4,
+   "sampleHosts": [
+    "swaprail.aiutino-sfida.workers.dev",
+    "swaprail.txguard.app",
+    "txguard.aiutino-sfida.workers.dev",
+    "txguard.app"
+   ]
+  },
+  {
+   "payTo": "0x5893209222F2C959Eb5D4C6CD2828b06845e57BE",
+   "resources": 22,
+   "hosts": 4,
+   "sampleHosts": [
+    "agdata.shveik.dev",
+    "agosint.shveik.dev",
+    "agproxy.shveik.dev",
+    "agvps.shveik.dev"
+   ]
+  },
+  {
+   "payTo": "0xbBa594F5549392DF7A8182049291b605948F5F86",
+   "resources": 22,
+   "hosts": 4,
+   "sampleHosts": [
+    "agdata.shveik.dev",
+    "agosint.shveik.dev",
+    "agproxy.shveik.dev",
+    "agvps.shveik.dev"
+   ]
+  },
+  {
+   "payTo": "0x4b5887B6E399C2E104becd01f7c406229c15891d",
+   "resources": 19,
+   "hosts": 4,
+   "sampleHosts": [
+    "aaron-protocol-radar.vercel.app",
+    "btc-radar.vercel.app",
+    "preipo-feed.vercel.app",
+    "protocol-radar-psi.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xe74CdFD8702655E51c4EE7bb251c97a9A13C902B",
+   "resources": 16,
+   "hosts": 4,
+   "sampleHosts": [
+    "api.speccy.cloud",
+    "audio.speccy.cloud",
+    "exec.speccy.cloud",
+    "tools.speccy.cloud"
+   ]
+  },
+  {
+   "payTo": "7wboEQdg5fVrh88sAzPPLhmfqmnMNr82BW7KHYBEZo8q",
+   "resources": 16,
+   "hosts": 4,
+   "sampleHosts": [
+    "agdata.shveik.dev",
+    "agosint.shveik.dev",
+    "agproxy.shveik.dev",
+    "agvps.shveik.dev"
+   ]
+  },
+  {
+   "payTo": "FeyyAfoCbn1psQ6x8gxN8YQbXZVpTSibZwP6mkXckXUJ",
+   "resources": 12,
+   "hosts": 4,
+   "sampleHosts": [
+    "stall-row-production.up.railway.app",
+    "stall-row.verdictrow.com",
+    "token-verdict-production.up.railway.app",
+    "token-verdict.verdictrow.com"
+   ]
+  },
+  {
+   "payTo": "0x9a62B1fc2337A9437038D97105F75c369505b563",
+   "resources": 11,
+   "hosts": 4,
+   "sampleHosts": [
+    "agent-deals.gm-tools.workers.dev",
+    "agent-reader.gm-tools.workers.dev",
+    "tool-gateway.gm-tools.workers.dev",
+    "trust-check.gm-tools.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xb210F630bdED86699916a4EebCea9185B0B00055",
+   "resources": 11,
+   "hosts": 4,
+   "sampleHosts": [
+    "news.proofprofile.it",
+    "placeprofile.net",
+    "proofprofile.it",
+    "social.proofprofile.net"
+   ]
+  },
+  {
+   "payTo": "0x1f5f8474fA0dc1Fde79187abd68Ef8Ea15ADAe34",
+   "resources": 9,
+   "hosts": 4,
+   "sampleHosts": [
+    "chainsscope.duckdns.org",
+    "concordancehq.duckdns.org",
+    "strategysignals.duckdns.org",
+    "trustfetch.duckdns.org"
+   ]
+  },
+  {
+   "payTo": "0x674fDC287d2ea1a29ea248cf5e38e4550f38ee05",
+   "resources": 9,
+   "hosts": 4,
+   "sampleHosts": [
+    "csv-tools.portalvegan.workers.dev",
+    "fda-gate.portalvegan.workers.dev",
+    "html-tools.portalvegan.workers.dev",
+    "json-tools.portalvegan.workers.dev"
+   ]
+  },
+  {
+   "payTo": "yEx9WBP1NnzoTpDmi67F536bso3YNcQPBRhWRoswTBS",
+   "resources": 9,
+   "hosts": 4,
+   "sampleHosts": [
+    "chainsscope.duckdns.org",
+    "concordancehq.duckdns.org",
+    "strategysignals.duckdns.org",
+    "trustfetch.duckdns.org"
+   ]
+  },
+  {
+   "payTo": "0xB3cDDccEe6B150c8efFD55B961afc0Ecefe7f247",
+   "resources": 6,
+   "hosts": 4,
+   "sampleHosts": [
+    "balances.madebydevx.com",
+    "tokencheck.madebydevx.com",
+    "voice.madebydevx.com",
+    "walletrisk.madebydevx.com"
+   ]
+  },
+  {
+   "payTo": "0x2E6e9C7E3a1A286E7B691B53Dc90bc8eB703F16d",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "checker-production-40a5.up.railway.app",
+    "checker-staging-production.up.railway.app",
+    "safe-to-pay-production.up.railway.app",
+    "safe-to-pay-staging-production.up.railway.app"
+   ]
+  },
+  {
+   "payTo": "0x46E18AA644CFF035Aec1cb9ca412900aAe78E928",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "fomo.x4o2.com",
+    "pump.x4o2.com",
+    "stonkfun.x4o2.com",
+    "x4o2.com"
+   ]
+  },
+  {
+   "payTo": "0x7c22D10a957c62044d03dB5C0086f500Fc645a26",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "agentalog.com",
+    "okfindex.com",
+    "pageaudit.online",
+    "radar-cnpj.com"
+   ]
+  },
+  {
+   "payTo": "0xb1F5Aa2d750547a84Fc53B8519dE235D7BC29e29",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "x402-dataviz-poc.theliminalguy.workers.dev",
+    "x402-fuelprice-poc.theliminalguy.workers.dev",
+    "x402-recall-lookup-poc.theliminalguy.workers.dev",
+    "x402-webread-poc.theliminalguy.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xb3e7993Ed2FC2C79FFF220620240f298BBa9bF5B",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "tollbooth-fdic-verify.sjwilliams8.workers.dev",
+    "tollbooth-hello-testnet.sjwilliams8.workers.dev",
+    "tollbooth-hello.sjwilliams8.workers.dev",
+    "tollbooth-sanctions-screener.sjwilliams8.workers.dev"
+   ]
+  },
+  {
+   "payTo": "9xhCVzDP9dH2s7zMSdGhNUAMasRGR3LUPEYC3R3Mtdyy",
+   "resources": 4,
+   "hosts": 4,
+   "sampleHosts": [
+    "fomo.x4o2.com",
+    "pump.x4o2.com",
+    "stonkfun.x4o2.com",
+    "x4o2.com"
+   ]
+  },
+  {
+   "payTo": "0x106b88C3a5D88a9fA079e5Bc43CA0AA4F91e722e",
+   "resources": 799,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.129833.xyz",
+    "consider-ticket-courses-petersburg.trycloudflare.com",
+    "rsi-x402.chickenkiller.com"
+   ]
+  },
+  {
+   "payTo": "0x62959Ad94DAFF673D77C471D38DABAe7F4751eb1",
+   "resources": 753,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.129833.xyz",
+    "rsi-x402.chickenkiller.com",
+    "x402.129833.xyz"
+   ]
+  },
+  {
+   "payTo": "0x7d9a65d06dcc435a52D5880C6310Bd6E96c156DB",
+   "resources": 366,
+   "hosts": 3,
+   "sampleHosts": [
+    "btc402.genesis402.com",
+    "digitalgiant.xyz",
+    "twin.unykorn.org"
+   ]
+  },
+  {
+   "payTo": "0xC37944C2d2328e7F3409b5feB9B21A2c762dC2dD",
+   "resources": 355,
+   "hosts": 3,
+   "sampleHosts": [
+    "slipcheck.zaptoll.workers.dev",
+    "sliphaul.com",
+    "zaptoll.com"
+   ]
+  },
+  {
+   "payTo": "0xA3740deC3e20212560f83F28F50Ae5e2D35805d2",
+   "resources": 296,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.datacedar.com",
+    "api.depthfeed.com",
+    "dataseo.dev"
+   ]
+  },
+  {
+   "payTo": "0x593857A4a4F619543ea12394137C3004ce841720",
+   "resources": 239,
+   "hosts": 3,
+   "sampleHosts": [
+    "docs.tanod.dev",
+    "ml.tanod.dev",
+    "tanod.dev"
+   ]
+  },
+  {
+   "payTo": "RMk9k3VC8dr4hhjgFh88rGhjAbzfBzHxJJ5n2fTcqus",
+   "resources": 238,
+   "hosts": 3,
+   "sampleHosts": [
+    "docs.tanod.dev",
+    "ml.tanod.dev",
+    "tanod.dev"
+   ]
+  },
+  {
+   "payTo": "0x7b13107779CfDA1bEba3289d0Fbe27310436f3E3",
+   "resources": 154,
+   "hosts": 3,
+   "sampleHosts": [
+    "ai.libertatem.pro",
+    "api.polym.uk",
+    "api.x402intel.uk"
+   ]
+  },
+  {
+   "payTo": "0x78a55325B5D70B6e75F3B69E935D933B9B050d67",
+   "resources": 79,
+   "hosts": 3,
+   "sampleHosts": [
+    "extract.compose.land",
+    "lookup.compose.land",
+    "routepot.compose.land"
+   ]
+  },
+  {
+   "payTo": "0xF121fbeceC43e1B616D47285851c20d5fC64431b",
+   "resources": 50,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.boonprotocol.com",
+    "api.locus.report",
+    "locus.report"
+   ]
+  },
+  {
+   "payTo": "0xF6e3166Bf52751813215A0e2BF2f96B6f7DdC228",
+   "resources": 47,
+   "hosts": 3,
+   "sampleHosts": [
+    "amnt.io",
+    "pluck-live.vercel.app",
+    "plucklive.com"
+   ]
+  },
+  {
+   "payTo": "0xFDdE13D4E1503aB8b559681509F9Ab3Cf5F1cF6A",
+   "resources": 37,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.skdatalabs.com",
+    "polymarket-intel-x402.injured187.workers.dev",
+    "sk-global-kyb-b2b-x402.injured187.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xEA3BA7d56E3B7e58B399C92f4B4521023EA60067",
+   "resources": 35,
+   "hosts": 3,
+   "sampleHosts": [
+    "minha-api-x402.igor-3d2.workers.dev",
+    "tokenlens-ai-sepolia.igor-3d2.workers.dev",
+    "tokenlens-ai.igor-3d2.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xC751344Ee09B5159160173F77D4a1169bCd386A1",
+   "resources": 34,
+   "hosts": 3,
+   "sampleHosts": [
+    "glim.sh",
+    "surf.cascade.fyi",
+    "twitter.surf.cascade.fyi"
+   ]
+  },
+  {
+   "payTo": "9MkM5Ra48KFcSv9HDQ8sb3C3r5HjouEwGQ6sp1cx1vde",
+   "resources": 34,
+   "hosts": 3,
+   "sampleHosts": [
+    "glim.sh",
+    "surf.cascade.fyi",
+    "twitter.surf.cascade.fyi"
+   ]
+  },
+  {
+   "payTo": "0x2F302eF0f38771854b1519b580d50a0437775809",
+   "resources": 28,
+   "hosts": 3,
+   "sampleHosts": [
+    "getcryptosimplified.com",
+    "getcybersimplified.com",
+    "getfinancesimplified.com"
+   ]
+  },
+  {
+   "payTo": "0xE2520f1497ee47645072a6214304807BC3340D58",
+   "resources": 27,
+   "hosts": 3,
+   "sampleHosts": [
+    "pathmint.edge.report",
+    "signals.edge.report",
+    "vouch.edge.report"
+   ]
+  },
+  {
+   "payTo": "0x68e3E7822cf83C824cF9606EC999b5e8a93c85B5",
+   "resources": 26,
+   "hosts": 3,
+   "sampleHosts": [
+    "lion-x402-bible.lionmaster-operations.workers.dev",
+    "lion-x402.lionmaster-operations.workers.dev",
+    "lionx402.com"
+   ]
+  },
+  {
+   "payTo": "0x78779b47d0C31d66d24F1d4Ee2719A19FE52Fba8",
+   "resources": 26,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.cryptobroski.com",
+    "index.x3digitalcapital.com",
+    "macro.x3digitalcapital.com"
+   ]
+  },
+  {
+   "payTo": "0xB684898D3f4437D93848456141445c66Aa322B13",
+   "resources": 26,
+   "hosts": 3,
+   "sampleHosts": [
+    "7mavs5vu7ggbhtxvbavdgs26qa0cbawg.lambda-url.us-east-1.on.aws",
+    "cejutgqff7kk6lthcqnny73vja0rksqw.lambda-url.us-east-1.on.aws",
+    "qbj5yzuvtvnq6qy4pyxlqq4pme0kthbw.lambda-url.us-east-1.on.aws"
+   ]
+  },
+  {
+   "payTo": "0x3c1A1E01e790Cd326495631B3b38Bd7068F08d6F",
+   "resources": 23,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.youraitools.co",
+    "credits.agentgate.workers.dev",
+    "payguard.agentgate.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x1f2A484ef654d49c58c625b09e78B538501D652D",
+   "resources": 20,
+   "hosts": 3,
+   "sampleHosts": [
+    "dicta-notes.com",
+    "imagcon.app",
+    "stackbill.app"
+   ]
+  },
+  {
+   "payTo": "J5ExTscQyoC1495XUAXheHsZC8Veck3BDx8pMEaBCiqp",
+   "resources": 20,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.129833.xyz",
+    "consider-ticket-courses-petersburg.trycloudflare.com",
+    "rsi-x402.chickenkiller.com"
+   ]
+  },
+  {
+   "payTo": "FH73WbbUe2UyNzfy72MJs5nT3NxyDf9GrqE7kzjL2Jte",
+   "resources": 19,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.youraitools.co",
+    "credits.agentgate.workers.dev",
+    "payguard.agentgate.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x6D9F318463168fF637b50E5b9a21392e97c7c167",
+   "resources": 18,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.hergertsynthora.com",
+    "doaj-article-search.hergertsynthora.com",
+    "npm-downloads-range.hergertsynthora.com"
+   ]
+  },
+  {
+   "payTo": "0x7Dc83a4a626459e0ACB309C86dC0fEE0cC5052FC",
+   "resources": 18,
+   "hosts": 3,
+   "sampleHosts": [
+    "manhourplan.com",
+    "pagemd-x402.m-zikriz.workers.dev",
+    "wallet-doctor-x402.m-zikriz.workers.dev"
+   ]
+  },
+  {
+   "payTo": "5ukK2Z4qF2MwNSCQpnBDCXuuiFatAC9wn9cWz41famqg",
+   "resources": 18,
+   "hosts": 3,
+   "sampleHosts": [
+    "manhourplan.com",
+    "pagemd-x402.m-zikriz.workers.dev",
+    "wallet-doctor-x402.m-zikriz.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xAF7d3eAc06bEd94ACAdcab68c55Ea626d82D9915",
+   "resources": 17,
+   "hosts": 3,
+   "sampleHosts": [
+    "pro.zero-orbit.online",
+    "rpc.zero-orbit.online",
+    "smart.zero-orbit.online"
+   ]
+  },
+  {
+   "payTo": "AfRirTZ1gpb8W6Vfgx8vifFTovQhTLkUq7z1s8QsfNZg",
+   "resources": 17,
+   "hosts": 3,
+   "sampleHosts": [
+    "pro.zero-orbit.online",
+    "rpc.zero-orbit.online",
+    "smart.zero-orbit.online"
+   ]
+  },
+  {
+   "payTo": "0x90e9A6546484E740D57febb7e3412283aFaCD46B",
+   "resources": 11,
+   "hosts": 3,
+   "sampleHosts": [
+    "safecheck-x402-preflight.safecheck-labs.workers.dev",
+    "safecheck.checksmith.dev",
+    "verifysmith.checksmith.dev"
+   ]
+  },
+  {
+   "payTo": "0xcF9223eCe895258dEa8D288AEBcf846Ab8E342fB",
+   "resources": 11,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.aidress.ai",
+    "api.printmoneylab.com",
+    "api.x402.printmoneylab.com"
+   ]
+  },
+  {
+   "payTo": "3Ywxk31SvWKwZBdY6bLvjmn5h4mzWcT3HJ5UZbYXoVy9",
+   "resources": 11,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.aidress.ai",
+    "api.printmoneylab.com",
+    "api.x402.printmoneylab.com"
+   ]
+  },
+  {
+   "payTo": "0xAe2634E709c454f2720C65A0b2F9ba168e431842",
+   "resources": 9,
+   "hosts": 3,
+   "sampleHosts": [
+    "chainverdict.xyz",
+    "pulse.chainverdict.xyz",
+    "trade.chainverdict.xyz"
+   ]
+  },
+  {
+   "payTo": "0xb2BFA671B14fEaFf42bA098B3a09B296D8efB303",
+   "resources": 9,
+   "hosts": 3,
+   "sampleHosts": [
+    "changefeed.dev",
+    "protocols.changefeed.dev",
+    "tx.changefeed.dev"
+   ]
+  },
+  {
+   "payTo": "0xe99A1210BBDd353Ddd8b999E4b9bB6C3714C941e",
+   "resources": 9,
+   "hosts": 3,
+   "sampleHosts": [
+    "base-safety-dossier.apps.grok.bot",
+    "dex-flow-radar.apps.grok.bot",
+    "prediction-odds-radar.apps.grok.bot"
+   ]
+  },
+  {
+   "payTo": "0x376d3415E3AC9E9090396737c81bB4C62a3839dF",
+   "resources": 8,
+   "hosts": 3,
+   "sampleHosts": [
+    "predict.vigilix.fr",
+    "read.vigilix.fr",
+    "siren.vigilix.fr"
+   ]
+  },
+  {
+   "payTo": "0x4a82F147c8A4339409C9097Adc1EedFd56E85bFE",
+   "resources": 8,
+   "hosts": 3,
+   "sampleHosts": [
+    "bizintel-api.hahavoid0.workers.dev",
+    "codepulse-api.hahavoid0.workers.dev",
+    "statepulse-api.hahavoid0.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x509E55c4F898B43C856Fb0E51048B1b7bFBC9eDE",
+   "resources": 8,
+   "hosts": 3,
+   "sampleHosts": [
+    "kertivo.com",
+    "logfilter.hectichustle.workers.dev",
+    "paycheck.hectichustle.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x8Cd0F5b3f4836E03663797930326b96DA8a4627F",
+   "resources": 8,
+   "hosts": 3,
+   "sampleHosts": [
+    "cross-venue-x402-oracle-7ujwzjo32q-uk.a.run.app",
+    "crypto-regime-x402-7ujwzjo32q-uk.a.run.app",
+    "permit-intel-x402-7ujwzjo32q-uk.a.run.app"
+   ]
+  },
+  {
+   "payTo": "Bs3oEYkvpbzdaLN8KuCHHATfaifmSp7iLUsKBCFQyvhL",
+   "resources": 8,
+   "hosts": 3,
+   "sampleHosts": [
+    "bizintel-api.hahavoid0.workers.dev",
+    "codepulse-api.hahavoid0.workers.dev",
+    "statepulse-api.hahavoid0.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x1394A802c94ab096abBd91CcC632843b03f46614",
+   "resources": 7,
+   "hosts": 3,
+   "sampleHosts": [
+    "agent-drift-api-production.up.railway.app",
+    "agent-memory-api-production-f2c4.up.railway.app",
+    "joyful-charm-production-bf6d.up.railway.app"
+   ]
+  },
+  {
+   "payTo": "0x323172Bfc6197C2b787d6DE864B7831AD1f4309f",
+   "resources": 7,
+   "hosts": 3,
+   "sampleHosts": [
+    "aifoundry-inference-production.timastras9.workers.dev",
+    "api.aifoundry.sh",
+    "www.aifoundry.sh"
+   ]
+  },
+  {
+   "payTo": "0x5bCDA55247B238a573A968B234F788a2D35664Dd",
+   "resources": 7,
+   "hosts": 3,
+   "sampleHosts": [
+    "eltociear-contract-guard.hf.space",
+    "eltociear-skill-audit.hf.space",
+    "eltociear-tokenguard.hf.space"
+   ]
+  },
+  {
+   "payTo": "0x896baBcda513322AF2218fe7346353846835f978",
+   "resources": 6,
+   "hosts": 3,
+   "sampleHosts": [
+    "5ca7b917.x402-apis.pages.dev",
+    "handelskalender-api.pages.dev",
+    "x402-apis.pages.dev"
+   ]
+  },
+  {
+   "payTo": "0xCa28eb92657F8a81aFb5493b3a04A740B204d816",
+   "resources": 6,
+   "hosts": 3,
+   "sampleHosts": [
+    "enforcement.cfsoft.us",
+    "exclusions.cfsoft.us",
+    "packages.cfsoft.us"
+   ]
+  },
+  {
+   "payTo": "0xd85096fAeC1aC03075667B4C1a1661F5623Bf111",
+   "resources": 5,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.cryptoslam.io",
+    "api.slamai.dev",
+    "slamlink-ai-main-50fbb45.d2.zuplo.dev"
+   ]
+  },
+  {
+   "payTo": "0x16b76074b1254d5db93fd2479911982e4f779a90",
+   "resources": 4,
+   "hosts": 3,
+   "sampleHosts": [
+    "helloworld402.vercel.app",
+    "x402-batch-exact-demo-psi.vercel.app",
+    "x402-paylink-philbot403.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0x1831f336585a6C67B6A954d28f3E07F44C4EEBbd",
+   "resources": 4,
+   "hosts": 3,
+   "sampleHosts": [
+    "faultcode-diagnostic-mcp.bowling-anthony.workers.dev",
+    "mcpfax-markets.bowling-anthony.workers.dev",
+    "onchain-toolkit.bowling-anthony.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x1B24dEAc0951EFCD6923f684b574Fe9a4202Cf1f",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "licenses.recordsforagents.com",
+    "recalls.recordsforagents.com",
+    "straits.live"
+   ]
+  },
+  {
+   "payTo": "0x22B3D4485C8Dcd8FC4840a7570664747c9055530",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "live-listing-proof.mattskowronis.workers.dev",
+    "skowron-compliance-gateway.mattskowronis.workers.dev",
+    "source-claim-proof.mattskowronis.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x329b4b66AFBC407bb3a22DAEb465487c6FAa08C1",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "agent-sec-lookup.iykykblog.workers.dev",
+    "au-adviser-verify.iykykblog.workers.dev",
+    "no-company-verify.iykykblog.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x46830A57cA3806EC71B981E063dC39Ca2A3c6fB0",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "geoip.bip-rep.com",
+    "og.bip-rep.com",
+    "space.bip-rep.com"
+   ]
+  },
+  {
+   "payTo": "0x7284D41b5b852F2bd4c99bDf95043D84452d299C",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "ax1-new.vercel.app",
+    "console.ax1.vc",
+    "www.ax1.vc"
+   ]
+  },
+  {
+   "payTo": "0x8686bd9BC270Df09240E7D220A4Bd4c627DCCb03",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "x402-hash-api.vercel.app",
+    "x402-ofac-api.vercel.app",
+    "x402-paid-mcp.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0x9504A5939AB5be2B2B1F8beA7D7ebeCcd96c485D",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "api.pennyforge.org",
+    "sendcheck-x402.pennyforge.workers.dev",
+    "sendcheck-x402.pennyforgeorg.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0x9720950D3E4D9E8c9e23E84e04e683b00204874c",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "agent-artifact-eta.vercel.app",
+    "linklens-sand.vercel.app",
+    "wallet-intelligence-three.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xb3fF4E7358c5D3286F6f26cbcc38f08CB9dF8c7d",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "charter.mainnet.toonprotocol.dev",
+    "charterhome.dev",
+    "rent.charterhome.dev"
+   ]
+  },
+  {
+   "payTo": "0xC68F3cCa31D50208ab4C933a38288938e0B21E63",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "softbot-emailcheck-mainnet.softbot.workers.dev",
+    "softbot-sitecheck-mainnet.softbot.workers.dev",
+    "softbot-sitemap-mainnet.softbot.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xcc69d619E6053F88A4845066518f465bD06Fc96c",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "evm-gas.apitoll.cloud",
+    "gas.apitoll.cloud",
+    "news.apitoll.cloud"
+   ]
+  },
+  {
+   "payTo": "0xE813d34C0525E0fBb1e6478B86D40B83603C2008",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "jev-systemone.vercel.app",
+    "jev-x402-evil.vercel.app",
+    "jev-x402.vercel.app"
+   ]
+  },
+  {
+   "payTo": "0xf1104d965b3ac24fac5ec43066a876171603652a",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "base-receipt-match.run402.com",
+    "breakout-rounds.run402.com",
+    "nonogram-board-audit.run402.com"
+   ]
+  },
+  {
+   "payTo": "2miRk3MikF5Uetgkd7o9MY7W6BESUaQTkDFupDZVPBym",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "x402-hash-api.vercel.app",
+    "x402-ofac-api.vercel.app",
+    "x402-paid-mcp.vercel.app"
+   ]
+  },
+  {
+   "payTo": "9csHbkGGeQqNxvtZw8hPnC34NCcmZoZXVTEGC1MiDNRE",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "softbot-emailcheck-mainnet.softbot.workers.dev",
+    "softbot-sitecheck-mainnet.softbot.workers.dev",
+    "softbot-sitemap-mainnet.softbot.workers.dev"
+   ]
+  },
+  {
+   "payTo": "E4Ff37VnaY4s3WLZm1Ysyhoq3HhL4bFvTHcP5JkspFLK",
+   "resources": 3,
+   "hosts": 3,
+   "sampleHosts": [
+    "ax1-new.vercel.app",
+    "console.ax1.vc",
+    "www.ax1.vc"
+   ]
+  },
+  {
+   "payTo": "0x890c6Ce32c638300DaEF35604B4e7Eba2e16A2De",
+   "resources": 1590,
+   "hosts": 2,
+   "sampleHosts": [
+    "bots.vanbornlabs.com",
+    "vanbornlabs.com"
+   ]
+  },
+  {
+   "payTo": "2NMvRcKWwjF1dZe7tR1JYCLYTJJSQ2Jy5KQmHG8fSpxc",
+   "resources": 1585,
+   "hosts": 2,
+   "sampleHosts": [
+    "bots.vanbornlabs.com",
+    "vanbornlabs.com"
+   ]
+  },
+  {
+   "payTo": "0xa96e589b5db2b43d452bcd872e85b87ac342e14e",
+   "resources": 1427,
+   "hosts": 2,
+   "sampleHosts": [
+    "astrayaoracle.com",
+    "vanbornlabs.com"
+   ]
+  },
+  {
+   "payTo": "0x73c8bed878b434fb849cc9ecbe918b2561ff1ef7",
+   "resources": 681,
+   "hosts": 2,
+   "sampleHosts": [
+    "cities-factory-live.wuryan529.workers.dev",
+    "taiwan-business-day-live.wuryan529.workers.dev"
+   ]
+  },
+  {
+   "payTo": "0xC38df5C342281de85120d97df5eB1FD6F0233B9a",
+   "resources": 448,
+   "hosts": 2,
+   "sampleHosts": [
+    "boternity.com",
+    "nofreecrawl.com"
+   ]
+  },
+  {
+   "payTo": "0x5aDEcdcD11abD13Ab021B611C67929816C398d04",
+   "resources": 406,
+   "hosts": 2,
+   "sampleHosts": [
+    "agensi.opendata.best",
+    "x402.opendata.best"
+   ]
+  },
+  {
+   "payTo": "urn:x402:agentic-commerce:see-quote",
+   "resources": 358,
+   "hosts": 2,
+   "sampleHosts": [
+    "api.predictionmarketdata.io",
+    "coinsbridge.online"
+   ]
+  },
+  {
+   "payTo": "0xe92CceCd82cd37954d1bE6F96E98c51FE645013E",
+   "resources": 317,
+   "hosts": 2,
+   "sampleHosts": [
+    "monimaker-tools.netlify.app",
+    "monimakertools.com"
+   ]
+  },
+  {
+   "payTo": "GGJBhbCC2KYW8bN6iFe1u7GBNVonDbAgm2d1N3aeKEJz",
+   "resources": 317,
+   "hosts": 2,
+   "sampleHosts": [
+    "monimaker-tools.netlify.app",
+    "monimakertools.com"
+   ]
+  },
+  {
+   "payTo": "0x9b527Bc9D84B3bb7fDcf5C75C43AE6ea51286A24",
+   "resources": 193,
+   "hosts": 2,
+   "sampleHosts": [
+    "compute.quantumatlas.xyz",
+    "x402.quantumatlas.xyz"
+   ]
+  },
+  {
+   "payTo": "0x844409Ac46f1F3796C997637e4a6731F8B4a9DA9",
+   "resources": 181,
+   "hosts": 2,
+   "sampleHosts": [
+    "api.hoholabs.com",
+    "webscrapers.onrender.com"
+   ]
+  },
+  {
+   "payTo": "0xdaDc335482AD545296Fd7b28518A251fFCbEb9Df",
+   "resources": 131,
+   "hosts": 2,
+   "sampleHosts": [
+    "netintel.dev",
+    "router.netintel.dev"
+   ]
+  }
+ ],
+ "sharedPayToCount": 453,
+ "parts": {
+  "count": 256,
+  "path": "bazaar/part-{n}.json.gz"
+ },
+ "method": "Catalog: Coinbase x402 Bazaar discovery list (https://docs.cdp.coinbase.com/x402/bazaar), read daily. Check: one read-only request per resource in rotation (GET with no body for HTTP resources, one MCP initialize for MCP resources), at most a fixed number per host per day; payment terms parsed as published. Nothing is paid or signed; no keys are held. Facts only; separate from the official MCP Registry scan."
+}
