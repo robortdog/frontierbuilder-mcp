@@ -1,0 +1,253 @@
+{
+  "generatedAt": "2026-12-26T14:35:31.649Z",
+  "registryFetchedAt": "2026-12-26T14:29:09.277Z",
+  "sampleRegistryJoin": {
+    "fromLatest": 993,
+    "fromVersion": 0,
+    "missing": 8,
+    "versionChanged": 79
+  },
+  "S": {
+    "n": 1001,
+    "mech": {
+      "none": 403,
+      "tool_arg_secret": 77,
+      "oauth": 294,
+      "declared_secret": 157,
+      "unclassifiable": 62,
+      "auth_undeclared": 8
+    },
+    "mechAdj": {
+      "none": 436,
+      "oauth": 294,
+      "declared_secret": 157,
+      "unclassifiable": 62,
+      "tool_arg_secret": 44,
+      "auth_undeclared": 8
+    },
+    "moneyManual": {
+      "prepares": 11,
+      "direct": 10,
+      "no": 22
+    },
+    "moneyRealByMech": {
+      "prepares:declared_secret/api_key_unspecified": 2,
+      "direct:none": 5,
+      "direct:tool_arg_secret": 2,
+      "prepares:none": 9,
+      "direct:declared_secret/scoped": 2,
+      "direct:declared_secret/api_key_unspecified": 1
+    },
+    "capToolNonMoneyByMech": {
+      "declared_secret/api_key_unspecified": 21,
+      "none": 64,
+      "declared_secret/full_access": 2,
+      "tool_arg_secret": 11,
+      "declared_secret/scoped": 3
+    },
+    "writeAnyByMech": {
+      "declared_secret/api_key_unspecified": 21,
+      "none": 69,
+      "declared_secret/full_access": 2,
+      "tool_arg_secret": 12,
+      "declared_secret/scoped": 3
+    },
+    "writeAnyN": 107,
+    "keyClass": {
+      "api_key_unspecified": 143,
+      "scoped": 7,
+      "full_access": 7
+    },
+    "secretKinds": {
+      "remote_header": 170,
+      "env_var": 87
+    },
+    "oauthDcr": 276,
+    "oauthWithScopes": 229,
+    "oauthAlsoDeclaresHeader": 85,
+    "toolSource": {
+      "2026-12-26": 581,
+      "none": 411,
+      "2026-12-19-names": 9
+    },
+    "toolCaps": {
+      "delete_any": 98,
+      "money": 43,
+      "repo_write": 12,
+      "messaging": 20,
+      "db_write": 4
+    },
+    "descCaps": {
+      "money": 103,
+      "messaging": 8,
+      "repo_write": 3,
+      "db_write": 4
+    },
+    "capableTool": 118,
+    "capableAny": 218,
+    "capableByMech": {
+      "oauth": 22,
+      "none": 101,
+      "declared_secret": 40,
+      "tool_arg_secret": 39,
+      "unclassifiable": 14,
+      "auth_undeclared": 2
+    },
+    "capableToolByMech": {
+      "declared_secret": 27,
+      "tool_arg_secret": 28,
+      "none": 63
+    },
+    "moneyByMech": {
+      "oauth": 15,
+      "none": 60,
+      "declared_secret": 22,
+      "unclassifiable": 14,
+      "tool_arg_secret": 21,
+      "auth_undeclared": 2
+    },
+    "moneyToolByMech": {
+      "declared_secret": 9,
+      "none": 24,
+      "tool_arg_secret": 10
+    },
+    "readme": {
+      "ok": 422,
+      "no_github_repo": 507,
+      "not_found": 64
+    },
+    "readmeCred": {
+      "oauth_flow": 107,
+      "config_json": 109,
+      "(no placement match)": 43,
+      "dotenv": 29,
+      "cli_arg": 35,
+      "env_ref": 15,
+      "url_query": 7,
+      "keychain": 16,
+      "keychain_strict": 4
+    },
+    "readmeCredN": 241,
+    "scopedDoc": 141,
+    "limitDoc": 27,
+    "scopedDocCapable": 34,
+    "limitDocCapable": 5,
+    "scopedStrict": 26,
+    "spendLimit": 28,
+    "spendGenuine": 11,
+    "spendGenuineMoney": 3,
+    "oauthScopeShape": {
+      "one non-OIDC scope": 111,
+      "2+ non-OIDC scopes": 94,
+      "no scopes advertised": 65,
+      "OIDC scopes only": 24
+    },
+    "scopedStrictWrite": 14,
+    "spendLimitMoney": 5,
+    "leaks": []
+  },
+  "P": {
+    "population": 12817,
+    "n": 500,
+    "keyClass": {
+      "full_access": 75,
+      "api_key_unspecified": 402,
+      "scoped": 23
+    },
+    "secretKinds": {
+      "env_var": 499,
+      "remote_header": 38,
+      "argument": 3
+    },
+    "readme": {
+      "not_found": 36,
+      "ok": 434,
+      "no_github_repo": 30
+    },
+    "place": {
+      "config_json": 292,
+      "url_query": 7,
+      "keychain": 39,
+      "keychain_strict": 24,
+      "(no placement match)": 52,
+      "dotenv": 97,
+      "oauth_flow": 101,
+      "cli_arg": 36,
+      "env_ref": 22
+    },
+    "readmeOk": 434,
+    "descCaps": {
+      "money": 43,
+      "messaging": 11,
+      "db_write": 3
+    },
+    "capable": 57,
+    "capableByClass": {
+      "full_access": 20,
+      "api_key_unspecified": 35,
+      "scoped": 2
+    },
+    "moneyByClass": {
+      "full_access": 19,
+      "scoped": 1,
+      "api_key_unspecified": 23
+    },
+    "scopedDoc": 237,
+    "limitDoc": 80,
+    "scopedStrict": 32,
+    "spendLimit": 29,
+    "spendGenuine": 14,
+    "moneyScopedStrict": 1,
+    "notMarkedSecret": 13,
+    "leaks": []
+  },
+  "R": {
+    "latest": 106893,
+    "withRemotes": 77554,
+    "withPackages": 35246,
+    "declares": 25648,
+    "declaresRemote": 13873,
+    "declaresPackage": 12817,
+    "kinds": {
+      "remote_header": 13747,
+      "env_var": 12798,
+      "argument": 41,
+      "url_variable": 198
+    },
+    "classes": {
+      "api_key_unspecified": 22326,
+      "scoped": 1113,
+      "full_access": 2209
+    },
+    "notMarkedSecret": 778,
+    "credInputs": 32141,
+    "urlSecret": 95,
+    "capsDesc": {
+      "messaging": 1211,
+      "money": 9405,
+      "db_write": 349,
+      "repo_write": 107
+    },
+    "capsDescDeclares": {
+      "money:api_key_unspecified": 1508,
+      "db_write:scoped": 10,
+      "messaging:api_key_unspecified": 349,
+      "db_write:api_key_unspecified": 83,
+      "messaging:full_access": 38,
+      "money:full_access": 540,
+      "repo_write:api_key_unspecified": 25,
+      "money:scoped": 102,
+      "db_write:full_access": 16,
+      "messaging:scoped": 29,
+      "repo_write:scoped": 5,
+      "repo_write:full_access": 5
+    },
+    "capsDescNoDeclare": {
+      "messaging": 795,
+      "money": 7255,
+      "db_write": 240,
+      "repo_write": 72
+    },
+    "leaks": []
+  }
+}

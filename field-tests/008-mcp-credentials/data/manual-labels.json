@@ -1,0 +1,93 @@
+{
+  "_note": "Hand review (no model calls) of every rule hit for two rules that the first run showed to be noisy. Matching is by substring of the server URL. Written 2026-12-26 after the first classify run; see RULES.md 'Changes after first run'.",
+  "toolArgCredential": {
+    "_rule": "true = a tool parameter carries a credential that authenticates the caller or authorises a payment (API key, account/agent/session/access token, admin secret, payment token). false = the name matched CRED_NAME but the value is not a credential (ERC-20 token address, pagination/hold/edit/claim/lease/status token, Wi-Fi or room password, a nursing licence, a boolean filter) or the description is empty and the meaning is unclear.",
+    "true": [
+      "api.mcp.ai/",
+      "a2awire.com/",
+      "vermarco.com/",
+      "guthlabs.ai/",
+      "gateway.pipeworx.io/the-graph",
+      "gateway.pipeworx.io/seo-backlinks",
+      "api.skdatalabs.com/",
+      "mara-briefings.onrender.com/",
+      "world.wukong.lol/",
+      "relayrace.info/",
+      "demo.atlasclose.com/",
+      "api.malwaretracker.com/",
+      "moltspace.lol/",
+      "us-earthquake-alerts-mcp",
+      "forge.synapselayer.org/",
+      "kapoost.humanmcp.net/",
+      "www.houski.ca/",
+      "api.engagemii.com/",
+      "mcp.jojapi.com/",
+      "flint.network/",
+      "memesio.com/",
+      "scraplingdata.xyz/",
+      "api.agoranome.com/",
+      "mapltoursdr.com/",
+      "plumbline-mcp.fly.dev/",
+      "livevariant.com/",
+      "world.wukong.lol"
+    ]
+  },
+  "moneyTool": {
+    "_rule": "Reviewed every server the CAP_TOOL money rule flagged. direct = a tool executes or settles a payment, purchase, transfer or trade, or changes where payouts go / enables off-session charges. prepares = a tool creates a checkout link, invoice, payment request or an unsigned transaction that a human must pay or sign. no = false positive (read-only check, calculator, ledger note, name collision such as 'trademark' or 'transfer a channel').",
+    "direct": [
+      "mcp.greenlandai.ai",
+      "mapltoursdr.com",
+      "api.usewrit.app",
+      "mcp.kellian.app",
+      "hive402.scriptmasterlabs.com",
+      "realrealgenuine.com",
+      "agentnative.dennery.ai",
+      "vermarco.com",
+      "api.battle.training",
+      "app.ohmyho.st"
+    ],
+    "prepares": [
+      "sona.audio",
+      "meria.us",
+      "agentshopper.com",
+      "swaprail.aiutino-sfida",
+      "market0x.com",
+      "itsha.com",
+      "adadiamonds.com",
+      "madefromphotos.com",
+      "fgo.usefulapi.io",
+      "app.tascan.io",
+      "api.carbackground.ai"
+    ]
+  },
+  "spendLimit": {
+    "_rule": "Reviewed every SPEND_LIMIT hit (S: README + registry + tool descriptions; P: README + registry). true = the server documents a limit on what an agent, key or single call can spend (per-call/daily/per-key cap, max_amount, prepaid balance as a hard cap, wallet spending limit). false = API rate/size caps, upsell text ('Enterprise: budget limits'), a limit that belongs to another product, or a statement that there is no limit.",
+    "true": [
+      "mcp.mobilevalidate.com",
+      "realworldmcp.com",
+      "api.usewrit.app",
+      "api.agoranome.com",
+      "app.ohmyho.st",
+      "gen.pollinations.ai",
+      "flint.network",
+      "api.galon.ai",
+      "mcp.apify.com",
+      "app.tascan.io",
+      "io.github.godwin105/arbiter",
+      "io.github.vouch-protocol/vouch-mcp-signer",
+      "com.caelaralabs/mcp",
+      "com.everbary.www/orders",
+      "ai.tokonomix/council",
+      "ai.cuehuman/mcp",
+      "io.github.andrewszk/clawvault-mcp-server",
+      "io.github.glibey/onchain-signals",
+      "io.github.malonestar/gov-data-mcp",
+      "io.github.Fizzl13/presign-guard-wallet",
+      "ai.marchward/mcp-server",
+      "com.shotsforbots/shotsforbots-mcp",
+      "io.github.hcarrillo001/retrieval-mcp",
+      "io.github.neuralaisofficial-lang/apay",
+      "io.github.sriram1983007-dev/sra-riskgate-mcp"
+    ]
+  }
+}
