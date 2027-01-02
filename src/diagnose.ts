@@ -28,6 +28,7 @@ import {
   type ServersIndex,
 } from "./servers";
 import { SOURCE, dataDateField, loadedFromField, sourceField } from "./structured";
+import { PAYMENT_REQUIRED_KINDS, classify402, paymentRequiredKind, type PaymentRequiredKind } from "./paymentkind";
 
 export const DIAGNOSE_PATH = "/diagnose";
 
@@ -157,6 +158,13 @@ const FAILURE_LABEL: Partial<Record<FindingCode, string>> = {
   rate_limited: "rate limited (HTTP 429)",
 };
 
+/** How a 402 without payment terms reads, for the finding text. */
+const KIND_402_LABEL: Record<PaymentRequiredKind, string> = {
+  payment_offer: "a payment offer",
+  hosting_or_quota_message: "a hosting platform or quota message about the server's own account",
+  generic: "with no hosting or quota marker in the answer",
+};
+
 /** Control characters out, whitespace collapsed, clipped: third-party text we quote back. */
 const clean = (s: string, max = 200) => s.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -171,6 +179,10 @@ export function scanFindings(s: ServerFacts): Finding[] {
       break;
     case "auth_required":
       out.push(finding("needs_auth", "scan", date, `Our scan on ${date} was refused without credentials${detail ? ` (${detail})` : ""}${s.authScheme ? `; scheme the server advertised: ${clean(s.authScheme, 80)}` : ""}.`, http));
+      {
+        const k402 = paymentRequiredKind(s);
+        if (k402 && k402.kind !== "payment_offer") out.push(finding("http_error", "scan", date, `Our scan on ${date} got HTTP 402 without payment terms, ${KIND_402_LABEL[k402.kind]}${k402.evidence ? ` (matched "${clean(k402.evidence, 80)}")` : ""}; there is no offer to pay.`, 402));
+      }
       if (s.authCheck?.prmOk) out.push(finding("oauth_metadata_seen", "scan", date, `OAuth discovery on ${date} (read-only metadata GETs, no login): ${authCheckText(s.authCheck)}.`));
       break;
     case "payment_required":
@@ -178,7 +190,9 @@ export function scanFindings(s: ServerFacts): Finding[] {
       break;
     default: {
       const code = failureCode(detail, http, s.lastStatus === "unreachable" ? "unreachable" : "error");
-      out.push(finding(code, "scan", date, `Our scan on ${date}: ${FAILURE_LABEL[code] ?? statusText(s.lastStatus)}${detail ? ` (${detail})` : ""}.`, http));
+      const k402 = paymentRequiredKind(s);
+      if (k402) out.push(finding(code, "scan", date, `Our scan on ${date}: HTTP 402 without payment terms, ${KIND_402_LABEL[k402.kind]}${k402.evidence ? ` (matched "${clean(k402.evidence, 80)}")` : ""}; there is no offer to pay${detail ? ` (${detail})` : ""}.`, http));
+      else out.push(finding(code, "scan", date, `Our scan on ${date}: ${FAILURE_LABEL[code] ?? statusText(s.lastStatus)}${detail ? ` (${detail})` : ""}.`, http));
     }
   }
   if (s.answeredTransport && s.answeredTransport !== s.transport) {
@@ -256,10 +270,14 @@ export type LiveProbe = {
   /** Final URL after redirects, when it differs from `url`. */
   redirected_to: string | null;
   retry_after: string | null;
+  /** What an HTTP 402 in the live probe was: payment_offer, hosting_or_quota_message or generic; null = no 402. */
+  payment_required_kind: PaymentRequiredKind | null;
+  /** hosting_or_quota_message only: the text that decided it. */
+  payment_required_evidence: string | null;
 };
 
 export const notRequested = (): LiveProbe => ({
-  status: "not_requested", reason: null, url: null, at: null, steps: [], answered_transport: null, protocol_version: null, server_info: null, redirected_to: null, retry_after: null,
+  status: "not_requested", reason: null, url: null, at: null, steps: [], answered_transport: null, protocol_version: null, server_info: null, redirected_to: null, retry_after: null, payment_required_kind: null, payment_required_evidence: null,
 });
 
 interface Sent { res?: Response; finalUrl: string; error?: string; timedOut?: boolean; ms: number }
@@ -357,6 +375,8 @@ async function httpFailure(s: Sent, at: string, what: string, findings: Finding[
     body402 = await readSome(res);
     const offer = paymentOffer(res.headers, body402);
     if (offer) {
+      probe.payment_required_kind = "payment_offer";
+      probe.payment_required_evidence = null;
       findings.push(finding("payment_required", "live", at, `Live probe ${what}: HTTP 402 with a payment offer (${offer === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid.`, 402));
       return { kind: "refused" };
     }
@@ -388,7 +408,10 @@ async function httpFailure(s: Sent, at: string, what: string, findings: Finding[
   }
   if (st === 402) {
     const v = res.headers.get("x-vercel-error");
-    findings.push(finding("http_error", "live", at, `Live probe ${what}: HTTP 402 without a payment offer${v ? ` (X-Vercel-Error: ${clean(v, 60)})` : ""}.`, 402));
+    const k = classify402(false, `${v ? `X-Vercel-Error: ${v} ` : ""}${body402 ?? ""}`);
+    probe.payment_required_kind = k.kind;
+    probe.payment_required_evidence = k.evidence;
+    findings.push(finding("http_error", "live", at, `Live probe ${what}: HTTP 402 without payment terms, ${KIND_402_LABEL[k.kind]}${k.evidence ? ` (matched "${clean(k.evidence, 80)}")` : ""}; there is no offer to pay${v ? ` (X-Vercel-Error: ${clean(v, 60)})` : ""}.`, 402));
     return { kind: "failed" };
   }
   if (st === 429) {
@@ -594,6 +617,8 @@ export const liveProbeSchema = z.looseObject({
   server_info: z.looseObject({ name: z.string(), version: z.string().nullable() }).nullable(),
   redirected_to: z.string().nullable(),
   retry_after: z.string().nullable(),
+  payment_required_kind: z.enum(PAYMENT_REQUIRED_KINDS).nullable().describe("What an HTTP 402 in the live probe was: payment_offer (payment terms published), hosting_or_quota_message (no terms; hosting platform or quota text such as DEPLOYMENT_DISABLED) or generic (no terms, no such marker). null = no 402."),
+  payment_required_evidence: z.string().nullable().describe("hosting_or_quota_message only: the text that decided it."),
 });
 
 export const diagnoseOutput = z.looseObject({
@@ -612,6 +637,8 @@ export const diagnoseOutput = z.looseObject({
       last_status: z.enum(["ok", "auth_required", "payment_required", "unreachable", "error"]),
       last_status_detail: z.string().nullable(),
       http_status: z.number().int().nullable(),
+      payment_required_kind: z.enum(PAYMENT_REQUIRED_KINDS).nullable().describe("What the HTTP 402 in the latest scan was: payment_offer, hosting_or_quota_message or generic; null = no 402 and no payment offer."),
+      payment_required_evidence: z.string().nullable().describe("hosting_or_quota_message only: the text that decided it (e.g. DEPLOYMENT_DISABLED)."),
       last_ok: z.string().nullable().describe("Last scan date on which tools/list answered."),
       last_answered: z.string().nullable().describe("Latest date we know it answered (tools/list, a credentials challenge or a payment offer): the last scan if it answered then, else last_ok."),
       uptime_7d: z.looseObject({ from: z.string(), to: z.string(), days_scanned: z.number().int(), days_up: z.number().int(), pct: z.number().nullable() }).nullable(),
@@ -646,6 +673,8 @@ function serverOut(s: ServerFacts): NonNullable<DiagnoseOut["server"]> {
     last_status: s.lastStatus,
     last_status_detail: s.lastStatusDetail ? clean(s.lastStatusDetail, 300) : null,
     http_status: httpOf(s),
+    payment_required_kind: paymentRequiredKind(s)?.kind ?? null,
+    payment_required_evidence: paymentRequiredKind(s)?.evidence ?? null,
     last_ok: s.lastOk,
     last_answered: lastAnswered(s),
     uptime_7d: s.uptime7d ? { from: s.uptime7d.from, to: s.uptime7d.to, days_scanned: s.uptime7d.daysScanned, days_up: s.uptime7d.daysUp, pct: s.uptime7d.pct } : null,

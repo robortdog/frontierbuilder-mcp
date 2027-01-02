@@ -7,6 +7,7 @@
 
 import { ATTRIBUTION, editDistance, normalize } from "./radar";
 import { paymentChangeText, paymentFactsText, type PaymentChange, type PaymentFacts, type PaymentPeriod } from "./paymentfacts";
+import { paymentRequiredKind, paymentRequiredKindText } from "./paymentkind";
 
 export const METHOD_URL = "https://frontierbuilder.ai/mcp/servers/#method";
 export const SERVERS_PAGE_URL = "https://frontierbuilder.ai/mcp/servers/";
@@ -747,6 +748,8 @@ export function formatServer(s: ServerFacts, methodUrl: string): string {
   L.push(`Auth seen: ${AUTH_TEXT[s.auth]} — ${s.authEvidence}`);
   if (s.lastStatus === "payment_required") L.push(`Payment: ${s.httpStatus === 402 ? "HTTP 402" : "JSON-RPC error"} with a payment offer (${s.paymentScheme === "x402" ? "x402 protocol" : "scheme not identified"}); nothing was paid`);
   if (s.lastStatus === "payment_required" && s.payment) L.push(...paymentFactsText(s.payment, s.lastScanned));
+  const k402 = paymentRequiredKind(s);
+  if (k402 && k402.kind !== "payment_offer") L.push(paymentRequiredKindText(k402));
   if (s.paymentChanges?.length) L.push(`Payment changes seen (day to day): ${s.paymentChanges.slice(-5).map(paymentChangeText).join("; ")}`);
   else if (s.paymentHistory?.length) L.push(`Payment changes seen (day to day): none since ${s.paymentHistory[0].from}`);
   if (s.authCheck) L.push(`OAuth discovery (read-only metadata GETs, no login): ${authCheckText(s.authCheck)}`);
