@@ -126,7 +126,7 @@ export const TOOL_DESCRIPTIONS = {
     "Call this before connecting to, installing or calling any remote MCP server (a name, MCP Registry name or https URL). " +
     "Returns what Frontier Builder's own read-only daily scan observed for it: server name and URL, last scan date, auth seen (none / unknown), tool count, " +
     "write- and delete-type tool names, suspicious-text rule hits, tools added/removed and server version change over about the last 7 days, and for an HTTP 402 whether it was a payment offer (with the terms it published) or a hosting or quota message without terms; says clearly when a server is not tracked. " +
-    "For payment-required (HTTP 402 / x402) servers it adds the published payment requirements as our scan read them (network, asset, amount, payTo, resource) and their day-to-day changes, also when your fetch tool only shows the 402 status (for a paid URL that is not an MCP server, use check_payment_endpoint). " +
+    "For x402 servers the terms include network, asset, amount and payTo with daily changes, also when your fetch tool shows only the 402 (other paid URLs: check_payment_endpoint). " +
     "For servers that ship npm / PyPI packages (also package-only ones, by MCP Registry name or package name) it adds package facts: latest version and date, releases in the last 90 days, maintainers and owner changes seen, install command, repository. " +
     `${FREE_READ_ONLY} Observed facts, not scores or safety verdicts. ` +
     'Example call: check_mcp_server({"server": "https://mcp.example.com/mcp"}). ' +
