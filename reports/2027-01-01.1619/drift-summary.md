@@ -123,3 +123,35 @@ Payment required on 2027-01-01: 16 servers (HTTP 402: 16; x402 JSON-RPC error: 0
 Changes first seen on 2027-01-01: 0
 
 Full list with parsed requirements: latest/payments.json
+
+## Coinbase x402 Bazaar payment facts
+
+Source: Coinbase x402 Bazaar discovery catalog (https://docs.cdp.coinbase.com/x402/bazaar), separate from the official MCP Registry counts above. One read-only request per resource in rotation; nothing was paid or signed. Facts only.
+
+Catalog on 2027-01-02: 59997 resources read (catalog total 60008), 3742 hosts. Tracked: 59997. Not checked yet: 26064.
+Checked on 2027-01-02: 33933 (payment required 28032, terms parsed 28028; no payment request 428; nothing about payment 5434; no answer 39).
+payTo values on more than one host: 453.
+
+Changes first seen on 2027-01-02: 0
+
+payTo values on the most hosts:
+
+| payTo | resources | hosts | sample hosts |
+|---|---:|---:|---|
+| 0xb531320805C5BED1D46AEaDcF4F008FDF172DBDa | 204 | 167 | address-formats.x402tookit.com, agent-card-check.x402tookit.com, agent-inputs.x402tookit.com, agent-ready.x402tookit.com |
+| DUPiupXtuox38dcGoXUKer5mAydCzmaHjrbQ66qeEm8s | 190 | 166 | address-formats.x402tookit.com, agent-card-check.x402tookit.com, agent-inputs.x402tookit.com, agent-ready.x402tookit.com |
+| 0x2880EdfFF13100677Bf97A3CBdF3Bc34771C4E5E | 7365 | 159 | agent.halowerk.com, agentreadiness.halowerk.com, agri.halowerk.com, aialign.halowerk.com, algo.halowerk.com |
+| 0xb3f4de103F34b99f0Da19B4F16D6B53a14C2194A | 244 | 88 | airport.openverbs.com, astro.openverbs.com, bitwise.openverbs.com, braille.openverbs.com, chain.openverbs.com |
+| 3nXsChcZGke6xebDPmndNMCt8L3yi6xyN4Pd6q5cQrgv | 330 | 84 | agent-arcade.use.x402atlas.com, appstore.use.x402atlas.com, artifact-inspector.use.x402atlas.com, base64encode.use.x402a |
+| 0x52Ab53912D37759B2ad364f22dD06B16714b6C06 | 82 | 73 | aero.lonestaroracle.xyz, africa.lonestaroracle.xyz, agri.lonestaroracle.xyz, analyst.lonestaroracle.xyz, api.aidress.ai |
+| 0xeF2a4B6756895aAf1374640dcFCD4947959442ab | 82 | 73 | aero.lonestaroracle.xyz, africa.lonestaroracle.xyz, agri.lonestaroracle.xyz, analyst.lonestaroracle.xyz, api.aidress.ai |
+| 3nmeVj5m9Uq2hSTfsVsn3tJMHRJQNMKR1AjzyUJbrSgw | 82 | 73 | aero.lonestaroracle.xyz, africa.lonestaroracle.xyz, agri.lonestaroracle.xyz, analyst.lonestaroracle.xyz, api.aidress.ai |
+| 0xB2070a4A874E7141E551890a3642bF7B24a1a148 | 297 | 67 | agent-recipes.fmf-x402.workers.dev, bachelor-party-activity-finder.fmf-x402.workers.dev, black-friday-deal-monitor.fmf-x |
+| 0x8C128f1Ee62Bb5e47867CfbAe2ad89be325Df1b2 | 162 | 56 | agent-arcade.use.x402atlas.com, artifact-inspector.use.x402atlas.com, base64encode.use.x402atlas.com, biomedical-grants. |
+| 0xceb6cf6bf564c9b924d8ee0734d9a2ae96b7915f | 903 | 49 | agentid.kopachelli.workers.dev, agri.kopachelli.workers.dev, albion.kopachelli.workers.dev, bitfinex.kopachelli.workers. |
+| 0x8904dF3DE6DFEe6a7C8cc38619d2f17806213Cee | 64 | 40 | a2a.samedaydesk.com, agents.samedaydesk.com, chain.samedaydesk.com, chunker.samedaydesk.com, cron.samedaydesk.com |
+| 0x41e991609F992AB11340391f43B5DE746d68b319 | 93 | 34 | barcode-pass.apikeg.com, calendar-ics.apikeg.com, chart-viz.apikeg.com, civic-property.apikeg.com, context-crush.apikeg. |
+| E84hKhZLrCyiFqW4uEzNmVojkXdztKRw9kBL2BM13kFN | 101 | 33 | claim-quote-checker.fmf-x402.workers.dev, consent-revocation-checker.fmf-x402.workers.dev, deadline-sla-clock.fmf-x402.w |
+| 0xA0f3bab8f298766610005F2BCcDef6964b40b5e6 | 42 | 27 | alpha.rdxdata.xyz, coffee.rdxdata.xyz, commodity.rdxdata.xyz, compute.rdxdata.xyz, depin.rdxdata.xyz |
+
+Per-resource facts: latest/bazaar.json (manifest) and latest/bazaar/part-NNN.json.gz.

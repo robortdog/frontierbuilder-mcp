@@ -41,5 +41,25 @@
   "parsedToday": 13,
   "changesToday": 0,
   "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/payments.json"
+ },
+ "bazaar": {
+  "latestRun": "2027-01-02",
+  "catalog": {
+   "read": 59997,
+   "reportedTotal": 60008,
+   "complete": true,
+   "hosts": 3742
+  },
+  "probedToday": 33933,
+  "byStatusToday": {
+   "payment_required": 28032,
+   "other": 5434,
+   "no_payment": 428,
+   "unreachable": 39
+  },
+  "parsedToday": 28028,
+  "changesToday": 0,
+  "sharedPayToCount": 453,
+  "url": "https://raw.githubusercontent.com/robortdog/frontierbuilder-mcp/drift-data/latest/bazaar.json"
  }
 }
