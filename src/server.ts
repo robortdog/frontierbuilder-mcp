@@ -177,9 +177,9 @@ export const TOOL_DESCRIPTIONS = {
     "Send only the URL or name, never your credentials or headers.",
   check_payment_endpoint:
     "Call this before an agent pays an x402 endpoint (an HTTP 402 payment request, or a paid resource from the Coinbase x402 Bazaar catalog), with the endpoint URL. " +
-    "Returns Frontier Builder's facts on it from the Coinbase x402 Bazaar catalog and our daily read-only check: the payment terms the endpoint published " +
+    "Returns Frontier Builder's facts on it from the Coinbase x402 Bazaar catalog, 402 answers seen by our MCP scan, and our daily read-only check: the payment terms the endpoint published " +
     "(protocol and version, scheme, network, asset, amount raw and in units, payTo, max timeout), the terms the catalog lists, day-to-day changes with dates " +
-    "(payTo, network or asset, amount with percent, payment newly or no longer required), and how many other listed resources and hosts share the same payTo. " +
+    "(payTo, network or asset, amount with percent, payment newly or no longer required), how many other listed resources and hosts share the same payTo, and for Base payTo addresses the USDC transfers received on-chain (last 7 days, first and last seen, contract or not). " +
     `${FREE_READ_ONLY} Observed facts, not scores; we never pay, sign or hold keys, and this call does not contact the endpoint. ` +
     'Example call: check_payment_endpoint({"url": "https://api.example.com/paid/resource"}). ' +
     "`url` is required (the resource URL; credentials, ?query and #fragment are dropped; matched on scheme + host + path). Compare the returned payTo and amount with the 402 you got before paying. " +
